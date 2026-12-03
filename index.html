@@ -836,6 +836,11 @@ details summary::-webkit-details-marker{display:none}
 @keyframes sp-pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes sp-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
 .spembed{border:0;border-radius:14px;width:100%;min-height:232px;background:var(--panel2)}
+.dock{position:fixed;right:28px;bottom:122px;z-index:36;width:380px;max-width:calc(100vw - 20px);border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 40px -18px rgba(20,20,25,.35);padding:10px;display:flex;flex-direction:column;gap:8px}
+.dock[hidden]{display:none}.dockhd{display:flex;align-items:center;gap:6px}.dockt{flex:1;min-width:0}.dockt b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dockt small{color:var(--mute);font-size:12px}
+.dockbody{border-radius:14px;overflow:hidden;background:var(--panel2)}.dockbody.sp{height:152px}.dockbody.yt{aspect-ratio:16/9}.dockbody iframe{border:0;width:100%;height:100%;display:block}
+.dock.min .dockbody{height:1px;opacity:.01;pointer-events:none}.dock.min{width:300px}
+@media (max-width:760px){.dock{left:10px;right:10px;width:auto;bottom:calc(168px + env(safe-area-inset-bottom))}.dock.min{width:auto}}
 .steps{margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
 .steps b{color:var(--ink);font-weight:600}
 .inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
@@ -881,6 +886,7 @@ html[data-mode="dark"] .tutpic{background:linear-gradient(180deg,#24252B,#1C1D22
     <main id="main" tabindex="-1"></main>
   </div>
 </div>
+<div class="dock" id="dock" hidden aria-label="正在播放"></div>
 <div class="player" id="player" data-playing aria-label="播放器"></div>
 <nav class="tabbar" id="tabBar" aria-label="分頁"></nav>
 <div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="挑戰"><div class="sheet" id="sheet"></div></div>
@@ -919,15 +925,15 @@ const SHOWS = [
    why:"一集一個美式口語表達，五到十分鐘，等電梯就能聽完。"},
   {id:"lt", name:"Listening Time: English Practice", host:"Sonoro | Conner Pe", accent:"US", cat:"accent", uri:"3GRJb6bwpKEbOOG7QFjRqS", animal:"owl",
    why:"每集簡介都附免費逐字稿連結。最適合「先聽、再看稿、再答題」的流程。"},
-  {id:"bbc6", name:"6 Minute English", host:"BBC Learning English", accent:"UK", cat:"accent", uri:null, page:"https://www.bbc.co.uk/learningenglish/english/features/6-minute-english", animal:"owl", video:YT("BBC Learning English 6 Minute English"),
+  {id:"bbc6", name:"6 Minute English", host:"BBC Learning English", accent:"UK", cat:"accent", uri:null, ytList:"PLcetZ6gSk96-FECmH9l7Vlx5VDigvgZpt", page:"https://www.bbc.co.uk/learningenglish/english/features/6-minute-english", animal:"owl", video:YT("BBC Learning English 6 Minute English"),
    why:"BBC 的英式口音招牌節目，一集 6 分鐘，通勤一站就聽完。BBC 官網每集都有免費逐字稿和單字表。"},
-  {id:"bbcez", name:"Learning Easy English", host:"BBC Learning English", accent:"UK", cat:"accent", uri:null, page:"https://www.bbc.co.uk/learningenglish/english/features/real-easy-english", animal:"rabbit", video:YT("BBC Learning English Real Easy English"),
+  {id:"bbcez", name:"Learning Easy English", host:"BBC Learning English", accent:"UK", cat:"accent", uri:null, ytList:"PLcetZ6gSk96_IQnT7zKUjp7GtQeeGDI1a", page:"https://www.bbc.co.uk/learningenglish/english/features/real-easy-english", animal:"rabbit", video:YT("BBC Learning English Real Easy English"),
    why:"BBC 主持人用簡單英文聊生活話題，語速慢、英式發音清楚，官網有逐字稿，適合暖耳朵。"},
   {id:"lcm", name:"English Learning for Curious Minds", host:"Leonardo English", accent:"UK", cat:"mind", uri:"0Hqh7seQDFP0K41GMa40aL", animal:"cat",
    why:"英式口音講歷史、科學、經濟的長篇故事，B2 程度，邊學英文邊長知識。官網有互動逐字稿。"},
   {id:"culips", name:"Culips Everyday English Podcast", host:"Culips", accent:"CA", cat:"accent", uri:"49oSR9XZMPQqFrEYTL3CCP", animal:"bear",
    why:"加拿大主持人聊時事和日常話題，節目筆記會列出這集的重點片語，很適合收單字。"},
-  {id:"gabby", name:"gabbyreads", host:"Gabby（YouTube 說書頻道）", accent:"US", cat:"mind", uri:null, page:"https://www.youtube.com/@gabbyreads/videos", animal:"cat", video:"https://www.youtube.com/@gabbyreads/videos",
+  {id:"gabby", name:"gabbyreads", host:"Gabby（YouTube 說書頻道）", accent:"US", cat:"mind", uri:null, ytList:"UUFvSXKhEKtd3SUjzRXXBZGQ", page:"https://www.youtube.com/@gabbyreads/videos", animal:"cat", video:"https://www.youtube.com/@gabbyreads/videos",
    why:"美國西北部的說書 YouTuber：年度書單、每月回顧、閱讀 Vlog。咬字非常清楚，但語速是母語者的正常速度，很適合練正常語速的聽力；常在回顧讀過的書和預告想讀的書之間切換，順便練時態。"},
   {id:"cv", name:"Construction Voices", host:"Construction Week Middle East", accent:"INTL", cat:"mind", uri:"2wB8ry6IyNUCrODcsOfig4", animal:"bear",
    why:"中東大型工程的產業對談：付款、合約、融資，國際口音混合。"},
@@ -981,7 +987,7 @@ const SEED_EPS = [
    desc:"A true story about how a 5-day family holiday turned into a 3-week hospital stay, full of medical vocabulary in context."},
   {id:"2hYKYpMTW78KfWMBHXKeC9", show:"lt", tx:{url:"https://drive.google.com/file/d/1Th5v1cVIbm3OXe2xr40ai9TCfC-tfTCJ/view?usp=sharing",k:"逐字稿"}, title:"English Listening - Tracking Your Progress", date:"2026-11-16", min:24,
    desc:"Natural American English listening practice about tracking your progress as a learner. Free transcript linked in the episode notes."},
-  {id:"bbc6-261112", show:"bbc6", url:bbcUrl("bbc6-261112"), tx:{url:bbcUrl("bbc6-261112"),k:"逐字稿"}, title:"Learning from different generations", date:"2026-11-12", min:7,
+  {id:"bbc6-261112", show:"bbc6", yt:"h-NZcQF7jgI", url:bbcUrl("bbc6-261112"), tx:{url:bbcUrl("bbc6-261112"),k:"逐字稿"}, title:"Learning from different generations", date:"2026-11-12", min:7,
    desc:"Phil and Georgie ask what we can learn from different generations, and how projects that mix generations can reduce loneliness and boost creativity."},
   {id:"bbc6-261105", show:"bbc6", url:bbcUrl("bbc6-261105"), tx:{url:bbcUrl("bbc6-261105"),k:"逐字稿"}, title:"Could vaccines cure cancer?", date:"2026-11-05", min:6,
    desc:"A 6 Minute English discussion about vaccines and whether they could help treat cancer, with useful vocabulary."},
@@ -1194,6 +1200,7 @@ const IC={
   refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7L20 8"/><path d="M20 3v5h-5"/>',
   bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
   play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
   pause:'<rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/>',
@@ -1604,14 +1611,50 @@ async function loadCovers(){
 }
 document.addEventListener("error",ev=>{const t=ev.target;if(t&&t.tagName==="IMG"&&t.dataset.show&&!t.dataset.fb){t.dataset.fb="1";t.src=ph(t.dataset.show)}},true);
 const isSpot=id=>/^[A-Za-z0-9]{22}$/.test(String(id||""))&&!bbcUrl(id);
-function embedSheet(id){
-  const e=EP(id);if(!e||!isSpot(id))return;const sh=SHOW[e.show];
-  openSheet(`<div class="qhead"><div class="epbar">${img(e.show)}<div><b style="font-weight:600">${esc(e.title)}</b><div style="color:var(--mute);font-size:13px">${esc(sh.name)}</div></div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-   <iframe class="spembed" src="https://open.spotify.com/embed/episode/${id}" height="232" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify 播放器：${esc(e.title)}"></iframe>
-   <div class="mute" style="font-size:12.5px">這是 Spotify 官方的嵌入播放器。播不了的話，按「在 Spotify 開啟」。聽完記得回來打卡。</div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="done" data-id="${id}" type="button">${ic("check",2)}聽完了</button><a class="btn" href="${SP(id)}" target="_blank" rel="noopener">${ic("spot",1.8)}在 Spotify 開啟</a></div>`);
-  if(P.ep!==id||!P.since){P={ep:id,acc:P.ep===id?P.acc:0,since:Date.now()};savePlayer();renderPlayer()}
-}
+/* ---------- in-site player: official Spotify / YouTube embeds docked above the player bar.
+   The timer follows the embed's real play / pause when the official iFrame APIs load; otherwise it falls back to counting from the tap. */
+const ytOf=e=>{if(!e)return null;if(e.yt)return {v:e.yt};const sh=SHOW[e.show];return sh&&sh.ytList?{list:sh.ytList}:null};
+const canDock=id=>isSpot(id)||!!ytOf(EP(id));
+let DK={id:null,kind:null,ctl:null,live:false,min:false};
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const t=document.createElement("script");t.src=src;t.async=true;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
+let spApi=null,spWait=null;
+function spotifyApi(){if(spApi)return Promise.resolve(spApi);if(!spWait)spWait=new Promise((res,rej)=>{window.onSpotifyIframeApiReady=a=>{spApi=a;res(a)};loadScript("https://open.spotify.com/embed/iframe-api/v1").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return spWait}
+let ytWait=null;
+function youtubeApi(){if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);if(!ytWait)ytWait=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res(window.YT)};loadScript("https://www.youtube.com/iframe_api").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return ytWait}
+function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer()}
+function dockEnded(){pausePlay();renderPlayer();toast("這集播完了！按播放器上的 ✓ 打卡")}
+function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
+  return `<div class="dockhd"><div class="dockt"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・在清單裡找這一集":""}</small></div>
+   <a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
+   <button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
+   <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
+async function dockPlay(id){
+  const e=EP(id);if(!e||!canDock(id))return false;const box=document.getElementById("dock");
+  if(DK.id===id&&!box.hidden){dockMin(false);if(DK.ctl&&DK.live){try{DK.kind==="sp"?DK.ctl.resume():DK.ctl.playVideo()}catch(err){}}return true}
+  dockClose(true);DK={id,kind:isSpot(id)?"sp":"yt",ctl:null,live:false,min:false};
+  if(P.ep!==id){P={ep:id,acc:0,since:null};savePlayer()}
+  box.hidden=false;box.classList.remove("min");box.innerHTML=dockHead(e)+`<div class="dockbody ${DK.kind}"><div id="dockEl"></div></div>`;
+  const fallback=()=>{if(DK.id!==id||DK.live)return;const y=ytOf(e);
+    const src=DK.kind==="sp"?`https://open.spotify.com/embed/episode/${id}`:y.v?`https://www.youtube-nocookie.com/embed/${y.v}`:`https://www.youtube-nocookie.com/embed/videoseries?list=${y.list}`;
+    const el=document.getElementById("dockEl");if(el)el.outerHTML=`<iframe src="${src}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="播放器：${esc(e.title)}"></iframe>`;
+    startPlay();renderPlayer()}; // no API: count from the tap, as before
+  try{
+    if(DK.kind==="sp"){const api=await spotifyApi();if(DK.id!==id)return true;
+      api.createController(document.getElementById("dockEl"),{uri:`spotify:episode:${id}`,width:"100%",height:152},c=>{if(DK.id!==id)return;DK.ctl=c;DK.live=true;
+        let done=false;c.addListener("playback_update",ev=>{const d=ev&&ev.data||{};if(DK.id!==id)return;dockState(!d.isPaused);
+          if(!done&&d.duration>0&&d.position>=d.duration-1500){done=true;dockEnded()}});
+        c.addListener("ready",()=>{try{c.play()}catch(err){}})})}
+    else{await youtubeApi();if(DK.id!==id)return true;const y=ytOf(e);
+      DK.ctl=new window.YT.Player("dockEl",{width:"100%",height:"100%",host:"https://www.youtube-nocookie.com",videoId:y.v||undefined,
+        playerVars:Object.assign({playsinline:1,rel:0,autoplay:1},y.list?{listType:"playlist",list:y.list}:{}),
+        events:{onReady:ev=>{DK.live=true;try{ev.target.playVideo()}catch(err){}},onStateChange:ev=>{if(DK.id!==id)return;if(ev.data===1)dockState(true);else if(ev.data===2)dockState(false);else if(ev.data===0&&y.v)dockEnded()}}})}
+    setTimeout(()=>{if(DK.id===id&&!DK.live)fallback()},7000);
+  }catch(err){console.warn("dock",err);fallback()}
+  return true}
+function dockMin(on){DK.min=on;const box=document.getElementById("dock");box.classList.toggle("min",on);const e=EP(DK.id);if(e){const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e)}}
+function dockClose(quiet){const box=document.getElementById("dock");if(DK.id&&!quiet)pausePlay();try{DK.ctl&&(DK.kind==="sp"?DK.ctl.destroy():DK.ctl.destroy())}catch(err){}
+  DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;if(!quiet)renderPlayer()}
+function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["support","贊助","coffee"]];
 const TABBAR=["home","shows","play","history"];
 const MORE=["words","stats","wish","install","support"];
@@ -1733,7 +1776,7 @@ function badgesFor(e){
 function heroPlayBtn(e){
   if(!e)return "";
   return playing()&&!synced()?`<button class="btn dark" id="heroPlay" data-act="pause" type="button">${ic("pause",2)}暫停計時</button>`
-   :`<a class="btn dark" id="heroPlay" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play">${ic("play",2)}${bbcUrl(e.id)||e.url?"在 BBC 官網播放":"在 Spotify 播放"}</a>`;
+   :`<a class="btn dark" id="heroPlay" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play">${ic("play",2)}${canDock(e.id)?"播放":bbcUrl(e.id)||e.url?"在官網播放":"在 Spotify 播放"}</a>`;
 }
 function ringSvg(pct,label,id=""){
   const r=21,c=2*Math.PI*r;const off=c*(1-Math.min(1,pct));
@@ -1795,7 +1838,7 @@ function renderPlayer(){
   <div class="ctl"><div class="btns">
     <button class="tb opt-m" data-act="pshuffle" type="button" aria-label="隨機換一集">${ic("shuffle",1.8)}</button>
     <button class="tb" data-act="prev" type="button" aria-label="上一集">${ic("prev",1.8)}</button>
-    ${playing()&&!synced()?`<button class="pp" data-act="pause" type="button" aria-label="暫停計時">${ic("pause",2.2)}</button>`:`<a class="pp" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play" aria-label="在 Spotify 播放">${ic("play",2.2)}</a>`}
+    ${playing()&&!synced()?`<button class="pp" data-act="pause" type="button" aria-label="暫停計時">${ic("pause",2.2)}</button>`:`<a class="pp" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play" aria-label="播放">${ic("play",2.2)}</a>`}
     <button class="tb" data-act="next-ep" type="button" aria-label="下一集">${ic("next",1.8)}</button>
     <button class="tb" data-act="done" data-id="${e.id}" type="button" aria-label="聽完了，打卡" title="聽完了">${ic("check",2)}</button>
   </div>
@@ -3192,7 +3235,9 @@ document.addEventListener("click",ev=>{
   const a=t.dataset.act,id=t.dataset.id,v=t.dataset.v;
   // Spotify episodes play inside the site (official embed) instead of jumping to the Spotify app
   if((a==="play"||a==="play-ep")&&t.tagName==="A"){const ce=curEp(),eid=a==="play-ep"?id:ce&&ce.id;
-    if(isSpot(eid)){ev.preventDefault();if(a==="play-ep"){P={ep:eid,acc:0,since:Date.now()};savePlayer();nudged=false;render()}else startPlay();embedSheet(eid);return}}
+    if(canDock(eid)){ev.preventDefault();if(a==="play-ep"&&P.ep!==eid){P={ep:eid,acc:0,since:null};savePlayer();nudged=false;render()}dockPlay(eid);return}}
+  if(a==="dock-min"){dockMin(!DK.min);return}
+  if(a==="dock-x"){dockClose();return}
   if(a==="close"){closeSheet();return}
   if(a==="isle"){isleSheet(v);return}
   if(a==="quick"){quickQuiz();return}
@@ -3247,7 +3292,7 @@ document.addEventListener("click",ev=>{
   if(a==="unlisten"){const inSheet=!!t.closest("#sheet");unlisten(Number(v));if(inSheet)undoSheet();return}
   if(a==="play-ep"){P={ep:id,acc:0,since:Date.now()};savePlayer();nudged=false;render();return}
   if(a==="cue"){setEp(id);closeSheet();toast("已放進播放器");return}
-  if(a==="pause"){pausePlay();return}
+  if(a==="pause"){if(DK.ctl&&DK.live){try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(err){}}pausePlay();return}
   if(a==="prev"){step(-1);return}
   if(a==="next-ep"){step(1);return}
   if(a==="pshuffle"){const q=queue().filter(e=>e.id!==P.ep);const best=q.filter(e=>txScore(e)>=2);const pool=best.length?best:q;if(pool.length)setEp(pick(pool).id);return}
