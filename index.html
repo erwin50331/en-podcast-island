@@ -311,6 +311,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .cal .d{aspect-ratio:1;border-radius:10px;background:var(--panel2);display:grid;place-items:center;color:var(--ink);transition:transform .2s}
 .cal .d:hover{transform:scale(1.08)}
 .cal .d svg{width:58%;height:58%}
+.pawsw .chip{display:inline-flex;align-items:center;gap:6px}.pawi{display:inline-grid;width:16px;height:16px;color:var(--gold-ink)}.pawi svg{width:16px;height:16px}
 .cal .d.l1{background:var(--tint-b)}
 .cal .d.l2{background:var(--tint-a);color:var(--gold-ink)}
 .cal .d.l3{background:var(--gold);color:#2A2210}
@@ -1097,7 +1098,10 @@ function animal(kind){
   }
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${ears}${face()}${mid}</svg>`;
 }
-function paw(){return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><ellipse cx="20" cy="26" rx="9" ry="7.5"/><ellipse cx="9" cy="17" rx="3.6" ry="4.6"/><ellipse cx="16" cy="11" rx="3.6" ry="4.6"/><ellipse cx="24" cy="11" rx="3.6" ry="4.6"/><ellipse cx="31" cy="17" rx="3.6" ry="4.6"/></svg>`}
+function paw(kind){kind=kind||(S.paw==="cat"?"cat":"dog");
+  if(kind==="cat")return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 19.5c-4.6 0-9.6 5.4-9.6 9.6 0 3.2 2.7 4.5 5.2 3.6 1.6-.6 2.9-1.3 4.4-1.3s2.8.7 4.4 1.3c2.5.9 5.2-.4 5.2-3.6 0-4.2-5-9.6-9.6-9.6Z"/><circle cx="9.5" cy="18" r="3.7"/><circle cx="16" cy="11.5" r="3.7"/><circle cx="24" cy="11.5" r="3.7"/><circle cx="30.5" cy="18" r="3.7"/></svg>`;
+  return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 20c-5.4 0-10.5 4.6-10.5 9.2 0 3.4 2.9 4.9 6 4.2 1.6-.4 3-.9 4.5-.9s2.9.5 4.5.9c3.1.7 6-.8 6-4.2C30.5 24.6 25.4 20 20 20Z"/><ellipse cx="8.6" cy="17.8" rx="3.3" ry="4.6" transform="rotate(-24 8.6 17.8)"/><ellipse cx="15.6" cy="11.2" rx="3.3" ry="4.8" transform="rotate(-8 15.6 11.2)"/><ellipse cx="24.4" cy="11.2" rx="3.3" ry="4.8" transform="rotate(8 24.4 11.2)"/><ellipse cx="31.4" cy="17.8" rx="3.3" ry="4.6" transform="rotate(24 31.4 17.8)"/><path d="M7 12.6l-.9-3 2.4 2ZM14.6 5.9l-.2-3.1 1.9 2.6ZM25.4 5.9l.2-3.1-1.9 2.6ZM33 12.6l.9-3-2.4 2Z"/></svg>`}
+function pawToggle(){const c=S.paw==="cat";return `<div class="chips pawsw" role="group" aria-label="打卡腳印樣式"><button class="chip ${c?"":"on"}" data-act="paw" data-v="dog" type="button"><span class="pawi">${paw("dog")}</span>狗狗腳印</button><button class="chip ${c?"on":""}" data-act="paw" data-v="cat" type="button"><span class="pawi">${paw("cat")}</span>貓貓腳印</button></div>`}
 const IC={
   home:'<path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-6h6v6"/>',
   shows:'<rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 3l4 4 4-4"/><circle cx="12" cy="14" r="3"/>',
@@ -1777,7 +1781,7 @@ function vHome(){
     <section class="card rise" ${I()}><div class="hd"><div><h2>今日任務</h2><div class="sub">全部完成就拿到今天的金色腳印</div></div>${mis.every(m=>m[0])?`<span class="pill gold">完成</span>`:""}</div>
       <div class="missions">${mis.map(m=>`<div class="mis ${m[0]?"done":""}"><span class="box">${m[0]?ic("check",2.4):""}</span><span class="t">${m[1]}</span><span class="c num">${m[2]}</span></div>`).join("")}</div>
       <button class="btn dark" data-act="quick" type="button" style="width:100%;margin-top:14px">${ic("bolt",1.8)}現在就來 3 題</button></section>
-    <section class="card rise" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽一集踩一腳，再答滿 3 題變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}</section>
+    <section class="card rise" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽一集踩一腳，再答滿 3 題變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px">${pawToggle()}</div></section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>待挑戰</h2><div class="sub">聽完還沒考的集數</div></div></div>
       ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集按「聽完了」，這裡就會出現待挑戰的集數。</p>`}
     </section>
@@ -2361,7 +2365,7 @@ function vStats(){
   if(stat.tab==="goal"){
     const st=streak();
     return head+`<div class="split2"><section class="card rise" ${I()}><div class="bigstreak"><span class="n num">${st}</span><div><b style="font-size:18px">天連續打卡</b><div class="mute">最佳紀錄 ${Math.max(S.best||0,st)} 天。聽一集或答一題就算今天有打卡。</div></div></div>
-      <div style="margin-top:20px">${calendar(63)}</div></section>
+      <div style="margin-top:16px">${pawToggle()}</div><div style="margin-top:12px">${calendar(63)}</div></section>
      <section class="card rise" ${I()}><div class="hd"><div><h2>每日收聽目標</h2><div class="sub">首頁的圓環和長條圖虛線會跟著改</div></div></div>
       <div class="goalset">${[15,20,30,45,60].map(g=>`<button class="chip ${goal()===g?"on":""}" data-act="setgoal" data-v="${g}" type="button">${g} 分鐘</button>`).join("")}</div>
       <div class="goal" style="margin-top:22px">${ringSvg(minsOn(today())/goal(),Math.min(100,Math.round(minsOn(today())/goal()*100))+"%")}<div><b>今天 ${minsOn(today())} / ${goal()} 分鐘</b><small>通勤一趟大約就是一集主力節目</small></div></div></section></div>`;
@@ -2698,6 +2702,7 @@ document.addEventListener("click",ev=>{
   if(a==="nudge-x"){document.getElementById("nudge").classList.remove("on");return}
   if(a==="accent"){S.accent=v;save();applyLook();levelSheet();return}
   if(a==="confetti"){S.confetti=v;save();levelSheet();burst();return}
+  if(a==="paw"){S.paw=v==="cat"?"cat":"dog";save();render();return}
   if(a==="night"){S.night=v==="on";save();levelSheet();render();return}
   if(a==="card"){finishCard();return}
   if(a==="cardsave"){cardOut(false);return}
