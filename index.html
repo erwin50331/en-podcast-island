@@ -521,7 +521,7 @@ html[data-mode="dark"] .skycity{background:rgba(255,255,255,.04)}
 .skyfloat{animation:skyf 4s ease-in-out infinite}@keyframes skyf{50%{transform:translateY(-4px)}}
 @media (max-width:640px){.skycity .skysvg{width:110px}}
 .isdone{color:var(--gold-ink);font-weight:600;display:inline-flex;align-items:center;gap:3px}.isdone svg{width:12px;height:12px}
-.skycard.night{background:linear-gradient(180deg,#141A33 0%,#232347 55%,#2C2A3F 100%)!important;color:#F1ECDF}
+.skycard.night{background:linear-gradient(180deg,#0F1E3D 0%,#1A3463 55%,#25467A 100%)!important;color:#F1ECDF}
 .skycard.night .sky .st{opacity:.85;animation:twinkle 4s ease-in-out infinite alternate}.skycard.night .sky .cl{background:rgba(180,190,230,.14)}
 .skycard.night .sub,.skycard.night .icap small,.skycard.night .skytx small{color:#B9B6C9}.skycard.night .isle,.skycard.night h2{color:#F1ECDF}
 .skycard.night .skycity{background:rgba(255,255,255,.06);color:#F1ECDF}.skycard.night .isvg{filter:drop-shadow(0 0 10px rgba(255,226,160,.25))}
@@ -583,6 +583,21 @@ html[data-mode="dark"] .isvg .wn{filter:drop-shadow(0 0 2px rgba(255,220,150,.9)
 .isbig{display:flex;justify-content:center;background:linear-gradient(180deg,#EEF1FA,#F7F2E6);border-radius:20px;padding:10px 0 0}
 html[data-mode="dark"] .isbig{background:linear-gradient(180deg,#141827,#1C1B24)}
 .isbig .isvg{max-width:340px}
+.istage{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;margin-left:5px;border-radius:999px;background:rgba(201,165,92,.18);color:var(--gold-ink);vertical-align:2px}
+.skycard.night .istage{background:rgba(255,226,160,.16);color:#F4E5BA}
+.isvg.lit .wn{fill:#FFE3A0}.isle .isvg.lit,.isbig .isvg.lit{filter:drop-shadow(0 0 9px rgba(255,214,120,.5))}
+.isvg .ride{pointer-events:none}
+.stagerow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stagerow div{padding:7px 4px;border-radius:12px;background:var(--soft,rgba(0,0,0,.04));opacity:.55}.stagerow div.on{opacity:1}.stagerow div.cur{background:rgba(210,176,106,.2);box-shadow:inset 0 0 0 1.5px #D2B06A}
+.stagerow b{display:block;font-size:13px;font-weight:600}.stagerow small{font-size:11px;color:var(--mute)}
+.skycard.heaven{background:linear-gradient(180deg,#CFE8FB 0%,#EAF5FD 55%,#FFFFFF 100%)!important;color:#2A2A35}
+html[data-mode="dark"] .skycard.heaven{background:linear-gradient(180deg,#2B4A6B 0%,#3D5F80 55%,#5A7894 100%)!important;color:#F4F8FC}
+.skycard.heaven .sky .cl{background:rgba(255,255,255,.85)}
+.skycity.open{flex-direction:column;align-items:stretch;background:rgba(255,255,255,.7)!important;border:1.5px solid #E9C877;color:#2A2A35}
+html[data-mode="dark"] .skycity.open{background:rgba(255,255,255,.12)!important;color:#F4F8FC}
+.skycity.open .skysvg.pano{width:100%;max-width:560px;margin:0 auto;display:block}
+.skysvg .twinkle{animation:glowp 2.2s ease-in-out infinite alternate}
+.isles.joined .isvg{filter:drop-shadow(0 0 10px rgba(242,193,78,.5))}
 .isbig .isvg>g:not(.pebble),.isbig .isvg>polygon,.isbig .isvg>path{animation:bob 6s ease-in-out infinite}
 @media (max-width:640px){.isles{grid-template-columns:repeat(2,1fr)}.isle:nth-child(even){margin-top:22px}}
 @media (prefers-reduced-motion:reduce){.isvg *,.sky .cl{animation:none!important}}
@@ -2043,7 +2058,7 @@ function dig(id,n=1){
   for(let c=before+1;c<=before+n;c++){
     const inLayer=((c-1)%DN);
     if(GEMS.includes(inLayer)){S.xp+=10;setTimeout(()=>{toast(`${r.t}挖到寶石！+10 XP`);sfx("fanfare")},400)}
-    if(inLayer===DN-1){S.xp+=40;const k=Math.floor(c/DN)-1,bd=BUILD[id]&&BUILD[id][k];setTimeout(()=>{toast(bd?`${r.t}挖通一層，蓋好了「${bd.t}」！+40 XP`:`${r.t}這一層挖通了！島上多了一棵樹 +40 XP`);burst()},900)}
+    if(inLayer===DN-1){S.xp+=40;const k=Math.floor(c/DN)-1,bd=BUILD[id]&&BUILD[id][k],gi=k-BUILD[id].length,gf=!bd&&gi<GIFTS.length?giftOf(id,gi):null,grow=bd&&(k===2||k===4)?`島擴大成${STAGE[k===2?2:3].t}了！`:gi===0?`島再擴一圈，${rideName(id)}開始繞島了！`:"";setTimeout(()=>{toast(bd?`${r.t}挖通一層，蓋好了「${bd.t}」！${grow}+40 XP`:gf&&gf.k==="landmark"?`${r.t}的${gf.t}完成了！夜裡燈火通明 +40 XP`:gf?`${r.t}挖通一層，${grow}${gf.t}來了 +40 XP`:`${r.t}這一層挖通了！島上多了一棵樹 +40 XP`);burst();if(grow||gf&&gf.k==="landmark")fireworks(4)},900)}
   }
   if(Q){Q.dug=Q.dug||{};Q.dug[id]=(Q.dug[id]||0)+n}
   isleMilestones(id,before,before+n);
@@ -2070,14 +2085,14 @@ function skySVG(open){
   </g></svg>`;
 }
 function skyBlock(){const K=skyInfo(),pct=Math.round(K.built/K.all*100);
-  return `<button class="skycity ${K.open?"open":""}" data-act="skycity" type="button" aria-label="天空城，${K.open?"已開啟":"還差 "+K.left+" 題"}">${skySVG(K.open)}
+  return `<button class="skycity ${K.open?"open":""}" data-act="skycity" type="button" aria-label="天空城，${K.open?"已開啟":"還差 "+K.left+" 題"}">${K.open?skyPano():skySVG(false)}
    <div class="skytx"><b>天空城${K.open?"・已開啟":""}</b>
-    <small>${K.open?"五座島全部蓋滿了！點一下看你的通關卡":`五座島的 30 棟全部蓋好，天空城就會打開。還差 <span class="num">${K.left}</span> 題。`}</small>
+    <small>${K.open?"五座島搭起橋連在一起，天空城降臨了！點一下看你的通關卡":`五座島的 30 棟全部蓋好，天空城就會打開。還差 <span class="num">${K.left}</span> 題。`}</small>
     <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${pct}%"></i></div>
     <small class="num">已蓋 ${K.built} / ${K.all} 棟${K.close&&!K.open?`・最接近蓋滿：${K.close.r.t}，還差 ${K.close.left} 題`:""}</small></div></button>`}
 function demoStart(){
   if(DEMO)return;DEMO=JSON.stringify(S);
-  const d=JSON.parse(DEMO),per=ISLE_FULL();d.dig={};REG.forEach(r=>d.dig[r.id]=per+3*DN);
+  const d=JSON.parse(DEMO),per=ISLE_FULL();d.dig={};REG.forEach(r=>d.dig[r.id]=per+GIFTS.length*DN+12);
   d.xp=base(MAXLV)+1800;d.lvSeen=MAXLV;d.nearShown=MAXLV;d.skyOpen=d.skyOpen||today();if(d.night===false)d.night=true;
   d.stats={...d.stats,correct:Math.max(d.stats.correct||0,960),answered:Math.max(d.stats.answered||0,1100),perfect:Math.max(d.stats.perfect||0,60)};
   if((d.listens||[]).length<120){d.listens=[...(d.listens||[])];while(d.listens.length<120)d.listens.push({ep:"demo"+d.listens.length,show:"bep",date:today(),min:20,gain:30})}
@@ -2204,11 +2219,11 @@ const BUILD={
   ],
   work:[
     {t:"街角咖啡廳",parts:[{b:[.3,.4,0,1.4,1.2,.85],c:"#F3E3CC",win:[2,1],wc:"#FFE2A0"},{g:[.2,.3,.85,1.6,1.4,.5],c:"#7A5536",ax:"y"},{b:[.3,1.6,.55,1.4,.22,.08],c:"#3F6E9E"},{ci:[1.85,1.8,.25,.18],c:"#6FA56A"},{ci:[.15,1.8,.22,.15],c:"#7FB57A"}]},
-    {t:"共享辦公室",parts:[{b:[.2,.3,0,1.6,1.4,.75],c:"#E9E4DA",win:[4,1],wc:"#CFE3F2"},{b:[.2,.3,.75,1.6,1.4,.75],c:"#DCD5C8",win:[4,1],wc:"#CFE3F2"},{b:[.15,.25,1.5,1.7,1.5,.08],c:"#5A6170"},{ci:[.5,.6,1.72,.2],c:"#6FA56A"},{ci:[1.5,.6,1.72,.18],c:"#7FB57A"},{ci:[1,1.4,1.72,.2],c:"#6FA56A"}]},
+    {t:"共享辦公室",parts:[{b:[.2,.3,0,1.6,1.4,.75],c:"#E3E8E6",win:[4,1],wc:"#BFE8EC"},{b:[.2,.3,.75,1.6,1.4,.75],c:"#D3DCD9",win:[4,1],wc:"#BFE8EC"},{b:[.15,.25,1.5,1.7,1.5,.08],c:"#5A6170"},{ci:[.5,.6,1.72,.2],c:"#6FA56A"},{ci:[1.5,.6,1.72,.18],c:"#7FB57A"},{ci:[1,1.4,1.72,.2],c:"#6FA56A"}]},
     {t:"會議中心",parts:[{b:[.05,.35,0,1.9,1.3,.7],c:"#EDEFF2",win:[5,1],wc:"#9FC3E0"},{dm:[1,1,.7,.6],c:"#BFE3E4"},{ln:[1,1,1.3,1,1,1.75],c:"#8D9399",w:1.2},{ci:[1,1,1.78,.06],c:"#E85A4F",flat:1}]},
-    {t:"玻璃辦公樓",parts:[{b:[.2,1.6,0,1.6,.3,.35],c:"#C9C6BF"},{b:[.45,.45,0,1.1,1.1,2.6],c:"#5D8FB8",win:[3,7],wc:"#DCEBFA"},{b:[.55,.55,2.6,.9,.9,.2],c:"#4A7398"}]},
-    {t:"雙子金融塔",parts:[{b:[.15,.5,0,.7,.8,3],c:"#7C9CB8",win:[2,8],wc:"#E8F3FA"},{b:[1.15,.5,0,.7,.8,3],c:"#7C9CB8",win:[2,8],wc:"#E8F3FA"},{b:[.85,.6,1.8,.3,.6,.18],c:"#D2B06A"},{p:[.15,.5,3,.7,.8,.5],c:"#B8C0CC"},{p:[1.15,.5,3,.7,.8,.5],c:"#B8C0CC"}]},
-    {t:"企業總部",parts:[{b:[.3,.3,0,1.4,1.4,3.4],c:"#2F4F6E",win:[3,9],wc:"#F4E5BA"},{b:[.45,.45,3.4,1.1,1.1,.4],c:"#D2B06A"},{ln:[1,1,3.8,1,1,4.6],c:"#D2B06A",w:1.4},{ci:[1,1,4.62,.08],c:"#F4E5BA",cls:"glow"}]}
+    {t:"玻璃辦公樓",parts:[{b:[.2,1.6,0,1.6,.3,.35],c:"#C9C6BF"},{b:[.45,.45,0,1.1,1.1,2.6],c:"#4E9AA6",win:[3,7],wc:"#D5F1F3"},{b:[.55,.55,2.6,.9,.9,.2],c:"#3E8089"}]},
+    {t:"雙子金融塔",parts:[{b:[.15,.5,0,.7,.8,3],c:"#3F7F8A",win:[2,8],wc:"#CFEFF2"},{b:[1.15,.5,0,.7,.8,3],c:"#3F7F8A",win:[2,8],wc:"#CFEFF2"},{b:[.85,.6,1.8,.3,.6,.18],c:"#D2B06A"},{p:[.15,.5,3,.7,.8,.5],c:"#9ED3D9"},{p:[1.15,.5,3,.7,.8,.5],c:"#9ED3D9"}]},
+    {t:"企業總部",parts:[{b:[.3,.3,0,1.4,1.4,3.4],c:"#2F6E73",win:[3,9],wc:"#F4E5BA"},{b:[.45,.45,3.4,1.1,1.1,.4],c:"#D2B06A"},{ln:[1,1,3.8,1,1,4.6],c:"#D2B06A",w:1.4},{ci:[1,1,4.62,.08],c:"#F4E5BA",cls:"glow"}]}
   ],
   know:[
     {t:"樹屋",parts:[{ci:[.95,.9,2.55,.85],c:"#6FA56A"},{cy:[1,1,0,.22,1.4],c:"#A87A52"},{b:[.4,.4,1.4,1.2,1.2,.1],c:"#A87A52"},{b:[.6,.6,1.5,.8,.8,.55],c:"#F3EBDD",win:[1,1]},{g:[.5,.5,2.05,1,1,.42],c:"#C0573F"},{ln:[1.55,1.55,0,1.55,1.55,1.4],c:"#7A5536",w:1.2,dash:"1.5 1.5"}]},
@@ -2219,21 +2234,72 @@ const BUILD={
     {t:"知識博物館",parts:[{b:[.1,.2,0,1.8,1.55,.12],c:"#D9D2C4"},{b:[.2,.3,.12,1.6,1.25,.85],c:"#F3EBDD",win:[4,1],wc:"#E9DFC9"},{ln:[.35,1.6,.12,.35,1.6,.97],c:"#FFFFFF",w:2},{ln:[.8,1.6,.12,.8,1.6,.97],c:"#FFFFFF",w:2},{ln:[1.25,1.6,.12,1.25,1.6,.97],c:"#FFFFFF",w:2},{ln:[1.7,1.6,.12,1.7,1.6,.97],c:"#FFFFFF",w:2},{b:[.1,.2,.97,1.8,1.55,.12],c:"#E6DCC7"},{dm:[1,.95,1.09,.5],c:"#D2B06A"}]}
   ]
 };
-const ISLE_LOOK={uk:["#8CC47E","#6FA866"],us:["#C9D98A","#A9BE6A"],au:["#EED9A6","#D8BC80"],work:["#B8C49A","#97A57A"],know:["#7FC08F","#5FA472"]};
+const ISLE_LOOK={uk:["#8CC47E","#6FA866"],us:["#D6D58C","#B5B26A"],au:["#EED9A6","#D8BC80"],work:["#BCC9C1","#94A79C"],know:["#7FC08F","#5FA472"]};
 // plot slots on the island (back → front); island ground spans x 0..9.6, y 0..7
 const PLOTS=[[1,.8],[3.8,.6],[6.6,.9],[1.3,3.8],[4.1,3.6],[6.9,3.8]];
 const BK=1.3;function scaleP(o,k){const n={};for(const key in o){const v=o[key];n[key]=Array.isArray(v)&&typeof v[0]==="number"?v.map(x=>x*k):v}return n}
 const EXTRA=[[.3,6],[9.2,1.2],[8.9,6],[3.6,6.6],[.2,2.5],[6.2,6.7],[9.4,3.6],[2.6,.1]];
+// the island grows in stages, all derived from layers dug (never stored, so old records just work)
+const STAGE=[null,{t:"小島",k:1,s:13},{t:"小鎮",k:1.185,s:11.4},{t:"城市",k:1.37,s:10.2},{t:"地標島",k:1.6,s:9}];
+const sep=(t,k)=>{const co=Math.cos(t*Math.PI/180),si=Math.sin(t*Math.PI/180);return [4.8+5.4*k*Math.sign(co)*Math.pow(Math.abs(co),.6),3.5+4.2*k*Math.sign(si)*Math.pow(Math.abs(si),.6)]};
+const ITHEME={
+  uk:{h:["#E8C6D0","#BFD3E6","#F1E6D0","#CFE0C3","#F3D9B1"],r:"#3C4A63",apt:"#D9CBB4",car:"#2F6B4F",ride:"bus",lamp:"#2F3E5C",stall:"#2F6B4F"},
+  us:{h:["#F4E9D8","#E9C98F","#D7E6EA","#F2D3C4","#E6EFD8"],r:"#D9534F",apt:"#C9B79A",car:"#4FA3A5",ride:"tram",rc:"#D9534F",lamp:"#8A929C",stall:"#D9534F"},
+  au:{h:["#F8F1E4","#9ED3DC","#F7D9A8","#E9F1E4","#F4C9B8"],r:"#E77B5F",apt:"#EFE3CC",car:"#F2C14E",ride:"tram",rc:"#3E8FB0",lamp:"#7A5536",stall:"#3E8FB0",palm:1},
+  work:{h:["#CFE7EA","#B9D6DC","#DDE3E6","#C6E0D9","#D6E4EE"],r:"#4D6B73",flat:1,apt:"#4E9AA6",aptw:"#D5F1F3",car:"#F2C14E",ride:"tram",rc:"#2F6E73",lamp:"#5A6170",stall:"#4E9AA6"},
+  know:{h:["#F3EBDD","#E6DCF2","#F7E3C8","#DDEBD8","#F2DCE4"],r:"#7C6BB0",apt:"#E9DFC9",car:"#7C6BB0",ride:"tram",rc:"#6FA56A",lamp:"#5A4A3A",stall:"#C0573F"}
+};
+const DECO={
+  house:(c,r,flat)=>flat?[{b:[-.45,-.4,0,.9,.8,.95],c,win:[2,2],wc:"#EAF7F8"},{b:[-.5,-.45,.95,1,.9,.07],c:r}]:[{b:[-.45,-.4,0,.9,.8,.7],c,win:[2,1]},{g:[-.52,-.47,.7,1.04,.94,.45],c:r}],
+  apt:(c,w)=>[{b:[-.45,-.45,0,.9,.9,2],c,win:[2,5],wc:w||"#FFF1C4"},{b:[-.35,-.35,2,.7,.7,.12],c:shade(c,.8)}],
+  lamp:c=>[{ln:[0,0,0,0,0,1],c,w:1},{ci:[0,0,1.05,.09],c:"#FFE9A8",cls:"glow"}],
+  fountain:()=>[{cy:[0,0,0,.62,.16],c:"#D9D2C4"},{cy:[0,0,.16,.5,.02],c:"#8FD0E6"},{cy:[0,0,.16,.1,.42],c:"#D9D2C4"},{ci:[0,0,.66,.15],c:"#A9DCEC",cls:"glow"}],
+  stall:c=>[{b:[-.4,-.25,0,.8,.5,.38],c:"#C9965F"},{ln:[-.38,.22,.38,-.38,.22,.75],c:"#7A5536",w:.8},{ln:[.38,.22,.38,.38,.22,.75],c:"#7A5536",w:.8},{g:[-.48,-.32,.72,.96,.64,.22],c,ax:"y"}],
+  car:c=>[{b:[-.42,-.2,.04,.84,.4,.22],c},{b:[-.2,-.17,.26,.42,.34,.16],c:"#DCEBF2"}],
+  palm:()=>[{ln:[0,0,0,.15,.1,1.3],c:"#9A7350",w:1.8},{ci:[.15,.1,1.35,.3],c:"#5E9E5A"},{ci:[.38,0,1.25,.2],c:"#6FAE68"},{ci:[-.06,.26,1.25,.2],c:"#6FAE68"}],
+  pet:(c,e,tall)=>[{ci:[0,0,.2,.2],c},{ci:[.16,.16,.42,.16],c},{ci:[.08,.24,tall?.68:.56,tall?.09:.07],c:e},{ci:[.26,.1,tall?.68:.56,tall?.09:.07],c:e}],
+  flowers:()=>[{b:[-.5,-.3,0,1,.6,.12],c:"#A8754B"},{ci:[-.3,-.1,.22,.13],c:"#E77B9F",flat:1},{ci:[0,0,.22,.13],c:"#F2C14E",flat:1},{ci:[.3,.1,.22,.13],c:"#E9A1C4",flat:1},{ci:[-.1,.2,.22,.11],c:"#FFFFFF",flat:1}],
+  lights:()=>[{ln:[-.6,0,0,-.6,0,1],c:"#5A4A3A",w:.9},{ln:[.6,0,0,.6,0,1],c:"#5A4A3A",w:.9},{ln:[-.6,0,.98,.6,0,.98],c:"#5A4A3A",w:.5},...["#F2C14E","#E77B5F","#4FA3A5","#F2C14E","#E77B9F"].map((c,i)=>({ci:[-.45+i*.225,0,.92,.07],c,flat:1,cls:"glow"}))],
+  gazebo:()=>[{cy:[0,0,0,.6,.1],c:"#E9DFC9"},...[[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4]].map(([x,y])=>({ln:[x,y,.1,x,y,.8],c:"#FFFFFF",w:1.2})),{co:[0,0,.8,.68,.5],c:"#C0573F"},{ci:[0,0,1.32,.06],c:"#F2C14E",flat:1}],
+  show:()=>[{b:[-.35,-.35,0,.7,.7,.3],c:"#5A6170"},{ln:[0,0,.3,0,0,1.6],c:"#F2C14E",w:.8,dash:"1 1.5"},{ci:[0,0,1.9,.28],c:"#F2C14E",flat:1,cls:"blink"},{ci:[-.3,.2,1.6,.16],c:"#E77B9F",flat:1,cls:"glow"},{ci:[.3,-.2,1.7,.16],c:"#4FA3A5",flat:1,cls:"glow"}]
+};
+const PETS={dog:["#E9C891","#A8754B"],cat:["#F2A65A","#C9733A"],rabbit:["#F7F4EE","#F2B8C6",1],sheep:["#FFFFFF","#4A4038"]};
+// six buildings, then each further layer brings one gift; the third one turns a signature building into a landmark
+const GIFTS=[["flowers","花圃"],["dog","島民小狗"],["landmark",""],["lights","串燈"],["cat","島民小貓"],["fountain","第二座噴水池"],["rabbit","島民兔子"],["gazebo","涼亭"],["sheep","島民小羊"],["show","煙火台"]];
+const LM_AT=3;
+const LANDMARK={
+  uk:{k:3,t:"鐘塔城堡",parts:[{cy:[.2,.2,0,.28,1.5],c:"#C9BC9F"},{co:[.2,.2,1.5,.34,.6],c:"#3C4A63"},{cy:[1.8,.2,0,.28,1.5],c:"#C9BC9F"},{co:[1.8,.2,1.5,.34,.6],c:"#3C4A63"},{cy:[.2,1.8,0,.28,1.5],c:"#C9BC9F"},{co:[.2,1.8,1.5,.34,.6],c:"#3C4A63"},{b:[.15,.15,0,1.7,1.7,.9],c:"#D9CBAE",win:[3,1],wc:"#FFE2A0"},{b:[.6,.6,.9,.8,.8,2.6],c:"#E6D7B8",win:[1,4],wc:"#FFE2A0"},{b:[.55,.55,3.5,.9,.9,.6],c:"#C9B48A"},{ci:[1,1.46,3.8,.24],c:"#FFFDF5",flat:1,cls:"glow"},{ci:[1.46,1,3.8,.2],c:"#F1ECDF",flat:1},{p:[.5,.5,4.1,1,1,1.2],c:"#3C4A63"},{ln:[1,1,5.3,1,1,5.8],c:"#D2B06A",w:1.3},{ci:[1,1,5.85,.1],c:"#F2C14E",cls:"glow"},{cy:[1.8,1.8,0,.28,1.5],c:"#C9BC9F"},{co:[1.8,1.8,1.5,.34,.6],c:"#3C4A63"}]},
+  us:{k:4,t:"天際塔",parts:[{b:[.3,.3,0,1.4,1.4,2.2],c:"#7C9CB8",win:[3,5],wc:"#FFE9A8"},{b:[.45,.45,2.2,1.1,1.1,1.4],c:"#8AA8C2",win:[2,3],wc:"#FFE9A8"},{b:[.6,.6,3.6,.8,.8,1],c:"#9AB4CB",win:[2,2],wc:"#FFE9A8"},{b:[.7,.7,4.6,.6,.6,.25],c:"#D2B06A"},{ln:[1,1,4.85,1,1,6],c:"#B8C0CC",w:1.3},{ci:[1,1,6.02,.08],c:"#E85A4F",flat:1,cls:"blink"}]},
+  au:{k:2,t:"海港歌劇院",parts:[{b:[-.1,.2,0,2.2,1.6,.35],c:"#E9D3A4"},{b:[0,.3,.35,2,1.4,.06],c:"#D9C08E"},{sail:[.05,1,.41,.8,1.3],c:"#FBFAF6"},{sail:[.6,1.05,.41,.9,1.8],c:"#FFFFFF"},{sail:[1.25,1.1,.41,.75,1.4],c:"#FBFAF6"},{sail:[.3,1.45,.41,.6,.9],c:"#F4F1EA"},{sail:[1.05,1.5,.41,.7,1.1],c:"#F4F1EA"},{ci:[1,1.9,.2,.12],c:"#FFE9A8",cls:"glow"},{ci:[.4,1.9,.2,.1],c:"#FFE9A8",cls:"glow"},{ci:[1.6,1.9,.2,.1],c:"#FFE9A8",cls:"glow"}]},
+  work:{k:5,t:"天際企業總部",parts:[{b:[.1,.1,0,1.8,1.8,.5],c:"#B9C7BE"},{b:[.3,.3,.5,1.4,1.4,3.8],c:"#2F6E73",win:[3,10],wc:"#F4E5BA"},{b:[.45,.45,4.3,1.1,1.1,.5],c:"#3E8A8F",win:[2,1],wc:"#F4E5BA"},{p:[.45,.45,4.8,1.1,1.1,.7],c:"#D2B06A"},{ln:[1,1,5.5,1,1,6.1],c:"#D2B06A",w:1.3},{ci:[1,1,6.12,.09],c:"#F4E5BA",cls:"glow"}]},
+  know:{k:2,t:"星空天文台",parts:[{cy:[1,1,0,.95,.6],c:"#E9DFC9"},{cy:[1,1,.6,.62,1.5],c:"#F3EBDD"},{dm:[1,1,2.1,.66],c:"#C9D3E6"},{ln:[1,1,2.6,1.6,1.3,3.4],c:"#3C4A63",w:2.6},{ci:[1.2,.4,3.6,.12],c:"#FFE9A8",cls:"glow"},{ci:[.4,1.3,3.2,.09],c:"#FFE9A8",cls:"blink"},{b:[.15,1.55,0,.4,.35,.4],c:"#7C6BB0",win:[1,1],wc:"#FFE2A0"}]}
+};
+const giftOf=(id,i)=>{const g=GIFTS[i];return g[0]==="landmark"?{k:"landmark",t:`地標「${LANDMARK[id].t}」`}:{k:g[0],t:g[1]}};
+const rideName=id=>ITHEME[id].ride==="bus"?"雙層巴士":"輕軌電車";
+// where things go: [angle, ring scale, kind]
+const LAY2=[[0,1.08,"lamp"],[25,1.08,"house"],[45,1.05,"fountain"],[70,1.08,"lamp"],[95,1.08,"house"],[125,1.08,"lamp"],[150,1.08,"house"],[200,1.08,"stall"],[250,1.08,"house"],[300,1.08,"lamp"],[330,1.08,"house"]];
+const LAY3=[[-80,1.28,"tree"],[-55,1.28,"apt"],[-5,1.28,"car"],[40,1.28,"car"],[62,1.28,"dog"],[100,1.28,"tree"],[140,1.28,"apt"],[180,1.28,"cat"],[220,1.28,"apt"],[265,1.28,"tree"],[310,1.28,"apt"]];
+const GPOS=[[120,1.47],[80,1.47],null,[20,1.47],[160,1.47],[-30,1.47],[200,1.47],[245,1.47],[290,1.47],[335,1.47]];
 function isleInfo(id){const n=digCount(id),done=Math.floor(n/DN),inL=n%DN;const list=BUILD[id];
-  return {n,done,inL,built:Math.min(done,list.length),next:done<list.length?list[done]:null,list}}
+  const built=Math.min(done,list.length),extra=Math.max(0,done-list.length);
+  const stage=built<3?1:built<5?2:done<=list.length?3:4;
+  return {n,done,inL,built,next:done<list.length?list[done]:null,list,extra,stage,landmark:extra>=LM_AT,gift:done>=list.length&&extra<GIFTS.length?giftOf(id,extra):null}}
+function decoParts(id,kind,k){const th=ITHEME[id];
+  if(kind==="house")return DECO.house(th.h[k%th.h.length],th.r,th.flat);
+  if(kind==="apt")return DECO.apt(th.apt,th.aptw);
+  if(kind==="lamp")return DECO.lamp(th.lamp);
+  if(kind==="stall")return DECO.stall(th.stall);
+  if(kind==="car")return DECO.car(k%2?th.car:"#F7F4EE");
+  if(kind==="tree")return th.palm?DECO.palm():T(0,0,.9+(k%3)*.15,k%2?"#6FA56A":"#5E9A5E");
+  if(PETS[kind]){const [c,e,t]=PETS[kind];return DECO.pet(c,e,t)}
+  return DECO[kind]?DECO[kind]():[]}
 function isleSVG(id,big){
-  const I=isleInfo(id),[g1,g2]=ISLE_LOOK[id];
-  const s=ISO_S,W=232,H=262,ox=100,oy=82;
+  const I=isleInfo(id),[g1,g2]=ISLE_LOOK[id],ST=STAGE[I.stage],th=ITHEME[id];
+  const s=ST.s,W=232,H=262,ox=114.63-1.3*.866*s,oy=135.95-8.3*.5*s;
   const C=isoCtx(ox,oy,s);
-  // island outline: a soft superellipse in the ground plane
-  const cx=4.8,cy=3.5,a=5.4,b=4.2,ring=[];
+  const cx=4.8,cy=3.5,a=5.4*ST.k,b=4.2*ST.k,ring=[];
   for(let k=0;k<48;k++){const t=k/48*Math.PI*2,co=Math.cos(t),si=Math.sin(t);ring.push([cx+a*Math.sign(co)*Math.pow(Math.abs(co),.6),cy+b*Math.sign(si)*Math.pow(Math.abs(si),.6)])}
-  const top=ring.map(([x,y])=>C.P(x,y,0)),low=ring.map(([x,y])=>C.P(x,y,-.55));
+  const top=ring.map(([x,y])=>C.P(x,y,0)),low=ring.map(([x,y])=>C.P(x,y,-.55*13/s));
   const L=top.reduce((m,p)=>p[0]<m[0]?p:m),R=top.reduce((m,p)=>p[0]>m[0]?p:m);
   const front=low.filter((p,i)=>{const [x,y]=ring[i];return (x-cx)/a+(y-cy)/b>-.35}).sort((p,q)=>p[0]-q[0]);
   const tipX=(L[0]+R[0])/2+6,tipY=Math.max(...low.map(p=>p[1]))+(big?70:62);
@@ -2245,44 +2311,92 @@ function isleSVG(id,big){
   for(let i=0;i<ring.length;i++){const j=(i+1)%ring.length;const [x,y]=ring[i];if((x-cx)/a+(y-cy)/b<-.2)continue;
     g+=`<polygon points="${f(top[i])} ${f(top[j])} ${f(low[j])} ${f(low[i])}" fill="${shade(g2,.75)}"/>`}
   g+=`<polygon points="${top.map(f).join(" ")}" fill="url(#grass_${id})"/>`;
-  // plots, back to front
-  PLOTS.map((p,k)=>[p,k]).sort((a,b)=>(a[0][0]+a[0][1])-(b[0][0]+b[0][1])).forEach(([[px,py],k])=>{
-    const corner=(dx,dy)=>C.P(px+dx,py+dy,0);
-    if(k<I.built){g+=`<polygon points="${[corner(-.1,-.1),corner(2.1,-.1),corner(2.1,2.1),corner(-.1,2.1)].map(f).join(" ")}" fill="${shade(g1,.9)}" opacity=".55"/>`;
-      g+=`<g class="bld${big?"":" pop"}" style="--d:${k*70}ms">${I.list[k].parts.map(o=>C.part(scaleP(o,BK),px-(BK-1),py-(BK-1))).join("")}</g>`}
+  // ground details: a plaza grid for the business island, a highway for the US island
+  if(id==="work"){for(let x=cx-a*.8;x<=cx+a*.8;x+=1.1)g+=C.part({ln:[x,cy-b*.78,0,x,cy+b*.78,0],c:"rgba(255,255,255,.42)",w:.6},0,0);
+    for(let y=cy-b*.78;y<=cy+b*.78;y+=1.1)g+=C.part({ln:[cx-a*.8,y,0,cx+a*.8,y,0],c:"rgba(255,255,255,.42)",w:.6},0,0)}
+  if(id==="us"){const y0=3.1,x0=cx-a+.35,x1=cx+a-.35;g+=C.poly([[x0,y0-.2,0],[x1,y0-.2,0],[x1,y0+.2,0],[x0,y0+.2,0]],"#6B6F76")+C.part({ln:[x0+.2,y0,0,x1-.2,y0,0],c:"#F2C14E",w:.8,dash:"3 3"},0,0)}
+  // a ring track for the tram / double-decker bus once the island becomes a landmark island
+  const trk=I.stage>=4?Array.from({length:73},(_,k)=>C.P(...sep(k*5,1.56),0)):null;
+  if(trk){g+=`<path d="M${trk.map(f).join(" L")}Z" fill="none" stroke="#5E6270" stroke-width="4.2" stroke-linejoin="round"/><path d="M${trk.map(f).join(" L")}Z" fill="none" stroke="#F4F1EA" stroke-width=".7" stroke-dasharray="2.4 2.4"/>`}
+  const items=[];
+  PLOTS.forEach(([px,py],k)=>{const corner=(dx,dy)=>C.P(px+dx,py+dy,0);let o="";
+    if(k<I.built){const lm=I.landmark&&LANDMARK[id].k===k;o+=`<polygon points="${[corner(-.1,-.1),corner(2.1,-.1),corner(2.1,2.1),corner(-.1,2.1)].map(f).join(" ")}" fill="${shade(g1,.9)}" opacity=".55"/>`;
+      o+=`<g class="bld${big?"":" pop"}" style="--d:${k*70}ms">${lm?`<title>${LANDMARK[id].t}</title>`:`<title>${I.list[k].t}</title>`}${(lm?LANDMARK[id].parts:I.list[k].parts).map(p=>C.part(scaleP(p,BK),px-(BK-1),py-(BK-1))).join("")}</g>`}
     else if(k===I.built&&I.next){
-      g+=`<polygon points="${[corner(0,0),corner(2,0),corner(2,2),corner(0,2)].map(f).join(" ")}" fill="rgba(210,176,106,.18)" stroke="#C9A55C" stroke-width="1" stroke-dasharray="3 2.5"/>`;
-      const p=I.inL/DN;if(p>0){const h=.25+1.6*p;[[.3,.3],[1.7,.3],[.3,1.7],[1.7,1.7]].forEach(([x,y])=>{g+=C.part({ln:[x,y,0,x,y,h],c:"#D2B06A",w:1.1},px,py)});
-        g+=C.part({ln:[.3,1.7,h,1.7,1.7,h],c:"#D2B06A",w:1.1},px,py)+C.part({ln:[1.7,.3,h,1.7,1.7,h],c:"#D2B06A",w:1.1},px,py)+C.part({ln:[.3,1.7,0,1.7,1.7,h],c:"#B8914A",w:.7},px,py)}
-      g+=C.part({ln:[1.85,1.85,0,1.85,1.85,.75],c:"#8A6A4A",w:1.2},px,py)+C.part({b:[1.55,1.82,.55,.6,.04,.32],c:"#F4E5BA"},px,py)}
-    else{g+=`<polygon points="${[corner(.15,.15),corner(1.85,.15),corner(1.85,1.85),corner(.15,1.85)].map(f).join(" ")}" fill="none" stroke="${shade(g2,.7)}" stroke-width=".8" stroke-dasharray="2 3" opacity=".7"/>`}
-  });
-  // trees: two to start, more for each layer beyond the six buildings
-  const trees=2+Math.max(0,I.done-I.list.length);
-  EXTRA.slice(0,Math.min(EXTRA.length,trees)).sort((p,q)=>(p[0]+p[1])-(q[0]+q[1])).forEach(([x,y],k)=>{g+=T(0,0,.75+(k%3)*.15,k%2?shade(g1,.8):shade(g1,.7)).map(o=>C.part(o,x,y)).join("")});
+      o+=`<polygon points="${[corner(0,0),corner(2,0),corner(2,2),corner(0,2)].map(f).join(" ")}" fill="rgba(210,176,106,.18)" stroke="#C9A55C" stroke-width="1" stroke-dasharray="3 2.5"/>`;
+      const p=I.inL/DN;if(p>0){const h=.25+1.6*p;[[.3,.3],[1.7,.3],[.3,1.7],[1.7,1.7]].forEach(([x,y])=>{o+=C.part({ln:[x,y,0,x,y,h],c:"#D2B06A",w:1.1},px,py)});
+        o+=C.part({ln:[.3,1.7,h,1.7,1.7,h],c:"#D2B06A",w:1.1},px,py)+C.part({ln:[1.7,.3,h,1.7,1.7,h],c:"#D2B06A",w:1.1},px,py)+C.part({ln:[.3,1.7,0,1.7,1.7,h],c:"#B8914A",w:.7},px,py)}
+      o+=C.part({ln:[1.85,1.85,0,1.85,1.85,.75],c:"#8A6A4A",w:1.2},px,py)+C.part({b:[1.55,1.82,.55,.6,.04,.32],c:"#F4E5BA"},px,py)}
+    else{o+=`<polygon points="${[corner(.15,.15),corner(1.85,.15),corner(1.85,1.85),corner(.15,1.85)].map(f).join(" ")}" fill="none" stroke="${shade(g2,.7)}" stroke-width=".8" stroke-dasharray="2 3" opacity=".7"/>`}
+    items.push([px+py+2,o])});
+  const put=(x,y,parts,tt)=>items.push([x+y,`<g>${tt?`<title>${tt}</title>`:""}${parts.map(p=>C.part(p,x,y)).join("")}</g>`]);
+  if(I.stage>=2)LAY2.forEach(([t,k,kind],i)=>{const [x,y]=sep(t,k);put(x,y,decoParts(id,kind,i))});
+  if(I.stage>=3)LAY3.forEach(([t,k,kind],i)=>{const [x,y]=sep(t,k);put(x,y,decoParts(id,kind,i),PETS[kind]?"島民":"")});
+  GIFTS.forEach((gf,i)=>{if(i>=I.extra||!GPOS[i])return;const [x,y]=sep(...GPOS[i]);put(x,y,decoParts(id,gf[0],i),gf[1])});
+  const trees=2+Math.max(0,I.extra-GIFTS.length);
+  EXTRA.slice(0,Math.min(EXTRA.length,trees)).forEach(([x,y],k)=>items.push([x+y,T(0,0,.75+(k%3)*.15,k%2?shade(g1,.8):shade(g1,.7)).map(o=>C.part(o,x,y)).join("")]));
+  items.sort((p,q)=>p[0]-q[0]).forEach(([,o])=>g+=o);
+  if(I.stage>=3){const [x,y]=sep(225,1.25);g+=`<g><title>熱氣球</title>${[{g2:"float",ln:[0,0,3.2,-.2,-.2,3.75],c:"#7A5536",w:.6},{g2:"float",ln:[.2,.2,3.2,.2,.2,3.75],c:"#7A5536",w:.6},{g2:"float",b:[-.15,-.15,2.95,.3,.3,.25],c:"#A8754B"},{g2:"float",ci:[0,0,4.3,.7],c:"#E77B5F"},{g2:"float",ci:[0,0,4.3,.3],c:"#F2C14E"}].map(p=>C.part(p,x,y)).join("")}</g>`}
+  if(trk){const d=`M${trk.map(f).join(" L")}Z`,bus=th.ride==="bus",rc=bus?"#C8473F":th.rc;
+    const body=bus?`<rect x="-9" y="-13" width="18" height="13" rx="2.2" fill="${rc}"/><rect x="-7.5" y="-11.5" width="15" height="3.2" rx="1" fill="#FBE9C9"/><rect x="-7.5" y="-5.6" width="15" height="3.2" rx="1" fill="#FBE9C9"/><rect x="-9" y="-6.8" width="18" height="1" fill="${shade(rc,.75)}"/><circle cx="-5" cy="0" r="1.8" fill="#2F2F35"/><circle cx="5" cy="0" r="1.8" fill="#2F2F35"/>`
+      :`<rect x="-12" y="-8" width="24" height="8" rx="3" fill="${rc}"/><rect x="-10" y="-6.6" width="20" height="3.2" rx="1" fill="#E8F3FA"/><line x1="0" y1="-8" x2="0" y2="-12" stroke="#5A6170" stroke-width=".8"/><line x1="-3" y1="-12" x2="3" y2="-12" stroke="#5A6170" stroke-width=".8"/><circle cx="-7" cy="0" r="1.5" fill="#2F2F35"/><circle cx="7" cy="0" r="1.5" fill="#2F2F35"/>`;
+    g+=`<g class="ride"><title>${rideName(id)}</title><g>${body}<animateMotion dur="${bus?26:22}s" repeatCount="indefinite" path="${d}"/></g></g>`}
   const defs=`<defs><linearGradient id="grass_${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(g1,1.12)}"/><stop offset="1" stop-color="${g2}"/></linearGradient>
     <linearGradient id="rock_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C7A68"/><stop offset=".55" stop-color="#6B5D50"/><stop offset="1" stop-color="#4A4038"/></linearGradient>${C.defs.join("")}</defs>`;
-  return `<svg viewBox="6 6 ${W-12} ${H-6}" class="isvg" aria-hidden="true">${defs}<ellipse class="ishadow" cx="${tipX}" cy="${H-8}" rx="46" ry="6"/>${g}<g class="pebble"><polygon points="${f([tipX-48,tipY-34])} ${f([tipX-40,tipY-38])} ${f([tipX-36,tipY-28])} ${f([tipX-44,tipY-24])}" fill="#7A6B5C"/></g><g class="pebble p2"><polygon points="${f([tipX+40,tipY-20])} ${f([tipX+46,tipY-22])} ${f([tipX+48,tipY-14])} ${f([tipX+42,tipY-12])}" fill="#6B5D50"/></g></svg>`;
+  return `<svg viewBox="6 6 ${W-12} ${H-6}" class="isvg${I.landmark?" lit":""}" aria-hidden="true">${defs}<ellipse class="ishadow" cx="${tipX}" cy="${H-8}" rx="46" ry="6"/>${g}<g class="pebble"><polygon points="${f([tipX-48,tipY-34])} ${f([tipX-40,tipY-38])} ${f([tipX-36,tipY-28])} ${f([tipX-44,tipY-24])}" fill="#7A6B5C"/></g><g class="pebble p2"><polygon points="${f([tipX+40,tipY-20])} ${f([tipX+46,tipY-22])} ${f([tipX+48,tipY-14])} ${f([tipX+42,tipY-12])}" fill="#6B5D50"/></g></svg>`;
+}
+function skyPano(){ // finale: five islands joined by rainbow bridges, a white fairy-tale castle on a cloud above
+  const pos=[[30,82],[66,94],[100,84],[134,94],[170,82]];
+  const RB=["#F4A3A3","#F7C98B","#F5E28E","#A8DDB5","#9CCAF2","#C3A9EC"];
+  const rainbow=(d,w)=>RB.map((c,i)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" transform="translate(0 ${(i-2.5)*w*.9})"/>`).join("");
+  let br="",isl="";
+  for(let i=0;i<4;i++){const [a,b]=pos[i],[c,d]=pos[i+1],mx=(a+c)/2,my=Math.min(b,d)-14;br+=rainbow(`M${a+10} ${b-2} Q${mx} ${my} ${c-10} ${d-2}`,.85)}
+  REG.forEach((r,i)=>{const [x,y]=pos[i],[g1,g2]=ISLE_LOOK[r.id];
+    isl+=`<path d="M${x-14} ${y} Q${x-8} ${y+11} ${x} ${y+16} Q${x+8} ${y+11} ${x+14} ${y}Z" fill="#C9AE88"/><path d="M${x-14} ${y} Q${x} ${y+5} ${x+14} ${y}" fill="none" stroke="#A88A64" stroke-width=".8"/><ellipse cx="${x}" cy="${y}" rx="15" ry="5.6" fill="${g1}"/><ellipse cx="${x}" cy="${y+.8}" rx="15" ry="5" fill="none" stroke="${g2}" stroke-width=".8"/>
+     <rect x="${x-8}" y="${y-7}" width="4.5" height="7" rx=".6" fill="#FFFFFF"/><rect x="${x-2}" y="${y-11}" width="4.5" height="11" rx=".6" fill="#F7EFD9"/><path d="M${x-2.6} ${y-11} L${x+.25} ${y-14.5} L${x+3.1} ${y-11}Z" fill="#7FB2E5"/><rect x="${x+4}" y="${y-6}" width="4" height="6" rx=".6" fill="#FFFFFF"/><path d="M${x+3.6} ${y-6} L${x+6} ${y-8.6} L${x+8.4} ${y-6}Z" fill="#F2A7BE"/>
+     <circle cx="${x-10.5}" cy="${y-1.5}" r="2" fill="#7FB57A"/><circle cx="${x+11}" cy="${y-1}" r="1.8" fill="#6FA56A"/>`});
+  const tw=(x,w,h,roof)=>`<rect x="${x}" y="${44-h}" width="${w}" height="${h}" fill="#FFFFFF" stroke="#E3E8F0" stroke-width=".4"/><path d="M${x-1.2} ${44-h} L${x+w/2} ${44-h-w*1.5} L${x+w+1.2} ${44-h}Z" fill="${roof}"/><rect x="${x+w/2-1}" y="${44-h+3}" width="2" height="3" rx="1" fill="#9CCAF2"/>`;
+  const castle=`<g class="skyfloat">
+     <g fill="none" stroke-width="1.3" opacity=".9">${RB.map((c,i)=>`<path d="M${70+i*1.3} 48 A${30-i*1.3} ${30-i*1.3} 0 0 1 ${130-i*1.3} 48" stroke="${c}"/>`).join("")}</g>
+     <g fill="#FFFFFF"><ellipse cx="100" cy="47" rx="30" ry="7"/><ellipse cx="82" cy="44" rx="13" ry="7"/><ellipse cx="118" cy="44" rx="14" ry="7.5"/><ellipse cx="100" cy="42" rx="14" ry="7"/></g>
+     <rect x="86" y="32" width="28" height="12" fill="#FFFFFF" stroke="#E3E8F0" stroke-width=".4"/>
+     ${tw(84,5,16,"#F2A7BE")}${tw(111,5,16,"#F2A7BE")}${tw(91,5,20,"#9CCAF2")}${tw(104,5,20,"#9CCAF2")}${tw(97,6,27,"#7FB2E5")}
+     <path d="M97.5 44 v-5 a2.5 2.5 0 0 1 5 0 v5Z" fill="#E9C877"/>
+     <path d="M100 4.5 l1.3 2.7 3 .4-2.2 2 .6 2.9-2.7-1.5-2.7 1.5.6-2.9-2.2-2 3-.4Z" fill="#F2C14E"/>
+     <g fill="#FFFFFF"><ellipse cx="88" cy="48" rx="9" ry="3.5"/><ellipse cx="112" cy="48.5" rx="10" ry="3.5"/></g></g>`;
+  return `<svg viewBox="0 0 200 110" class="skysvg pano" aria-hidden="true"><defs>
+    <linearGradient id="panosky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D2F5"/><stop offset=".55" stop-color="#DCEEFC"/><stop offset="1" stop-color="#F7FBFF"/></linearGradient></defs>
+   <rect x="0" y="0" width="200" height="110" rx="14" fill="url(#panosky)"/>
+   <g fill="#FFFFFF" opacity=".95"><ellipse cx="20" cy="34" rx="16" ry="5"/><ellipse cx="30" cy="31" rx="9" ry="5"/><ellipse cx="178" cy="40" rx="16" ry="5"/><ellipse cx="170" cy="37" rx="9" ry="4.5"/></g>
+   <g fill="#FFFFFF" opacity=".9"><ellipse cx="20" cy="104" rx="34" ry="9"/><ellipse cx="70" cy="108" rx="34" ry="8"/><ellipse cx="130" cy="108" rx="36" ry="8"/><ellipse cx="182" cy="104" rx="30" ry="9"/></g>
+   ${castle}${br}${isl}
+   <g fill="#F2C14E" class="twinkle"><path d="M58 20 l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1Z"/><path d="M146 16 l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/><path d="M150 58 l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7Z"/></g>
+  </svg>`;
 }
 function islesCard(){
   const isl=REG.map((r,k)=>{const I=isleInfo(r.id);
-    const lf=ISLE_FULL()-I.n;const cap=I.next?(lf<=30?`最後一棟・${I.next.t}<br>再 <span class="num">${lf}</span> 題就蓋滿`:`第 ${I.built+1} 棟・${I.next.t}<br><span class="num">${I.inL} / ${DN}</span> 格`):`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>再挖一層多種一棵樹`;
-    return `<button class="isle" style="--k:${k}" data-act="isle" data-v="${r.id}" type="button" aria-label="${r.t}，已蓋 ${I.built} 棟，點開看詳細">${isleSVG(r.id)}<div class="icap"><b>${r.t}</b><small>${cap}</small></div></button>`}).join("");
+    const lf=ISLE_FULL()-I.n;const cap=I.next?(lf<=30?`最後一棟・${I.next.t}<br>再 <span class="num">${lf}</span> 題就蓋滿`:`第 ${I.built+1} 棟・${I.next.t}<br><span class="num">${I.inL} / ${DN}</span> 格`):I.gift?`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>下一層：${I.gift.t}<br><span class="num">${I.inL} / ${DN}</span> 格`:`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>再挖一層多種一棵樹`;
+    return `<button class="isle" style="--k:${k}" data-act="isle" data-v="${r.id}" type="button" aria-label="${r.t}，已蓋 ${I.built} 棟，點開看詳細">${isleSVG(r.id)}<div class="icap"><b>${r.t}<span class="istage">${STAGE[I.stage].t}</span></b><small>${cap}</small></div></button>`}).join("");
   const built=REG.reduce((a,r)=>a+isleInfo(r.id).built,0),all=REG.length*6;
-  const night=lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
-  return `<section class="card rise skycard ${night?"night":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
-    <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每座島對應一個挖掘區域。那一區每挖通一層（30 格），島上就蓋好一棟新建物，接著開始挖下一層、蓋下一棟。正在挖的建地會先搭起金色鷹架，挖愈多鷹架愈高。</div></div>
+  const heaven=skyInfo().open,night=!heaven&&lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
+  return `<section class="card rise skycard ${night?"night":""} ${heaven?"heaven":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
+    <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每座島對應一個挖掘區域。那一區每挖通一層（30 格），島上就蓋好一棟新建物；正在挖的建地會先搭起金色鷹架。蓋到第 3 棟島會擴大成小鎮，第 5 棟變城市；六棟蓋滿後繼續挖，島會再擴一圈、有巴士繞島，每層都有新禮物，第 3 層招牌建築升級成地標。</div></div>
     <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span><button class="btn sm" data-act="demo" type="button">${ic("star",1.8)}${DEMO?"結束示範":"看終局示範"}</button></div></div>
-    ${skyBlock()}<div class="isles">${isl}</div></section>`;
+    ${skyBlock()}<div class="isles ${heaven?"joined":""}">${isl}</div></section>`;
 }
 function isleSheet(id){
   const r=REG.find(x=>x.id===id),I=isleInfo(id);
   const rows=I.list.map((b,k)=>{const got=k<I.built,nx=k===I.built;
-    return `<div class="lvrow ${got?"got":""} ${nx?"next":""}"><div style="flex:1;min-width:0"><b>${k+1}. ${b.t}</b><small>挖通第 ${k+1} 層・累積 ${(k+1)*DN} 格</small></div><span class="pill ${got?"gold":nx?"dark":"soft"}">${got?"已完工":nx?`還差 ${DN-I.inL} 格`:"未解鎖"}</span></div>`}).join("");
+    return `<div class="lvrow ${got?"got":""} ${nx?"next":""}"><div style="flex:1;min-width:0"><b>${k+1}. ${b.t}</b><small>挖通第 ${k+1} 層・累積 ${(k+1)*DN} 格${k===2?"・島擴大成小鎮":k===4?"・島擴大成城市":""}</small></div><span class="pill ${got?"gold":nx?"dark":"soft"}">${got?"已完工":nx?`還差 ${DN-I.inL} 格`:"未解鎖"}</span></div>`}).join("");
+  const grows=GIFTS.map((x,k)=>{const gf=giftOf(id,k),got=k<I.extra,nx=!I.next&&k===I.extra;
+    return `<div class="lvrow ${got?"got":""} ${nx?"next":""}"><div style="flex:1;min-width:0"><b>第 ${7+k} 層・${gf.t}</b><small>${k===0?`島再擴一圈，${rideName(id)}開始繞島・`:""}${gf.k==="landmark"?`「${I.list[LANDMARK[id].k].t}」升級，夜裡燈火通明・`:""}累積 ${(7+k)*DN} 格</small></div><span class="pill ${got?"gold":nx?"dark":"soft"}">${got?"已出現":nx?`還差 ${DN-I.inL} 格`:"未解鎖"}</span></div>`}).join("");
+  const st=[1,2,3,4].map(k=>`<div class="${I.stage>=k?"on":""} ${I.stage===k?"cur":""}"><b>${STAGE[k].t}</b><small>${["一開始","第 3 棟","第 5 棟","第 7 層"][k-1]}</small></div>`).join("");
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">${r.t}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
     <div class="isbig">${isleSVG(id,true)}</div>
-    <div class="mute" style="font-size:13px;text-align:center">已挖 ${I.n} 格・蓋好 ${I.built} / ${I.list.length} 棟${I.next?`・下一棟是「${I.next.t}」，還差 ${DN-I.inL} 格`:""}</div>
-    <div><b style="font-size:15px">建造清單</b><div class="lvroad">${rows}</div><div class="mute" style="font-size:12px;margin-top:6px">六棟都蓋好之後，每再挖通一層，島上會多種一棵樹。</div></div>
+    <div class="stagerow">${st}</div>
+    <div class="mute" style="font-size:13px;text-align:center">已挖 ${I.n} 格・蓋好 ${I.built} / ${I.list.length} 棟${I.next?`・下一棟是「${I.next.t}」，還差 ${DN-I.inL} 格`:I.gift?`・下一層是「${I.gift.t}」，還差 ${DN-I.inL} 格`:""}</div>
+    <div><b style="font-size:15px">建造清單</b><div class="lvroad">${rows}</div></div>
+    <div><b style="font-size:15px">島主之後</b><div class="lvroad">${grows}</div><div class="mute" style="font-size:12px;margin-top:6px">這些都拿到之後，每再挖通一層，島上會多種一棵樹。</div></div>
     <button class="btn dark" data-act="mode" data-v="${r.mode}" type="button">去${r.s}練習，繼續蓋</button>`);
 }
 
