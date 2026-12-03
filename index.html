@@ -540,6 +540,10 @@ html[data-mode="dark"][data-accent="ruby"]{--gold-ink:#EB8F99;--gold-soft:rgba(1
 .sky .m1{top:40px;left:55%}.sky .m2{top:90px;left:25%;animation-delay:-3.4s;animation-duration:9s}
 @keyframes meteor{0%{opacity:0;translate:0 0}3%{opacity:1}12%{opacity:0;translate:-180px 80px}100%{opacity:0;translate:-180px 80px}}
 @media (prefers-reduced-motion:reduce){.sky .mt{display:none}}
+.demobar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:99px;background:var(--gold);color:#2A2210;box-shadow:var(--shadow-up);font-size:13.5px;font-weight:500;max-width:calc(100% - 24px)}
+.demobar>span{display:inline-flex;align-items:center;gap:6px}.demobar svg{width:15px;height:15px}
+.demobar em{font-style:normal}.skycard.night .btn{background:rgba(255,255,255,.1);color:#F1ECDF;border-color:rgba(255,255,255,.22)}
+@media (max-width:640px){.demobar em{display:none}.demobar{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));font-size:12.5px}}
 .fcard{display:flex;justify-content:center}.fcard svg{width:100%;max-width:340px;height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(120,90,30,.25)}
 .sky{position:absolute;inset:0;pointer-events:none}
 .sky .cl{position:absolute;height:22px;border-radius:99px;background:rgba(255,255,255,.85);filter:blur(1px);animation:drift 38s linear infinite}
@@ -1180,7 +1184,9 @@ const xpTxt=L=>L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP`;
 
 /* ---------- persistence: this device only (export / import for backups) ---------- */
 let cloud="local";
+let DEMO=null; // 終局示範: a throwaway copy of the state that is never saved
 function save(){
+  if(DEMO)return;
   try{checkLevelUp()}catch(e){}
   S.updatedAt=Date.now();
   const b=Math.max(S.best||0,streak());S.best=b;
@@ -2069,6 +2075,22 @@ function skyBlock(){const K=skyInfo(),pct=Math.round(K.built/K.all*100);
     <small>${K.open?"五座島全部蓋滿了！點一下看你的通關卡":`五座島的 30 棟全部蓋好，天空城就會打開。還差 <span class="num">${K.left}</span> 題。`}</small>
     <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${pct}%"></i></div>
     <small class="num">已蓋 ${K.built} / ${K.all} 棟${K.close&&!K.open?`・最接近蓋滿：${K.close.r.t}，還差 ${K.close.left} 題`:""}</small></div></button>`}
+function demoStart(){
+  if(DEMO)return;DEMO=JSON.stringify(S);
+  const d=JSON.parse(DEMO),per=ISLE_FULL();d.dig={};REG.forEach(r=>d.dig[r.id]=per+3*DN);
+  d.xp=base(MAXLV)+1800;d.lvSeen=MAXLV;d.nearShown=MAXLV;d.skyOpen=d.skyOpen||today();if(d.night===false)d.night=true;
+  d.stats={...d.stats,correct:Math.max(d.stats.correct||0,960),answered:Math.max(d.stats.answered||0,1100),perfect:Math.max(d.stats.perfect||0,60)};
+  if((d.listens||[]).length<120){d.listens=[...(d.listens||[])];while(d.listens.length<120)d.listens.push({ep:"demo"+d.listens.length,show:"bep",date:today(),min:20,gain:30})}
+  for(let k=0;k<120;k++){const x=new Date();x.setDate(x.getDate()-k);const key=dkey(x);d.days[key]=d.days[key]||{l:1,q:3,c:3,w:1}}
+  d.best=Math.max(d.best||0,120);
+  S=normalize(d);applyLook();
+  let bn=document.getElementById("demoBar");if(!bn){bn=document.createElement("div");bn.id="demoBar";bn.className="demobar";document.body.appendChild(bn)}
+  bn.innerHTML=`<span>${ic("star",1.8)}終局示範中<em>：這是全部完成後的樣子，</em>不會存檔</span><button class="btn sm dark" data-act="demo-end" type="button">結束示範</button>`;
+  if(location.hash!=="#play")location.hash="#play";render();
+  setTimeout(()=>{const sc=document.querySelector(".skycard");if(sc)sc.scrollIntoView({behavior:"smooth",block:"start"})},300);
+  setTimeout(()=>fireworks(10),900);setTimeout(()=>toast("天空城開啟了！五座島全部蓋滿 +300 XP"),1200);
+}
+function demoEnd(){if(!DEMO)return;S=normalize(JSON.parse(DEMO));DEMO=null;const bn=document.getElementById("demoBar");if(bn)bn.remove();closeSheet();applyLook();render();toast("示範結束，你的紀錄完全沒變")}
 function finishCard(){
   const L=lvl(),K=skyInfo(),best=Math.max(S.best||0,streak());
   const title=K.open&&L.max?"全島制霸＋最高等級":K.open?"天空城開啟":L.max?`Lv.${MAXLV} Podcast Legend`:`Lv.${L.n} ${L.name}`;
@@ -2250,7 +2272,7 @@ function islesCard(){
   const night=lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
   return `<section class="card rise skycard ${night?"night":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
     <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每座島對應一個挖掘區域。那一區每挖通一層（30 格），島上就蓋好一棟新建物，接著開始挖下一層、蓋下一棟。正在挖的建地會先搭起金色鷹架，挖愈多鷹架愈高。</div></div>
-    <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span></div></div>
+    <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span><button class="btn sm" data-act="demo" type="button">${ic("star",1.8)}${DEMO?"結束示範":"看終局示範"}</button></div></div>
     ${skyBlock()}<div class="isles">${isl}</div></section>`;
 }
 function isleSheet(id){
@@ -2753,6 +2775,8 @@ document.addEventListener("click",ev=>{
   if(a==="paw"){S.paw=v==="cat"?"cat":"dog";save();render();return}
   if(a==="night"){S.night=v==="on";save();levelSheet();render();return}
   if(a==="card"){finishCard();return}
+  if(a==="demo"){DEMO?demoEnd():demoStart();return}
+  if(a==="demo-end"){demoEnd();return}
   if(a==="cardsave"){cardOut(false);return}
   if(a==="cardshare"){cardOut(true);return}
   if(a==="skycity"){const K=skyInfo();if(K.open)finishCard();else toast(`天空城還鎖著：五座島還差 ${K.left} 題就全部蓋滿`);return}
