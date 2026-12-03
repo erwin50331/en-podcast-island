@@ -1149,8 +1149,17 @@ function animal(kind){
     case "giraffe": return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M38 34 L35 12 M62 34 L65 12" ${S} stroke-width="4"/><circle cx="35" cy="11" r="4.5" fill="#B9783C" ${S} stroke-width="2"/><circle cx="65" cy="11" r="4.5" fill="#B9783C" ${S} stroke-width="2"/><ellipse cx="20" cy="42" rx="10" ry="5" fill="#F3C969" ${S} transform="rotate(-20 20 42)"/><ellipse cx="80" cy="42" rx="10" ry="5" fill="#F3C969" ${S} transform="rotate(20 80 42)"/><circle cx="50" cy="56" r="28" fill="#F3C969" ${S}/><path d="M30 44 q5 -6 10 -1 q-2 6 -10 1Z M60 40 q6 -4 9 2 q-5 5 -9 -2Z M28 60 q4 -4 7 1 q-4 4 -7 -1Z M68 58 q5 -3 7 2 q-4 4 -7 -2Z" fill="#B9783C"/><ellipse cx="50" cy="71" rx="16" ry="11" fill="#F7E2B0"/><circle cx="39" cy="53" r="3.4" fill="#1B1C1F"/><circle cx="61" cy="53" r="3.4" fill="#1B1C1F"/><circle cx="45" cy="70" r="1.8" fill="#1B1C1F"/><circle cx="55" cy="70" r="1.8" fill="#1B1C1F"/><path d="M45 76 q5 4 10 0" fill="none" ${S} stroke-width="2.4"/></svg>`;
     case "leopard": return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="27" cy="34" r="10" fill="#F2C779" ${S}/><circle cx="73" cy="34" r="10" fill="#F2C779" ${S}/><circle cx="27" cy="34" r="4" fill="#1B1C1F"/><circle cx="73" cy="34" r="4" fill="#1B1C1F"/><circle cx="50" cy="58" r="29" fill="#F2C779" ${S}/><g fill="none" stroke="#5A4028" stroke-width="2.6" stroke-linecap="round"><path d="M44 38 a3 3 0 1 0 5 1"/><path d="M56 36 a3 3 0 1 1 4 3"/><path d="M28 54 a3 3 0 1 0 4 3"/><path d="M72 52 a3 3 0 1 1 -2 5"/><path d="M33 44 a2.5 2.5 0 1 0 4 1"/><path d="M66 43 a2.5 2.5 0 1 1 -3 3"/></g><ellipse cx="50" cy="71" rx="15" ry="11" fill="#FFF5E1"/><circle cx="39" cy="55" r="3.6" fill="#1B1C1F"/><circle cx="61" cy="55" r="3.6" fill="#1B1C1F"/><path d="M46 66 h8 l-4 4z" fill="#C9675E"/><path d="M50 70 v3 q-4 4 -7 0 M50 73 q4 4 7 0" fill="none" ${S} stroke-width="2.3"/></svg>`;
     case "tiger": return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="27" cy="34" r="10" fill="#F29A3A" ${S}/><circle cx="73" cy="34" r="10" fill="#F29A3A" ${S}/><circle cx="27" cy="34" r="4.5" fill="#FFFFFF"/><circle cx="73" cy="34" r="4.5" fill="#FFFFFF"/><circle cx="50" cy="58" r="29" fill="#F29A3A" ${S}/><path d="M22 62 Q36 60 50 70 Q64 60 78 62 Q72 86 50 87 Q28 86 22 62 Z" fill="#FFFFFF"/><path d="M44 31 l2 8 M50 30 v9 M56 31 l-2 8 M22 50 l9 2 M23 58 l8 0 M78 50 l-9 2 M77 58 l-8 0" ${S} stroke-width="3"/><circle cx="39" cy="53" r="3.6" fill="#1B1C1F"/><circle cx="61" cy="53" r="3.6" fill="#1B1C1F"/><path d="M46 66 h8 l-4 4z" fill="#1B1C1F"/><path d="M50 70 v3 q-4 4 -7 0 M50 73 q4 4 7 0" fill="none" ${S} stroke-width="2.3"/></svg>`;
-    case "lion": {let m="";for(let k=0;k<14;k++){const a=k/14*Math.PI*2;m+=`<circle cx="${(50+32*Math.cos(a)).toFixed(1)}" cy="${(55+32*Math.sin(a)).toFixed(1)}" r="10.5" fill="#D9993B" ${S}/>`}
-      return `<svg viewBox="0 0 100 100" aria-hidden="true">${m}<circle cx="50" cy="56" r="33" fill="#D9993B"/><circle cx="31" cy="34" r="7" fill="#F2C779" ${S}/><circle cx="69" cy="34" r="7" fill="#F2C779" ${S}/><circle cx="50" cy="58" r="26" fill="#F2C779" ${S}/><ellipse cx="50" cy="70" rx="13" ry="10" fill="#FFF5E1"/><circle cx="40" cy="54" r="3.4" fill="#1B1C1F"/><circle cx="60" cy="54" r="3.4" fill="#1B1C1F"/><ellipse cx="34" cy="64" rx="4" ry="2.6" fill="#E9A97A"/><ellipse cx="66" cy="64" rx="4" ry="2.6" fill="#E9A97A"/><path d="M45 64 h10 l-5 5z" fill="#6B4E32"/><path d="M50 69 v3 q-4 4 -7 0 M50 72 q4 4 7 0" fill="none" ${S} stroke-width="2.3"/></svg>`}
+    case "lion": {const O='stroke="#8A4F1C" stroke-width="1.8" stroke-linejoin="round"';
+      const mane=(n,R,r,rot,cx,cy)=>{let d="";for(let k=0;k<n;k++){const a0=(k+rot)/n*Math.PI*2,am=(k+rot+.5)/n*Math.PI*2,a1=(k+rot+1)/n*Math.PI*2,p=(a,rr)=>`${(cx+rr*Math.cos(a)).toFixed(1)} ${(cy+rr*Math.sin(a)).toFixed(1)}`;d+=(k?"":`M${p(a0,r)} `)+`Q${p(am,R)} ${p(a1,r)} `}return d+"Z"};
+      return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${mane(15,50,36,0,50,55)}" fill="#C9772C" ${O}/><path d="${mane(15,44,32,.5,50,55)}" fill="#E8A044"/>
+      <circle cx="29" cy="33" r="8.5" fill="#F4C97F" ${O}/><circle cx="29" cy="33" r="4.2" fill="#EBA57E"/><circle cx="71" cy="33" r="8.5" fill="#F4C97F" ${O}/><circle cx="71" cy="33" r="4.2" fill="#EBA57E"/>
+      <ellipse cx="50" cy="57" rx="27" ry="25.5" fill="#F7D493" ${O}/><path d="M43 33 Q47 26 50 32 Q53 26 57 33 Q50 37 43 33Z" fill="#E8A044"/>
+      <ellipse cx="37" cy="51" rx="4" ry="4.8" fill="#2B1A0F"/><ellipse cx="63" cy="51" rx="4" ry="4.8" fill="#2B1A0F"/><circle cx="38.4" cy="49.2" r="1.5" fill="#FFFFFF"/><circle cx="64.4" cy="49.2" r="1.5" fill="#FFFFFF"/>
+      <ellipse cx="30" cy="62" rx="5.2" ry="3.4" fill="#F29C7A" opacity=".75"/><ellipse cx="70" cy="62" rx="5.2" ry="3.4" fill="#F29C7A" opacity=".75"/>
+      <ellipse cx="44" cy="66" rx="7.5" ry="6" fill="#FFF4DE"/><ellipse cx="56" cy="66" rx="7.5" ry="6" fill="#FFF4DE"/>
+      <path d="M45.5 59.5 Q50 57.6 54.5 59.5 Q53.4 63.4 50 64.2 Q46.6 63.4 45.5 59.5Z" fill="#6B3F22"/><ellipse cx="48.6" cy="59.9" rx="1.6" ry=".9" fill="#FFFFFF" opacity=".6"/>
+      <path d="M50 64.2 V66.4 M44.6 67 Q47.4 70 50 66.4 Q52.6 70 55.4 67" fill="none" stroke="#6B3F22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="40.5" cy="65" r=".9" fill="#C9A27A"/><circle cx="42" cy="68.4" r=".9" fill="#C9A27A"/><circle cx="59.5" cy="65" r=".9" fill="#C9A27A"/><circle cx="58" cy="68.4" r=".9" fill="#C9A27A"/></svg>`}
     default: mid=eyes+blush+smile;
   }
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${ears}${face()}${mid}</svg>`;
@@ -1737,7 +1746,7 @@ function render(){
 }
   migrateBadges();syncBadges();setTimeout(flushCards,1300);
   const got=[...badgeList().filter(b=>b[2]),...keepsakes()];
-  document.getElementById("brand").innerHTML=`<div class="logo" data-act="level" role="button" tabindex="0" style="cursor:pointer" title="${lvTip(L)}" aria-label="${lvTip(L)}">${animal(L.animal)}</div><div style="min-width:0;flex:1"><b class="bname">${esc(nameOf())}</b>${S.name?`<small>Podcast 闖關島</small>`:`<small class="namehint" data-act="name" role="button" tabindex="0">島民還沒有名字呢</small>`}
+  document.getElementById("brand").innerHTML=`<div class="logo" data-act="level" role="button" tabindex="0" style="cursor:pointer" title="${lvTip(L)}" aria-label="${lvTip(L)}">${animal(L.animal)}</div><div style="min-width:0;flex:1"><b class="bname">${esc(nameOf())}</b>${S.name?`<small>Podcast 闖關島</small>`:`<small class="namehint" data-act="name" role="button" tabindex="0">島友還沒有名字呢</small>`}
     <a class="bbadges" href="#play" onclick="setTimeout(()=>{const e=document.getElementById('badgeCard');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},350)" title="點一下看全部徽章和解鎖條件" aria-label="已解鎖 ${got.length} / ${badgeList().length} 個徽章，點一下看全部"><em class="bblab">徽章 ${badgeList().filter(b=>b[2]).length}/${badgeList().length}</em>${got.length?got.slice(0,5).map(b=>`<span title="已解鎖：${b[0]}（${b[1]}）">${ic(b[3],1.8)}</span>`).join("")+(got.length>5?`<i>+${got.length-5}</i>`:""):`<i>去解鎖</i>`}</a></div>
     <button class="ib sm-ib ${S.name?"":"pennudge"}" data-act="name" type="button" aria-label="修改名字" title="修改名字"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
   try{applyLook()}catch(e){}
@@ -2160,45 +2169,98 @@ function cardMedal(cx,cy,r,inner,o={}){
   return `${o.laurel?cardLaurel(cx,cy+4,r+22):""}<circle cx="${cx}" cy="${cy+6}" r="${r+4}" fill="rgba(20,20,25,.10)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${CARD_INK}"/><circle cx="${cx}" cy="${cy}" r="${r-3}" fill="none" stroke="url(#cgGold)" stroke-width="4"/>
    <circle cx="${cx}" cy="${cy}" r="${r-13}" fill="url(#cgSilver)"/>${inner}${o.crown?cardCrown(cx,cy-r-46,o.crown):""}`}
 function cardBuild(o){ // returns {svg,shapes,texts,w,h}: text is kept apart so the PNG can use the page fonts
-  const W=600,H=o.h,T=[];const t=(x,y,s,size,weight,color,anchor="middle",ls=0)=>T.push({x,y,s:String(s),size,weight,color,anchor,ls});
-  let g=`<defs><linearGradient id="cgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#EDEEF0"/><stop offset=".55" stop-color="#FBFBFC"/><stop offset="1" stop-color="#DDDFE3"/></linearGradient>
+  const W=600,H=o.h,T=[],DK=!!o.dark;const t=(x,y,s,size,weight,color,anchor="middle",ls=0)=>T.push({x,y,s:String(s),size,weight,color,anchor,ls});
+  const ink=DK?"#F4E5BA":CARD_INK,mute=DK?"#9C9EA5":CARD_MUTE,gold=DK?"#D9BC7A":CARD_GOLD;
+  const bg=DK?`<stop offset="0" stop-color="#2A2B30"/><stop offset=".4" stop-color="#141518"/><stop offset=".6" stop-color="#1B1C20"/><stop offset="1" stop-color="#09090B"/>`:`<stop offset="0" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#EDEEF0"/><stop offset=".55" stop-color="#FBFBFC"/><stop offset="1" stop-color="#DDDFE3"/>`;
+  let g=`<defs><linearGradient id="cgBg" x1="0" y1="0" x2="1" y2="1">${bg}</linearGradient>
     <linearGradient id="cgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4E5BA"/><stop offset=".45" stop-color="#D2B06A"/><stop offset=".68" stop-color="#EFDCA6"/><stop offset="1" stop-color="#B8914A"/></linearGradient>
     <linearGradient id="cgSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F1F2F3"/><stop offset="1" stop-color="#E2E3E6"/></linearGradient>
-    <radialGradient id="cgGlow" cx=".5" cy=".3" r=".55"><stop offset="0" stop-color="#F6EEDA" stop-opacity=".95"/><stop offset="1" stop-color="#F6EEDA" stop-opacity="0"/></radialGradient></defs>
+    <radialGradient id="cgGlow" cx=".5" cy=".32" r=".55"><stop offset="0" stop-color="${DK?"#D2B06A":"#F6EEDA"}" stop-opacity="${DK?".28":".95"}"/><stop offset="1" stop-color="${DK?"#D2B06A":"#F6EEDA"}" stop-opacity="0"/></radialGradient></defs>
    <rect width="${W}" height="${H}" rx="40" fill="url(#cgBg)"/><rect width="${W}" height="${H}" rx="40" fill="url(#cgGlow)"/>
-   <path d="M-40 ${H*.62} L${W+40} ${H*.36} L${W+40} ${H*.42} L-40 ${H*.68}Z" fill="#FFFFFF" opacity=".35"/>
-   <rect x="16" y="16" width="${W-32}" height="${H-32}" rx="28" fill="none" stroke="url(#cgGold)" stroke-width="2"/>
-   <rect x="40" y="40" width="40" height="40" rx="12" fill="${CARD_INK}"/><g transform="translate(48 48)" fill="none" stroke="url(#cgGold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14v-2a10 10 0 0 1 20 0v2"/><rect x="1" y="14" width="6" height="8" rx="2.2"/><rect x="17" y="14" width="6" height="8" rx="2.2"/></g>`;
-  t(94,67,"Podcast 闖關島",19,600,CARD_INK,"start");t(W-42,66,o.eyebrow,12,500,CARD_GOLD,"end",3);
+   <path d="M-40 ${H*.62} L${W+40} ${H*.36} L${W+40} ${H*.42} L-40 ${H*.68}Z" fill="#FFFFFF" opacity="${DK?".035":".35"}"/>
+   <rect x="16" y="16" width="${W-32}" height="${H-32}" rx="28" fill="none" stroke="url(#cgGold)" stroke-width="${DK?2.4:2}"/>${DK?`<rect x="24" y="24" width="${W-48}" height="${H-48}" rx="22" fill="none" stroke="#D2B06A" stroke-opacity=".3" stroke-width="1"/>`:""}
+   <rect x="40" y="40" width="40" height="40" rx="12" fill="${DK?"#000000":CARD_INK}" ${DK?'stroke="url(#cgGold)" stroke-width="1.4"':""}/><g transform="translate(48 48)" fill="none" stroke="url(#cgGold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14v-2a10 10 0 0 1 20 0v2"/><rect x="1" y="14" width="6" height="8" rx="2.2"/><rect x="17" y="14" width="6" height="8" rx="2.2"/></g>`;
+  t(94,67,"Podcast 闖關島",19,600,ink,"start");t(W-42,66,o.eyebrow,12,500,gold,"end",3);
   g+=o.art;
-  t(W/2,o.ty,o.title,o.tsize||44,600,CARD_INK);t(W/2,o.ty+40,o.sub,17,500,CARD_GOLD,"middle",1);t(W/2,o.ty+72,o.meta,15,400,CARD_MUTE);
+  t(W/2,o.ty,o.title,o.tsize||44,600,ink);t(W/2,o.ty+40,o.sub,17,500,gold,"middle",1);t(W/2,o.ty+72,o.meta,15,400,mute);
   const cols=3,tw=164,th=o.rowH||84,gap=12,x0=(W-cols*tw-(cols-1)*gap)/2;
   o.stats.forEach(([v,l],k)=>{const x=x0+(k%cols)*(tw+gap),y=o.sy+Math.floor(k/cols)*(th+gap);
-    g+=`<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="18" fill="#FFFFFF" fill-opacity=".82" stroke="#E4E4E0"/>`;
-    t(x+tw/2,y+th/2+4,v,30,500,CARD_INK);t(x+tw/2,y+th/2+28,l,12.5,400,CARD_MUTE)});
+    g+=DK?`<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="18" fill="#FFFFFF" fill-opacity=".045" stroke="#D2B06A" stroke-opacity=".45"/>`:`<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="18" fill="#FFFFFF" fill-opacity=".82" stroke="#E4E4E0"/>`;
+    t(x+tw/2,y+th/2+4,v,30,500,ink);t(x+tw/2,y+th/2+28,l,12.5,400,mute)});
   g+=`<line x1="${W/2-150}" y1="${H-74}" x2="${W/2+150}" y2="${H-74}" stroke="url(#cgGold)" stroke-width="1.5"/><path d="M${W/2} ${H-80} l3 6 -3 6 -3 -6Z" fill="url(#cgGold)"/>`;
-  t(W/2,H-44,"erwin50331.github.io/en-podcast-island",13,400,CARD_MUTE,"middle",.5);
+  t(W/2,H-44,"erwin50331.github.io/en-podcast-island",13,400,mute,"middle",.5);
   const esc2=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const txt=T.map(a=>`<text x="${a.x}" y="${a.y}" text-anchor="${a.anchor}" font-family="${CARD_FONT.replace(/'/g,"&apos;")}" font-size="${a.size}" font-weight="${a.weight}" fill="${a.color}"${a.ls?` letter-spacing="${a.ls}"`:""}>${esc2(a.s)}</text>`).join("");
   const head=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
   return {svg:head+g+txt+"</svg>",shapes:head+g+"</svg>",texts:T,w:W,h:H}}
+function cardSpark(x,y,s,o=1){return `<path d="M${x} ${y-s} Q${x+s*.16} ${y-s*.16} ${x+s} ${y} Q${x+s*.16} ${y+s*.16} ${x} ${y+s} Q${x-s*.16} ${y+s*.16} ${x-s} ${y} Q${x-s*.16} ${y-s*.16} ${x} ${y-s}Z" fill="url(#cgGold)" opacity="${o}"/>`}
+function cardRosette(cx,cy,iconName){ // gold rosette badge with ribbon tails
+  const N=30,R=104,r=96;let d="";
+  for(let k=0;k<N;k++){const a0=k/N*2*Math.PI,am=(k+.5)/N*2*Math.PI,a1=(k+1)/N*2*Math.PI;
+    const p=(a,rr)=>`${(cx+rr*Math.cos(a)).toFixed(1)} ${(cy+rr*Math.sin(a)).toFixed(1)}`;
+    d+=(k?"":`M${p(a0,r)} `)+`Q${p(am,R+8)} ${p(a1,r)} `}
+  const tail=s=>{const x=v=>cx+s*v;return `<path d="M${x(18)} ${cy+50} L${x(78)} ${cy+168} L${x(56)} ${cy+156} L${x(44)} ${cy+180} L${x(-14)} ${cy+64}Z" fill="#1E1F24" stroke="url(#cgGold)" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M${x(14)} ${cy+70} L${x(56)} ${cy+152}" stroke="url(#cgGold)" stroke-width="3" stroke-linecap="round" opacity=".9"/>`};
+  return `<defs><radialGradient id="cgInk" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#34353B"/><stop offset="1" stop-color="#111215"/></radialGradient></defs>
+   ${tail(-1)}${tail(1)}
+   <ellipse cx="${cx}" cy="${cy+10}" rx="${R+6}" ry="${R+6}" fill="rgba(20,20,25,.10)"/>
+   <path d="${d}Z" fill="url(#cgGold)" stroke="#B8914A" stroke-width="1.4" stroke-linejoin="round"/>
+   <circle cx="${cx}" cy="${cy}" r="88" fill="none" stroke="#FFF6DA" stroke-width="1.6" opacity=".85"/>
+   <circle cx="${cx}" cy="${cy}" r="82" fill="url(#cgInk)" stroke="#8C6A2A" stroke-width="1.5"/>
+   <circle cx="${cx}" cy="${cy}" r="72" fill="none" stroke="#D9BC7A" stroke-width="2.6" stroke-dasharray=".1 7.4" stroke-linecap="round"/>
+   <path d="M${cx-58} ${cy-34} A68 68 0 0 1 ${cx+20} ${cy-66}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".14"/>
+   <g color="#EBD196">${nest(ic(iconName,1.6),cx-44,cy-44,88,88)}</g>
+   ${cardSpark(cx-128,cy-70,11)}${cardSpark(cx+132,cy-48,8,.85)}${cardSpark(cx+118,cy-96,5,.7)}${cardSpark(cx-112,cy+40,6,.75)}${cardSpark(cx+124,cy+58,10)}`}
+function cardScene(o){ // cute floating island diorama: o.hero (svg), o.by (grass top y), o.rainbow, o.balloons
+  const cx=300,by=o.by,f=v=>v.toFixed(1);let g=`<defs><linearGradient id="csGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B4E08E"/><stop offset="1" stop-color="#7CC463"/></linearGradient>
+    <linearGradient id="csEarth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C69A6B"/><stop offset="1" stop-color="#8A6243"/></linearGradient>
+    <radialGradient id="csSky" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E3F0FB"/><stop offset=".7" stop-color="#EEF5FC" stop-opacity=".8"/><stop offset="1" stop-color="#F4F8FC" stop-opacity="0"/></radialGradient><radialGradient id="csNight" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B3424"/><stop offset=".55" stop-color="#211E17" stop-opacity=".8"/><stop offset="1" stop-color="#111" stop-opacity="0"/></radialGradient></defs>`;
+  g+=o.night?`<circle cx="${cx}" cy="${by-80}" r="200" fill="url(#csNight)"/>`:`<circle cx="${cx}" cy="${by-70}" r="190" fill="url(#csSky)"/>`;
+  if(o.rainbow)["#F7A8A8","#F9CF8E","#F6E9A0","#B5E3B0","#A9D2F2","#C9B6EE"].forEach((c,k)=>{const r=150-k*9;g+=`<path d="M${cx-r} ${by-6} A${r} ${r} 0 0 1 ${cx+r} ${by-6}" fill="none" stroke="${c}" stroke-width="9" opacity=".9"/>`});
+  const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#FFFFFF"><ellipse cx="0" cy="0" rx="30" ry="13"/><circle cx="-12" cy="-8" r="12"/><circle cx="8" cy="-12" r="15"/><circle cx="22" cy="-3" r="10"/></g>`;
+  if(o.night){[[-190,-170,6],[-150,-230,3.5],[170,-200,4.5],[200,-120,3],[-200,-60,3],[130,-250,3],[-80,-260,4]].forEach(([dx,dy,s])=>g+=cardSpark(cx+dx,by+dy,s,.9));
+    const fw=(x,y,r,c)=>{let s="";for(let k=0;k<12;k++){const a=k/12*Math.PI*2;s+=`<line x1="${f(x+Math.cos(a)*r*.35)}" y1="${f(y+Math.sin(a)*r*.35)}" x2="${f(x+Math.cos(a)*r)}" y2="${f(y+Math.sin(a)*r)}" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><circle cx="${f(x+Math.cos(a)*(r+5))}" cy="${f(y+Math.sin(a)*(r+5))}" r="1.8" fill="${c}"/>`}return s};
+    g+=fw(cx-170,by-190,30,"#E9CF8F")+fw(cx+168,by-176,24,"#F2A7BE")+fw(cx-118,by-250,16,"#9ED3DC")}
+  else g+=cloud(cx-178,by-150,.9)+cloud(cx+176,by-112,1.1)+cloud(cx-150,by+40,.7);
+  // island body
+  g+=`<path d="M${cx-126} ${by+4} C${cx-110} ${by+40} ${cx-60} ${by+46} ${cx-34} ${by+70} C${cx-14} ${by+88} ${cx-4} ${by+100} ${cx+6} ${by+104} C${cx+14} ${by+90} ${cx+30} ${by+72} ${cx+58} ${by+52} C${cx+90} ${by+36} ${cx+118} ${by+30} ${cx+126} ${by+4}Z" fill="url(#csEarth)"/>
+    <path d="M${cx-90} ${by+30} Q${cx-40} ${by+44} ${cx+10} ${by+38} Q${cx+60} ${by+34} ${cx+100} ${by+24}" fill="none" stroke="#7A5536" stroke-width="2" opacity=".35"/>
+    <path d="M${cx-46} ${by+66} Q${cx} ${by+74} ${cx+42} ${by+58}" fill="none" stroke="#7A5536" stroke-width="2" opacity=".3"/>
+    <circle cx="${cx-56}" cy="${by+42}" r="3" fill="#7A5536" opacity=".35"/><circle cx="${cx+40}" cy="${by+44}" r="2.4" fill="#7A5536" opacity=".35"/>
+    <ellipse cx="${cx}" cy="${by+6}" rx="128" ry="30" fill="#5FA84E"/>
+    <ellipse cx="${cx}" cy="${by}" rx="128" ry="30" fill="url(#csGrass)"/>
+    <path d="M${cx-106} ${by-4} Q${cx-60} ${by-20} ${cx-8} ${by-18}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".35"/>`;
+  const tree=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-14" width="6" height="16" rx="2" fill="#8A6243"/><circle cx="0" cy="-26" r="17" fill="${c}"/><circle cx="-6" cy="-31" r="6" fill="#FFFFFF" opacity=".25"/></g>`;
+  const flower=(x,y,c)=>`<g><circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.2" fill="#FFF3C4"/></g>`;
+  g+=tree(cx-100,by-2,1,"#6FBF5E")+tree(cx-78,by-14,.8,"#8FD06E")+tree(cx+96,by-6,1.05,"#6FBF5E")+tree(cx+112,by+4,.7,"#A3D97F");
+  g+=`<path d="M${cx-98} ${by-40} Q${cx} ${by-6} ${cx+96} ${by-46}" fill="none" stroke="#9A7731" stroke-width="1.2"/>`;
+  ["#F28B82","#F6C978","#8FD19E","#7FB2E5","#C9B6EE","#F2A7BE","#F6C978","#7FB2E5","#F28B82"].forEach((c,k)=>{const t=(k+1)/10,x=(1-t)*(1-t)*(cx-98)+2*(1-t)*t*cx+t*t*(cx+96),y=(1-t)*(1-t)*(by-40)+2*(1-t)*t*(by-6)+t*t*(by-46);
+    g+=`<path d="M${f(x-6)} ${f(y)} L${f(x+6)} ${f(y)} L${f(x)} ${f(y+11)}Z" fill="${c}"/>`});
+  g+=flower(cx-60,by+14,"#F28B82")+flower(cx-44,by+20,"#F6C978")+flower(cx+52,by+18,"#F2A7BE")+flower(cx+70,by+10,"#7FB2E5")+flower(cx-24,by+24,"#C9B6EE")+flower(cx+30,by+24,"#F6C978");
+  g+=`<ellipse cx="${cx}" cy="${by+6}" rx="58" ry="11" fill="rgba(40,60,30,.18)"/>`;
+  if(o.balloons){const bl=(x,y,c)=>`<path d="M${x} ${y+22} Q${x-6} ${y+48} ${x+2} ${y+74}" fill="none" stroke="#9A9CA2" stroke-width="1"/><ellipse cx="${x}" cy="${y}" rx="15" ry="19" fill="${c}"/><path d="M${x-3} ${y+18} L${x+3} ${y+18} L${x} ${y+23}Z" fill="${c}"/><ellipse cx="${x-5}" cy="${y-6}" rx="4" ry="6" fill="#FFFFFF" opacity=".45"/>`;
+    g+=bl(cx+150,by-150,"#F28B82")+bl(cx+176,by-128,"#7FB2E5")+bl(cx+130,by-118,"#F6C978")}
+  const conf=[[-150,-200,"#F28B82",20],[-120,-120,"#7FB2E5",-30],[140,-210,"#8FD19E",40],[-170,-60,"#F6C978",10],[160,-40,"#C9B6EE",-20],[-90,-230,"#F2A7BE",60],[100,-240,"#F6C978",-50]];
+  conf.forEach(([dx,dy,c,r])=>g+=`<rect x="${cx+dx}" y="${by+dy}" width="9" height="5" rx="1.5" fill="${c}" transform="rotate(${r} ${cx+dx} ${by+dy})"/>`);
+  g+=o.hero;
+  return g}
 const animalIn=(kind,cx,cy,s)=>nest(animal(kind),cx-s/2,cy-s/2,s,s);
 function finishSpec(){
   const L=lvl(),K=skyInfo(),best=Math.max(S.best||0,streak());
   const [title,sub]=K.open&&L.max?["全島制霸",`Lv.${MAXLV} Podcast Legend・天空城開啟`]:K.open?["天空城開啟","五座島全部蓋滿"]:L.max?["Podcast Legend",`Lv.${MAXLV} 最高等級`]:[`Lv.${L.n}`,L.name];
   const d=today().replace(/-/g,".");
-  return cardBuild({h:830,eyebrow:"FINISH CARD",art:cardMedal(300,268,98,animalIn(L.animal,300,272,136),{laurel:1,crown:L.max?118:0}),ty:440,title,sub,meta:`${nameOf()}・${d}`,sy:548,rowH:80,
+  return cardBuild({h:880,eyebrow:"FINISH CARD",dark:1,art:cardScene({by:334,night:1,balloons:1,hero:animalIn(L.animal,300,246,172)+(L.max?cardCrown(300,128,100):"")}),ty:492,title,sub,meta:`${nameOf()}・${d}`,sy:590,rowH:80,
     stats:[[`${K.built}/${K.all}`,"建物"],[S.stats.correct,"答對題數"],[S.listens.length,"聽過集數"],["Lv."+L.n,"等級"],[best,"最佳連續天數"],[S.xp,"總 XP"]]})}
 function miniSpec(c){
-  const L=lvl(),best=Math.max(S.best||0,streak()),d=today().replace(/-/g,".");let art,title,sub,eb;
-  if(c.k==="lv"){const rw=REWARDS[c.n];eb="LEVEL UP";title=`升到 Lv.${c.n}`;sub=`${L.name}${rw?"・解鎖"+rw.t:""}`;art=cardMedal(300,250,96,animalIn(L.animal,300,254,132))}
-  else if(c.k==="badge"){eb="NEW BADGE";title=c.b[0];sub=c.b[1];art=cardMedal(300,250,96,`<g color="#9A7731">${nest(ic(c.b[3],1.5),246,196,108,108)}</g>`)}
+  const L=lvl(),best=Math.max(S.best||0,streak()),d=today().replace(/-/g,".");let art,title,sub,eb,ty=452;
+  if(c.k==="lv"){const rw=REWARDS[c.n];eb="LEVEL UP";title=`升到 Lv.${c.n}`;sub=`${L.name}${rw?"・解鎖"+rw.t:""}`;art=cardScene({by:300,balloons:1,hero:animalIn(L.animal,300,218,160)})}
+  else if(c.k==="badge"){eb="NEW BADGE";title=c.b[0];sub=c.b[1];art=cardScene({by:300,hero:`<g transform="translate(300 192) scale(.66) translate(-300 -192)">${cardRosette(300,192,c.b[3])}</g>`+animalIn(L.animal,206,266,84)})}
   else{const r=REG.find(x=>x.id===c.id);eb="ISLAND";
     if(c.k==="lm"){title=`${r.t}蓋出地標`;sub=`「${LANDMARK[c.id].t}」完成，夜裡燈火通明`}
     else{title=`${r.t}升級成${STAGE[c.stage].t}`;sub=["","","島擴大一圈，蓋起小房子、市集和噴水池","公寓、熱氣球和島民都搬來了",`島再擴一圈，${rideName(c.id)}開始繞島`][c.stage]}
-    art=nest(isleSVG(c.id),176,98,248,281)}
+    art=nest(isleSVG(c.id),176,98,248,281);ty=440}
   const n=[...title].length;
-  return cardBuild({h:740,eyebrow:eb,art,ty:440,title,tsize:Math.min(42,Math.floor(500/n)),sub,meta:`${nameOf()}・${d}`,sy:550,rowH:80,stats:[["Lv."+L.n,"等級"],[S.stats.correct,"答對題數"],[best,"連續天數"]]})}
+  return cardBuild({h:760,eyebrow:eb,art,ty,title,tsize:Math.min(42,Math.floor(500/n)),sub,meta:`${nameOf()}・${d}`,sy:ty+112,rowH:80,stats:[["Lv."+L.n,"等級"],[S.stats.correct,"答對題數"],[best,"連續天數"]]})}
 function finishCard(){
   const C=finishSpec();finishCard.spec=C;finishCard.svg=C.svg;
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">通關卡</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
