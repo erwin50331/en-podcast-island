@@ -70,12 +70,27 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 - **移除**：跟一般 App 一樣。手機長按圖示 →「移除」；電腦在 App 視窗右上角選單 →「解除安裝」。移除前記得先「備份紀錄」，紀錄只存在這台裝置。
 - **換手機或電腦**：舊裝置「回味 → 備份紀錄 → 下載備份」，新裝置同一頁「匯入備份」。
 
+## 之後上架 Google Play（準備事項）
+
+目標是把這個網頁版用 Trusted Web Activity（TWA，例如 Bubblewrap 或 PWABuilder）包成 Android App。現在的設定已經照這個規格準備好：
+
+- `manifest.webmanifest` 有固定的 `id`、`start_url`、`scope`、中文名稱和短名稱、主題色，以及 192／512 的一般圖示和 maskable 圖示（Android 圓形、方形圖示都不會被切到）。
+- `screenshots/` 有手機直式和電腦橫式截圖，Chrome 的安裝視窗和之後的商店頁都可以用。
+- Service worker 支援離線，TWA 的品質檢查會用到。
+
+上架前還要做的事：
+
+1. **網址驗證（Digital Asset Links）**：Google 要求 `/.well-known/assetlinks.json` 放在網域的**根目錄**。現在網址是 `erwin50331.github.io/en-podcast-island/`，所以要另外建一個 `erwin50331/erwin50331.github.io` repo 放這個檔案，或改用自己的網域。檔案內容要等產生 App 簽章後才知道。
+2. Google Play 開發者帳號（一次性 25 美元）和實名驗證。
+3. 新的個人帳號要先做封閉測試：至少 12 人安裝、連續 14 天，之後才能申請正式上架。大約預留 3 週。
+4. 商店頁需要：512×512 圖示（`icons/icon-512.png`）、1024×500 主視覺圖、至少 2 張手機截圖、隱私權政策網址。
+
 ## 檔案
 
 | 路徑 | 說明 |
 | --- | --- |
 | `index.html` | 整個 App（單一檔案） |
-| `manifest.webmanifest`、`icons/` | PWA 設定與圖示 |
+| `manifest.webmanifest`、`icons/`、`screenshots/` | PWA 設定、圖示、安裝視窗截圖 |
 | `sw.js` | Service worker：頁面和題組走 network-first（上線就拿新版），其他檔案 cache-first，離線時用快取 |
 | `data/packs.json` | 題組資料 |
 | `scripts/build_packs.py` | 把匯出的題組轉成 `data/packs.json` |
