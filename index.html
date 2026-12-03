@@ -2282,7 +2282,7 @@ function cardPng(){const C=finishCard.spec;return new Promise((res,rej)=>{const 
     c.toBlob(b=>b?res(b):rej(),"image/png")};img.onerror=rej;
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(C.shapes)})}
 async function cardOut(share){try{const b=await cardPng();const f=new File([b],"podcast-island-card.png",{type:"image/png"});
-  if(share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Podcast 闖關島 通關卡"});return}
+  if(share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Podcast 闖關島",text:"我在 Podcast 闖關島用英文 Podcast 練聽力，一起來玩：https://erwin50331.github.io/en-podcast-island/"});return}
   const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="podcast-island-card.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){if(!(e&&e.name==="AbortError"))toast("圖片沒有存成功，可以直接截圖這張卡")}}/* ---------- FLOATING ISLANDS: every finished dig layer (30 tiles) builds one building on that area's island ---------- */
 const ISO_S=13;
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
