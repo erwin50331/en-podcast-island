@@ -311,6 +311,14 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .cal .d{aspect-ratio:1;border-radius:10px;background:var(--panel2);display:grid;place-items:center;color:var(--ink);transition:transform .2s}
 .cal .d:hover{transform:scale(1.08)}
 .cal .d svg{width:58%;height:58%}
+.azh{display:inline-block;font-size:.72em;font-weight:500;color:var(--gold-ink);background:var(--gold-soft);border-radius:99px;padding:0 7px;vertical-align:2px}
+.cal .d.leave{background:var(--tint-b);color:var(--ink2);outline:1.5px dashed var(--line2);outline-offset:-3px}
+.lvrules{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.5}.lvrules b{font-weight:600}
+.lvon{display:flex;gap:12px;align-items:flex-start}.lvon>svg{width:34px;height:34px;flex:none;color:var(--gold-ink)}
+.lvform{display:flex;flex-direction:column;gap:4px}.lvform .input{min-width:0;width:100%;font-size:16px}
+.lvstep{display:flex;align-items:center;gap:16px}.lvstep b{font-size:22px;font-weight:600;min-width:70px;text-align:center}.lvstep .btn.icon{width:44px;height:44px;font-size:22px}
+.lvsum{margin:12px 0 10px;padding:10px 12px;border-radius:12px;background:var(--gold-soft);font-weight:500;text-align:center}
+.lvbtn{display:inline-flex;align-items:center;gap:6px}.lvbtn svg{width:16px;height:16px}
 .pawsw .chip{display:inline-flex;align-items:center;gap:6px}.pawi{display:inline-grid;width:16px;height:16px;color:var(--gold-ink)}.pawi svg{width:16px;height:16px}
 .cal .d.l1{background:var(--tint-b)}
 .cal .d.l2{background:var(--tint-a);color:var(--gold-ink)}
@@ -1069,6 +1077,8 @@ const PACKS={
 /* =========================================================
    Animals (inline SVG, black & white)
    ========================================================= */
+const AZH={turtle:"烏龜",rabbit:"兔子",cat:"貓咪",bear:"熊",owl:"貓頭鷹",koala:"無尾熊",penguin:"企鵝",dog:"小狗"};
+const lvTip=L=>`Lv.${L.n} ${L.name}・${AZH[L.animal]||""}（點一下看等級）`;
 function animal(kind){
   const S='stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
   const face=(extra="")=>`<circle cx="50" cy="58" r="29" fill="#F2F2F0" ${S}/>${extra}`;
@@ -1092,7 +1102,7 @@ function animal(kind){
     case "owl": ears=`<path d="M26 40 L24 20 L40 32 Z" fill="#F2F2F0" ${S}/><path d="M74 40 L76 20 L60 32 Z" fill="#F2F2F0" ${S}/>`;
       mid=`<circle cx="39" cy="54" r="9" fill="#F2F2F0" ${S} stroke-width="3"/><circle cx="61" cy="54" r="9" fill="#F2F2F0" ${S} stroke-width="3"/><circle cx="39" cy="54" r="4" fill="#1B1C1F"/><circle cx="61" cy="54" r="4" fill="#1B1C1F"/><path d="M46 64 l4 7 l4 -7 z" fill="#1B1C1F"/>`+blush;break;
     case "penguin": ears=``;
-      mid=`<circle cx="50" cy="58" r="29" fill="#1B1C1F" ${S}/><path d="M50 40 C 36 34 26 48 30 62 C 34 80 66 80 70 62 C 74 48 64 34 50 40 Z" fill="#F2F2F0"/>`+eyes+blush+`<path d="M45 62 l5 5 l5 -5 z" fill="#B9B6AF" ${S} stroke-width="2.5"/>`;
+      mid=`<path d="M22 62 q-8 6 -6 16 q8 -2 11 -9z" fill="#1B1C1F" ${S}/><path d="M78 62 q8 6 6 16 q-8 -2 -11 -9z" fill="#1B1C1F" ${S}/><ellipse cx="39" cy="88" rx="7" ry="3.5" fill="#F2A33A" ${S} stroke-width="2"/><ellipse cx="61" cy="88" rx="7" ry="3.5" fill="#F2A33A" ${S} stroke-width="2"/><circle cx="50" cy="58" r="29" fill="#1B1C1F" ${S}/><path d="M50 32 q-2 -6 3 -8 q-1 4 1 7" fill="#1B1C1F"/><path d="M50 40 C 36 34 26 48 30 62 C 34 80 66 80 70 62 C 74 48 64 34 50 40 Z" fill="#F2F2F0"/>`+eyes+`<ellipse cx="32" cy="65" rx="5" ry="3" fill="#F0C9C0"/><ellipse cx="68" cy="65" rx="5" ry="3" fill="#F0C9C0"/>`+`<path d="M44 61 h12 l-6 7 z" fill="#F2A33A" ${S} stroke-width="2.2"/>`;
       return `<svg viewBox="0 0 100 100" aria-hidden="true">${mid}</svg>`;
     default: mid=eyes+blush+smile;
   }
@@ -1146,7 +1156,7 @@ function base(n){let s=0;for(let k=1;k<n;k++)s+=need(k);return s}
    State
    ========================================================= */
 const LS_KEY="podcast-quest-v1";
-const blank=()=>({v:1,updatedAt:0,xp:0,listens:[],days:{},words:{},stats:{answered:0,correct:0,perfect:0},extraEps:[],pending:[],seen:{},best:0,fav:{},qlog:[],tx:{},epSec:{},badQ:{},wordBan:{},myBank:[],res:[]});
+const blank=()=>({v:1,leaves:[],updatedAt:0,xp:0,listens:[],days:{},words:{},stats:{answered:0,correct:0,perfect:0},extraEps:[],pending:[],seen:{},best:0,fav:{},qlog:[],tx:{},epSec:{},badQ:{},wordBan:{},myBank:[],res:[]});
 function normalize(s){const b=blank();s=s&&typeof s==="object"&&!Array.isArray(s)?s:{};for(const k in b){const ok=s[k]!==undefined&&s[k]!==null&&Array.isArray(s[k])===Array.isArray(b[k])&&typeof s[k]===typeof b[k];if(!ok)s[k]=b[k]}return s}
 let S=blank();
 try{const raw=localStorage.getItem(LS_KEY);if(raw)S=normalize(JSON.parse(raw))}catch(e){}
@@ -1156,10 +1166,13 @@ const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>dkey(new Date());
 function day(k=today()){return S.days[k]||(S.days[k]={l:0,q:0,c:0,w:0})}
 function active(k){const d=S.days[k];return d&&(d.l>0||d.q>0||(d.s||0)>=60)}
+/* 請假：leave days are frozen. They neither add to nor break the streak. */
+const LEAVE_MIN_STREAK=30,LEAVE_MAX_DAYS=14,LEAVE_GAP_DAYS=182;
+const onLeave=k=>(S.leaves||[]).some(l=>k>=l.from&&k<=l.to);
 function streak(){
   let d=new Date();let n=0;
-  if(!active(dkey(d))) d.setDate(d.getDate()-1);
-  while(active(dkey(d))){n++;d.setDate(d.getDate()-1)}
+  if(!active(dkey(d))||onLeave(dkey(d))) d.setDate(d.getDate()-1);
+  for(let g=0;g<5000;g++){const k=dkey(d);if(onLeave(k)){d.setDate(d.getDate()-1);continue}if(!active(k))break;n++;d.setDate(d.getDate()-1)}
   return n;
 }
 function lvl(){let n=1,left=Math.max(0,S.xp||0);while(n<MAXLV&&left>=need(n)){left-=need(n);n++}const L=n-1,max=n>=MAXLV;return {n,max,name:LEVELS[L][0],animal:LEVELS[L][1],into:max?need(n):left,need:need(n),next:max?null:LEVELS[n][0]}}
@@ -1669,17 +1682,17 @@ function render(){
   document.getElementById("crumb").innerHTML=`<span>闖關島</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><b>${R[1]}</b>`;
   document.getElementById("bellN").textContent=pend||"";
   const L=lvl();
-  document.getElementById("avatarTxt").textContent="Lv"+L.n;
+  document.getElementById("avatarTxt").textContent="Lv"+L.n;{const ab=document.getElementById("avatarBtn");if(ab){ab.title=lvTip(L);ab.setAttribute("aria-label",lvTip(L))}}
   {const p=L.into/L.need;const av=document.getElementById("avatarBtn");av.style.setProperty("--p",(p*100).toFixed(1)+"%");
 }
   const got=badgeList().filter(b=>b[2]);
-  document.getElementById("brand").innerHTML=`<div class="logo">${animal(L.animal)}</div><div style="min-width:0;flex:1"><b class="bname">${esc(nameOf())}</b><small>Podcast 闖關島</small>
+  document.getElementById("brand").innerHTML=`<div class="logo" data-act="level" role="button" tabindex="0" style="cursor:pointer" title="${lvTip(L)}" aria-label="${lvTip(L)}">${animal(L.animal)}</div><div style="min-width:0;flex:1"><b class="bname">${esc(nameOf())}</b><small>Podcast 闖關島</small>
     <a class="bbadges" href="#play" onclick="setTimeout(()=>{const e=document.getElementById('badgeCard');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},350)" title="點一下看全部徽章和解鎖條件" aria-label="已解鎖 ${got.length} / ${badgeList().length} 個徽章，點一下看全部"><em class="bblab">徽章 ${got.length}/${badgeList().length}</em>${got.length?got.slice(0,5).map(b=>`<span title="已解鎖：${b[0]}（${b[1]}）">${ic(b[3],1.8)}</span>`).join("")+(got.length>5?`<i>+${got.length-5}</i>`:""):`<i>去解鎖</i>`}</a></div>
     <button class="ib sm-ib" data-act="name" type="button" aria-label="修改名字" title="修改名字"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
   try{applyLook()}catch(e){}
   const newPacks=Object.keys(DBP).filter(id=>!listened(id)).length;
   document.getElementById("promo").innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2A2210" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5z"/></svg><b>${newPacks?`${newPacks} 集原創題組待解`:"本週挑戰"}</b><small>${newPacks?"每週三、六更新":"聽一集、答三題，守住連續天數"}</small><button class="btn sm" data-act="${newPacks?"go-pack":"quick"}" type="button">${newPacks?"開始聽":"來 3 題"}</button>`;
-  document.getElementById("meCard").innerHTML=`<div class="av">${animal(L.animal)}</div><div style="flex:1;min-width:0"><b>Lv.${L.n} ${L.name}</b><div class="bar" style="margin:6px 0 3px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="melv num">${L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・還差 <b>${L.need-L.into}</b> 升 Lv.${L.n+1}`}</div><small class="${cloud==="ok"?"ok":""}">${cloud==="ok"?"雲端同步中":"存在這台裝置"}</small></div>`;
+  document.getElementById("meCard").title=lvTip(L);document.getElementById("meCard").innerHTML=`<div class="av">${animal(L.animal)}</div><div style="flex:1;min-width:0"><b>Lv.${L.n} ${L.name} <span class="azh">${AZH[L.animal]||""}</span></b><div class="bar" style="margin:6px 0 3px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="melv num">${L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・還差 <b>${L.need-L.into}</b> 升 Lv.${L.n+1}`}</div><small class="${cloud==="ok"?"ok":""}">${cloud==="ok"?"雲端同步中":"存在這台裝置"}</small></div>`;
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
   m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():vHome();
@@ -1732,7 +1745,7 @@ function vHome(){
   const todayMin=minsOn(today());
   const gp=todayMin/goal();
   const pot=BANK[Math.floor(new Date(today()).getTime()/864e5)%BANK.length];
-  const atRisk=st>0&&!active(today());
+  const atRisk=st>0&&!active(today())&&!onLeave(today());const resting=onLeave(today());
   const mis=[[td.l>=1,"聽完 1 集",`${Math.min(td.l,1)}/1`],[td.q>=3,"答 3 題（對錯都算）",`${Math.min(td.q,3)}/3`],[td.w>=2,"收集 2 個新單字",`${Math.min(td.w,2)}/2`]];
   const pend=S.pending.map(id=>EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})()).filter(Boolean).slice(-3).reverse();
   const lens={all:"全部",s:"15 分內",m:"15–30 分",l:"30 分以上"};
@@ -1744,7 +1757,7 @@ function vHome(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span></h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
-   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`今日片語：<b>${esc(pot.word)}</b>　${esc(pot.zh)}`}</div></div></div>
+   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`今日片語：<b>${esc(pot.word)}</b>　${esc(pot.zh)}`}</div></div></div>
 
   <div class="grid-home">
     <section class="card hero rise ${playing()?"playing":""}" data-playing ${I()} aria-label="正在推薦">
@@ -1781,7 +1794,7 @@ function vHome(){
     <section class="card rise" ${I()}><div class="hd"><div><h2>今日任務</h2><div class="sub">全部完成就拿到今天的金色腳印</div></div>${mis.every(m=>m[0])?`<span class="pill gold">完成</span>`:""}</div>
       <div class="missions">${mis.map(m=>`<div class="mis ${m[0]?"done":""}"><span class="box">${m[0]?ic("check",2.4):""}</span><span class="t">${m[1]}</span><span class="c num">${m[2]}</span></div>`).join("")}</div>
       <button class="btn dark" data-act="quick" type="button" style="width:100%;margin-top:14px">${ic("bolt",1.8)}現在就來 3 題</button></section>
-    <section class="card rise" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽一集踩一腳，再答滿 3 題變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px">${pawToggle()}</div></section>
+    <section class="card rise" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽一集踩一腳，再答滿 3 題變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${pawToggle()}<button class="btn sm lvbtn" data-act="leave" type="button">${suitcase()}請假</button></div></section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>待挑戰</h2><div class="sub">聽完還沒考的集數</div></div></div>
       ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集按「聽完了」，這裡就會出現待挑戰的集數。</p>`}
     </section>
@@ -1832,6 +1845,36 @@ function accentMix(){
    <div class="mix">${tot?keys.filter(k=>n(k[0])).map(k=>`<i class="${k[2]}" style="flex:${n(k[0])}"></i>`).join(""):`<i style="flex:1;background:var(--panel2)"></i>`}</div>
    <div class="mixrows">${keys.map(k=>{const p=tot?Math.round(n(k[0])/tot*100):0;return `<div class="mixrow"><span class="dot ${k[2]}"></span><span>${k[1]}</span><div class="track"><i class="${k[2]}" style="width:${p}%"></i></div><b class="num">${p}%</b></div>`}).join("")}</div>`;
 }
+function suitcase(){return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="13" width="26" height="19" rx="4" fill="currentColor" fill-opacity=".18"/><path d="M15 13v-3a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3M7 21h26M13 32v2M27 32v2"/></svg>`}
+const addDays=(k,n)=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+n);return dkey(d)};
+const dayDiff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const mdw=k=>{const d=new Date(k+"T12:00:00");return `${d.getMonth()+1}/${d.getDate()}（${"日一二三四五六"[d.getDay()]}）`};
+function leaveState(){const t=today(),L=(S.leaves||[]).slice().sort((a,b)=>a.from.localeCompare(b.from));
+  const cur=L.find(l=>t>=l.from&&t<=l.to),up=L.find(l=>l.from>t),last=L[L.length-1];
+  const nextOk=last?addDays(last.from,LEAVE_GAP_DAYS):null,st=streak();
+  let why="";if(cur||up)why="你已經有一段請假了，一次只能有一段。";else if(nextOk&&t<nextOk)why=`每 6 個月只能請一次，下次可以請假的日子是 ${mdw(nextOk)}。`;else if(st<LEAVE_MIN_STREAK)why=`連續打卡滿 ${LEAVE_MIN_STREAK} 天才能請假，你現在是 ${st} 天，還差 ${LEAVE_MIN_STREAK-st} 天。`;
+  return {cur,up,why,st,ok:!why}}
+let LV={from:null,n:3};
+function leaveSheet(){const K=leaveState(),t=today();
+  if(!LV.from||LV.from<t)LV.from=active(t)?addDays(t,1):t;
+  const to=addDays(LV.from,LV.n-1);
+  const rules=`<ol class="lvrules"><li><b>只能事先請</b>：從今天或之後的日子開始，不能補請已經過去的日子。</li><li><b>連續天數凍結</b>：請假的日子不會增加天數，也不會讓連續紀錄歸零。月曆上會顯示小行李箱。</li><li><b>一次最多 ${LEAVE_MAX_DAYS} 天</b>。</li><li><b>每 6 個月可以請一次</b>，從上次請假的第一天開始算。</li><li><b>連續打卡滿 ${LEAVE_MIN_STREAK} 天</b>才能請假。</li><li>還沒開始的請假可以取消，取消後次數會還給你。已經開始的可以提早結束。</li></ol>`;
+  const cur=K.cur||K.up;
+  const status=cur?`<div class="fb lvon">${suitcase()}<div><b>${K.cur?"請假中":"已排好請假"}</b><div>${mdw(cur.from)} 到 ${mdw(cur.to)}，共 ${dayDiff(cur.from,cur.to)+1} 天。連續天數凍結在 <b>${K.st}</b> 天。</div>
+     <button class="btn sm" style="margin-top:10px" data-act="${K.cur?"leave-end":"leave-cancel"}" type="button">${K.cur?"我回來了，提早結束請假":"取消這次請假"}</button></div></div>`:"";
+  const form=K.ok?`<div class="lvform"><label class="fl" for="lvFrom">從哪一天開始</label><input id="lvFrom" class="input" type="date" min="${t}" max="${addDays(t,90)}" value="${LV.from}">
+     <div class="fl" style="margin-top:12px">請幾天</div><div class="lvstep"><button class="btn icon" data-act="leave-n" data-v="-1" type="button" aria-label="少一天" ${LV.n<=1?"disabled":""}>−</button><b class="num">${LV.n} 天</b><button class="btn icon" data-act="leave-n" data-v="1" type="button" aria-label="多一天" ${LV.n>=LEAVE_MAX_DAYS?"disabled":""}>＋</button></div>
+     <div class="chips" style="margin-top:8px">${[1,3,7,14].map(n=>`<button class="chip ${LV.n===n?"on":""}" data-act="leave-n" data-v="=${n}" type="button">${n} 天</button>`).join("")}</div>
+     <div class="lvsum">${mdw(LV.from)} 到 ${mdw(to)}，共 ${LV.n} 天</div>
+     <button class="btn dark" style="width:100%" data-act="leave-go" type="button">確定請假</button></div>`:(cur?"":`<div class="fb"><b>現在還不能請假</b><div class="w">${K.why}</div></div>`);
+  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">請假</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+   <div class="mute" style="font-size:13.5px">要出門旅行、生病或忙到沒空聽？事先請假，連續天數就不會斷。</div>${status}${form}<div><b style="font-size:15px">規則</b>${rules}</div>`);
+}
+function leaveGo(){const K=leaveState(),t=today();if(!K.ok){toast(K.why);return}
+  const el=document.getElementById("lvFrom");const from=el&&el.value?el.value:LV.from;
+  if(from<t){toast("只能從今天或之後開始請假");return}
+  const to=addDays(from,LV.n-1);S.leaves=S.leaves||[];S.leaves.push({from,to,at:Date.now()});save();
+  toast(`請好了：${mdw(from)} 到 ${mdw(to)}，連續天數會凍結`);LV.from=null;closeSheet();render()}
 function calendar(nDays){
   const now=new Date();const dow=(now.getDay()+6)%7;
   const weeks=Math.ceil(nDays/7);const start=new Date(now);start.setDate(now.getDate()-dow-(weeks-1)*7);
@@ -1839,8 +1882,8 @@ function calendar(nDays){
   for(let i=0;i<weeks*7;i++){
     const d=new Date(start);d.setDate(start.getDate()+i);const k=dkey(d);const x=S.days[k];
     const sc=x?(x.l?2:0)+(x.q>=3?1:x.q?0.5:0):0;
-    const cls=d>now&&k!==today()?"fut":sc>=2.5?"l3":sc>=1.5?"l2":sc>0?"l1":"";
-    cal+=`<div class="d ${cls} ${k===today()?"today":""}" title="${k}${x?`：聽 ${x.l} 集、答 ${x.q} 題`:""}">${sc>0?paw():""}</div>`;
+    const lv=onLeave(k);const cls=lv?"leave":d>now&&k!==today()?"fut":sc>=2.5?"l3":sc>=1.5?"l2":sc>0?"l1":"";
+    cal+=`<div class="d ${cls} ${k===today()?"today":""}" title="${k}${lv?"：請假（連續天數凍結）":x?`：聽 ${x.l} 集、答 ${x.q} 題`:""}">${lv?suitcase():sc>0?paw():""}</div>`;
   }
   return `<div class="cal">${cal}</div>`;
 }
@@ -2288,10 +2331,10 @@ function levelSheet(){
   const L=lvl();applyLook();
   const rows=xpBreakdown();
   const road=Array.from({length:MAXLV},(_,k)=>{const n=k+1,lv=LEVELS[k],rw=REWARDS[n],got=L.n>=n,next=n===L.n+1;
-    return `<div class="lvrow ${got?"got":""} ${next?"next":""}"><span class="lvav">${animal(lv[1])}</span><div style="flex:1;min-width:0"><b>Lv.${n} ${lv[0]}</b><small>${n===1?"0 XP":`累積 ${base(n)} XP`}・${esc(rw.t)}</small></div><span class="pill ${got?"gold":next?"dark":"soft"}">${got?"已解鎖":next?`還差 ${L.need-L.into} XP`:"未解鎖"}</span></div>`}).join("");
+    return `<div class="lvrow ${got?"got":""} ${next?"next":""}"><span class="lvav" title="${AZH[lv[1]]||""}">${animal(lv[1])}</span><div style="flex:1;min-width:0"><b>Lv.${n} ${lv[0]} <span class="azh">${AZH[lv[1]]||""}</span></b><small>${n===1?"0 XP":`累積 ${base(n)} XP`}・${esc(rw.t)}</small></div><span class="pill ${got?"gold":next?"dark":"soft"}">${got?"已解鎖":next?`還差 ${L.need-L.into} XP`:"未解鎖"}</span></div>`}).join("");
   const pick=(list,cur,act)=>list.map(([v,t,need])=>{const ok=L.n>=need;return `<button class="chip ${cur===v?"on":""}" data-act="${act}" data-v="${v}" type="button" ${ok?"":"disabled"} title="${ok?"":"Lv."+need+" 解鎖"}">${t}${ok?"":` <i>Lv.${need}</i>`}</button>`}).join("");
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">等級</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-   <div class="lvhero"><span class="lvbig">${animal(L.animal)}</span><div style="flex:1"><div class="mute" style="font-size:12px;letter-spacing:1px">LEVEL ${L.n}</div><b style="font-size:22px;font-weight:600">${L.name}</b>
+   <div class="lvhero"><span class="lvbig" title="${AZH[L.animal]||""}">${animal(L.animal)}</span><div style="flex:1"><div class="mute" style="font-size:12px;letter-spacing:1px">LEVEL ${L.n}</div><b style="font-size:22px;font-weight:600">${L.name} <span class="azh">${AZH[L.animal]||""}</span></b>
      <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="mute num" style="font-size:12.5px">${L.max?`已經是最高級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・總共 ${S.xp} XP・每升一級，下一級門檻多 20%`}</div>${L.max||S.skyOpen?`<button class="btn sm dark" style="margin-top:10px" data-act="card" type="button">${ic("star",1.8)}看我的通關卡</button>`:""}</div></div>
    <div class="fb"><b style="font-size:15px">XP 可以做什麼</b><div class="w">累積 XP 就會升級。每升一級，頭像會換成新的小動物，還會解鎖主題色、彩帶樣式等獎勵（看下面的升級路線）。</div></div>
    <div><b style="font-size:15px">你的 XP 從哪裡來</b><div class="xpt">${rows.map(r=>`<div><span>${r[0]}<small>${r[2]}</small></span><b class="num">${r[1]}</b></div>`).join("")}</div>
@@ -2364,7 +2407,7 @@ function vStats(){
   <div class="tabs rise" ${I()}><a class="${stat.tab==="ov"?"on":""}" data-act="stattab" data-v="ov">總覽</a><a class="${stat.tab==="goal"?"on":""}" data-act="stattab" data-v="goal">連續與目標</a></div>`;
   if(stat.tab==="goal"){
     const st=streak();
-    return head+`<div class="split2"><section class="card rise" ${I()}><div class="bigstreak"><span class="n num">${st}</span><div><b style="font-size:18px">天連續打卡</b><div class="mute">最佳紀錄 ${Math.max(S.best||0,st)} 天。聽一集或答一題就算今天有打卡。</div></div></div>
+    return head+`<div class="split2"><section class="card rise" ${I()}><div class="bigstreak"><span class="n num">${st}</span><div><b style="font-size:18px">天連續打卡</b><div class="mute">最佳紀錄 ${Math.max(S.best||0,st)} 天。聽一集或答一題就算今天有打卡。</div><button class="btn sm lvbtn" style="margin-top:10px" data-act="leave" type="button">${suitcase()}${leaveState().cur?"請假中・查看":leaveState().up?"已排請假・查看":"請假"}</button></div></div>
       <div style="margin-top:16px">${pawToggle()}</div><div style="margin-top:12px">${calendar(63)}</div></section>
      <section class="card rise" ${I()}><div class="hd"><div><h2>每日收聽目標</h2><div class="sub">首頁的圓環和長條圖虛線會跟著改</div></div></div>
       <div class="goalset">${[15,20,30,45,60].map(g=>`<button class="chip ${goal()===g?"on":""}" data-act="setgoal" data-v="${g}" type="button">${g} 分鐘</button>`).join("")}</div>
@@ -2702,6 +2745,11 @@ document.addEventListener("click",ev=>{
   if(a==="nudge-x"){document.getElementById("nudge").classList.remove("on");return}
   if(a==="accent"){S.accent=v;save();applyLook();levelSheet();return}
   if(a==="confetti"){S.confetti=v;save();levelSheet();burst();return}
+  if(a==="leave"){leaveSheet();return}
+  if(a==="leave-n"){const el=document.getElementById("lvFrom");if(el&&el.value)LV.from=el.value;LV.n=v[0]==="="?Number(v.slice(1)):Math.min(LEAVE_MAX_DAYS,Math.max(1,LV.n+Number(v)));leaveSheet();return}
+  if(a==="leave-go"){leaveGo();return}
+  if(a==="leave-cancel"){const t=today();S.leaves=(S.leaves||[]).filter(l=>!(l.from>t));save();toast("已取消請假，次數還給你了");leaveSheet();render();return}
+  if(a==="leave-end"){const t=today();S.leaves=(S.leaves||[]).map(l=>t>=l.from&&t<=l.to?{...l,to:addDays(t,-1)<l.from?l.from:addDays(t,-1)}:l).filter(l=>l.to>=l.from);if(active(t)||true){S.leaves=S.leaves.filter(l=>!(l.from===t&&l.to===t))}save();toast("歡迎回來！今天開始照常打卡");leaveSheet();render();return}
   if(a==="paw"){S.paw=v==="cat"?"cat":"dog";save();render();return}
   if(a==="night"){S.night=v==="on";save();levelSheet();render();return}
   if(a==="card"){finishCard();return}
