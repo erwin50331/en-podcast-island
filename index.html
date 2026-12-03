@@ -3190,6 +3190,9 @@ document.addEventListener("click",ev=>{
   if(!ev.target.closest(".search"))document.getElementById("sres").classList.remove("on");
   if(!t)return;
   const a=t.dataset.act,id=t.dataset.id,v=t.dataset.v;
+  // Spotify episodes play inside the site (official embed) instead of jumping to the Spotify app
+  if((a==="play"||a==="play-ep")&&t.tagName==="A"){const ce=curEp(),eid=a==="play-ep"?id:ce&&ce.id;
+    if(isSpot(eid)){ev.preventDefault();if(a==="play-ep"){P={ep:eid,acc:0,since:Date.now()};savePlayer();nudged=false;render()}else startPlay();embedSheet(eid);return}}
   if(a==="close"){closeSheet();return}
   if(a==="isle"){isleSheet(v);return}
   if(a==="quick"){quickQuiz();return}
