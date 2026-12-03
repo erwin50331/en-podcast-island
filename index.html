@@ -837,7 +837,7 @@ details summary::-webkit-details-marker{display:none}
 @keyframes sp-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
 .spembed{border:0;border-radius:14px;width:100%;min-height:232px;background:var(--panel2)}
 .dock{position:fixed;right:28px;bottom:122px;z-index:36;width:380px;max-width:calc(100vw - 20px);border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 40px -18px rgba(20,20,25,.35);padding:10px;display:flex;flex-direction:column;gap:8px}
-.dock[hidden]{display:none}.dockhd{display:flex;align-items:center;gap:6px}.dockt{flex:1;min-width:0}.dockt b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dockt small{color:var(--mute);font-size:12px}
+.dock[hidden]{display:none}.dockhd{display:flex;align-items:center;gap:6px}.dockt{flex:1;min-width:0}.dockt b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dockt small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dockbody{border-radius:14px;overflow:hidden;background:var(--panel2)}.dockbody.sp{height:152px}.dockbody.yt{aspect-ratio:16/9}.dockbody iframe{border:0;width:100%;height:100%;display:block}
 .dock.min .dockbody{height:1px;opacity:.01;pointer-events:none}.dock.min{width:300px}
 @media (max-width:760px){.dock{left:10px;right:10px;width:auto;bottom:calc(168px + env(safe-area-inset-bottom))}.dock.min{width:auto}}
@@ -1624,7 +1624,7 @@ function youtubeApi(){if(window.YT&&window.YT.Player)return Promise.resolve(wind
 function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer()}
 function dockEnded(){pausePlay();renderPlayer();toast("這集播完了！按播放器上的 ✓ 打卡")}
 function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
-  return `<div class="dockhd"><div class="dockt"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・在清單裡找這一集":""}</small></div>
+  return `<div class="dockhd"><div class="dockt"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
    <a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
    <button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
