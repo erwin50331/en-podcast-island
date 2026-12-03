@@ -518,6 +518,19 @@ html[data-mode="dark"] .skycity{background:rgba(255,255,255,.04)}
 .skycard.night .skycity{background:rgba(255,255,255,.06);color:#F1ECDF}.skycard.night .isvg{filter:drop-shadow(0 0 10px rgba(255,226,160,.25))}
 html.crown .avatar,html.crown .me .av{position:relative;overflow:visible}
 html.crown .avatar::after,html.crown .me .av::after{content:"";position:absolute;top:-11px;left:50%;width:22px;height:14px;transform:translateX(-50%) rotate(-8deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2 12 L1 3 L6.5 7 L11 1 L15.5 7 L21 3 L20 12Z' fill='%23F2C14E' stroke='%23B8914A' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+html.halo2 .avatar,html.halo2 .me .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #D2B06A,0 0 0 7px var(--bg),0 0 0 9px rgba(210,176,106,.55),0 0 20px rgba(210,176,106,.6)!important}
+html[data-accent="emerald"]{--gold:linear-gradient(135deg,#D8F1E4 0%,#4FA37C 45%,#BFE6D2 68%,#2F7A58 100%);--gold-ink:#2F7A58;--gold-soft:#E4F4EC}
+html[data-accent="sapphire"]{--gold:linear-gradient(135deg,#DCE8FA 0%,#4A78C2 45%,#C5D8F5 68%,#2C5294 100%);--gold-ink:#2C5294;--gold-soft:#E5EEFB}
+html[data-accent="amethyst"]{--gold:linear-gradient(135deg,#EDE2F7 0%,#8A63B8 45%,#DCCBEF 68%,#5F3F8C 100%);--gold-ink:#6A4A98;--gold-soft:#F1EAF8}
+html[data-accent="ruby"]{--gold:linear-gradient(135deg,#F9DCDF 0%,#C2414F 45%,#F2C3C8 68%,#8E2633 100%);--gold-ink:#A3323F;--gold-soft:#FBE8EA}
+html[data-mode="dark"][data-accent="emerald"]{--gold-ink:#7FCCA6;--gold-soft:rgba(79,163,124,.14)}
+html[data-mode="dark"][data-accent="sapphire"]{--gold-ink:#8FB2EA;--gold-soft:rgba(74,120,194,.14)}
+html[data-mode="dark"][data-accent="amethyst"]{--gold-ink:#BFA2E2;--gold-soft:rgba(138,99,184,.14)}
+html[data-mode="dark"][data-accent="ruby"]{--gold-ink:#EB8F99;--gold-soft:rgba(194,65,79,.14)}
+.sky .mt{position:absolute;width:90px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,244,208,0),#FFF4D0);transform:rotate(-24deg);opacity:0;animation:meteor 7s linear infinite}
+.sky .m1{top:40px;left:55%}.sky .m2{top:90px;left:25%;animation-delay:-3.4s;animation-duration:9s}
+@keyframes meteor{0%{opacity:0;translate:0 0}3%{opacity:1}12%{opacity:0;translate:-180px 80px}100%{opacity:0;translate:-180px 80px}}
+@media (prefers-reduced-motion:reduce){.sky .mt{display:none}}
 .fcard{display:flex;justify-content:center}.fcard svg{width:100%;max-width:340px;height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(120,90,30,.25)}
 .sky{position:absolute;inset:0;pointer-events:none}
 .sky .cl{position:absolute;height:22px;border-radius:99px;background:rgba(255,255,255,.85);filter:blur(1px);animation:drift 38s linear infinite}
@@ -1119,9 +1132,9 @@ const IC={
 };
 const ic=(n,w=1.4)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 
-const LEVELS=[["Sleepy Turtle","turtle"],["Curious Rabbit","rabbit"],["Chatty Cat","cat"],["Brave Bear","bear"],["Wise Owl","owl"],["Cool Koala","koala"],["Podcast Penguin","penguin"],["Legend Pup","dog"],["Sky Explorer","rabbit"],["Podcast Legend","owl"]];
-const MAXLV=10;
-const XP_BASE=150,XP_GROW=1.4;
+const LEVELS=[["Sleepy Turtle","turtle"],["Curious Rabbit","rabbit"],["Chatty Cat","cat"],["Brave Bear","bear"],["Wise Owl","owl"],["Cool Koala","koala"],["Podcast Penguin","penguin"],["Legend Pup","dog"],["Island Hopper","turtle"],["Accent Hunter","cat"],["Phrase Collector","rabbit"],["Story Bear","bear"],["Night Owl","owl"],["Surfing Koala","koala"],["Polar Penguin","penguin"],["Island Builder","dog"],["Sky Explorer","rabbit"],["Star Cat","cat"],["Cloud Captain","bear"],["Podcast Legend","owl"]];
+const MAXLV=20;
+const XP_BASE=150,XP_GROW=1.2; // Lv20 ≈ 23,200 XP, about when 天空城 opens
 function need(n){return Math.round(XP_BASE*Math.pow(XP_GROW,n-1)/10)*10}
 function base(n){let s=0;for(let k=1;k<n;k++)s+=need(k);return s}
 
@@ -2011,7 +2024,7 @@ function skyBlock(){const K=skyInfo(),pct=Math.round(K.built/K.all*100);
     <small class="num">已蓋 ${K.built} / ${K.all} 棟${K.close&&!K.open?`・最接近蓋滿：${K.close.r.t}，還差 ${K.close.left} 題`:""}</small></div></button>`}
 function finishCard(){
   const L=lvl(),K=skyInfo(),best=Math.max(S.best||0,streak());
-  const title=K.open&&L.max?"全島制霸＋最高等級":K.open?"天空城開啟":L.max?"Lv.10 Podcast Legend":`Lv.${L.n} ${L.name}`;
+  const title=K.open&&L.max?"全島制霸＋最高等級":K.open?"天空城開啟":L.max?`Lv.${MAXLV} Podcast Legend`:`Lv.${L.n} ${L.name}`;
   const av=animal(L.animal).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"").replace(/<([a-zA-Z]+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g,(m,tag,at,sl)=>{const seen=new Set();let k="";at.replace(/\s+([\w:-]+)="([^"]*)"/g,(x,n,v)=>{if(!seen.has(n)){seen.add(n);k+=` ${n}="${v}"`}});return `<${tag}${k}${sl}>`}); // XML needs unique attributes
   const stat=(x,y,n,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="44" font-weight="700" fill="#2A2210">${n}</text><text x="${x}" y="${y+30}" text-anchor="middle" font-size="20" fill="#6B5F45">${t}</text>`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" font-family="-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
@@ -2187,8 +2200,8 @@ function islesCard(){
     const lf=ISLE_FULL()-I.n;const cap=I.next?(lf<=30?`最後一棟・${I.next.t}<br>再 <span class="num">${lf}</span> 題就蓋滿`:`第 ${I.built+1} 棟・${I.next.t}<br><span class="num">${I.inL} / ${DN}</span> 格`):`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>再挖一層多種一棵樹`;
     return `<button class="isle" style="--k:${k}" data-act="isle" data-v="${r.id}" type="button" aria-label="${r.t}，已蓋 ${I.built} 棟，點開看詳細">${isleSVG(r.id)}<div class="icap"><b>${r.t}</b><small>${cap}</small></div></button>`}).join("");
   const built=REG.reduce((a,r)=>a+isleInfo(r.id).built,0),all=REG.length*6;
-  const night=lvl().n>=9&&S.night!==false;
-  return `<section class="card rise skycard ${night?"night":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i></div>
+  const night=lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
+  return `<section class="card rise skycard ${night?"night":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
     <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每座島對應一個挖掘區域。那一區每挖通一層（30 格），島上就蓋好一棟新建物，接著開始挖下一層、蓋下一棟。正在挖的建地會先搭起金色鷹架，挖愈多鷹架愈高。</div></div>
     <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span></div></div>
     ${skyBlock()}<div class="isles">${isl}</div></section>`;
@@ -2242,14 +2255,24 @@ const REWARDS={
   7:{t:"黑曜金主題色",k:"accent",v:"obsidian"},
   8:{t:"傳說小狗頭像＋頭像金色光環",k:"halo"},
   9:{t:"島群夜景",k:"night"},
-  10:{t:"最高級：皇冠頭像＋煙火彩帶＋通關卡",k:"crown"}
+  10:{t:"翡翠綠主題色",k:"accent",v:"emerald"},
+  11:{t:"愛心彩帶",k:"confetti",v:"hearts"},
+  12:{t:"寶石藍主題色",k:"accent",v:"sapphire"},
+  13:{t:"花瓣彩帶",k:"confetti",v:"petals"},
+  14:{t:"紫晶主題色",k:"accent",v:"amethyst"},
+  15:{t:"雙層金色光環",k:"halo2"},
+  16:{t:"雪花彩帶",k:"confetti",v:"snow"},
+  17:{t:"紅寶石主題色",k:"accent",v:"ruby"},
+  18:{t:"夜空流星",k:"meteor"},
+  19:{t:"彩虹彩帶",k:"confetti",v:"rainbow"},
+  20:{t:"最高級：皇冠頭像＋煙火彩帶＋通關卡",k:"crown"}
 };
-const ACCENTS=[["gold","經典金",1],["rose","玫瑰金",3],["platinum","白金",5],["obsidian","黑曜金",7]];
-const CONFETTI=[["classic","經典彩帶",1],["stars","星星雨",4],["notes","音符雨",6],["fireworks","煙火",10]];
+const ACCENTS=[["gold","經典金",1],["rose","玫瑰金",3],["platinum","白金",5],["obsidian","黑曜金",7],["emerald","翡翠綠",10],["sapphire","寶石藍",12],["amethyst","紫晶",14],["ruby","紅寶石",17]];
+const CONFETTI=[["classic","經典彩帶",1],["stars","星星雨",4],["notes","音符雨",6],["hearts","愛心",11],["petals","花瓣",13],["snow","雪花",16],["rainbow","彩虹",19],["fireworks","煙火",20]];
 function applyLook(){
   const a=S.accent&&ACCENTS.find(x=>x[0]===S.accent&&lvl().n>=x[2])?S.accent:"gold";
   document.documentElement.dataset.accent=a;
-  document.documentElement.classList.toggle("halo",lvl().n>=8);document.documentElement.classList.toggle("crown",lvl().n>=MAXLV);
+  document.documentElement.classList.toggle("halo",lvl().n>=8);document.documentElement.classList.toggle("crown",lvl().n>=MAXLV);document.documentElement.classList.toggle("halo2",lvl().n>=15);
 }
 function xpBreakdown(){
   const listen=S.listens.reduce((a,l)=>a+(l.gain!=null?l.gain:20+Math.min(20,Math.round((l.min||10)/3))),0);
@@ -2265,11 +2288,11 @@ function levelSheet(){
   const pick=(list,cur,act)=>list.map(([v,t,need])=>{const ok=L.n>=need;return `<button class="chip ${cur===v?"on":""}" data-act="${act}" data-v="${v}" type="button" ${ok?"":"disabled"} title="${ok?"":"Lv."+need+" 解鎖"}">${t}${ok?"":` <i>Lv.${need}</i>`}</button>`}).join("");
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">等級</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="lvhero"><span class="lvbig">${animal(L.animal)}</span><div style="flex:1"><div class="mute" style="font-size:12px;letter-spacing:1px">LEVEL ${L.n}</div><b style="font-size:22px;font-weight:600">${L.name}</b>
-     <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="mute num" style="font-size:12.5px">${L.max?`已經是最高級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・總共 ${S.xp} XP・每升一級，下一級門檻多 40%`}</div>${L.max||S.skyOpen?`<button class="btn sm dark" style="margin-top:10px" data-act="card" type="button">${ic("star",1.8)}看我的通關卡</button>`:""}</div></div>
+     <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="mute num" style="font-size:12.5px">${L.max?`已經是最高級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・總共 ${S.xp} XP・每升一級，下一級門檻多 20%`}</div>${L.max||S.skyOpen?`<button class="btn sm dark" style="margin-top:10px" data-act="card" type="button">${ic("star",1.8)}看我的通關卡</button>`:""}</div></div>
    <div class="fb"><b style="font-size:15px">XP 可以做什麼</b><div class="w">累積 XP 就會升級。每升一級，頭像會換成新的小動物，還會解鎖主題色、彩帶樣式等獎勵（看下面的升級路線）。</div></div>
    <div><b style="font-size:15px">你的 XP 從哪裡來</b><div class="xpt">${rows.map(r=>`<div><span>${r[0]}<small>${r[2]}</small></span><b class="num">${r[1]}</b></div>`).join("")}</div>
      <div class="mute" style="font-size:12px;margin-top:6px">上面是依紀錄推算的，取消打卡、上訴成功（每題 +8）等調整，會讓總數和實際 XP 有一點差距。</div></div>
-   <div><b style="font-size:15px">升級路線</b><div class="lvroad">${road}</div><div class="mute" style="font-size:12px;margin-top:6px">Lv.10 Podcast Legend 是最高級。升到 Lv.10 會拿到皇冠頭像和一張可以分享的通關卡。</div></div>
+   <div><b style="font-size:15px">升級路線</b><div class="lvroad">${road}</div><div class="mute" style="font-size:12px;margin-top:6px">Lv.20 Podcast Legend 是最高級，大約和天空城同時達成。升到 Lv.20 會拿到皇冠頭像、煙火彩帶和一張可以分享的通關卡。</div></div>
    <div><b style="font-size:15px">套用獎勵</b>
      <div class="mute" style="font-size:12.5px;margin:6px 0 4px">主題色</div><div class="chips">${pick(ACCENTS,S.accent||"gold","accent")}</div>
      <div class="mute" style="font-size:12.5px;margin:10px 0 4px">彩帶樣式</div><div class="chips">${pick(CONFETTI,S.confetti||"classic","confetti")}</div>
@@ -2316,7 +2339,12 @@ function vPlay(){
   </div>`;
 }
 
-function badgeList(){const best=Math.max(S.best||0,streak());return [["第一集","聽完第一集",S.listens.length>=1,"head"],["三連勝","連續 3 天",best>=3,"fire"],["一週達人","連續 7 天",best>=7,"fire"],["十集俱樂部","聽完 10 集",S.listens.length>=10,"star"],["五十題","答對 50 題",S.stats.correct>=50,"check"],["環遊口音","英美澳都聽過",["UK","US","AU"].every(a=>S.listens.some(l=>SHOW[l.show]&&SHOW[l.show].accent===a)),"spark"],["職場通","聽 3 集職場節目",S.listens.filter(l=>inWork(SHOW[l.show])).length>=3,"shows"],["完美主義","全對 5 次",S.stats.perfect>=5,"bolt"],...REG.map(r=>[`${r.t}島主`,`${r.t}蓋滿 6 棟`,digCount(r.id)>=ISLE_FULL(),"home"]),["天空城","五座島全部蓋滿",skyInfo().open,"star"],["Podcast Legend","升到 Lv.10",lvl().max,"spark"]]}
+function badgeList(){const best=Math.max(S.best||0,streak());return [["第一集","聽完第一集",S.listens.length>=1,"head"],["三連勝","連續 3 天",best>=3,"fire"],["一週達人","連續 7 天",best>=7,"fire"],["十集俱樂部","聽完 10 集",S.listens.length>=10,"star"],["五十題","答對 50 題",S.stats.correct>=50,"check"],["環遊口音","英美澳都聽過",["UK","US","AU"].every(a=>S.listens.some(l=>SHOW[l.show]&&SHOW[l.show].accent===a)),"spark"],["職場通","聽 3 集職場節目",S.listens.filter(l=>inWork(SHOW[l.show])).length>=3,"shows"],["完美主義","全對 5 次",S.stats.perfect>=5,"bolt"],["兩週不斷","連續 14 天",best>=14,"fire"],["月月不斷","連續 30 天",best>=30,"fire"],["百日傳說","連續 100 天",best>=100,"fire"],
+  ["二十五集","聽完 25 集",S.listens.length>=25,"star"],["五十集","聽完 50 集",S.listens.length>=50,"star"],["百集達人","聽完 100 集",S.listens.length>=100,"star"],
+  ["百題斬","答對 100 題",S.stats.correct>=100,"check"],["三百題","答對 300 題",S.stats.correct>=300,"check"],["六百題","答對 600 題",S.stats.correct>=600,"check"],
+  ["全對狂人","全對 20 次",S.stats.perfect>=20,"bolt"],["單字收藏家","單字本存 50 個字",Object.keys(S.words||{}).length>=50,"words"],["單字博士","單字本存 150 個字",Object.keys(S.words||{}).length>=150,"words"],
+  ["第一棟","在任一座島蓋好第一棟",REG.some(r=>isleInfo(r.id).built>=1),"home"],["小鎮建築師","總共蓋好 15 棟",REG.reduce((a,r)=>a+isleInfo(r.id).built,0)>=15,"home"],
+  ["Lv.5","升到 Lv.5",lvl().n>=5,"spark"],["Lv.10","升到 Lv.10",lvl().n>=10,"spark"],["Lv.15","升到 Lv.15",lvl().n>=15,"spark"],...REG.map(r=>[`${r.t}島主`,`${r.t}蓋滿 6 棟`,digCount(r.id)>=ISLE_FULL(),"home"]),["天空城","五座島全部蓋滿",skyInfo().open,"star"],["Podcast Legend","升到 Lv.20",lvl().max,"spark"]]}
 const nameOf=()=>(S.name||"").trim()||"listener";
 function nameSheet(){
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">修改名字</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
@@ -2641,7 +2669,8 @@ function burst(){
   const style=(S.confetti&&CONFETTI.find(c=>c[0]===S.confetti&&lvl().n>=c[2]))?S.confetti:"classic";
   const acc=getComputedStyle(document.documentElement).getPropertyValue("--gold-ink").trim()||"#D2B06A";
   let f=0;(function step(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.s?acc:"#C9CCD2";x.strokeStyle="rgba(0,0,0,.08)";x.lineWidth=.6;
-    if(style!=="classic"){x.font=`${Math.round(p.r*2.6)}px sans-serif`;x.textAlign="center";x.fillText(style==="stars"?"★":(p.s?"♪":"♫"),0,0)}
+    if(style==="rainbow"){x.fillStyle=`hsl(${(p.a*57)%360} 75% 60%)`;if(p.s)x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);else{x.beginPath();x.arc(0,0,p.r/1.3,0,7);x.fill()}}
+    else if(style!=="classic"){x.font=`${Math.round(p.r*2.6)}px sans-serif`;x.textAlign="center";x.fillText(({stars:"★",hearts:"♥",petals:"✿",snow:"❄"})[style]||(p.s?"♪":"♫"),0,0)}
     else if(p.s){x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6)}else{x.beginPath();x.arc(0,0,p.r/1.3,0,7);x.fill();x.stroke()}x.restore()});
     if(++f<90)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)})();
 }
