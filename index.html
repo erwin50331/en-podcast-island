@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Podcast 闖關島</title>
-<meta name="description" content="聽英文 Podcast、答原創小題目、收集單字的闖關遊戲。可以安裝到手機和電腦，離線也能練。">
+<meta name="description" content="聽英文 Podcast、答 AI 出的小題目、收集單字的闖關遊戲。可以安裝到手機和電腦，離線也能練。">
 <meta name="theme-color" content="#F2F2F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Podcast 闖關島">
 <meta property="og:title" content="Podcast 闖關島">
-<meta property="og:description" content="聽英文 Podcast、答原創小題目、收集單字的闖關遊戲。">
+<meta property="og:description" content="聽英文 Podcast、答 AI 出的小題目、收集單字的闖關遊戲。">
 <meta property="og:image" content="icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1270,7 +1270,7 @@ function packFor(id){
       if(q.type==="mc"&&Array.isArray(q.opts)&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.opts.length)return {type:"mc",q:q.q,opts:q.opts.map(String),a:q.a,word:String(q.word||""),zh:String(q.zh||""),ex:String(q.ex||""),kind:q.kind||""};
       if(q.type==="fill"&&q.a)return {type:"fill",q:q.q,a:String(q.a),alt:Array.isArray(q.alt)?q.alt.map(String):[],word:String(q.word||""),zh:String(q.zh||""),ex:String(q.ex||""),kind:q.kind||""};
       return null}).filter(Boolean);
-    if(qs.length>=2)return {qs,src:"原創題組",ready:true};
+    if(qs.length>=2)return {qs,src:"專屬題組",ready:true};
   }
   if(PACKS[id])return {qs:PACKS[id],src:"官方節目筆記",ready:false};
   return null;
@@ -1366,7 +1366,7 @@ function prepQuiz(ep,line){
   const sh=SHOW[ep.show];if(!sh)return;const pk=packFor(ep.id);const tx=txOf(ep);
   openSheet(`<div class="qhead"><div class="epbar">${img(sh.id)}<div><b style="font-weight:600">${esc(ep.title)}</b><div style="color:var(--mute);font-size:13px">${esc(sh.name)}・${ACC[sh.accent]}口音</div></div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="bubble">${line||(S.qlog.some(x=>x.ep===ep.id)?"這集考過了，這次換一組新題，只考英文用法，不考劇情":"準備好了嗎？這集出 3 題")}</div>
-   ${pk&&pk.ready?`<div class="fb"><b>Ready when you are.</b><div class="w">這集的原創題組已經備好，直接開始就好。</div></div>`:`<div class="fb"><div class="w">${pk?"這集先用依官方節目說明寫的題目。":"這集還沒有專屬題組，先從題庫挑同節目、同口音的題目。"}新題組每週三、六更新，打開網頁就會自動下載。</div></div>`}
+   ${pk&&pk.ready?`<div class="fb"><b>Ready when you are.</b><div class="w">這集的專屬題組已經備好，直接開始就好。</div></div>`:`<div class="fb"><div class="w">${pk?"這集先用依官方節目說明寫的題目。":"這集還沒有專屬題組，先從題庫挑同節目、同口音的題目。"}新題組每週三、六更新，打開網頁就會自動下載。</div></div>`}
    ${tx?`<div class="mute" style="font-size:13px">想對照原文？<a href="${esc(tx.url)}" target="_blank" rel="noopener">${tx.k==="逐字稿"?"官方逐字稿":"官方"+esc(tx.k)}</a></div>`:""}
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="quiz-go" data-id="${ep.id}" type="button">${ic("bolt")}來吧，3 題！</button><button class="btn" data-act="close" type="button">等等再挑戰</button></div>`);
 }
@@ -1724,7 +1724,7 @@ function liveToday(){
 const heartBtn=(id,cls="heart")=>`<button class="${cls} ${isFav(id)?"on":""}" data-act="fav" data-id="${id}" type="button" aria-label="${isFav(id)?"取消收藏":"收藏"}" aria-pressed="${isFav(id)}">${ic("heart",1.8)}</button>`;
 function badgesFor(e){
   const out=[];
-  if(DBP[e.id])out.push(`<span class="pill gold">原創題組</span>`);
+  if(DBP[e.id])out.push(`<span class="pill gold">專屬題組</span>`);
   else if(txOf(e))out.push(`<a class="pill" href="${esc(txOf(e).url)}" target="_blank" rel="noopener">${txOf(e).k}</a>`);
   else if(PACKS[e.id])out.push(`<span class="pill soft">筆記題組</span>`);
   return out.join("");
@@ -1760,7 +1760,7 @@ function render(){
     <button class="ib sm-ib ${S.name?"":"pennudge"}" data-act="name" type="button" aria-label="修改名字" title="修改名字"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
   try{applyLook()}catch(e){}
   const newPacks=Object.keys(DBP).filter(id=>!listened(id)).length;
-  document.getElementById("promo").innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2A2210" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5z"/></svg><b>${newPacks?`${newPacks} 集原創題組待解`:"本週挑戰"}</b><small>${newPacks?"每週三、六更新":"聽一集、答三題，守住連續天數"}</small><button class="btn sm" data-act="${newPacks?"go-pack":"quick"}" type="button">${newPacks?"開始聽":"來 3 題"}</button>`;
+  document.getElementById("promo").innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2A2210" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5z"/></svg><b>${newPacks?`${newPacks} 集專屬題組待解`:"本週挑戰"}</b><small>${newPacks?"每週三、六更新":"聽一集、答三題，守住連續天數"}</small><button class="btn sm" data-act="${newPacks?"go-pack":"quick"}" type="button">${newPacks?"開始聽":"來 3 題"}</button>`;
   document.getElementById("meCard").title=lvTip(L);document.getElementById("meCard").innerHTML=`<div class="av">${animal(L.animal)}</div><div style="flex:1;min-width:0"><b>Lv.${L.n} ${L.name} <span class="azh">${AZH[L.animal]||""}</span></b><div class="bar" style="margin:6px 0 3px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="melv num">${L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・還差 <b>${L.need-L.into}</b> 升 Lv.${L.n+1}`}</div><small class="${cloud==="ok"?"ok":""}">${cloud==="ok"?"雲端同步中":"存在這台裝置"}</small></div>`;
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
@@ -1869,7 +1869,7 @@ function vHome(){
     </section>
   </div>
 
-  <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">有原創題組的排最前面。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
+  <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">有專屬題組的排最前面。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
     <div class="chips">${mcpApi?`<button class="btn sm" data-act="refresh-core" type="button" ${refreshing.size?"disabled":""}>${ic("refresh",1.8)}${refreshing.size?"更新中…":"抓最新"}</button>`:""}<a class="link" href="#shows">全部${ic("arrow",2)}</a></div></div>
     <div class="chips" style="margin-bottom:16px">
       <div class="seg" style="--n:4;--i:${Object.keys(lens).indexOf(filt.len)}">${Object.entries(lens).map(([k,v])=>`<button class="${filt.len===k?"on":""}" data-act="flen" data-v="${k}" type="button">${v}</button>`).join("")}</div>
@@ -1882,7 +1882,7 @@ function vHome(){
 function coverCard(e){
   const sh=SHOW[e.show];const done=listened(e.id);
   return `<article class="cv"><div class="art">${img(e.show)}
-    <div class="tag">${DBP[e.id]?`<span class="pill gold">原創題組</span>`:txOf(e)?`<span class="pill">${txOf(e).k}</span>`:""}</div>
+    <div class="tag">${DBP[e.id]?`<span class="pill gold">專屬題組</span>`:txOf(e)?`<span class="pill">${txOf(e).k}</span>`:""}</div>
     ${done?`<span class="done-mark" title="聽過了">${ic("check",2.4)}</span>`:""}
     <div class="ov">${heartBtn(e.id,"hb")}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
     <b class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</b>
@@ -1964,7 +1964,7 @@ function vShows(){
   const sorted=[...eps].sort(lib.sort==="new"?(a,b)=>(b.date||"").localeCompare(a.date||""):lib.sort==="short"?(a,b)=>(a.min||0)-(b.min||0):(a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""));
   const ce=curEp();
   let i=0;const I=()=>`style="--i:${i++}"`;
-  const head=`<div class="top rise" ${I()}><div><h1>節目庫</h1><p>${SHOWS.length} 個節目・${allEps().length} 集・${Object.keys(DBP).length} 集有原創題組</p></div>
+  const head=`<div class="top rise" ${I()}><div><h1>節目庫</h1><p>${SHOWS.length} 個節目・${allEps().length} 集・${Object.keys(DBP).length} 集有專屬題組</p></div>
     <button class="btn gold" data-act="pshuffle" type="button">${ic("shuffle",1.8)}隨機一集</button></div>
     <div class="tabs rise" ${I()}><a class="${lib.tab==="eps"?"on":""}" data-act="libtab" data-v="eps">集數</a><a class="${lib.tab==="shows"?"on":""}" data-act="libtab" data-v="shows">節目</a><a class="${lib.tab==="log"?"on":""}" data-act="libtab" data-v="log">手動打卡</a></div>
     ${lib.tab!=="log"?`<div class="chips rise" ${I()} style="justify-content:space-between"><div class="chips">${[["all","全部"],...CATS.map(c=>[c.id,c.t])].map(([k,v])=>`<button class="chip ${lib.cat===k?"on":""}" data-act="libcat" data-v="${k}" type="button">${v}<i>${catN(k)}</i></button>`).join("")}</div>
@@ -2662,8 +2662,8 @@ function vPlay(){
   ${islesCard()}
   ${digCard()}
   <div class="split2">
-    <section class="card rise" ${I()}><div class="hd"><div><h2>依集數出題</h2><div class="sub">原創題組優先，其次是節目筆記</div></div></div>
-      ${ready.length||recent.length?`<div class="pod">${[...ready.map(e=>({ep:e.id,show:e.show,title:e.title,tag:"原創題組"})),...recent.filter(l=>!DBP[l.ep]).map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date}))].slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">還沒有題組或打卡紀錄。新題組每週三、六更新。</p>`}
+    <section class="card rise" ${I()}><div class="hd"><div><h2>依集數出題</h2><div class="sub">專屬題組優先，其次是節目筆記</div></div></div>
+      ${ready.length||recent.length?`<div class="pod">${[...ready.map(e=>({ep:e.id,show:e.show,title:e.title,tag:"專屬題組"})),...recent.filter(l=>!DBP[l.ep]).map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date}))].slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">還沒有題組或打卡紀錄。新題組每週三、六更新。</p>`}
     </section>
     <section class="card rise" id="badgeCard" ${I()}><div class="hd"><div><h2>徽章</h2><div class="sub">${badges.filter(b=>b[2]).length} / ${badges.length} 已解鎖</div></div></div>
       <div class="badges">${badges.map(b=>`<div class="badge ${b[2]?"got":""}" ${b[2]?`data-act="badgecard" data-v="${esc(b[0])}" role="button" tabindex="0" title="點一下分享這個徽章" style="cursor:pointer"`:""}><div class="b">${ic(b[3],1.8)}</div><span>${b[0]}</span><small>${b[1]}</small></div>`).join("")}</div>
@@ -2847,7 +2847,7 @@ function vWish(){
   return `<div class="top rise" ${I()}><div><h1>許願池</h1><p>想在闖關島上練哪個英文 Podcast？告訴我，我會優先幫它準備題組。</p></div></div>
   <div class="split2">
     <section class="card rise" ${I()}>${form}</section>
-    <section class="card rise" ${I()}><div class="hd"><div><h2>目前收錄</h2><div class="sub">${SHOWS.length} 個節目・${Object.keys(DBP).length} 集有原創題組</div></div></div>
+    <section class="card rise" ${I()}><div class="hd"><div><h2>目前收錄</h2><div class="sub">${SHOWS.length} 個節目・${Object.keys(DBP).length} 集有專屬題組</div></div></div>
       <div class="pod">${SHOWS.map(s=>`<div class="q">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div></div>`).join("")}</div></section>
   </div>`;
 }
@@ -2894,10 +2894,10 @@ function vSupport(){
   const globe=`<svg viewBox="0 0 64 64" class="supic" aria-hidden="true"><circle cx="30" cy="32" r="19" fill="#A9D2F2" stroke="#3F6E95" stroke-width="2.4"/><path d="M18 24 q6 2 8 8 q-2 6 2 10 M36 15 q-4 6 2 10 q6 2 8 8" fill="#8FD19E" stroke="#3F6E95" stroke-width="1.6"/><path d="M48 14 C44 9 49 5 52 9 C55 5 60 9 56 14 L52 18Z" fill="#F28B82"/></svg>`;
   const opt=(url,t,d,tags,btn,pic)=>`<section class="card rise supopt" ${I()}><div class="suphd">${pic}<div><h2>${t}</h2><div class="sub">${d}</div></div></div><div class="suptags">${tags.map(x=>`<span>${x}</span>`).join("")}</div>
     ${url?`<a class="btn dark" href="${esc(url)}" target="_blank" rel="noopener">${ic("coffee",1.8)}${btn}</a>`:`<button class="btn" type="button" disabled>${ic("coffee",1.8)}即將開放</button>`}</section>`;
-  const why=[["一杯咖啡","陪島主熬夜出一集題組"],["兩杯咖啡","島上多一個新節目"],["一整壺","新的小島和建築"]];
+  const why=[["一杯咖啡","島主多整理一集題組"],["兩杯咖啡","島上多一個新節目"],["一整壺","新的小島和建築"]];
   return `<div class="top rise" ${I()}><div><h1>贊助</h1><p>請島主喝杯咖啡，讓新題組繼續上架。</p></div></div>
   <section class="card rise suphero" ${I()}>${supCafe()}<div class="suptext"><h2>島上的小咖啡館開張了</h2>
-    <p>Podcast 闖關島完全免費、沒有廣告，每一集的題目都是一題一題準備的。如果它陪你把英文練得更順，歡迎進來坐坐，請島主喝杯咖啡，金額隨意，心意最重要。</p>
+    <p>Podcast 闖關島完全免費、沒有廣告。題目是用 AI 產生的，挑節目、整理題組和維護網站則是島主自己來。如果它陪你把英文練得更順，歡迎進來坐坐，請島主喝杯咖啡，金額隨意，心意最重要。</p>
     <div class="supwhy">${why.map(([a,b],n)=>`<div><b>${"☕".repeat(n+1)}</b><span><strong>${a}</strong>${b}</span></div>`).join("")}</div></div></section>
   <div class="supgrid">
     ${opt(SUPPORT.ecpay,"綠界贊助","台灣的朋友用這個最方便",["信用卡","超商代碼","ATM 轉帳"],"用綠界贊助",cup("#F28B82"))}
@@ -3014,7 +3014,7 @@ function vInstall(){
       <p class="mute" style="font-size:14px;margin:8px 0 0">Windows、Mac、Linux 的安裝檔正在準備，完成後會放在 GitHub Releases，並附上安裝教學。在那之前，用上面的方法安裝效果一樣。</p></section>
   </div>
   <section class="card rise" ${I()}><h2>關於 Podcast 闖關島</h2>
-    <p class="mute" style="font-size:13.5px;margin:8px 0 0;line-height:1.7">所有題目都是自己寫的原創題，重點放在英文用法，不放逐字稿，也不照抄節目內容。節目名稱、節目內容和封面圖的權利屬於各節目所有；封面圖由 Spotify 官方服務載入，播放也一律連回 Spotify 或節目官網。你的紀錄只存在自己的裝置，不會上傳。</p></section>`;
+    <p class="mute" style="font-size:13.5px;margin:8px 0 0;line-height:1.7">題目是用 AI 依每集內容產生的，只考英文用法，不放逐字稿，也不照抄節目內容。AI 偶爾會出錯，遇到怪怪的題目可以按「這題有問題？回報」或「上訴」。節目名稱、節目內容和封面圖的權利屬於各節目所有；封面圖由 Spotify 官方服務載入，播放也一律連回 Spotify 或節目官網。你的紀錄只存在自己的裝置，不會上傳。</p></section>`;
 }
 
 /* ---------- BACKUP: export / import progress ---------- */
@@ -3212,7 +3212,7 @@ document.addEventListener("click",ev=>{
     const ready=allEps().filter(e=>DBP[e.id]&&!listened(e.id)).slice(0,5);
     openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">通知</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
       <div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>聽完了，還沒挑戰</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}
-      ${ready.map(e=>`<div class="q">${img(e.show)}<div><b>${esc(e.title)}</b><small>原創題組已備好</small></div><button class="btn sm" data-act="cue" data-id="${e.id}" type="button">放進播放器</button></div>`).join("")}</div>
+      ${ready.map(e=>`<div class="q">${img(e.show)}<div><b>${esc(e.title)}</b><small>專屬題組已備好</small></div><button class="btn sm" data-act="cue" data-id="${e.id}" type="button">放進播放器</button></div>`).join("")}</div>
       ${!pend.length&&!ready.length?`<p class="empty">目前沒有新通知。</p>`:""}`);return}
   if(a==="go-pack"){const e=allEps().find(x=>DBP[x.id]&&!listened(x.id));if(e){setEp(e.id);location.hash="#home"}return}
   if(a==="play"){startPlay();return}
