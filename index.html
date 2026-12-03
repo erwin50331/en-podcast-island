@@ -849,21 +849,22 @@ const SHOWS = [
    why:"加拿大主持人聊時事和日常話題，節目筆記會列出這集的重點片語，很適合收單字。"},
   {id:"gabby", name:"gabbyreads", host:"Gabby（YouTube 說書頻道）", accent:"US", cat:"mind", uri:null, page:"https://www.youtube.com/@gabbyreads/videos", animal:"cat", video:"https://www.youtube.com/@gabbyreads/videos",
    why:"美國西北部的說書 YouTuber：年度書單、每月回顧、閱讀 Vlog。咬字非常清楚，但語速是母語者的正常速度，很適合練正常語速的聽力；常在回顧讀過的書和預告想讀的書之間切換，順便練時態。"},
-  {id:"cv", name:"Construction Voices", host:"Construction Week Middle East", accent:"INTL", cat:"work", uri:"2wB8ry6IyNUCrODcsOfig4", animal:"bear",
+  {id:"cv", name:"Construction Voices", host:"Construction Week Middle East", accent:"INTL", cat:"mind", uri:"2wB8ry6IyNUCrODcsOfig4", animal:"bear",
    why:"中東大型工程的產業對談：付款、合約、融資，國際口音混合。"},
-  {id:"b1m", name:"The World's Best Construction Podcast", host:"The B1M", accent:"UK", cat:"work", uri:"5hugQ3FL7piNvi4HYPYfxD", animal:"turtle", video:YT("The B1M podcast"),
+  {id:"b1m", name:"The World's Best Construction Podcast", host:"The B1M", accent:"UK", cat:"mind", uri:"5hugQ3FL7piNvi4HYPYfxD", animal:"turtle", video:YT("The B1M podcast"),
    why:"英式口音的全球工程新聞。The B1M 的 YouTube 影片也很好看。"},
-  {id:"b2b", name:"Bred To Build", host:"Brek Goin & Keith Callaway Jr.", accent:"US", cat:"work", uri:"1zt3aRuHDXE4Jh6wFcq6Zh", animal:"dog",
+  {id:"b2b", name:"Bred To Build", host:"Brek Goin & Keith Callaway Jr.", accent:"US", cat:"mind", uri:"1zt3aRuHDXE4Jh6wFcq6Zh", animal:"dog",
    why:"美國承包商的真心話：經營、人資、薪資、系統化思考。"},
   {id:"happy", name:"The Happiness Lab", host:"Dr. Laurie Santos", accent:"US", cat:"mind", uri:"3i5TCKhc6GY42pOWkpWveG", animal:"cat",
    why:"耶魯教授講幸福科學，學單字也學到讓自己過得更好的知識。"}
 ];
 const SHOW = Object.fromEntries(SHOWS.map(s=>[s.id,s]));
+/* 職場英文 island: Business English plus the construction shows */
+const inWork=s=>!!s&&s.id==="be"; // 職場英文 island = Business English; construction shows live in 知識森林
 const CATS = [
   {id:"core", t:"主力四天王", s:"每天輪流聽這四個"},
   {id:"accent", t:"口音探險", s:"英、美、澳都去走走"},
-  {id:"work", t:"工程英文", s:"上班用得到的那種"},
-  {id:"mind", t:"知識小點心", s:"學英文順便學東西"}
+  {id:"mind", t:"知識小點心", s:"學英文順便學東西，工程節目也在這"}
 ];
 const ACC = {UK:"英式", US:"美式", AU:"澳式", CA:"加式", INTL:"國際"};
 
@@ -964,16 +965,16 @@ const BANK = [
   {id:"au10",ac:"AU",cat:"vocab",type:"mc",q:"“That café is heaps good.” Heaps means…",opts:["A little","Very / a lot","Not really","Sometimes"],a:1,word:"heaps",zh:"很多、非常",ex:"heaps of time、thanks heaps、heaps good 都很澳。"},
   {id:"au11",ac:"AU",cat:"knowledge",show:"aussie",type:"mc",q:"Many Australians end statements with a rising tone, as if asking a question. This is called…",opts:["uptalk","downshift","slang","code-switching"],a:0,word:"uptalk",zh:"句尾上揚語調",ex:"不一定是在問問題，常只是確認對方有在聽。"},
   {id:"au12",ac:"AU",cat:"vocab",type:"mc",q:"“I reckon it'll rain this arvo.” Reckon means…",opts:["Count","Think / believe","Remember","Hope"],a:1,word:"reckon",zh:"認為、覺得",ex:"英澳都很常用，比 think 更口語。"},
-  {id:"w1",ac:"ALL",cat:"work",type:"mc",q:"A UK ‘snagging list’ is usually called a ___ in the US.",opts:["punch list","bucket list","short list","check-in list"],a:0,word:"punch list / snagging list",zh:"竣工缺失清單",ex:"完工前要修補的小瑕疵清單，英美說法不同。"},
-  {id:"w2",ac:"ALL",cat:"work",type:"mc",q:"In scheduling, ‘total float’ is…",opts:["How long an activity can slip without delaying project completion","The budget left over","The number of workers on site","Time spent waiting for rain"],a:0,word:"total float",zh:"總浮時",ex:"PSP 必考概念。也叫 total slack。"},
-  {id:"w3",ac:"ALL",cat:"work",type:"fill",q:"The longest chain of dependent activities, which sets the finish date, is the ___ path.",a:"critical",word:"critical path",zh:"要徑",ex:"要徑上的活動 total float 通常為 0。"},
-  {id:"w4",ac:"ALL",cat:"work",type:"mc",q:"A US ‘change order’ is often called a ___ in UK and Commonwealth contracts.",opts:["variation","deviation","revision","exception"],a:0,word:"variation / change order",zh:"變更（設計變更、工程變更）",ex:"FIDIC 合約用 variation。"},
-  {id:"w5",ac:"ALL",cat:"work",type:"mc",q:"“The transformers have a 40-week lead time.” Lead time is…",opts:["Time between ordering and delivery","Time the project manager leads meetings","Time to train new staff","Warranty period"],a:0,word:"lead time",zh:"交貨前置時間",ex:"long-lead items = 長交期設備，排程要提早下單。"},
-  {id:"w6",ac:"ALL",cat:"work",type:"mc",q:"The contractor sent an RFI to the architect. RFI stands for…",opts:["Request for Information","Report for Inspection","Revised Final Invoice","Risk Factor Index"],a:0,word:"RFI",zh:"資訊澄清請求",ex:"圖說不清楚時提出的正式問題。"},
-  {id:"w7",ac:"ALL",cat:"work",type:"mc",q:"‘Liquidated damages’ in a construction contract are…",opts:["A pre-agreed amount paid for each day of delay","Damaged materials","Water damage on site","Unpaid invoices"],a:0,word:"liquidated damages (LDs)",zh:"逾期違約金",ex:"按日計算的約定賠償，排程延誤時最痛的那條。"},
-  {id:"w8",ac:"ALL",cat:"work",show:"cv",type:"mc",q:"‘Retention’ on a progress payment means…",opts:["A percentage held back until defects are fixed","A bonus for early finish","Keeping staff for the next project","The site storage area"],a:0,word:"retention",zh:"保留款",ex:"這是工程界「錢卡住」的經典原因之一。"},
-  {id:"w9",ac:"ALL",cat:"work",type:"fill",q:"Every Monday we review the three-week look-___ schedule with the site team.",a:"ahead",word:"look-ahead schedule",zh:"短期滾動計畫",ex:"把主進度展開成未來 3 到 6 週的細部工作。"},
-  {id:"w10",ac:"ALL",cat:"work",show:"b2b",type:"mc",q:"‘Back office’ in a construction company refers to…",opts:["Payroll, HR, accounting and admin","The storage yard","The rear site entrance","The owner's office"],a:0,word:"back office",zh:"後勤行政",ex:"Bred To Build 那集強調：後勤系統也是基礎建設。"},
+  {id:"w1",ac:"ALL",cat:"knowledge",type:"mc",q:"A UK ‘snagging list’ is usually called a ___ in the US.",opts:["punch list","bucket list","short list","check-in list"],a:0,word:"punch list / snagging list",zh:"竣工缺失清單",ex:"完工前要修補的小瑕疵清單，英美說法不同。"},
+  {id:"w2",ac:"ALL",cat:"knowledge",type:"mc",q:"In scheduling, ‘total float’ is…",opts:["How long an activity can slip without delaying project completion","The budget left over","The number of workers on site","Time spent waiting for rain"],a:0,word:"total float",zh:"總浮時",ex:"PSP 必考概念。也叫 total slack。"},
+  {id:"w3",ac:"ALL",cat:"knowledge",type:"fill",q:"The longest chain of dependent activities, which sets the finish date, is the ___ path.",a:"critical",word:"critical path",zh:"要徑",ex:"要徑上的活動 total float 通常為 0。"},
+  {id:"w4",ac:"ALL",cat:"knowledge",type:"mc",q:"A US ‘change order’ is often called a ___ in UK and Commonwealth contracts.",opts:["variation","deviation","revision","exception"],a:0,word:"variation / change order",zh:"變更（設計變更、工程變更）",ex:"FIDIC 合約用 variation。"},
+  {id:"w5",ac:"ALL",cat:"knowledge",type:"mc",q:"“The transformers have a 40-week lead time.” Lead time is…",opts:["Time between ordering and delivery","Time the project manager leads meetings","Time to train new staff","Warranty period"],a:0,word:"lead time",zh:"交貨前置時間",ex:"long-lead items = 長交期設備，排程要提早下單。"},
+  {id:"w6",ac:"ALL",cat:"knowledge",type:"mc",q:"The contractor sent an RFI to the architect. RFI stands for…",opts:["Request for Information","Report for Inspection","Revised Final Invoice","Risk Factor Index"],a:0,word:"RFI",zh:"資訊澄清請求",ex:"圖說不清楚時提出的正式問題。"},
+  {id:"w7",ac:"ALL",cat:"knowledge",type:"mc",q:"‘Liquidated damages’ in a construction contract are…",opts:["A pre-agreed amount paid for each day of delay","Damaged materials","Water damage on site","Unpaid invoices"],a:0,word:"liquidated damages (LDs)",zh:"逾期違約金",ex:"按日計算的約定賠償，排程延誤時最痛的那條。"},
+  {id:"w8",ac:"ALL",cat:"knowledge",show:"cv",type:"mc",q:"‘Retention’ on a progress payment means…",opts:["A percentage held back until defects are fixed","A bonus for early finish","Keeping staff for the next project","The site storage area"],a:0,word:"retention",zh:"保留款",ex:"這是工程界「錢卡住」的經典原因之一。"},
+  {id:"w9",ac:"ALL",cat:"knowledge",type:"fill",q:"Every Monday we review the three-week look-___ schedule with the site team.",a:"ahead",word:"look-ahead schedule",zh:"短期滾動計畫",ex:"把主進度展開成未來 3 到 6 週的細部工作。"},
+  {id:"w10",ac:"ALL",cat:"knowledge",show:"b2b",type:"mc",q:"‘Back office’ in a construction company refers to…",opts:["Payroll, HR, accounting and admin","The storage yard","The rear site entrance","The owner's office"],a:0,word:"back office",zh:"後勤行政",ex:"Bred To Build 那集強調：後勤系統也是基礎建設。"},
   {id:"k1",ac:"ALL",cat:"knowledge",show:"happy",type:"mc",q:"‘Hedonic adaptation’ describes how we…",opts:["Get used to good things, so they make us less happy over time","Adapt to cold weather","Learn languages faster as adults","Prefer sweet food"],a:0,word:"hedonic adaptation",zh:"享樂適應",ex:"新手機、新房子的快樂會慢慢變淡，就是這個原因。"},
   {id:"k2",ac:"ALL",cat:"knowledge",show:"happy",type:"mc",q:"‘Savoring’ a moment means…",opts:["Deliberately paying attention to enjoy it","Saving money for later","Eating quickly","Recording it on your phone"],a:0,word:"savor",zh:"細細品味",ex:"英式拼法是 savour。"},
   {id:"k3",ac:"US",cat:"knowledge",show:"aep",type:"mc",q:"Route 66 officially became part of the U.S. highway system in…",opts:["1906","1926","1956","1966"],a:1,word:"Route 66",zh:"66 號公路",ex:"1926 年 11 月 11 日，2026 年剛好一百歲。"},
@@ -1422,7 +1423,7 @@ function quickQuiz(){startQuiz("隨機三題",bankPick(()=>true,3))}
 function modeQuiz(m){
   const map={
     UK:["英式口音關","UK",q=>q.ac==="UK",3],US:["美式口音關","US",q=>q.ac==="US",3],AU:["澳式口音關","AU",q=>q.ac==="AU",3],
-    work:["工程英文關",null,q=>q.cat==="work",3],know:["知識點心關",null,q=>q.cat==="knowledge",3],
+    work:["職場英文關",null,q=>q.show==="be",3],know:["知識點心關",null,q=>q.cat==="knowledge",3],
     boss:["Boss 五題混合",null,()=>true,5]
   };
   if(m==="review"){
@@ -1431,9 +1432,10 @@ function modeQuiz(m){
     if(!qs.length){toast("目前沒有錯題，太強了！");return}
     startQuiz("錯題複習",qs);return;
   }
+  if(m==="work"){const pool=stagePool(WORLDS.find(w=>w.id==="work"));const fresh=pool.filter(q=>!S.seen[qKey(q)]);startQuiz("職場英文關",shuffle(fresh.length>=3?fresh:pool).slice(0,3));return}
   const [t,,f,n]=map[m];
   let qs;
-  if(m==="boss"){qs=[...bankPick(q=>q.ac==="UK",1),...bankPick(q=>q.ac==="US",1),...bankPick(q=>q.ac==="AU",1),...bankPick(q=>q.cat==="work",1),...bankPick(q=>q.cat==="knowledge",1)]}
+  if(m==="boss"){qs=[...bankPick(q=>q.ac==="UK",1),...bankPick(q=>q.ac==="US",1),...bankPick(q=>q.ac==="AU",1),...bankPick(q=>q.show==="be",1),...bankPick(q=>q.cat==="knowledge",1)]}
   else qs=bankPick(f,n);
   startQuiz(t,qs);
 }
@@ -1449,7 +1451,7 @@ function epQuiz(epId){
     startQuiz(pk.ready?"這集挑戰":"節目筆記挑戰",qs,{ep:ep.id,show:ep.show,src:pk.src});return;
   }
   let qs=bankPick(q=>q.show===ep.show,3);
-  if(qs.length<3)qs=[...qs,...bankPick(q=>(q.ac===sh.accent||(sh.cat==="work"&&q.cat==="work"))&&!qs.includes(q),3-qs.length)];
+  if(qs.length<3)qs=[...qs,...bankPick(q=>(q.ac===sh.accent||(inWork(sh)&&q.show==="be"))&&!qs.includes(q),3-qs.length)];
   startQuiz(sh.name.split(" ").slice(0,3).join(" ")+" 挑戰",qs,{ep:ep.id,show:ep.show,src:"題庫"});
 }
 
@@ -1853,8 +1855,8 @@ const WORLDS=[
   {id:"uk",t:"英倫小鎮",s:"英式口音",an:"cat",acc:"UK"},
   {id:"us",t:"美國公路",s:"美式口音",an:"bear",acc:"US"},
   {id:"au",t:"澳洲海岸",s:"澳式口音",an:"koala",acc:"AU"},
-  {id:"work",t:"工地現場",s:"工程英文",an:"turtle",cat:"work"},
-  {id:"know",t:"知識森林",s:"幸福科學與冷知識",an:"owl",cat:"mind"}
+  {id:"work",t:"職場英文",s:"開會、Email、介系詞",an:"turtle",cat:"work"},
+  {id:"know",t:"知識森林",s:"知識、工程與冷知識",an:"owl",cat:"mind"}
 ];
 const STAGES_PER=5;
 const STAGES=WORLDS.flatMap((w,wi)=>Array.from({length:STAGES_PER},(_,k)=>({key:`${w.id}-${k}`,w,wi,k,boss:k===STAGES_PER-1,n:k===STAGES_PER-1?5:3})));
@@ -1862,8 +1864,8 @@ const starsOf=key=>(S.map||{})[key]||0;
 const unlocked=i=>i===0||starsOf(STAGES[i-1].key)>0;
 const curStage=()=>{const i=STAGES.findIndex((s,j)=>unlocked(j)&&!starsOf(s.key));return i<0?STAGES.length-1:i};
 function stagePool(w){
-  const showOk=s=>w.acc?s.accent===w.acc:s.cat===w.cat;
-  const fromBank=BANK.filter(q=>w.acc?q.ac===w.acc:(w.cat==="work"?q.cat==="work":q.cat==="knowledge"));
+  const showOk=s=>w.acc?s.accent===w.acc:w.cat==="work"?inWork(s):s.cat===w.cat;
+  const fromBank=BANK.filter(q=>w.acc?q.ac===w.acc:(w.cat==="work"?q.show==="be":q.cat==="knowledge"));
   const fromPacks=[];
   SHOWS.filter(showOk).forEach(s=>{
     allEps().filter(e=>e.show===s.id).forEach(e=>{const pk=packFor(e.id);if(pk)pk.qs.forEach(q=>fromPacks.push({...q,show:s.id,ac:s.accent==="INTL"?"ALL":s.accent}))});
@@ -1926,15 +1928,15 @@ const REG=[
   {id:"uk",t:"英倫小鎮",s:"英式口音",an:"cat",mode:"UK"},
   {id:"us",t:"美國公路",s:"美式口音",an:"bear",mode:"US"},
   {id:"au",t:"澳洲海岸",s:"澳式口音",an:"koala",mode:"AU"},
-  {id:"work",t:"工地現場",s:"工程英文",an:"turtle",mode:"work"},
+  {id:"work",t:"職場英文",s:"開會、Email、介系詞",an:"turtle",mode:"work"},
   {id:"know",t:"知識森林",s:"知識點心",an:"owl",mode:"know"}
 ];
 const DCOLS=6,DROWS=5,DN=DCOLS*DROWS,GEMS=[6,13,21,29];
 function regionOf(q){
-  if(q.cat==="work")return "work";if(q.cat==="knowledge")return "know";
+  if(q.show==="be")return "work";if(q.cat==="knowledge")return "know";
   const s=q.show&&SHOW[q.show];const ac=(q.ac&&q.ac!=="ALL")?q.ac:(s&&s.accent);
   if(ac==="UK")return "uk";if(ac==="US")return "us";if(ac==="AU")return "au";
-  if(s&&s.cat==="work")return "work";if(s&&s.cat==="mind")return "know";if(ac==="CA")return "us";
+  if(inWork(s))return "work";if(s&&s.cat==="mind")return "know";if(ac==="CA")return "us";
   return "know";
 }
 const digOrders={};
@@ -2151,7 +2153,7 @@ function digCard(){
   }).join("");
   const now={};REG.forEach(r=>now[r.id]=digCount(r.id));
   setTimeout(()=>{if(JSON.stringify(now)!==JSON.stringify(S.digSeen||{})){S.digSeen=now;save()}},2500);
-  return `<section class="card rise digmap" style="--i:2"><div class="hd"><div><h2>挖掘地圖</h2><div class="sub">不管哪種練習，每答對一題，就在那題所屬的區域挖開一格：英式題挖英倫小鎮，工程題挖工地現場。挖到寶石 +10 XP，挖通一層 +40 XP，再往更深一層挖。點區域就去那裡練習。</div></div>
+  return `<section class="card rise digmap" style="--i:2"><div class="hd"><div><h2>挖掘地圖</h2><div class="sub">不管哪種練習，每答對一題，就在那題所屬的區域挖開一格：英式題挖英倫小鎮，職場題挖職場英文。挖到寶石 +10 XP，挖通一層 +40 XP，再往更深一層挖。點區域就去那裡練習。</div></div>
     <div class="chips"><span class="pill gold">已挖 ${total} 格</span></div></div>
     <div class="digs">${cards}</div></section>`;
 }
@@ -2217,7 +2219,7 @@ function checkLevelUp(){
 }
 
 function vPlay(){
-  const modes=[["quick","隨機三題","什麼都可能出現","rabbit"],["UK","英式口音關","knackered、gutted、cuppa","cat"],["US","美式口音關","職場片語和口語","bear"],["AU","澳式口音關","arvo、heaps、no worries","koala"],["work","工程英文關","float、RFI、retention","turtle"],["know","知識點心關","幸福科學和冷知識","owl"],["review","錯題複習","把答錯過的再打一次","dog"],["boss","Boss 五題","英美澳＋工程＋知識","penguin"]];
+  const modes=[["quick","隨機三題","什麼都可能出現","rabbit"],["UK","英式口音關","knackered、gutted、cuppa","cat"],["US","美式口音關","職場片語和口語","bear"],["AU","澳式口音關","arvo、heaps、no worries","koala"],["work","職場英文關","開會、Email、介系詞","turtle"],["know","知識點心關","幸福科學、工程、冷知識","owl"],["review","錯題複習","把答錯過的再打一次","dog"],["boss","Boss 五題","英美澳＋職場＋知識","penguin"]];
   const recent=[...S.listens].reverse().filter((l,i,a)=>a.findIndex(x=>x.ep===l.ep)===i).slice(0,6);
   const ready=allEps().filter(e=>DBP[e.id]&&!listened(e.id)).slice(0,6);
   const best=Math.max(S.best||0,streak());
@@ -2238,7 +2240,7 @@ function vPlay(){
   </div>`;
 }
 
-function badgeList(){const best=Math.max(S.best||0,streak());return [["第一集","聽完第一集",S.listens.length>=1,"head"],["三連勝","連續 3 天",best>=3,"fire"],["一週達人","連續 7 天",best>=7,"fire"],["十集俱樂部","聽完 10 集",S.listens.length>=10,"star"],["五十題","答對 50 題",S.stats.correct>=50,"check"],["環遊口音","英美澳都聽過",["UK","US","AU"].every(a=>S.listens.some(l=>SHOW[l.show]&&SHOW[l.show].accent===a)),"spark"],["工地通","聽 3 集工程節目",S.listens.filter(l=>SHOW[l.show]&&SHOW[l.show].cat==="work").length>=3,"shows"],["完美主義","全對 5 次",S.stats.perfect>=5,"bolt"]]}
+function badgeList(){const best=Math.max(S.best||0,streak());return [["第一集","聽完第一集",S.listens.length>=1,"head"],["三連勝","連續 3 天",best>=3,"fire"],["一週達人","連續 7 天",best>=7,"fire"],["十集俱樂部","聽完 10 集",S.listens.length>=10,"star"],["五十題","答對 50 題",S.stats.correct>=50,"check"],["環遊口音","英美澳都聽過",["UK","US","AU"].every(a=>S.listens.some(l=>SHOW[l.show]&&SHOW[l.show].accent===a)),"spark"],["職場通","聽 3 集職場節目",S.listens.filter(l=>inWork(SHOW[l.show])).length>=3,"shows"],["完美主義","全對 5 次",S.stats.perfect>=5,"bolt"]]}
 const nameOf=()=>(S.name||"").trim()||"listener";
 function nameSheet(){
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">修改名字</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
