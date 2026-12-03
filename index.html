@@ -544,7 +544,7 @@ html[data-mode="dark"][data-accent="ruby"]{--gold-ink:#EB8F99;--gold-soft:rgba(1
 .demobar>span{display:inline-flex;align-items:center;gap:6px}.demobar svg{width:15px;height:15px}
 .demobar em{font-style:normal}.skycard.night .btn{background:rgba(255,255,255,.1);color:#F1ECDF;border-color:rgba(255,255,255,.22)}
 @media (max-width:640px){.demobar em{display:none}.demobar{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));font-size:12.5px}}
-.fcard{display:flex;justify-content:center}.fcard svg{width:100%;max-width:340px;height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(120,90,30,.25)}
+.fcard{display:flex;justify-content:center}.badges.keep .badge{opacity:.85}.fcard svg{width:100%;max-width:340px;height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(120,90,30,.25)}
 .sky{position:absolute;inset:0;pointer-events:none}
 .sky .cl{position:absolute;height:22px;border-radius:99px;background:rgba(255,255,255,.85);filter:blur(1px);animation:drift 38s linear infinite}
 .sky .cl::before,.sky .cl::after{content:"";position:absolute;border-radius:50%;background:inherit}
@@ -1706,9 +1706,10 @@ function render(){
   document.getElementById("avatarTxt").textContent="Lv"+L.n;{const ab=document.getElementById("avatarBtn");if(ab){ab.title=lvTip(L);ab.setAttribute("aria-label",lvTip(L))}}
   {const p=L.into/L.need;const av=document.getElementById("avatarBtn");av.style.setProperty("--p",(p*100).toFixed(1)+"%");
 }
-  const got=badgeList().filter(b=>b[2]);
+  migrateBadges();syncBadges();setTimeout(flushCards,1300);
+  const got=[...badgeList().filter(b=>b[2]),...keepsakes()];
   document.getElementById("brand").innerHTML=`<div class="logo" data-act="level" role="button" tabindex="0" style="cursor:pointer" title="${lvTip(L)}" aria-label="${lvTip(L)}">${animal(L.animal)}</div><div style="min-width:0;flex:1"><b class="bname">${esc(nameOf())}</b><small>Podcast 闖關島</small>
-    <a class="bbadges" href="#play" onclick="setTimeout(()=>{const e=document.getElementById('badgeCard');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},350)" title="點一下看全部徽章和解鎖條件" aria-label="已解鎖 ${got.length} / ${badgeList().length} 個徽章，點一下看全部"><em class="bblab">徽章 ${got.length}/${badgeList().length}</em>${got.length?got.slice(0,5).map(b=>`<span title="已解鎖：${b[0]}（${b[1]}）">${ic(b[3],1.8)}</span>`).join("")+(got.length>5?`<i>+${got.length-5}</i>`:""):`<i>去解鎖</i>`}</a></div>
+    <a class="bbadges" href="#play" onclick="setTimeout(()=>{const e=document.getElementById('badgeCard');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},350)" title="點一下看全部徽章和解鎖條件" aria-label="已解鎖 ${got.length} / ${badgeList().length} 個徽章，點一下看全部"><em class="bblab">徽章 ${badgeList().filter(b=>b[2]).length}/${badgeList().length}</em>${got.length?got.slice(0,5).map(b=>`<span title="已解鎖：${b[0]}（${b[1]}）">${ic(b[3],1.8)}</span>`).join("")+(got.length>5?`<i>+${got.length-5}</i>`:""):`<i>去解鎖</i>`}</a></div>
     <button class="ib sm-ib" data-act="name" type="button" aria-label="修改名字" title="修改名字"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
   try{applyLook()}catch(e){}
   const newPacks=Object.keys(DBP).filter(id=>!listened(id)).length;
@@ -2061,6 +2062,7 @@ function dig(id,n=1){
     if(inLayer===DN-1){S.xp+=40;const k=Math.floor(c/DN)-1,bd=BUILD[id]&&BUILD[id][k],gi=k-BUILD[id].length,gf=!bd&&gi<GIFTS.length?giftOf(id,gi):null,grow=bd&&(k===2||k===4)?`島擴大成${STAGE[k===2?2:3].t}了！`:gi===0?`島再擴一圈，${rideName(id)}開始繞島了！`:"";setTimeout(()=>{toast(bd?`${r.t}挖通一層，蓋好了「${bd.t}」！${grow}+40 XP`:gf&&gf.k==="landmark"?`${r.t}的${gf.t}完成了！夜裡燈火通明 +40 XP`:gf?`${r.t}挖通一層，${grow}${gf.t}來了 +40 XP`:`${r.t}這一層挖通了！島上多了一棵樹 +40 XP`);burst();if(grow||gf&&gf.k==="landmark")fireworks(4)},900)}
   }
   if(Q){Q.dug=Q.dug||{};Q.dug[id]=(Q.dug[id]||0)+n}
+  {const a=isleInfo(id,before),z=isleInfo(id,before+n);if(z.stage>a.stage)queueCard({k:"isle",id,stage:z.stage});if(z.landmark&&!a.landmark)queueCard({k:"lm",id})}
   isleMilestones(id,before,before+n);
 }
 const ISLE_FULL=()=>6*DN;
@@ -2129,7 +2131,7 @@ function finishCard(){
    <div class="fcard">${svg.replace(/width="600" height="800"/,"")}</div>
    <div class="chips" style="justify-content:center"><button class="btn dark" data-act="cardsave" type="button">${ic("download",1.8)}存成圖片</button>${navigator.share?`<button class="btn" data-act="cardshare" type="button">${ic("arrow",1.8)}分享</button>`:""}</div>`);
 }
-function cardPng(){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1200;c.height=1600;const x=c.getContext("2d");x.drawImage(img,0,0,1200,1600);c.toBlob(b=>b?res(b):rej(),"image/png")};img.onerror=rej;
+function cardPng(){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");const W=(img.naturalWidth||600)*2,H=(img.naturalHeight||800)*2;c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(img,0,0,W,H);c.toBlob(b=>b?res(b):rej(),"image/png")};img.onerror=rej;
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(finishCard.svg)})}
 async function cardOut(share){try{const b=await cardPng();const f=new File([b],"podcast-island-card.png",{type:"image/png"});
   if(share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Podcast 闖關島 通關卡"});return}
@@ -2280,7 +2282,7 @@ const rideName=id=>ITHEME[id].ride==="bus"?"雙層巴士":"輕軌電車";
 const LAY2=[[0,1.08,"lamp"],[25,1.08,"house"],[45,1.05,"fountain"],[70,1.08,"lamp"],[95,1.08,"house"],[125,1.08,"lamp"],[150,1.08,"house"],[200,1.08,"stall"],[250,1.08,"house"],[300,1.08,"lamp"],[330,1.08,"house"]];
 const LAY3=[[-80,1.28,"tree"],[-55,1.28,"apt"],[-5,1.28,"car"],[40,1.28,"car"],[62,1.28,"dog"],[100,1.28,"tree"],[140,1.28,"apt"],[180,1.28,"cat"],[220,1.28,"apt"],[265,1.28,"tree"],[310,1.28,"apt"]];
 const GPOS=[[120,1.47],[80,1.47],null,[20,1.47],[160,1.47],[-30,1.47],[200,1.47],[245,1.47],[290,1.47],[335,1.47]];
-function isleInfo(id){const n=digCount(id),done=Math.floor(n/DN),inL=n%DN;const list=BUILD[id];
+function isleInfo(id,nn){const n=nn==null?digCount(id):nn,done=Math.floor(n/DN),inL=n%DN;const list=BUILD[id];
   const built=Math.min(done,list.length),extra=Math.max(0,done-list.length);
   const stage=built<3?1:built<5?2:done<=list.length?3:4;
   return {n,done,inL,built,next:done<list.length?list[done]:null,list,extra,stage,landmark:extra>=LM_AT,gift:done>=list.length&&extra<GIFTS.length?giftOf(id,extra):null}}
@@ -2381,7 +2383,7 @@ function islesCard(){
   const heaven=skyInfo().open,night=!heaven&&lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
   return `<section class="card rise skycard ${night?"night":""} ${heaven?"heaven":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
     <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每座島對應一個挖掘區域。那一區每挖通一層（30 格），島上就蓋好一棟新建物；正在挖的建地會先搭起金色鷹架。蓋到第 3 棟島會擴大成小鎮，第 5 棟變城市；六棟蓋滿後繼續挖，島會再擴一圈、有巴士繞島，每層都有新禮物，第 3 層招牌建築升級成地標。</div></div>
-    <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span><button class="btn sm" data-act="demo" type="button">${ic("star",1.8)}${DEMO?"結束示範":"看終局示範"}</button></div></div>
+    <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span></div></div>
     ${skyBlock()}<div class="isles ${heaven?"joined":""}">${isl}</div></section>`;
 }
 function isleSheet(id){
@@ -2494,7 +2496,7 @@ function nudge(force){
 function checkLevelUp(){
   const n=lvl().n;if(!S.lvSeen){S.lvSeen=n;return}
   if(n===S.lvSeen&&(L=>L.need-L.into<=nearOf(L))(lvl())&&S.nearShown!==n)setTimeout(()=>nudge(),900);
-  if(n>S.lvSeen){const from=S.lvSeen;S.lvSeen=n;const rw=REWARDS[n];if(n>=MAXLV&&from<MAXLV)setTimeout(()=>{fireworks(8);finishCard()},3600);
+  if(n>S.lvSeen){const from=S.lvSeen;S.lvSeen=n;const rw=REWARDS[n];if(n<MAXLV)queueCard({k:"lv",n});if(n>=MAXLV&&from<MAXLV)setTimeout(()=>{fireworks(8);finishCard()},3600);
     const nd=document.getElementById("nudge");if(nd)nd.classList.remove("on");
     setTimeout(()=>{sfx("fanfare");burst();toast(`升到 Lv.${n} ${lvl().name}！${rw?"解鎖："+rw.t+"・":""}點右上角的等級看看`);const a=document.querySelector(".avatar");if(a){a.classList.add("lvup");setTimeout(()=>a.classList.remove("lvup"),3000)}},700);
   }
@@ -2518,16 +2520,68 @@ function vPlay(){
     </section>
     <section class="card rise" id="badgeCard" ${I()}><div class="hd"><div><h2>徽章</h2><div class="sub">${badges.filter(b=>b[2]).length} / ${badges.length} 已解鎖</div></div></div>
       <div class="badges">${badges.map(b=>`<div class="badge ${b[2]?"got":""}"><div class="b">${ic(b[3],1.8)}</div><span>${b[0]}</span><small>${b[1]}</small></div>`).join("")}</div>
+      ${keepsakes().length?`<div class="mute" style="font-size:12.5px;margin:14px 0 6px">紀念徽章：照舊規則拿到的，永久保留</div><div class="badges keep">${keepsakes().map(b=>`<div class="badge got"><div class="b">${ic(b[3],1.8)}</div><span>${b[0]}</span><small>${b[1]}</small></div>`).join("")}</div>`:""}
     </section>
   </div>`;
 }
 
-function badgeList(){const best=Math.max(S.best||0,streak());return [["第一集","聽完第一集",S.listens.length>=1,"head"],["三連勝","連續 3 天",best>=3,"fire"],["一週達人","連續 7 天",best>=7,"fire"],["十集俱樂部","聽完 10 集",S.listens.length>=10,"star"],["五十題","答對 50 題",S.stats.correct>=50,"check"],["環遊口音","英美澳都聽過",["UK","US","AU"].every(a=>S.listens.some(l=>SHOW[l.show]&&SHOW[l.show].accent===a)),"spark"],["職場通","聽 3 集職場節目",S.listens.filter(l=>inWork(SHOW[l.show])).length>=3,"shows"],["完美主義","全對 5 次",S.stats.perfect>=5,"bolt"],["兩週不斷","連續 14 天",best>=14,"fire"],["月月不斷","連續 30 天",best>=30,"fire"],["百日傳說","連續 100 天",best>=100,"fire"],
+function badgeListV1(){const best=Math.max(S.best||0,streak());return [["第一集","聽完第一集",S.listens.length>=1,"head"],["三連勝","連續 3 天",best>=3,"fire"],["一週達人","連續 7 天",best>=7,"fire"],["十集俱樂部","聽完 10 集",S.listens.length>=10,"star"],["五十題","答對 50 題",S.stats.correct>=50,"check"],["環遊口音","英美澳都聽過",["UK","US","AU"].every(a=>S.listens.some(l=>SHOW[l.show]&&SHOW[l.show].accent===a)),"spark"],["職場通","聽 3 集職場節目",S.listens.filter(l=>inWork(SHOW[l.show])).length>=3,"shows"],["完美主義","全對 5 次",S.stats.perfect>=5,"bolt"],["兩週不斷","連續 14 天",best>=14,"fire"],["月月不斷","連續 30 天",best>=30,"fire"],["百日傳說","連續 100 天",best>=100,"fire"],
   ["二十五集","聽完 25 集",S.listens.length>=25,"star"],["五十集","聽完 50 集",S.listens.length>=50,"star"],["百集達人","聽完 100 集",S.listens.length>=100,"star"],
   ["百題斬","答對 100 題",S.stats.correct>=100,"check"],["三百題","答對 300 題",S.stats.correct>=300,"check"],["六百題","答對 600 題",S.stats.correct>=600,"check"],
   ["全對狂人","全對 20 次",S.stats.perfect>=20,"bolt"],["單字收藏家","單字本存 50 個字",Object.keys(S.words||{}).length>=50,"words"],["單字博士","單字本存 150 個字",Object.keys(S.words||{}).length>=150,"words"],
   ["第一棟","在任一座島蓋好第一棟",REG.some(r=>isleInfo(r.id).built>=1),"home"],["小鎮建築師","總共蓋好 15 棟",REG.reduce((a,r)=>a+isleInfo(r.id).built,0)>=15,"home"],
   ["Lv.5","升到 Lv.5",lvl().n>=5,"spark"],["Lv.10","升到 Lv.10",lvl().n>=10,"spark"],["Lv.15","升到 Lv.15",lvl().n>=15,"spark"],...REG.map(r=>[`${r.t}島主`,`${r.t}蓋滿 6 棟`,digCount(r.id)>=ISLE_FULL(),"home"]),["天空城","五座島全部蓋滿",skyInfo().open,"star"],["Podcast Legend","升到 Lv.20",lvl().max,"spark"]]}
+function badgeList(){const best=Math.max(S.best||0,streak()),Ls=S.listens.length,C=S.stats.correct,Pf=S.stats.perfect||0,W=Object.keys(S.words||{}).length,isl=REG.map(r=>isleInfo(r.id)),acc=a=>S.listens.filter(l=>SHOW[l.show]&&SHOW[l.show].accent===a).length;
+  const raw=[["第一集","聽完第一集",Ls>=1,"head"],["二十集","聽完 20 集",Ls>=20,"star"],["五十集","聽完 50 集",Ls>=50,"star"],["百集達人","聽完 100 集",Ls>=100,"star"],
+  ["一週達人","連續 7 天",best>=7,"fire"],["兩週不斷","連續 14 天",best>=14,"fire"],["月月不斷","連續 30 天",best>=30,"fire"],["雙月不斷","連續 60 天",best>=60,"fire"],["百日傳說","連續 100 天",best>=100,"fire"],["兩百日","連續 200 天",best>=200,"fire"],
+  ["兩百題","答對 200 題",C>=200,"check"],["五百題","答對 500 題",C>=500,"check"],["千題斬","答對 1000 題",C>=1000,"check"],["兩千題","答對 2000 題",C>=2000,"check"],
+  ["滿分常客","全對 50 次",Pf>=50,"bolt"],["滿分機器","全對 150 次",Pf>=150,"bolt"],
+  ["口音旅人","英、美、澳各聽 5 集",["UK","US","AU"].every(a=>acc(a)>=5),"spark"],["職場達人","聽 15 集職場節目",S.listens.filter(l=>inWork(SHOW[l.show])).length>=15,"shows"],
+  ["單字達人","單字本存 200 個字",W>=200,"words"],["單字博士","單字本存 500 個字",W>=500,"words"],
+  ["小鎮誕生","任一座島升級成小鎮",isl.some(I=>I.stage>=2),"home"],["城市建築師","任一座島升級成城市",isl.some(I=>I.stage>=3),"home"],["地標守護者","任一座島蓋出地標",isl.some(I=>I.landmark),"home"],
+  ["Lv.10","升到 Lv.10",lvl().n>=10,"spark"],["Lv.15","升到 Lv.15",lvl().n>=15,"spark"],...REG.map(r=>[`${r.t}島主`,`${r.t}蓋滿 6 棟`,digCount(r.id)>=ISLE_FULL(),"home"]),["天空城","五座島全部蓋滿",skyInfo().open,"star"],["Podcast Legend","升到 Lv.20",lvl().max,"spark"]];
+  const bg=S.bg||{};return raw.map(b=>[b[0],b[1],b[2]||!!bg[b[0]],b[3]])}
+// badges are kept once earned; ones earned under the first, easier rules stay as keepsakes
+function migrateBadges(){if(S.bgV2||DEMO)return;S.bg=S.bg||{};const nw=new Set(badgeList().map(b=>b[0])),old=badgeListV1().filter(b=>b[2]);
+  S.bgOld=old.filter(b=>!nw.has(b[0])).map(b=>[b[0],b[1],b[3]]);old.filter(b=>nw.has(b[0])).forEach(b=>{S.bg[b[0]]=S.bg[b[0]]||today()});
+  badgeList().forEach(b=>{if(b[2]&&!S.bg[b[0]])S.bg[b[0]]=today()});S.bgV2=1;save()}
+function syncBadges(){if(!S.bgV2)return;S.bg=S.bg||{};const nu=badgeList().filter(b=>b[2]&&!S.bg[b[0]]);if(!nu.length)return;nu.forEach(b=>{S.bg[b[0]]=today();queueCard({k:"badge",b})});save()}
+const keepsakes=()=>(S.bgOld||[]).map(x=>[x[0],x[1],true,x[2]]);
+/* ---------- SHARE CARDS: level-ups, island stages and new badges ---------- */
+const CARDQ=[];
+function queueCard(c){if(DEMO)return;CARDQ.push(c)}
+function flushCards(){if(!CARDQ.length||DEMO)return;if(document.getElementById("veil").classList.contains("on"))return;showCards.list=CARDQ.splice(0);pickCard(0)}
+function svgClean(s){return s.replace(/<([a-zA-Z]+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g,(m,tag,at,sl)=>{const seen=new Set();let k="";at.replace(/\s+([\w:-]+)="([^"]*)"/g,(x,n,v)=>{if(!seen.has(n)){seen.add(n);k+=` ${n}="${v}"`}});return `<${tag}${k}${sl}>`})}
+const nest=(svg,x,y,w,h)=>svgClean(svg.replace(/^<svg/,`<svg x="${x}" y="${y}" width="${w}" height="${h}"`));
+function cardLabel(c){return c.k==="lv"?`Lv.${c.n}`:c.k==="badge"?c.b[0]:c.k==="lm"?"地標":REG.find(r=>r.id===c.id).t}
+function miniSVG(c){
+  const L=lvl(),best=Math.max(S.best||0,streak());let title,sub,art,g1,g2;
+  if(c.k==="lv"){const rw=REWARDS[c.n];title=`升到 Lv.${c.n}`;sub=`${L.name}${rw?"・解鎖"+rw.t:""}`;g1="#FFF6DE";g2="#F1DFB2";
+    art=`<circle cx="300" cy="250" r="130" fill="#FFFFFF" stroke="#D2B06A" stroke-width="6"/>${nest(animal(L.animal),190,140,220,220)}`}
+  else if(c.k==="badge"){title=`拿到徽章「${c.b[0]}」`;sub=c.b[1];g1="#F3EEFF";g2="#FFF1D6";
+    art=`<circle cx="300" cy="250" r="130" fill="#FFFFFF" stroke="#C9A55C" stroke-width="6"/><circle cx="300" cy="250" r="104" fill="#FFF6DE"/><g color="#8A6F35">${nest(ic(c.b[3],1.6),210,160,180,180)}</g>`}
+  else{const r=REG.find(x=>x.id===c.id);g1="#D7ECFB";g2="#FFFFFF";
+    if(c.k==="lm"){title=`${r.t}蓋出地標`;sub=`「${LANDMARK[c.id].t}」完成，夜裡燈火通明`}
+    else{title=`${r.t}升級成${STAGE[c.stage].t}`;sub=["","","島擴大一圈，蓋起小房子、市集和噴水池","公寓、熱氣球和島民都搬來了",`島再擴一圈，${rideName(c.id)}開始繞島`][c.stage]}
+    art=nest(isleSVG(c.id),165,96,270,306)}
+  const fs=Math.min(40,Math.floor(520/[...title].length));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720" font-family="-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+   <defs><linearGradient id="mcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g2}"/></linearGradient></defs>
+   <rect width="600" height="720" rx="36" fill="url(#mcg)"/><rect x="18" y="18" width="564" height="684" rx="26" fill="none" stroke="#D2B06A" stroke-width="3"/>
+   <text x="300" y="74" text-anchor="middle" font-size="22" letter-spacing="4" fill="#8A6F35">PODCAST 闖關島</text>
+   ${art}
+   <text x="300" y="${c.k==="lv"||c.k==="badge"?452:462}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#2A2210">${esc(title)}</text>
+   <text x="300" y="${c.k==="lv"||c.k==="badge"?496:504}" text-anchor="middle" font-size="21" fill="#6B5F45">${esc(sub)}</text>
+   <text x="300" y="548" text-anchor="middle" font-size="19" fill="#8A7A58">${esc(nameOf())}・${today()}</text>
+   <line x1="90" y1="582" x2="510" y2="582" stroke="#D2B06A" stroke-width="2" stroke-dasharray="6 6"/>
+   <text x="300" y="628" text-anchor="middle" font-size="21" fill="#2A2210">Lv.${L.n}・答對 ${S.stats.correct} 題・連續 ${best} 天</text>
+   <text x="300" y="672" text-anchor="middle" font-size="16" fill="#8A6F35">erwin50331.github.io/en-podcast-island</text></svg>`}
+function pickCard(i){const list=showCards.list||[];if(!list[i])return;const svg=miniSVG(list[i]);finishCard.svg=svg;
+  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">分享小卡</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+   ${list.length>1?`<div class="chips" style="justify-content:center">${list.map((c,k)=>`<button class="btn sm ${k===i?"dark":""}" data-act="cardpick" data-v="${k}" type="button">${esc(cardLabel(c))}</button>`).join("")}</div>`:""}
+   <div class="fcard mini">${svg.replace(/width="600" height="720"/,"")}</div>
+   <div class="chips" style="justify-content:center"><button class="btn dark" data-act="cardsave" type="button">${ic("download",1.8)}存成圖片</button>${navigator.share?`<button class="btn" data-act="cardshare" type="button">${ic("arrow",1.8)}分享</button>`:""}</div>`)}
+function showCards(){}
 const nameOf=()=>(S.name||"").trim()||"listener";
 function nameSheet(){
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">修改名字</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
@@ -2804,7 +2858,7 @@ function openSheet(html){
   document.getElementById("sheet").innerHTML=html;v.classList.add("on");
   const f=document.querySelector("#sheet button, #sheet input, #sheet textarea");if(f&&!document.getElementById("fillIn"))f.focus();
 }
-function closeSheet(){if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function closeSheet(){if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
 let tt=null;
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
 /* ---------- sound effects (synthesised with Web Audio, no files) ---------- */
@@ -2891,6 +2945,7 @@ document.addEventListener("click",ev=>{
   if(a==="card"){finishCard();return}
   if(a==="demo"){DEMO?demoEnd():demoStart();return}
   if(a==="demo-end"){demoEnd();return}
+  if(a==="cardpick"){pickCard(+v);return}
   if(a==="cardsave"){cardOut(false);return}
   if(a==="cardshare"){cardOut(true);return}
   if(a==="skycity"){const K=skyInfo();if(K.open)finishCard();else toast(`天空城還鎖著：五座島還差 ${K.left} 題就全部蓋滿`);return}
