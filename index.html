@@ -942,7 +942,21 @@ const SHOWS = [
   {id:"b2b", name:"Bred To Build", host:"Brek Goin & Keith Callaway Jr.", accent:"US", cat:"mind", uri:"1zt3aRuHDXE4Jh6wFcq6Zh", animal:"dog",
    why:"美國承包商的真心話：經營、人資、薪資、系統化思考。"},
   {id:"happy", name:"The Happiness Lab", host:"Dr. Laurie Santos", accent:"US", cat:"mind", uri:"3i5TCKhc6GY42pOWkpWveG", animal:"cat",
-   why:"耶魯教授講幸福科學，學單字也學到讓自己過得更好的知識。"}
+   why:"耶魯教授講幸福科學，學單字也學到讓自己過得更好的知識。"},
+  {id:"pai", name:"Practical AI", host:"Daniel Whitenack & Chris Benson", accent:"US", cat:"mind", uri:"1LaCr5TFAgYPK5qHjP3XDp", animal:"parrot",
+   why:"兩位工程師用實務角度聊 AI：模型怎麼用、怎麼部署、對工作有什麼影響。科技單字很密集，適合想跟上 AI 話題的人。"},
+  {id:"freak", name:"Freakonomics Radio", host:"Stephen J. Dubner", accent:"US", cat:"mind", uri:"6z4NLXyHPga1UmSJsPK7G1", animal:"fox",
+   why:"用經濟學的眼光看日常怪事，例如誘因、數據和人的選擇。一集約一小時，故事性強，可以分兩次聽完。"},
+  {id:"tpi", name:"The President's Inbox", host:"James M. Lindsay（CFR 美國外交關係協會）", accent:"US", cat:"mind", uri:"65u6jcFyV5BnlVhhzSi7UJ", animal:"elephant",
+   why:"美國外交政策的專家對談，每集聚焦一個國際議題。用字正式、講話清楚，很適合練新聞與國際關係單字。"},
+  {id:"sop", name:"Speaking of Psychology", host:"Kim Mills（APA 美國心理學會）", accent:"US", cat:"mind", uri:"3E8WE4UaaFu0XmWn1hE4Z1", animal:"hedgehog",
+   why:"美國心理學會訪問研究者，聊睡眠、壓力、人際關係這些生活話題。二十多分鐘一集，語速平穩。"},
+  {id:"hbrain", name:"Hidden Brain", host:"Shankar Vedantam", accent:"US", cat:"mind", uri:"20Gf4IAauFrfj7RBkjcWxh", animal:"otter",
+   why:"用心理學和社會科學解釋人為什麼會這樣想、這樣做。主持人聲音溫和、敘事清楚，是很好的長篇聽力材料。"},
+  {id:"tal", name:"This American Life", host:"Ira Glass", accent:"US", cat:"mind", uri:"41zWZdWCpVQrKj7ykQnXRc", animal:"meerkat",
+   why:"美國經典的真實故事節目，每集一個主題、好幾段故事。一集約一小時，口語自然，部分內容偏成人議題。"},
+  {id:"voa", name:"VOA Learning English", host:"Voice of America", accent:"US", cat:"accent", uri:null, ytList:"UUKyTokYo0nK2OA-az-sDijA", page:"https://learningenglish.voanews.com/", animal:"giraffe", video:"https://www.youtube.com/@voalearningenglish",
+   why:"美國之音的學英文節目，用慢速、簡單的美式英文講新聞和生活。官網每篇都有逐字稿，很適合初中級暖耳朵。"}
 ];
 const SHOW = Object.fromEntries(SHOWS.map(s=>[s.id,s]));
 /* 職場英文 island: Business English plus the construction shows */
@@ -2019,7 +2033,7 @@ function vShows(){
       return `<article class="card showcard lift rise" ${I()}><div class="art">${img(s.id)}</div><div style="min-width:0">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span>${packs?`<span class="pill gold">${packs} 集題組</span>`:""}${heard?`<span class="pill soft">聽過 ${heard}</span>`:""}</div>
         <h3>${esc(s.name)}</h3><div class="host">${esc(s.host)}</div><p class="why">${esc(s.why)}</p>
-        <div class="acts"><a class="btn sm dark" href="${s.page||SPS(s.uri)}" target="_blank" rel="noopener">${ic(s.page?"arrow":"spot",1.8)}${s.page?"BBC 官網":"開節目"}</a>${s.video?`<a class="btn sm" href="${s.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}${mcpApi&&s.uri?`<button class="btn sm ghost" data-act="refresh" data-id="${s.id}" type="button" ${refreshing.has(s.id)?"disabled":""}>${ic("refresh",1.8)}${refreshing.has(s.id)?"更新中…":"抓最新"}</button>`:""}</div></div></article>`}).join("")}</div>`;
+        <div class="acts"><a class="btn sm dark" href="${s.page||SPS(s.uri)}" target="_blank" rel="noopener">${ic(s.page?"arrow":"spot",1.8)}${s.page?(/bbc/.test(s.page)?"BBC 官網":"官網"):"開節目"}</a>${s.video?`<a class="btn sm" href="${s.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}${mcpApi&&s.uri?`<button class="btn sm ghost" data-act="refresh" data-id="${s.id}" type="button" ${refreshing.has(s.id)?"disabled":""}>${ic("refresh",1.8)}${refreshing.has(s.id)?"更新中…":"抓最新"}</button>`:""}</div></div></article>`}).join("")}</div>`;
   }
   if(lib.tab==="log"){
     return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>聽了清單外的集數？</h2><div class="sub">一樣可以打卡、出題。</div></div></div>
