@@ -1,0 +1,74 @@
+/* Podcast 闖關島 service worker
+   - The page and the question packs are network-first: installed apps pick up new packs
+     (data/packs.json) and new versions of the site as soon as they are online.
+   - Icons and other static files are cache-first.
+   - Offline, everything falls back to the last copy in the cache. */
+const VERSION = "2026-12-03-1";
+const STATIC = "pq-static-" + VERSION;
+const DATA = "pq-data";
+const SHELL = [
+  "./",
+  "index.html",
+  "manifest.webmanifest",
+  "icons/icon.svg",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/maskable-512.png",
+  "icons/apple-touch-icon.png",
+  "icons/favicon-32.png",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(STATIC)
+      .then((c) => c.addAll(SHELL))
+      .then(() => caches.open(DATA))
+      .then((c) => c.add("data/packs.json").catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("pq-static-") && k !== STATIC).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+async function networkFirst(request, cacheName, fallbackUrl) {
+  const cache = await caches.open(cacheName);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) cache.put(fallbackUrl || request, res.clone());
+    return res;
+  } catch (e) {
+    const hit = (await cache.match(fallbackUrl || request, { ignoreSearch: true })) || (await caches.match(fallbackUrl || request, { ignoreSearch: true }));
+    if (hit) return hit;
+    throw e;
+  }
+}
+
+async function cacheFirst(request) {
+  const hit = await caches.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  const res = await fetch(request);
+  if (res && res.ok) (await caches.open(STATIC)).put(request, res.clone());
+  return res;
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // Spotify, Formspree, fonts: straight to the network
+  if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
+    event.respondWith(networkFirst(req, STATIC, "index.html"));
+  } else if (url.pathname.includes("/data/")) {
+    event.respondWith(networkFirst(req, DATA, "data/" + url.pathname.split("/data/")[1]));
+  } else if (url.pathname.endsWith("/sw.js")) {
+    return;
+  } else {
+    event.respondWith(cacheFirst(req));
+  }
+});
