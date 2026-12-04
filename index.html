@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -405,6 +406,16 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .showcard .host{font-size:12.5px;color:var(--mute)}
 .showcard .why{font-size:13px;color:var(--ink2);margin:8px 0 10px}
 .showcard .acts{display:flex;gap:8px;flex-wrap:wrap}
+.isums{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.isum{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);transition:border-color .2s,transform .2s}
+.isum:hover{transform:translateY(-2px)}.isum:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.isum.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.isum .ih{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.isum .ih b{font-size:16px}.isum .ih small{color:var(--mute);font-size:12px}
+.isum .dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;align-self:center;border:1px solid var(--line2)}
+.isum .inum{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}.isum .inum b{font-size:18px;color:var(--ink);margin-right:2px}
+.isum .inames{display:flex;flex-wrap:wrap;gap:5px}
+.isum .inames span{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--ink2);display:inline-flex;gap:5px;align-items:center}
+.isum .inames span i{font-style:normal;font-weight:600;color:var(--ink)}.isum .inames span.wait i{font-weight:400;color:var(--mute)}
 .shows{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
 
 /* play */
@@ -961,6 +972,8 @@ const SHOWS = [
 const SHOW = Object.fromEntries(SHOWS.map(s=>[s.id,s]));
 /* 職場英文 island: Business English plus the construction shows */
 const inWork=s=>!!s&&s.id==="be"; // 職場英文 island = Business English; construction shows live in 知識森林
+/* which of the five islands a show belongs to (for the 節目 tab) */
+const showIsle=s=>s.id==="be"?"work":s.cat==="mind"?"know":s.accent==="UK"?"uk":s.accent==="AU"?"au":"us";
 const CATS = [
   {id:"core", t:"主力四天王", s:"每天輪流聽這四個"},
   {id:"accent", t:"口音探險", s:"英、美、澳都去走走"},
@@ -1674,7 +1687,7 @@ const TABBAR=["home","shows","play","history"];
 const MORE=["words","stats","wish","install","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",tx:false};
-let lib={tab:"eps",cat:"all",sort:"rec"};
+let lib={tab:"eps",cat:"all",sort:"rec",isle:""};
 let hist={tab:"fav"};
 let stat={tab:"ov"};
 let chartMode="7d";
@@ -2025,10 +2038,18 @@ function vShows(){
   const head=`<div class="top rise" ${I()}><div><h1>節目庫</h1><p>${SHOWS.length} 個節目・${allEps().length} 集・${Object.keys(DBP).length} 集有專屬題組</p></div>
     <button class="btn gold" data-act="pshuffle" type="button">${ic("shuffle",1.8)}隨機一集</button></div>
     <div class="tabs rise" ${I()}><a class="${lib.tab==="eps"?"on":""}" data-act="libtab" data-v="eps">集數</a><a class="${lib.tab==="shows"?"on":""}" data-act="libtab" data-v="shows">節目</a><a class="${lib.tab==="log"?"on":""}" data-act="libtab" data-v="log">手動打卡</a></div>
-    ${lib.tab!=="log"?`<div class="chips rise" ${I()} style="justify-content:space-between"><div class="chips">${[["all","全部"],...CATS.map(c=>[c.id,c.t])].map(([k,v])=>`<button class="chip ${lib.cat===k?"on":""}" data-act="libcat" data-v="${k}" type="button">${v}<i>${catN(k)}</i></button>`).join("")}</div>
+    ${lib.tab==="eps"?`<div class="chips rise" ${I()} style="justify-content:space-between"><div class="chips">${[["all","全部"],...CATS.map(c=>[c.id,c.t])].map(([k,v])=>`<button class="chip ${lib.cat===k?"on":""}" data-act="libcat" data-v="${k}" type="button">${v}<i>${catN(k)}</i></button>`).join("")}</div>
      ${lib.tab==="eps"?`<div class="seg" style="--n:3;--i:${["rec","new","short"].indexOf(lib.sort)}">${[["rec","推薦"],["new","最新"],["short","最短"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>`:""}`;
   if(lib.tab==="shows"){
-    return head+`<div class="shows">${SHOWS.filter(s=>lib.cat==="all"||s.cat===lib.cat).map(s=>{
+    const isl=REG.map(r=>{const ss=SHOWS.filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,Object.values(DBP).filter(d=>d.show===s.id).length]),n=pk.reduce((a,x)=>a+x[1],0);
+      return `<button class="isum ${lib.isle===r.id?"on":""}" data-act="libisle" data-v="${r.id}" type="button" style="--c:${ISLE_LOOK[r.id][0]}" aria-pressed="${lib.isle===r.id}"><div class="ih"><span class="dot"></span><b>${r.t}</b><small>${r.s}</small></div>
+        <div class="inum"><span><b class="num">${ss.length}</b> 個節目</span><span><b class="num">${n}</b> 集有題組</span><span><b class="num">${n*5}</b> 題</span></div>
+        <div class="inames">${pk.map(([s,c])=>`<span class="${c?"":"wait"}">${esc(s.name)}<i>${c||"準備中"}</i></span>`).join("")}</div></button>`}).join("");
+    const tot=Object.keys(DBP).length;
+    const list=SHOWS.filter(s=>!lib.isle||showIsle(s)===lib.isle);
+    return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>五座島的節目</h2><div class="sub">每集題組都是 AI 依官方逐字稿或節目說明出的 5 題。目前共 ${tot} 集、${tot*5} 題。點一座島，下面只列那座島的節目。</div></div>${lib.isle?`<button class="btn sm ghost" data-act="libisle" data-v="" type="button">看全部</button>`:""}</div>
+      <div class="isums">${isl}</div></section>
+      <div class="shows">${list.map(s=>{
       const heard=S.listens.filter(l=>l.show===s.id).length;const packs=Object.values(DBP).filter(d=>d.show===s.id).length;
       return `<article class="card showcard lift rise" ${I()}><div class="art">${img(s.id)}</div><div style="min-width:0">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span>${packs?`<span class="pill gold">${packs} 集題組</span>`:`<span class="pill soft">題組準備中</span>`}${heard?`<span class="pill soft">聽過 ${heard}</span>`:""}</div>
@@ -3325,6 +3346,7 @@ document.addEventListener("click",ev=>{
   if(a==="chart"){chartMode=v;render();return}
   if(a==="libtab"){lib.tab=v;entering=true;render();return}
   if(a==="libcat"){lib.cat=v;render();return}
+  if(a==="libisle"){lib.isle=lib.isle===v?"":v;render();return}
   if(a==="libsort"){lib.sort=v;render();return}
   if(a==="histtab"){hist.tab=v;entering=true;render();return}
   if(a==="stattab"){stat.tab=v;entering=true;render();return}
@@ -3400,3 +3422,5 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){
 </script>
 </body>
 </html>
+
+</body></html>
