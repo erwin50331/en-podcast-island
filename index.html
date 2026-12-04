@@ -990,14 +990,26 @@ const SHOWS = [
    why:"用心理學和社會科學解釋人為什麼會這樣想、這樣做。主持人聲音溫和、敘事清楚，是很好的長篇聽力材料。"},
   {id:"tal", name:"This American Life", host:"Ira Glass", accent:"US", cat:"mind", uri:"41zWZdWCpVQrKj7ykQnXRc", animal:"meerkat",
    why:"美國經典的真實故事節目，每集一個主題、好幾段故事。一集約一小時，口語自然，部分內容偏成人議題。"},
+  {id:"sbsle", name:"SBS Learn English", host:"SBS（澳洲公共廣播）", accent:"AU", cat:"accent", uri:"0QtPd28CD0aiDiV4XABQnr", animal:"koala",
+   why:"澳洲公共廣播 SBS 為學英文的人做的節目，用澳洲生活情境教實用說法，語速適中，每集十分鐘左右。"},
+  {id:"auexp", name:"Australia Explained", host:"SBS", accent:"AU", cat:"accent", uri:"6M3JaNBSqR0AsDOAgrdbdT", animal:"panda",
+   why:"SBS 解說澳洲生活大小事：租房、看醫生、天氣與防火規定。道地澳洲口音，十分鐘上下，順便認識澳洲。"},
+  {id:"tda", name:"The Daily Aus", host:"The Daily Aus", accent:"AU", cat:"accent", uri:"0onVY7weTsqjZLM8y3Tt9A", animal:"hippo",
+   why:"澳洲年輕人做的每日新聞，短短幾分鐘講完一則時事。真實的澳洲母語語速，適合聽懂澳式口音後挑戰。"},
+  {id:"bepod", name:"Business English Pod", host:"BusinessEnglishPod.com", accent:"INTL", cat:"work", uri:"4nCHpl7GXuMu41Jn4xDLtH", animal:"leopard",
+   why:"老牌商務英文節目：開會、談判、簡報、電話用語，用職場對話示範再講解，短小精實。"},
+  {id:"cbe", name:"Confident Business English", host:"Anna Connelly", accent:"INTL", cat:"work", uri:"2V4pJBTEPXON7xf4pHnnD1", animal:"tiger",
+   why:"每集專攻一個職場常用字或句型，教你在會議和 Email 裡說得更有自信，十五分鐘左右。"},
+  {id:"hbric", name:"HBR IdeaCast", host:"Harvard Business Review", accent:"US", cat:"work", uri:"4gtSBBxIAE142ApX6LqsvN", animal:"lion",
+   why:"哈佛商業評論的訪談節目，聊領導、管理與職場決策。母語者正常語速，適合職場英文進階聽力。"},
   {id:"voa", name:"VOA Learning English", host:"Voice of America", accent:"US", cat:"accent", uri:null, ytList:"UUKyTokYo0nK2OA-az-sDijA", page:"https://learningenglish.voanews.com/", animal:"giraffe", video:"https://www.youtube.com/@voalearningenglish",
    why:"美國之音的學英文節目，用慢速、簡單的美式英文講新聞和生活。官網每篇都有逐字稿，很適合初中級暖耳朵。"}
 ];
 const SHOW = Object.fromEntries(SHOWS.map(s=>[s.id,s]));
 /* 職場英文 island: Business English plus the construction shows */
-const inWork=s=>!!s&&s.id==="be"; // 職場英文 island = Business English; construction shows live in 知識森林
+const inWork=s=>!!s&&(s.id==="be"||s.cat==="work"); // 職場英文 island = Business English; construction shows live in 知識森林
 /* which of the five islands a show belongs to (for the 節目 tab) */
-const showIsle=s=>s.id==="be"?"work":s.cat==="mind"?"know":s.accent==="UK"?"uk":s.accent==="AU"?"au":"us";
+const showIsle=s=>inWork(s)?"work":s.cat==="mind"?"know":s.accent==="UK"?"uk":s.accent==="AU"?"au":"us";
 const CATS = [
   {id:"core", t:"主力四天王", s:"每天輪流聽這四個"},
   {id:"accent", t:"口音探險", s:"英、美、澳都去走走"},
@@ -2134,7 +2146,7 @@ function vShows(){
     <button class="btn gold" data-act="pshuffle" type="button">${ic("shuffle",1.8)}隨機一集</button></div>
     <div class="tabs rise" ${I()}><a class="${lib.tab==="eps"?"on":""}" data-act="libtab" data-v="eps">集數</a><a class="${lib.tab==="shows"?"on":""}" data-act="libtab" data-v="shows">節目</a><a class="${lib.tab==="log"?"on":""}" data-act="libtab" data-v="log">手動打卡</a></div>
     ${lib.tab==="eps"?`<div class="chips rise" ${I()} style="justify-content:space-between"><div class="chips">${[["all","全部"],...REG.map(r=>[r.id,r.t])].map(([k,v])=>`<button class="chip ${lib.cat===k?"on":""}" data-act="libcat" data-v="${k}" type="button" ${k==="all"?"":`style="--c:${ISLE_BAR[k]}"`}>${k==="all"?"":`<span class="cdot"></span>`}${v}<i>${isleN(k)}</i></button>`).join("")}</div>
-     ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新"],["short","最短"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>`:""}`;
+     ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新在前"],["short","最短在前"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>`:""}`;
   if(lib.tab==="shows"){
     const isl=REG.map(r=>{const ss=SHOWS.filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,Object.values(DBP).filter(d=>d.show===s.id).length]),n=pk.reduce((a,x)=>a+x[1],0);
       return `<button class="isum ${lib.isle===r.id?"on":""}" data-act="libisle" data-v="${r.id}" type="button" style="--c:${ISLE_LOOK[r.id][0]}" aria-pressed="${lib.isle===r.id}"><div class="ih"><span class="dot"></span><b>${r.t}</b><small>${r.s}</small></div>
