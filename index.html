@@ -996,6 +996,8 @@ const SHOWS = [
    why:"SBS 解說澳洲生活大小事：租房、看醫生、天氣與防火規定。道地澳洲口音，十分鐘上下，順便認識澳洲。"},
   {id:"tda", name:"The Daily Aus", host:"The Daily Aus", accent:"AU", cat:"accent", uri:"0onVY7weTsqjZLM8y3Tt9A", animal:"hippo",
    why:"澳洲年輕人做的每日新聞，短短幾分鐘講完一則時事。真實的澳洲母語語速，適合聽懂澳式口音後挑戰。"},
+  {id:"detail", name:"The Detail", host:"RNZ（紐西蘭公共廣播）", accent:"NZ", cat:"accent", uri:"3cd97Zh9oRlNtOPqxxjErz", animal:"penguin",
+   why:"紐西蘭公共廣播 RNZ 的每日深度新聞，每集二十多分鐘談一個紐西蘭時事。道地紐西蘭口音，用字清楚，適合練新聞英文。"},
   {id:"bepod", name:"Business English Pod", host:"BusinessEnglishPod.com", accent:"INTL", cat:"work", uri:"4nCHpl7GXuMu41Jn4xDLtH", animal:"leopard",
    why:"老牌商務英文節目：開會、談判、簡報、電話用語，用職場對話示範再講解，短小精實。"},
   {id:"cbe", name:"Confident Business English", host:"Anna Connelly", accent:"INTL", cat:"work", uri:"2V4pJBTEPXON7xf4pHnnD1", animal:"tiger",
@@ -1009,13 +1011,13 @@ const SHOW = Object.fromEntries(SHOWS.map(s=>[s.id,s]));
 /* 職場英文 island: Business English plus the construction shows */
 const inWork=s=>!!s&&(s.id==="be"||s.cat==="work"); // 職場英文 island = Business English; construction shows live in 知識森林
 /* which of the five islands a show belongs to (for the 節目 tab) */
-const showIsle=s=>inWork(s)?"work":s.cat==="mind"?"know":s.accent==="UK"?"uk":s.accent==="AU"?"au":"us";
+const showIsle=s=>inWork(s)?"work":s.cat==="mind"?"know":s.accent==="UK"?"uk":(s.accent==="AU"||s.accent==="NZ")?"au":"us";
 const CATS = [
   {id:"core", t:"主力四天王", s:"每天輪流聽這四個"},
   {id:"accent", t:"口音探險", s:"英、美、澳都去走走"},
   {id:"mind", t:"知識小點心", s:"學英文順便學東西，工程節目也在這"}
 ];
-const ACC = {UK:"英式", US:"美式", AU:"澳式", CA:"加式", INTL:"國際"};
+const ACC = {UK:"英式", US:"美式", AU:"澳式", NZ:"紐西蘭", CA:"加式", INTL:"國際"};
 
 const SEED_EPS = [
   {id:"yt-gabby-260117", show:"gabby", url:YT("gabbyreads Reading New Thrillers And Finding A New Favorite winterween"), title:"Reading New Thrillers And Finding A New Favorite [Winterween Days 5, 6 + 7 Vlog]", date:"2026-01-17", min:30,
@@ -1613,7 +1615,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- quiz sources ---------- */
 /* Challenges come from what you've listened to: an island unlocks after one episode there,
    its questions are the packs of your listened episodes, topped up with that island's general phrase bank once those run out */
-const ISLE_HINT={uk:"英式口音",us:"美式口音",au:"澳式口音",work:"職場英文",know:"知識森林"};
+const ISLE_HINT={uk:"英式口音",us:"美式口音",au:"紐澳口音",work:"職場英文",know:"知識森林"};
 const heardIsle=id=>S.listens.some(l=>SHOW[l.show]&&showIsle(SHOW[l.show])===id);
 const isleOpen=()=>REG.map(r=>r.id).filter(heardIsle);
 function heardQs(id){const out=[],done=new Set();
@@ -1632,7 +1634,7 @@ function quickQuiz(){const open=isleOpen();if(!open.length){toast("先聽完一�
 function modeQuiz(m){
   const MI={UK:"uk",US:"us",AU:"au",work:"work",know:"know"};
   if(MI[m]){const id=MI[m];if(!heardIsle(id)){lockedToast(id);return}
-    startQuiz({UK:"英式口音關",US:"美式口音關",AU:"澳式口音關",work:"職場英文關",know:"知識點心關"}[m],isleQs(id,3));return}
+    startQuiz({UK:"英式口音關",US:"美式口音關",AU:"紐澳口音關",work:"職場英文關",know:"知識點心關"}[m],isleQs(id,3));return}
   if(m==="boss"){const open=isleOpen();if(!open.length){toast("先聽完一集、按 ✓ 打卡，就能開始挑戰");return}
     const qs=[];let k=0;while(qs.length<5&&k<15){const id=open[k%open.length];const have=new Set(qs.map(qKey));const q=isleQs(id,6).find(x=>!have.has(qKey(x)));if(q)qs.push(q);k++}
     startQuiz("Boss 五題混合",qs);return}
@@ -2073,7 +2075,7 @@ function listenChart(){
    ${cols.map((c,i)=>`<div class="col"><div class="b ${c.v>=g?"hit":""} ${c.today?"today":""}" style="height:${Math.max(2,c.v/top*100)}%;--i:${i}" data-t="${c.t}"></div><span class="x">${c.lab}</span></div>`).join("")}</div></div>`;
 }
 function accentMix(){
-  const keys=[["UK","英式","c-uk"],["US","美式","c-us"],["AU","澳式","c-au"],["CA","加式","c-ca"],["INTL","國際","c-in"]];
+  const keys=[["UK","英式","c-uk"],["US","美式","c-us"],["AU","澳式","c-au"],["NZ","紐西蘭","c-au"],["CA","加式","c-ca"],["INTL","國際","c-in"]];
   const n=k=>S.listens.filter(l=>SHOW[l.show]&&SHOW[l.show].accent===k).length;
   const tot=keys.reduce((a,k)=>a+n(k[0]),0);
   return `<div class="hd"><div><h2>口音組成</h2><div class="sub">${tot?`共 ${tot} 集`:"還沒有紀錄，先聽一集"}・目標英美澳都有</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>
@@ -2185,7 +2187,7 @@ function vShows(){
 const WORLDS=[
   {id:"uk",t:"英倫小鎮",s:"英式口音",an:"cat",acc:"UK"},
   {id:"us",t:"美國公路",s:"美式口音",an:"bear",acc:"US"},
-  {id:"au",t:"澳洲海岸",s:"澳式口音",an:"koala",acc:"AU"},
+  {id:"au",t:"紐澳海岸",s:"紐澳口音",an:"koala",acc:"AU"},
   {id:"work",t:"職場英文",s:"開會、Email、介系詞",an:"turtle",cat:"work"},
   {id:"know",t:"知識森林",s:"知識、工程與冷知識",an:"owl",cat:"mind"}
 ];
@@ -2258,7 +2260,7 @@ function scrollMapToCurrent(){const w=document.getElementById("mapwrap");const n
 const REG=[
   {id:"uk",t:"英倫小鎮",s:"英式口音",an:"cat",mode:"UK"},
   {id:"us",t:"美國公路",s:"美式口音",an:"bear",mode:"US"},
-  {id:"au",t:"澳洲海岸",s:"澳式口音",an:"koala",mode:"AU"},
+  {id:"au",t:"紐澳海岸",s:"紐澳口音",an:"koala",mode:"AU"},
   {id:"work",t:"職場英文",s:"開會、Email、介系詞",an:"turtle",mode:"work"},
   {id:"know",t:"知識森林",s:"知識點心",an:"owl",mode:"know"}
 ];
@@ -2267,7 +2269,7 @@ function regionOf(q){
   if(q.show==="be")return "work";if(q.cat==="knowledge")return "know";
   if(q.show&&SHOW[q.show]&&q.show!=="bep")return showIsle(SHOW[q.show]); // a show's questions build that show's island
   const s=q.show&&SHOW[q.show];const ac=(q.ac&&q.ac!=="ALL")?q.ac:(s&&s.accent);
-  if(ac==="UK")return "uk";if(ac==="US")return "us";if(ac==="AU")return "au";
+  if(ac==="UK")return "uk";if(ac==="US")return "us";if(ac==="AU"||ac==="NZ")return "au";
   if(inWork(s))return "work";if(s&&s.cat==="mind")return "know";if(ac==="CA")return "us";
   return "know";
 }
@@ -2838,7 +2840,7 @@ function checkLevelUp(){
 }
 
 function vPlay(){
-  const modes=[["quick","隨機三題","什麼都可能出現","rabbit"],["UK","英式口音關","knackered、gutted、cuppa","cat"],["US","美式口音關","職場片語和口語","bear"],["AU","澳式口音關","arvo、heaps、no worries","koala"],["work","職場英文關","開會、Email、介系詞","turtle"],["know","知識點心關","幸福科學、工程、冷知識","owl"],["review","錯題複習","把答錯過的再打一次","dog"],["boss","Boss 五題","英美澳＋職場＋知識","penguin"]];
+  const modes=[["quick","隨機三題","什麼都可能出現","rabbit"],["UK","英式口音關","knackered、gutted、cuppa","cat"],["US","美式口音關","職場片語和口語","bear"],["AU","紐澳口音關","arvo、heaps、no worries","koala"],["work","職場英文關","開會、Email、介系詞","turtle"],["know","知識點心關","幸福科學、工程、冷知識","owl"],["review","錯題複習","把答錯過的再打一次","dog"],["boss","Boss 五題","英美澳＋職場＋知識","penguin"]];
   const recent=[...S.listens].reverse().filter((l,i,a)=>a.findIndex(x=>x.ep===l.ep)===i).slice(0,8);
   
   const best=Math.max(S.best||0,streak());
@@ -2867,12 +2869,12 @@ function badgeListV1(){const best=Math.max(S.best||0,streak());return [["第一�
   ["全對狂人","全對 20 次",S.stats.perfect>=20,"bolt"],["單字收藏家","單字本存 50 個字",Object.keys(S.words||{}).length>=50,"words"],["單字博士","單字本存 150 個字",Object.keys(S.words||{}).length>=150,"words"],
   ["第一棟","在任一座島蓋好第一棟",REG.some(r=>isleInfo(r.id).built>=1),"home"],["小鎮建築師","總共蓋好 15 棟",REG.reduce((a,r)=>a+isleInfo(r.id).built,0)>=15,"home"],
   ["Lv.5","升到 Lv.5",lvl().n>=5,"spark"],["Lv.10","升到 Lv.10",lvl().n>=10,"spark"],["Lv.15","升到 Lv.15",lvl().n>=15,"spark"],...REG.map(r=>[`${r.t}島主`,`${r.t}蓋滿 6 棟`,digCount(r.id)>=ISLE_FULL(),"home"]),["天空城","五座島全部蓋滿",skyInfo().open,"star"],["Podcast Legend","升到 Lv.20",lvl().max,"spark"]]}
-function badgeList(){const best=Math.max(S.best||0,streak()),Ls=S.listens.length,C=S.stats.correct,Pf=S.stats.perfect||0,W=Object.keys(S.words||{}).length,isl=REG.map(r=>isleInfo(r.id)),acc=a=>S.listens.filter(l=>SHOW[l.show]&&SHOW[l.show].accent===a).length;
+function badgeList(){const best=Math.max(S.best||0,streak()),Ls=S.listens.length,C=S.stats.correct,Pf=S.stats.perfect||0,W=Object.keys(S.words||{}).length,isl=REG.map(r=>isleInfo(r.id)),acc=a=>S.listens.filter(l=>SHOW[l.show]&&(SHOW[l.show].accent===a||(a==="AU"&&SHOW[l.show].accent==="NZ"))).length;
   const raw=[["第一集","聽完第一集",Ls>=1,"head"],["二十集","聽完 20 集",Ls>=20,"star"],["五十集","聽完 50 集",Ls>=50,"star"],["百集達人","聽完 100 集",Ls>=100,"star"],
   ["一週達人","連續 7 天",best>=7,"fire"],["兩週不斷","連續 14 天",best>=14,"fire"],["月月不斷","連續 30 天",best>=30,"fire"],["雙月不斷","連續 60 天",best>=60,"fire"],["百日傳說","連續 100 天",best>=100,"fire"],["兩百日","連續 200 天",best>=200,"fire"],
   ["兩百題","答對 200 題",C>=200,"check"],["五百題","答對 500 題",C>=500,"check"],["千題斬","答對 1000 題",C>=1000,"check"],["兩千題","答對 2000 題",C>=2000,"check"],
   ["滿分常客","全對 50 次",Pf>=50,"bolt"],["滿分機器","全對 150 次",Pf>=150,"bolt"],
-  ["口音旅人","英、美、澳各聽 5 集",["UK","US","AU"].every(a=>acc(a)>=5),"spark"],["職場達人","聽 15 集職場節目",S.listens.filter(l=>inWork(SHOW[l.show])).length>=15,"shows"],
+  ["口音旅人","英、美、紐澳各聽 5 集",["UK","US","AU"].every(a=>acc(a)>=5),"spark"],["職場達人","聽 15 集職場節目",S.listens.filter(l=>inWork(SHOW[l.show])).length>=15,"shows"],
   ["單字達人","單字本存 200 個字",W>=200,"words"],["單字博士","單字本存 500 個字",W>=500,"words"],
   ["小鎮誕生","任一座島升級成小鎮",isl.some(I=>I.stage>=2),"home"],["城市建築師","任一座島升級成城市",isl.some(I=>I.stage>=3),"home"],["地標守護者","任一座島蓋出地標",isl.some(I=>I.landmark),"home"],
   ["Lv.10","升到 Lv.10",lvl().n>=10,"spark"],["Lv.15","升到 Lv.15",lvl().n>=15,"spark"],...REG.map(r=>[`${r.t}島主`,`${r.t}蓋滿 6 棟`,digCount(r.id)>=ISLE_FULL(),"home"]),["天空城","五座島全部蓋滿",skyInfo().open,"star"],["Podcast Legend","升到 Lv.20",lvl().max,"spark"]];
