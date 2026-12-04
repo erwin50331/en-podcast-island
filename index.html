@@ -1893,9 +1893,8 @@ function queueSheet(){
     <button class="btn sm ghost" data-act="q-clear" type="button">${ic("trash",1.8)}清空佇列</button>`:`<p class="empty">佇列是空的。到節目庫按集數旁的 ${ic("qadd",1.8)} 就能排進來。</p>`}</div>`)}
 function badgesFor(e){
   const out=[];
-  if(DBP[e.id])out.push(`<span class="pill gold">專屬題組</span>`);
-  else if(txOf(e))out.push(`<a class="pill" href="${esc(txOf(e).url)}" target="_blank" rel="noopener">${txOf(e).k}</a>`);
-  else if(PACKS[e.id])out.push(`<span class="pill soft">筆記題組</span>`);
+  if(!DBP[e.id]&&!PACKS[e.id])out.push(`<span class="pill soft" title="這集的 AI 題組還沒做好">題組準備中</span>`);
+  const t=txOf(e);if(t)out.push(`<a class="pill" href="${esc(t.url)}" target="_blank" rel="noopener" title="打開節目官網的${t.k}，可以邊聽邊看原文">官方${t.k} ↗</a>`);
   return out.join("");
 }
 function heroPlayBtn(e){
@@ -2039,12 +2038,11 @@ function vHome(){
     </section>
   </div>
 
-  <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">有專屬題組的排最前面。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
+  <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">每集都附 AI 出的 5 題題組，少數還在準備的排在後面。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
     <div class="chips">${mcpApi?`<button class="btn sm" data-act="refresh-core" type="button" ${refreshing.size?"disabled":""}>${ic("refresh",1.8)}${refreshing.size?"更新中…":"抓最新"}</button>`:""}<a class="link" href="#shows">全部${ic("arrow",2)}</a></div></div>
     <div class="chips" style="margin-bottom:16px">
       <div class="seg" style="--n:4;--i:${Object.keys(lens).indexOf(filt.len)}">${Object.entries(lens).map(([k,v])=>`<button class="${filt.len===k?"on":""}" data-act="flen" data-v="${k}" type="button">${v}</button>`).join("")}</div>
       <div class="seg" style="--n:4;--i:${["all","UK","US","AU"].indexOf(filt.acc)}">${[["all","全部"],["UK","英"],["US","美"],["AU","澳"]].map(([k,v])=>`<button class="${filt.acc===k?"on":""}" data-act="facc" data-v="${k}" type="button">${v}</button>`).join("")}</div>
-      <button class="chip ${filt.tx?"on":""}" data-act="ftx" type="button" aria-pressed="${filt.tx}">${ic("words",1.8)}只看有逐字稿</button>
     </div>
     ${list.length?`<div class="covers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
   </section>`;
@@ -2052,7 +2050,7 @@ function vHome(){
 function coverCard(e,hist){
   const sh=SHOW[e.show];const done=listened(e.id);
   return `<article class="cv"><div class="art">${img(e.show)}
-    <div class="tag">${DBP[e.id]?`<span class="pill gold">專屬題組</span>`:txOf(e)?`<span class="pill">${txOf(e).k}</span>`:""}</div>
+    <div class="tag">${!DBP[e.id]&&!PACKS[e.id]?`<span class="pill">題組準備中</span>`:""}</div>
     ${done?`<span class="done-mark" title="聽過了">${ic("check",2.4)}</span>`:""}
     <div class="ov">${hist===true?heartBtn(e.id,"hb"):queueBtn(e.id,"hb")}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
     <b class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</b>
@@ -2176,7 +2174,7 @@ function vShows(){
       <button class="btn dark" type="submit">${ic("plus",2)}打卡</button>
     </form></section>`;
   }
-  return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th><th class="hide-m">題組</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
+  return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th><th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
       <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small></div></div></td>
       <td class="hide-m mute">${esc(sh.name)}</td><td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
@@ -2856,7 +2854,7 @@ function vPlay(){
   ${digCard()}
   <div class="split2">
     <section class="card rise" ${I()}><div class="hd"><div><h2>依集數出題</h2><div class="sub">只考你聽完的集數，最近聽的排前面</div></div></div>
-      ${recent.length?`<div class="pod">${recent.map(l=>({ep:l.ep,show:l.show,title:l.title,tag:(DBP[l.ep]?"專屬題組・":"")+l.date})).slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">聽完一集、按 ✓ 打卡，這裡就會出現可以挑戰的集數。</p>`}
+      ${recent.length?`<div class="pod">${recent.map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date})).slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">聽完一集、按 ✓ 打卡，這裡就會出現可以挑戰的集數。</p>`}
     </section>
     <section class="card rise" id="badgeCard" ${I()}><div class="hd"><div><h2>徽章</h2><div class="sub">${badges.filter(b=>b[2]).length} / ${badges.length} 已解鎖</div></div></div>
       <div class="badges">${badges.map(b=>`<div class="badge ${b[2]?"got":""}" ${b[2]?`data-act="badgecard" data-v="${esc(b[0])}" role="button" tabindex="0" title="點一下分享這個徽章" style="cursor:pointer"`:""}><div class="b">${ic(b[3],1.8)}</div><span>${b[0]}</span><small>${b[1]}</small></div>`).join("")}</div>
