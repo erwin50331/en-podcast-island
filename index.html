@@ -181,7 +181,6 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .btn.dark{background:var(--primary);color:var(--on-primary);border-color:transparent}
 .btn.gold{background:var(--gold);color:#2A2210;border-color:transparent}
 .btn.ghost{background:transparent;box-shadow:none;border-style:dashed}
-.btn.on{border-color:var(--gold);color:var(--gold-ink,inherit);background:color-mix(in srgb,var(--gold) 14%,var(--panel))}
 .btn.sm{padding:6px 13px;font-size:13px}
 .btn.icon{padding:0;width:34px;height:34px;border-radius:50%}
 .btn svg{width:16px;height:16px;flex:none}
@@ -2006,9 +2005,9 @@ function vHome(){
         <div class="acts">${heroPlayBtn(e)}
           <button class="btn" data-act="done" data-id="${e.id}" type="button">${ic("check",2)}聽完了</button>
           ${isSpot(e.id)?`<button class="btn" data-act="embed" data-id="${e.id}" type="button">${ic("head",1.8)}在這裡聽</button>`:""}
-          <button class="btn ${inQ(e.id)?"on":""}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}" title="${inQ(e.id)?"已在佇列（再按一下移除）":"加入佇列"}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>
           ${sh.video?`<a class="btn" href="${sh.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}
           <button class="btn ghost" data-act="pshuffle" type="button">${ic("shuffle",1.8)}換一集</button>
+          <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
         </div>
         <div class="goal">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?"・達成！":""}</small></div></div>
       </div>
