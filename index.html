@@ -2052,10 +2052,10 @@ function coverCard(e,hist){
   return `<article class="cv"><div class="art">${img(e.show)}
     <div class="tag">${!DBP[e.id]&&!PACKS[e.id]?`<span class="pill">題組準備中</span>`:""}</div>
     ${done?`<span class="done-mark" title="聽過了">${ic("check",2.4)}</span>`:""}
-    <div class="ov">${hist===true?heartBtn(e.id,"hb"):queueBtn(e.id,"hb")}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
+    <div class="ov">${hist===true?heartBtn(e.id,"hb"):""}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
     <b class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</b>
     <small><span class="pill">${sh.accent}</span>${esc(sh.name)}・<span class="num">${e.min} 分</span></small>
-    <div class="row">${done?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:`<button class="btn sm" data-act="done" data-id="${e.id}" type="button">${ic("check",2)}聽完了</button>`}<button class="btn sm ghost" data-act="cue" data-id="${e.id}" type="button">放進播放器</button></div>
+    <div class="row">${hist===true?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button><button class="btn sm ghost" data-act="cue" data-id="${e.id}" type="button">放進播放器</button>`:`<button class="btn sm" data-act="cue" data-id="${e.id}" type="button">${ic("play",2)}放進播放器</button><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>`}</div>
   </article>`;
 }
 function listenChart(){
