@@ -602,6 +602,13 @@ html[data-mode="dark"] .sky .st{opacity:.8;animation:twinkle 4s ease-in-out infi
 .isles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;margin-top:6px}
 .isle{background:none;border:0;padding:0;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:20px;transition:transform .35s var(--ease)}
 .isle:nth-child(even){margin-top:26px}
+.isle{position:relative}.isle.locked .isvg{filter:grayscale(1) sepia(.55) saturate(1.4) brightness(1.28) contrast(.62)}
+.isle .ilock{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#FBF3E1;border:1.5px solid #D8C49A;color:#8A6F35;display:grid;place-items:center;box-shadow:0 6px 16px rgba(120,90,30,.18)}
+.isle .ilock svg{width:20px;height:20px}
+html[data-mode="dark"] .isle.locked .isvg{filter:grayscale(1) sepia(.4) saturate(1.1) brightness(.95) contrast(.75)}
+.mode.locked{background:color-mix(in srgb,#F6ECD6 55%,var(--panel))}.mode.locked .mi{position:relative}.mode.locked .mi>svg{filter:grayscale(1) sepia(.35);opacity:.7}
+.mode .mlock{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#FBF3E1;border:1px solid #D8C49A;color:#8A6F35;display:grid;place-items:center}.mode .mlock svg{width:12px;height:12px}
+html[data-mode="dark"] .mode.locked{background:color-mix(in srgb,#5A4A2A 25%,var(--panel))}
 .isle:hover{transform:translateY(-4px)}
 .isle:focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
 .isvg{width:100%;max-width:230px;height:auto;overflow:visible}
@@ -1263,6 +1270,7 @@ const IC={
   qadd:'<path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"/>',
   qon:'<path d="M4 6h12M4 12h12M4 18h8M15 18l2 2 4-4"/>',
   up:'<path d="M6 15l6-6 6 6"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   down:'<path d="M6 9l6 6 6-6"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
 };
@@ -1516,7 +1524,7 @@ function answer(k,text){
   // bookkeeping
   S.stats.answered++;day().q++;
   if(ok){S.stats.correct++;day().c++;S.xp+=10}else{S.xp+=2}
-  if(q.id)S.seen[q.id]=(S.seen[q.id]||0)+1;
+  {const k=qKey(q);S.seen[k]=(S.seen[k]||0)+1;}
   if(q.word){
     const key=q.word.trim();
     const w=S.words[key];
@@ -1591,8 +1599,31 @@ function nextQ(){
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- quiz sources ---------- */
-function quickQuiz(){startQuiz("隨機三題",bankPick(()=>true,3))}
+/* Challenges come from what you've listened to: an island unlocks after one episode there,
+   its questions are the packs of your listened episodes, topped up with that island's general phrase bank once those run out */
+const ISLE_HINT={uk:"英式口音",us:"美式口音",au:"澳式口音",work:"職場英文",know:"知識森林"};
+const heardIsle=id=>S.listens.some(l=>SHOW[l.show]&&showIsle(SHOW[l.show])===id);
+const isleOpen=()=>REG.map(r=>r.id).filter(heardIsle);
+function heardQs(id){const out=[],done=new Set();
+  S.listens.forEach(l=>{if(done.has(l.ep))return;done.add(l.ep);const sh=SHOW[l.show];if(!sh||showIsle(sh)!==id)return;const pk=packFor(l.ep);
+    if(pk)pk.qs.filter(q=>okQ(q)&&notPromo(q)).forEach(q=>out.push({...q,show:sh.id,ac:sh.accent==="INTL"?"ALL":sh.accent}))});return out}
+const BANK_ISLE={uk:q=>q.ac==="UK"&&q.cat!=="knowledge",us:q=>(q.ac==="US"||q.ac==="CA")&&q.show!=="be"&&q.cat!=="knowledge",au:q=>q.ac==="AU"&&q.cat!=="knowledge",work:q=>q.show==="be",know:q=>q.cat==="knowledge"};
+function isleQs(id,n){
+  const own=heardQs(id),fresh=shuffle(own.filter(q=>!S.seen[qKey(q)]));let qs=fresh.slice(0,n);
+  if(qs.length<n)qs=[...qs,...bankPick(BANK_ISLE[id],n-qs.length)];
+  if(qs.length<n){const have=new Set(qs.map(qKey));qs=[...qs,...shuffle(own.filter(q=>!have.has(qKey(q))))].slice(0,n)}
+  return qs}
+function lockedToast(id){toast(`${REG.find(r=>r.id===id).t}還沒解鎖：先聽完一集${ISLE_HINT[id]}的節目再來挑戰`)}
+function quickQuiz(){const open=isleOpen();if(!open.length){toast("先聽完一集、按 ✓ 打卡，就能開始挑戰");return}
+  const qs=[];for(let k=0;k<3;k++){const id=open[Math.floor(Math.random()*open.length)];const have=new Set(qs.map(qKey));const q=isleQs(id,4).find(x=>!have.has(qKey(x)));if(q)qs.push(q)}
+  startQuiz("隨機三題",qs)}
 function modeQuiz(m){
+  const MI={UK:"uk",US:"us",AU:"au",work:"work",know:"know"};
+  if(MI[m]){const id=MI[m];if(!heardIsle(id)){lockedToast(id);return}
+    startQuiz({UK:"英式口音關",US:"美式口音關",AU:"澳式口音關",work:"職場英文關",know:"知識點心關"}[m],isleQs(id,3));return}
+  if(m==="boss"){const open=isleOpen();if(!open.length){toast("先聽完一集、按 ✓ 打卡，就能開始挑戰");return}
+    const qs=[];let k=0;while(qs.length<5&&k<15){const id=open[k%open.length];const have=new Set(qs.map(qKey));const q=isleQs(id,6).find(x=>!have.has(qKey(x)));if(q)qs.push(q);k++}
+    startQuiz("Boss 五題混合",qs);return}
   const map={
     UK:["英式口音關","UK",q=>q.ac==="UK",3],US:["美式口音關","US",q=>q.ac==="US",3],AU:["澳式口音關","AU",q=>q.ac==="AU",3],
     work:["職場英文關",null,q=>q.show==="be",3],know:["知識點心關",null,q=>q.cat==="knowledge",3],
@@ -1922,7 +1953,7 @@ function renderPlayer(){
     <button class="tb" data-act="done" data-id="${e.id}" type="button" aria-label="聽完了，打卡" title="聽完了">${ic("check",2)}</button>
   </div>
   <div class="prog"><span id="pNow" class="num">${mmss(el)}</span><div class="track"><i id="pTrack" style="width:${(el/tot*100).toFixed(2)}%"></i></div><span class="num">${mmss(tot)}</span></div></div>
-  <div class="rt">${badgesFor(e)}${sh.video?`<a class="btn sm" href="${sh.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button></div>`;
+  <div class="rt">${badgesFor(e)}${sh.video?`<a class="btn sm" href="${sh.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
 }
 
 /* ---------- HOME ---------- */
@@ -2222,6 +2253,7 @@ const REG=[
 const DCOLS=6,DROWS=5,DN=DCOLS*DROWS,GEMS=[6,13,21,29];
 function regionOf(q){
   if(q.show==="be")return "work";if(q.cat==="knowledge")return "know";
+  if(q.show&&SHOW[q.show]&&q.show!=="bep")return showIsle(SHOW[q.show]); // a show's questions build that show's island
   const s=q.show&&SHOW[q.show];const ac=(q.ac&&q.ac!=="ALL")?q.ac:(s&&s.accent);
   if(ac==="UK")return "uk";if(ac==="US")return "us";if(ac==="AU")return "au";
   if(inWork(s))return "work";if(s&&s.cat==="mind")return "know";if(ac==="CA")return "us";
@@ -2669,7 +2701,8 @@ function skyPano(){ // finale: five islands joined by rainbow bridges, a white f
 function islesCard(){
   const isl=REG.map((r,k)=>{const I=isleInfo(r.id);
     const lf=ISLE_FULL()-I.n;const cap=I.next?(lf<=30?`最後一棟・${I.next.t}<br>再 <span class="num">${lf}</span> 題就蓋滿`:`第 ${I.built+1} 棟・${I.next.t}<br><span class="num">${I.inL} / ${DN}</span> 格`):I.gift?`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>下一層：${I.gift.t}<br><span class="num">${I.inL} / ${DN}</span> 格`:`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>再挖一層多種一棵樹`;
-    return `<button class="isle" style="--k:${k}" data-act="isle" data-v="${r.id}" type="button" aria-label="${r.t}，已蓋 ${I.built} 棟，點開看詳細">${isleSVG(r.id)}<div class="icap"><b>${r.t}<span class="istage">${STAGE[I.stage].t}</span></b><small>${cap}</small></div></button>`}).join("");
+    const lk=!heardIsle(r.id)&&!I.n;
+    return `<button class="isle ${lk?"locked":""}" style="--k:${k}" data-act="isle" data-v="${r.id}" type="button" aria-label="${r.t}，${lk?"還沒解鎖":`已蓋 ${I.built} 棟`}，點開看詳細">${isleSVG(r.id)}${lk?`<span class="ilock">${ic("lock",2)}</span>`:""}<div class="icap"><b>${r.t}<span class="istage">${lk?"未解鎖":STAGE[I.stage].t}</span></b><small>${lk?`聽一集${ISLE_HINT[r.id]}的節目<br>就能來這裡挑戰`:cap}</small></div></button>`}).join("");
   const built=REG.reduce((a,r)=>a+isleInfo(r.id).built,0),all=REG.length*6;
   const heaven=skyInfo().open,night=!heaven&&lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
   return `<section class="card rise skycard ${night?"night":""} ${heaven?"heaven":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
@@ -2794,19 +2827,20 @@ function checkLevelUp(){
 
 function vPlay(){
   const modes=[["quick","隨機三題","什麼都可能出現","rabbit"],["UK","英式口音關","knackered、gutted、cuppa","cat"],["US","美式口音關","職場片語和口語","bear"],["AU","澳式口音關","arvo、heaps、no worries","koala"],["work","職場英文關","開會、Email、介系詞","turtle"],["know","知識點心關","幸福科學、工程、冷知識","owl"],["review","錯題複習","把答錯過的再打一次","dog"],["boss","Boss 五題","英美澳＋職場＋知識","penguin"]];
-  const recent=[...S.listens].reverse().filter((l,i,a)=>a.findIndex(x=>x.ep===l.ep)===i).slice(0,6);
-  const ready=allEps().filter(e=>DBP[e.id]&&!listened(e.id)).slice(0,6);
+  const recent=[...S.listens].reverse().filter((l,i,a)=>a.findIndex(x=>x.ep===l.ep)===i).slice(0,8);
+  
   const best=Math.max(S.best||0,streak());
   const badges=badgeList();
   let i=0;const I=()=>`style="--i:${i++}"`;
-  return `<div class="top rise" ${I()}><div><h1>挑戰場</h1><p>選一種練習開始。每答對一題，下面的挖掘地圖就在那一區挖開一格。</p></div><a class="btn gold" href="#wish">${ic("spark",1.8)}許願想聽的節目</a></div>
+  return `<div class="top rise" ${I()}><div><h1>挑戰場</h1><p>題目都從你聽完的集數出。每座島要先聽一集那座島的節目才會解鎖；每答對一題，就在那座島挖開一格。</p></div><a class="btn gold" href="#wish">${ic("spark",1.8)}許願想聽的節目</a></div>
 
-  <section class="modes">${modes.map(m=>`<button class="mode rise ${m[0]==="boss"?"boss":""}" ${I()} data-act="mode" data-v="${m[0]}" type="button"><span class="mi">${animal(m[3])}</span><b>${m[1]}</b><span>${m[2]}</span></button>`).join("")}</section>
+  <section class="modes">${modes.map(m=>{const iid={UK:"uk",US:"us",AU:"au",work:"work",know:"know"}[m[0]];const lk=iid?!heardIsle(iid):(m[0]==="quick"||m[0]==="boss")&&!isleOpen().length;
+    return `<button class="mode rise ${m[0]==="boss"?"boss":""} ${lk?"locked":""}" ${I()} data-act="mode" data-v="${m[0]}" type="button"><span class="mi">${animal(m[3])}${lk?`<i class="mlock">${ic("lock",2)}</i>`:""}</span><b>${m[1]}</b><span>${lk?(iid?`聽一集${ISLE_HINT[iid]}的節目就解鎖`:"聽完第一集就解鎖"):m[2]}</span></button>`}).join("")}</section>
   ${islesCard()}
   ${digCard()}
   <div class="split2">
-    <section class="card rise" ${I()}><div class="hd"><div><h2>依集數出題</h2><div class="sub">專屬題組優先，其次是節目筆記</div></div></div>
-      ${ready.length||recent.length?`<div class="pod">${[...ready.map(e=>({ep:e.id,show:e.show,title:e.title,tag:"專屬題組"})),...recent.filter(l=>!DBP[l.ep]).map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date}))].slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">還沒有題組或打卡紀錄。新題組每週六更新 7 集。</p>`}
+    <section class="card rise" ${I()}><div class="hd"><div><h2>依集數出題</h2><div class="sub">只考你聽完的集數，最近聽的排前面</div></div></div>
+      ${recent.length?`<div class="pod">${recent.map(l=>({ep:l.ep,show:l.show,title:l.title,tag:(DBP[l.ep]?"專屬題組・":"")+l.date})).slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">聽完一集、按 ✓ 打卡，這裡就會出現可以挑戰的集數。</p>`}
     </section>
     <section class="card rise" id="badgeCard" ${I()}><div class="hd"><div><h2>徽章</h2><div class="sub">${badges.filter(b=>b[2]).length} / ${badges.length} 已解鎖</div></div></div>
       <div class="badges">${badges.map(b=>`<div class="badge ${b[2]?"got":""}" ${b[2]?`data-act="badgecard" data-v="${esc(b[0])}" role="button" tabindex="0" title="點一下分享這個徽章" style="cursor:pointer"`:""}><div class="b">${ic(b[3],1.8)}</div><span>${b[0]}</span><small>${b[1]}</small></div>`).join("")}</div>
@@ -3407,6 +3441,7 @@ document.addEventListener("click",ev=>{
   if(a==="next-ep"){step(1);return}
   if(a==="pshuffle"){const q=queue().filter(e=>e.id!==P.ep);const best=q.filter(e=>txScore(e)>=2);const pool=best.length?best:q;if(pool.length)setEp(pick(pool).id);return}
   if(a==="done"){const wasCur=P.ep===id;markListened(id);if(wasCur){P={ep:null,acc:0,since:null};savePlayer();nudged=false;renderPlayer()}return}
+  if(a==="quiz-ep"&&!listened(id)&&!S.listens.some(l=>l.ep===id)){toast("先聽完這集、按 ✓ 打卡，再來挑戰");return}
   if(a==="quiz-ep"){const e=EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})();if(e)prepQuiz(e);return}
   if(a==="quiz-go"){epQuiz(id);return}
   if(a==="fav"){toggleFav(id);requestAnimationFrame(()=>document.querySelectorAll(`[data-act="fav"][data-id="${id}"]`).forEach(b=>b.classList.add("pop")));return}
