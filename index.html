@@ -1280,7 +1280,7 @@ function save(){
 /* =========================================================
    Episodes helpers
    ========================================================= */
-/* Original question sets, exported from the private build into data/packs.json and refreshed twice a week */
+/* Original question sets, exported from the private build into data/packs.json and refreshed weekly (Saturdays) */
 let DBP={};
 function dbpEp(id){const d=DBP[id];if(!d||!SHOW[d.show])return null;
   return {id,show:d.show,url:d.url?String(d.url):undefined,title:String(d.title||""),date:String(d.date||""),min:Number(d.min)||0,desc:String(d.desc||""),tx:d.tx&&d.tx.url?{url:String(d.tx.url),k:"逐字稿"}:null}}
@@ -1388,7 +1388,7 @@ function prepQuiz(ep,line){
   const sh=SHOW[ep.show];if(!sh)return;const pk=packFor(ep.id);const tx=txOf(ep);
   openSheet(`<div class="qhead"><div class="epbar">${img(sh.id)}<div><b style="font-weight:600">${esc(ep.title)}</b><div style="color:var(--mute);font-size:13px">${esc(sh.name)}・${ACC[sh.accent]}口音</div></div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="bubble">${line||(S.qlog.some(x=>x.ep===ep.id)?"這集考過了，這次換一組新題，只考英文用法，不考劇情":"準備好了嗎？這集出 3 題")}</div>
-   ${pk&&pk.ready?`<div class="fb"><b>Ready when you are.</b><div class="w">這集的專屬題組已經備好，直接開始就好。</div></div>`:`<div class="fb"><div class="w">${pk?"這集先用依官方節目說明寫的題目。":"這集還沒有專屬題組，先從題庫挑同節目、同口音的題目。"}新題組每週三、六更新，打開網頁就會自動下載。</div></div>`}
+   ${pk&&pk.ready?`<div class="fb"><b>Ready when you are.</b><div class="w">這集的專屬題組已經備好，直接開始就好。</div></div>`:`<div class="fb"><div class="w">${pk?"這集先用依官方節目說明寫的題目。":"這集還沒有專屬題組，先從題庫挑同節目、同口音的題目。"}新題組每週六更新 7 集，打開網頁就會自動下載。</div></div>`}
    ${tx?`<div class="mute" style="font-size:13px">想對照原文？<a href="${esc(tx.url)}" target="_blank" rel="noopener">${tx.k==="逐字稿"?"官方逐字稿":"官方"+esc(tx.k)}</a></div>`:""}
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="quiz-go" data-id="${ep.id}" type="button">${ic("bolt")}來吧，3 題！</button><button class="btn" data-act="close" type="button">等等再挑戰</button></div>`);
 }
@@ -1818,7 +1818,7 @@ function render(){
     <button class="ib sm-ib ${S.name?"":"pennudge"}" data-act="name" type="button" aria-label="修改名字" title="修改名字"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
   try{applyLook()}catch(e){}
   const newPacks=Object.keys(DBP).filter(id=>!listened(id)).length;
-  document.getElementById("promo").innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2A2210" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5z"/></svg><b>${newPacks?`${newPacks} 集專屬題組待解`:"本週挑戰"}</b><small>${newPacks?"每週三、六更新":"聽一集、答三題，守住連續天數"}</small><button class="btn sm" data-act="${newPacks?"go-pack":"quick"}" type="button">${newPacks?"開始聽":"來 3 題"}</button>`;
+  document.getElementById("promo").innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2A2210" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5z"/></svg><b>${newPacks?`${newPacks} 集專屬題組待解`:"本週挑戰"}</b><small>${newPacks?"每週六更新 7 集":"聽一集、答三題，守住連續天數"}</small><button class="btn sm" data-act="${newPacks?"go-pack":"quick"}" type="button">${newPacks?"開始聽":"來 3 題"}</button>`;
   document.getElementById("meCard").title=lvTip(L);document.getElementById("meCard").innerHTML=`<div class="av">${animal(L.animal)}</div><div style="flex:1;min-width:0"><b>Lv.${L.n} ${L.name} <span class="azh">${AZH[L.animal]||""}</span></b><div class="bar" style="margin:6px 0 3px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="melv num">${L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・還差 <b>${L.need-L.into}</b> 升 Lv.${L.n+1}`}</div><small class="${cloud==="ok"?"ok":""}">${cloud==="ok"?"雲端同步中":"存在這台裝置"}</small></div>`;
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
@@ -2721,7 +2721,7 @@ function vPlay(){
   ${digCard()}
   <div class="split2">
     <section class="card rise" ${I()}><div class="hd"><div><h2>依集數出題</h2><div class="sub">專屬題組優先，其次是節目筆記</div></div></div>
-      ${ready.length||recent.length?`<div class="pod">${[...ready.map(e=>({ep:e.id,show:e.show,title:e.title,tag:"專屬題組"})),...recent.filter(l=>!DBP[l.ep]).map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date}))].slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">還沒有題組或打卡紀錄。新題組每週三、六更新。</p>`}
+      ${ready.length||recent.length?`<div class="pod">${[...ready.map(e=>({ep:e.id,show:e.show,title:e.title,tag:"專屬題組"})),...recent.filter(l=>!DBP[l.ep]).map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date}))].slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">還沒有題組或打卡紀錄。新題組每週六更新 7 集。</p>`}
     </section>
     <section class="card rise" id="badgeCard" ${I()}><div class="hd"><div><h2>徽章</h2><div class="sub">${badges.filter(b=>b[2]).length} / ${badges.length} 已解鎖</div></div></div>
       <div class="badges">${badges.map(b=>`<div class="badge ${b[2]?"got":""}" ${b[2]?`data-act="badgecard" data-v="${esc(b[0])}" role="button" tabindex="0" title="點一下分享這個徽章" style="cursor:pointer"`:""}><div class="b">${ic(b[3],1.8)}</div><span>${b[0]}</span><small>${b[1]}</small></div>`).join("")}</div>
@@ -3078,7 +3078,7 @@ function vInstall(){
       <ol class="steps"><li><b>Chrome／Edge</b>：網址列右邊有個<b>安裝圖示</b>（螢幕加箭頭），點它再按「安裝」。</li><li>找不到圖示：Chrome 點<b>⋮ → 投放、儲存及分享 → 安裝頁面為應用程式</b>；Edge 點<b>⋯ → 應用程式 → 將此網站安裝為應用程式</b>。</li><li><b>Mac Safari 17 以上</b>：選單列<b>檔案 → 加入 Dock</b>。</li></ol>
       <div class="note-s">Firefox 目前不支援安裝網站，可以改用 Chrome 或 Edge。</div><div class="chips"><button class="btn sm dark tutbtn" data-act="tut" data-v="desktop" type="button">Chrome／Edge 圖解 ${ic("arrow",1.8)}</button><button class="btn sm tutbtn" data-act="tut" data-v="mac" type="button">Mac Safari 圖解 ${ic("arrow",1.8)}</button></div></section>
     <section class="card rise" ${I()}><h2>${ic("refresh",1.8)}更新和離線</h2>
-      <ol class="steps"><li>新題組<b>每週三、六</b>上架，打開闖關島就會自動下載，不用重新安裝。</li><li>網站本身有新版本時也會自動更新，下次打開就是新的。</li><li>沒網路時可以繼續答已經下載的題目，紀錄照樣保存。</li></ol></section>
+      <ol class="steps"><li>新題組<b>每週六</b>上架，每次 7 集，打開闖關島就會自動下載，不用重新安裝。</li><li>網站本身有新版本時也會自動更新，下次打開就是新的。</li><li>沒網路時可以繼續答已經下載的題目，紀錄照樣保存。</li></ol></section>
     <section class="card rise" ${I()}><h2>${ic("download",1.8)}電腦安裝檔<span class="pill soft">準備中</span></h2>
       <p class="mute" style="font-size:14px;margin:8px 0 0">Windows、Mac、Linux 的安裝檔正在準備，完成後會放在 GitHub Releases，並附上安裝教學。在那之前，用上面的方法安裝效果一樣。</p></section>
   </div>
