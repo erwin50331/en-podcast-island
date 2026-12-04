@@ -2006,7 +2006,6 @@ function vHome(){
         <p class="desc clamp" data-act="expand" title="點一下展開／收合">${esc(e.desc||sh.why)}</p>
         <div class="acts">${heroPlayBtn(e)}
           <button class="btn" data-act="done" data-id="${e.id}" type="button">${ic("check",2)}聽完了</button>
-          ${isSpot(e.id)?`<button class="btn" data-act="embed" data-id="${e.id}" type="button">${ic("head",1.8)}在這裡聽</button>`:""}
           ${sh.video?`<a class="btn" href="${sh.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}
           <button class="btn ghost" data-act="pshuffle" type="button">${ic("shuffle",1.8)}換一集</button>
           <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
