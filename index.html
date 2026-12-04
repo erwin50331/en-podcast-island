@@ -482,6 +482,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .mascot>svg{width:46px;height:46px;flex:none;border-radius:50%;background:var(--silver);border:1px solid var(--line);padding:3px}
 .bubble{font-size:14px;line-height:1.45;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 14px;background:var(--panel);max-width:440px;box-shadow:var(--shadow)}
 .bubble b{font-weight:600}
+.wishlock .bubble b{display:flex;align-items:center;gap:6px;margin-bottom:4px}.wishlock .bubble b svg{width:16px;height:16px;flex:none}
 .empty{color:var(--mute);font-size:14px;padding:8px 2px;margin:0}
 
 .pod{display:flex;flex-direction:column;gap:9px}
@@ -3020,9 +3021,17 @@ async function loadPacks(){
 /* ---------- WISH: recommend a podcast (Formspree) ---------- */
 const WISH_URL="https://formspree.io/f/moewadnr";
 let wishDone=false;
+const WISH_LV=3; // 許願池要 Lv3 才開放
+function xpTo(n){let t=0;for(let k=1;k<n;k++)t+=need(k);return t}
 function vWish(){
   let i=0;const I=()=>`style="--i:${i++}"`;
-  const form=wishDone
+  const L=lvl(),locked=L.n<WISH_LV,goalXP=xpTo(WISH_LV),have=Math.min(S.xp||0,goalXP);
+  const form=locked
+    ?`<div class="wishlock"><div class="mascot">${animal("rabbit")}<div class="bubble"><b>${ic("lock",2)} 升到 Lv.${WISH_LV} 就能許願</b>先在島上多聽幾集、多答幾題，升到 Lv.${WISH_LV} 就能推薦你想聽的節目。</div></div>
+      <div class="bar" style="margin:18px 0 6px;height:8px"><i style="width:${Math.round(have/goalXP*100)}%"></i></div>
+      <div class="mute num" style="font-size:13px">目前 Lv.${L.n}・${have} / ${goalXP} XP・還差 <b>${goalXP-have}</b> XP</div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn dark" href="#shows">${ic("head",1.8)}去聽一集</a><a class="btn" href="#play">${ic("bolt",1.8)}去挑戰</a></div></div>`
+    :wishDone
     ?`<div class="mascot">${animal("rabbit")}<div class="bubble"><b>收到你的願望了！</b>謝謝推薦，新節目上架時會出現在節目庫。</div></div>
       <div style="margin-top:16px"><button class="btn" data-act="wish-again" type="button">${ic("spark",1.8)}再許一個願</button></div>`
     :`<form data-form="wish" class="upform wishform" action="${WISH_URL}" method="POST">
@@ -3034,7 +3043,7 @@ function vWish(){
       <div><button class="btn dark" type="submit">${ic("spark",1.8)}送出願望</button></div>
       <div id="wishErr" role="status"></div>
     </form>`;
-  return `<div class="top rise" ${I()}><div><h1>許願池</h1><p>想在闖關島上練哪個英文 Podcast？告訴我，我會優先幫它準備題組。</p></div></div>
+  return `<div class="top rise" ${I()}><div><h1>許願池</h1><p>想在闖關島上練哪個英文 Podcast？告訴我，我會優先幫它準備題組。${locked?`升到 Lv.${WISH_LV} 開放許願。`:""}</p></div></div>
   <div class="split2">
     <section class="card rise" ${I()}>${form}</section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>目前收錄</h2><div class="sub">${SHOWS.length} 個節目・${Object.keys(DBP).length} 集有專屬題組</div></div></div>
@@ -3042,6 +3051,7 @@ function vWish(){
   </div>`;
 }
 async function sendWish(f){
+  if(lvl().n<WISH_LV){toast(`升到 Lv.${WISH_LV} 才能許願`);render();return}
   const btn=f.querySelector('button[type="submit"]'),box=document.getElementById("wishErr");
   const fail=msg=>{btn.disabled=false;btn.innerHTML=ic("spark",1.8)+"送出願望";if(box)box.innerHTML=`<div class="fb"><b>沒有送出去</b><div class="w">${esc(msg)}</div></div>`};
   btn.disabled=true;btn.textContent="送出中…";if(box)box.innerHTML="";
