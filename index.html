@@ -1897,7 +1897,7 @@ function vHome(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
-   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`今日片語：<b>${esc(pot.word)}</b>　${esc(pot.zh)}`}</div></div></div>
+   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`今日單字：<b>${esc(pot.word)}</b>　${esc(pot.zh)}`}</div></div></div>
 
   <div class="grid-home">
     <section class="card hero rise ${playing()?"playing":""}" data-playing ${I()} aria-label="正在推薦">
