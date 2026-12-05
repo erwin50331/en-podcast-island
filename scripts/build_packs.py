@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Build data/packs.json from exported question packs.
+
+Input: a folder of pack documents, one JSON file per episode named <episode id>.json
+(the shape the private build stores in its "packs" collection).
+
+Only packs marked original=true are published. Each question is checked, unknown
+fields are dropped, and transcript links that are not the show's own source are removed.
+
+Usage:  python3 scripts/build_packs.py <export folder> [data/packs.json]
+"""
+import json, sys, pathlib, datetime
+
+BLOCKED_TX_HOSTS = ("happyscribe.com",)
+KINDS = {"usage", "story"}
+
+
+def clean_q(q):
+    if not isinstance(q, dict) or not isinstance(q.get("q"), str) or not q["q"].strip():
+        return None
+    out = {"type": q.get("type"), "q": q["q"].strip()}
+    if q.get("type") == "mc":
+        opts = q.get("opts")
+        a = q.get("a")
+        if not (isinstance(opts, list) and len(opts) >= 2 and isinstance(a, int) and 0 <= a < len(opts)):
+            return None
+        out["opts"] = [str(o) for o in opts]
+        out["a"] = a
+    elif q.get("type") == "fill":
+        if not q.get("a"):
+            return None
+        out["a"] = str(q["a"])
+        alt = [str(x) for x in (q.get("alt") or []) if str(x).strip()]
+        if alt:
+            out["alt"] = alt
+    else:
+        return None
+    for k in ("word", "zh", "ex"):
+        if q.get(k):
+            out[k] = str(q[k])
+    if q.get("kind") in KINDS:
+        out["kind"] = q["kind"]
+    return out
+
+
+def clean_pack(pid, d):
+    if d.get("original") is not True:
+        return None, "not original"
+    qs = [x for x in (clean_q(q) for q in d.get("questions") or []) if x]
+    if len(qs) < 2:
+        return None, "fewer than 2 valid questions"
+    p = {
+        "id": pid,
+        "show": str(d.get("show") or ""),
+        "title": str(d.get("title") or ""),
+        "date": str(d.get("date") or ""),
+        "min": int(d.get("min") or 0),
+        "desc": str(d.get("desc") or ""),
+        "questions": qs,
+    }
+    if d.get("url"):
+        p["url"] = str(d["url"])
+    tx = d.get("tx") or {}
+    url = str(tx.get("url") or "")
+    if url.startswith("https://") and not any(h in url for h in BLOCKED_TX_HOSTS):
+        p["tx"] = {"url": url}
+    return p, None
+
+
+def main():
+    src = pathlib.Path(sys.argv[1])
+    dst = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "data/packs.json")
+    packs, skipped = [], []
+    for f in sorted(src.glob("*.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001
+            skipped.append((f.stem, f"unreadable: {e}"))
+            continue
+        p, why = clean_pack(f.stem, d)
+        if p:
+            packs.append(p)
+        else:
+            skipped.append((f.stem, why))
+    packs.sort(key=lambda p: (p["date"], p["id"]), reverse=True)
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+    out = {"version": now, "count": len(packs), "packs": packs}
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"wrote {len(packs)} packs to {dst} ({dst.stat().st_size // 1024} KB); skipped {len(skipped)}")
+    for pid, why in skipped:
+        print(f"  skip {pid}: {why}")
+
+
+if __name__ == "__main__":
+    main()
