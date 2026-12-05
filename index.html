@@ -3221,11 +3221,10 @@ function dogBarista(){const O='stroke="#8A4F1C" stroke-width="1.8" stroke-linejo
 function supCafe(){ // animated island café for the sponsor page; the barista is the island owner's dog
   const aw=[...Array(7)].map((_,n)=>`<path d="M${222+n*22} 168 h22 v14 a11 11 0 0 1 -22 0z" fill="${n%2?"#FFFFFF":"#F28B82"}" stroke="#C4645C" stroke-width="1.4"/>`).join("");
   const O='stroke="#8A4F1C" stroke-width="1.8" stroke-linejoin="round"';
-  const body=`<path d="M266 254 Q264 206 300 202 Q336 206 334 254Z" fill="#F4D6AA" ${O}/>
-    <path d="M280 254 V222 Q300 214 320 222 V254Z" fill="#FFFFFF" ${O}/><path d="M280 222 L288 205 M320 222 L312 205" stroke="#F28B82" stroke-width="3" stroke-linecap="round"/>
-    <path d="M300 238 C293 232 296 226 300 230 C304 226 307 232 300 238Z" fill="#F28B82"/>`;
-  const paws=[280,320].map(x=>`<g><ellipse cx="${x}" cy="241" rx="9" ry="6" fill="#F4D6AA" ${O}/><path d="M${x-3} 238 v4 M${x+3} 238 v4" stroke="#B9794A" stroke-width="1.4" stroke-linecap="round"/></g>`).join("");
-  const hero=`${body}<g class="supbob">${nest(dogBarista(),256,136,88,88)}</g>
+  const body=`<path d="M276 244 Q274 208 300 206 Q326 208 324 244Z" fill="#F4D6AA" ${O}/>
+    <path d="M300 236 C294 231 296.5 226 300 229.5 C303.5 226 306 231 300 236Z" fill="#F28B82"/>`;
+  const paws=[283,317].map(x=>`<g><ellipse cx="${x}" cy="243" rx="12" ry="8" fill="#F4D6AA" ${O}/><path d="M${x-5} 239.5 v4.5 M${x} 238.5 v5 M${x+5} 239.5 v4.5" stroke="#B9794A" stroke-width="1.5" stroke-linecap="round"/></g>`).join("");
+  const hero=`${body}<g class="supbob">${nest(dogBarista(),244,124,112,112)}</g>
     <rect x="226" y="124" width="6" height="120" rx="3" fill="#B98A5E"/><rect x="368" y="124" width="6" height="120" rx="3" fill="#B98A5E"/>
     <g transform="translate(0 -40)"><path d="M214 150 L386 150 L396 168 L204 168Z" fill="#F7EFE2" stroke="#8A6243" stroke-width="1.6" stroke-linejoin="round"/>
     <text x="300" y="164" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="3" fill="#8A6243">ISLAND CAFÉ</text>${aw}</g>
