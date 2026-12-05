@@ -3324,7 +3324,7 @@ function potExample(q){
 function sayWord(text,ac){try{const u=new SpeechSynthesisUtterance(text);u.lang=ac==="UK"?"en-GB":ac==="AU"?"en-AU":"en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("這個瀏覽器不支援朗讀")}}
 function potCard(){
   const q=potQ();if(!q)return;const k=String(q.word||"").trim();const ex=potExample(q);const have=!!S.words[k];const canSay="speechSynthesis" in window;
-  openSheet(`<div class="qhead"><div><div class="mute" style="font-size:12.5px;letter-spacing:.6px">今日單字${q.ac&&ACC[q.ac]?"・"+ACC[q.ac]:""}</div><b style="font-size:26px;font-weight:600">${esc(k)}</b></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+  openSheet(`<div class="qhead"><div><div class="mute" style="font-size:12.5px;letter-spacing:.6px">今日單字${q.ac&&ACC[q.ac]?"・"+ACC[q.ac]:""}${q.show&&SHOW[q.show]?"・出自 "+esc(SHOW[q.show].name):""}</div><b style="font-size:26px;font-weight:600">${esc(k)}</b></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div style="font-size:17px;margin:2px 0 12px">${esc(q.zh||"")}</div>
    ${q.ex?`<div class="fb"><b>怎麼用</b><div class="w">${esc(q.ex)}</div></div>`:""}
    ${ex?`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">例句</div><div class="en">${ex.html}</div></div>`:`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">情境</div><div class="en">${esc(q.q||"")}</div><div class="mute" style="margin-top:6px">答案：<b>${esc(q.type==="mc"?(q.opts||[])[q.a]:q.a)}</b></div></div>`}
