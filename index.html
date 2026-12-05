@@ -3313,7 +3313,12 @@ const potQ=()=>BANK[Math.floor(new Date(today()).getTime()/864e5)%BANK.length];
 function potExample(q){
   let t=String(q.q||"").replace(/\s*\((?:[^()]*)\)\s*$/,"").trim().replace(/(_{2,})\s+([.,!?;:])/g,"$1$2");
   const ans=q.type==="mc"?(q.opts||[])[q.a]:q.a;
+  {const m=t.match(/[“"]([^”"]*_{2,}[^”"]*)[”"]/);if(m)t=m[1].trim()}
   if(/_{2,}/.test(t)&&ans)return {html:esc(t).replace(/_{2,}/,`<b class="potans">${esc(ans)}</b>`),full:t.replace(/_{2,}/,ans)};
+  const qs=[...String(q.q||"").matchAll(/[“"]([^”"]{6,})[”"]/g)].map(m=>m[1].trim()).filter(x=>/[a-z]{2,}/i.test(x));
+  if(qs.length){const full=qs.join(" "),w=String(q.word||"").split("/")[0].trim();let h=esc(full);
+    if(w){const i=full.toLowerCase().indexOf(w.toLowerCase());if(i>=0)h=esc(full.slice(0,i))+`<b class="potans">${esc(full.slice(i,i+w.length))}</b>`+esc(full.slice(i+w.length))}
+    return {html:h,full}}
   return null;
 }
 function sayWord(text,ac){try{const u=new SpeechSynthesisUtterance(text);u.lang=ac==="UK"?"en-GB":ac==="AU"?"en-AU":"en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("這個瀏覽器不支援朗讀")}}
@@ -3323,7 +3328,8 @@ function potCard(){
    <div style="font-size:17px;margin:2px 0 12px">${esc(q.zh||"")}</div>
    ${q.ex?`<div class="fb"><b>怎麼用</b><div class="w">${esc(q.ex)}</div></div>`:""}
    ${ex?`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">例句</div><div class="en">${ex.html}</div></div>`:`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">情境</div><div class="en">${esc(q.q||"")}</div><div class="mute" style="margin-top:6px">答案：<b>${esc(q.type==="mc"?(q.opts||[])[q.a]:q.a)}</b></div></div>`}
-   <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${canSay?`<button class="btn sm" data-act="pot-say" type="button">${ic("sound",1.8)}聽發音</button>`:""}<button class="btn sm ${have?"":"dark"}" data-act="pot-save" type="button" ${have?"disabled":""}>${ic(have?"check":"plus",2)}${have?"已在單字本":"加入單字本"}</button></div>`)}
+   <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${canSay?`<button class="btn sm" data-act="pot-say" type="button">${ic("sound",1.8)}聽發音</button>${ex?`<button class="btn sm" data-act="pot-say" data-full="1" type="button">${ic("sound",1.8)}唸例句</button>`:""}`:""}<button class="btn sm ${have?"":"dark"}" data-act="pot-save" type="button" ${have?"disabled":""}>${ic(have?"check":"plus",2)}${have?"已在單字本":"加入單字本"}</button></div>
+   <div class="mute" style="font-size:12px;margin-top:12px">解釋和例句由 AI 產生，發音用的是裝置內建朗讀；發現錯誤歡迎回報。</div>`)}
 function wordCard(k){const w=S.words[k];if(!w)return;
   openSheet(`<div class="qhead"><b style="font-size:24px;font-weight:600">${esc(k)}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div style="font-size:17px">${esc(w.zh)}</div>${w.ex?`<div class="fb"><div class="w">${esc(w.ex)}</div></div>`:""}
@@ -3517,7 +3523,7 @@ document.addEventListener("click",ev=>{
     setTimeout(()=>{delete S.words[k];S.wordBan=S.wordBan||{};S.wordBan[k]=1;save();if(document.getElementById("veil").classList.contains("on"))closeSheet();render();toast(`已刪除「${k}」，之後答題也不會再收進來`)},card?320:0);return}
   if(a==="wcard"){wordCard(t.dataset.k);return}
   if(a==="pot"){potCard();return}
-  if(a==="pot-say"){const q=potQ(),ex=potExample(q);sayWord(ex?ex.full:q.word,q.ac);return}
+  if(a==="pot-say"){const q=potQ(),ex=potExample(q);sayWord(t.dataset.full&&ex?ex.full:q.word,q.ac);return}
   if(a==="pot-save"){const q=potQ(),k=String(q.word||"").trim();if(k&&!S.words[k]){S.words[k]={zh:q.zh||"",ac:q.ac||"ALL",show:q.show||"",r:0,x:0,t:Date.now(),ex:q.ex||""};if(S.wordBan)delete S.wordBan[k];save();toast("已加入單字本");potCard()}return}
   if(a==="shit"){openHit(Number(v));return}
 });
