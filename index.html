@@ -225,6 +225,15 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 
 .grid-home{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tbtn{text-align:left;cursor:pointer;font:inherit;color:inherit}.tbtn:focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
+.tgo{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);background:color-mix(in srgb,var(--panel) 60%,transparent);transition:transform .2s}.tgo svg{width:13px;height:13px}.tbtn:hover .tgo{transform:translateX(2px);color:var(--ink)}
+.tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}.tsum div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2)}.tsum b{display:block;font-size:22px;font-weight:600;line-height:1.2}.tsum small{color:var(--mute);font-size:12px}
+.tbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}.tbar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.trow img{width:42px;height:42px;border-radius:10px;flex:none;object-fit:cover}
+.tsec{font-size:12.5px;color:var(--mute);letter-spacing:.06em;margin:14px 0 6px}
+.trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.trow:first-child{border-top:0}.trow .grow{flex:1;min-width:0}.trow .grow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trow small{color:var(--mute);font-size:12px}
+.wchips{display:flex;flex-wrap:wrap;gap:6px}.wchips button{border:1px solid var(--line);border-radius:99px;padding:5px 11px;background:var(--panel);font:inherit;font-size:13.5px;cursor:pointer;color:inherit}.wchips button.miss{border-color:var(--gold-ink)}
+.tacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .tile{border-radius:var(--r-lg);padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
 .tile:nth-child(1){background:var(--tint-a)}
 .tile:nth-child(2){background:var(--tint-b)}
@@ -483,7 +492,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .mascot>svg{width:46px;height:46px;flex:none;border-radius:50%;background:var(--silver);border:1px solid var(--line);padding:3px}
 .bubble{font-size:14px;line-height:1.45;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 14px;background:var(--panel);max-width:440px;box-shadow:var(--shadow)}
 .bubble b{font-weight:600}
-.potw{all:unset;cursor:pointer;display:inline;line-height:1.45}.potw:hover b,.potw:focus-visible b{text-decoration:underline;text-underline-offset:3px}.potw:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.potw{all:unset;cursor:pointer;display:inline;line-height:1.45}.potw:hover b,.potw:focus-visible b{text-decoration:underline;text-underline-offset:3px}.potw:focus-visible{outline:2px solid var(--gold-ink);outline-offset:3px;border-radius:6px}
 .potm{display:inline-block;margin-left:8px;font-size:12px;color:var(--gold-ink,var(--mute));font-weight:500;white-space:nowrap}
 .potex{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--panel2)}.potex .en{font-size:16px;line-height:1.55}.potans{color:var(--gold-ink,inherit);font-weight:600}
 .wishlock .bubble b{display:flex;align-items:center;gap:6px;margin-bottom:4px}.wishlock .bubble b svg{width:16px;height:16px;flex:none}
@@ -1447,11 +1456,58 @@ function reviewSheet(ts){
      ${it.ap?`<div class="w" style="border-top:1px dashed var(--line2);padding-top:6px;margin-top:2px"><b>${it.ap.v==="accept"?"上訴成功":it.ap.v==="noted"?"已回報":"上訴未成立"}</b>　你的理由：${esc(it.ap.reason)}<br><span class="mute">${esc(it.ap.msg)}</span></div>`:""}
    </div>`).join("")}`);
 }
+const STREAK_GOALS=[3,7,14,30,60,100,180,365];
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dkey(d)};
+const tHead=t=>`<div class="qhead"><b style="font-size:20px;font-weight:600">${t}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
+const tSum=a=>`<div class="tsum">${a.map(([n,l])=>`<div><b class="num">${n}</b><small>${l}</small></div>`).join("")}</div>`;
+function streakSheet(){
+  const st=streak(),best=Math.max(S.best||0,st),done=active(today()),rest=onLeave(today());
+  const goal=STREAK_GOALS.find(g=>g>st)||st+100;const prev=[0,...STREAK_GOALS].filter(g=>g<=st).pop()||0;
+  let act30=0;for(let i=0;i<30;i++)if(active(daysAgo(i)))act30++;
+  openSheet(`${tHead("連續打卡")}
+   <div class="bubble">${rest?"今天請假中，連續天數幫你凍結著。":done?`今天已經打卡了，連續 <b>${st} 天</b>。明天再來就能繼續累積。`:st?`今天還沒打卡，聽一集或答一題就能守住 <b>${st} 天</b>的紀錄。`:"今天聽一集或答一題，就能開始累積連續天數。"}</div>
+   ${tSum([[st,"目前連續天數"],[best,"最佳紀錄"],[act30+"/30","近 30 天有打卡"]])}
+   <div class="tsec">下一個目標：連續 ${goal} 天</div><div class="tbar"><i style="width:${Math.round((st-prev)/(goal-prev)*100)}%"></i></div><small class="mute">還差 ${goal-st} 天</small>
+   <div class="tsec">最近 5 週</div>${calendar(35)}
+   <div class="tacts">${done?"":`<button class="btn sm dark" data-act="t-go" data-v="play" type="button">${ic("play",2)}去答 3 題</button>`}<button class="btn sm" data-act="t-go" data-v="stats" type="button">${ic("chart",1.8)}看完整統計和請假</button></div>`);
+}
 function undoSheet(){
-  const ls=[...S.listens].reverse().slice(0,15);
-  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">已聽集數</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-   <div class="bubble">按錯了或其實沒聽完？按「未聽完」就會把這次打卡、分鐘數和經驗值倒扣回去。答過的題目和單字會保留。</div>
-   ${ls.length?`<div class="pod">${ls.map(l=>`<div class="q">${img(l.show)}<div><b>${esc(l.title)}</b><small>${l.date}・${l.min||"?"} 分</small></div><button class="btn sm" data-act="unlisten" data-v="${l.ts}" type="button">未聽完</button></div>`).join("")}</div>`:`<p class="empty">還沒有打卡紀錄。</p>`}`);
+  const ls=[...S.listens].reverse();const totalMin=S.listens.reduce((a,l)=>a+(l.min||0),0);
+  let wk=0;for(let i=0;i<7;i++){const k=daysAgo(i);wk+=S.listens.filter(l=>l.date===k).length}
+  const by={};S.listens.forEach(l=>{by[l.show]=(by[l.show]||0)+1});
+  const top=Object.entries(by).filter(([id])=>SHOW[id]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const isle={};S.listens.forEach(l=>{const sh=SHOW[l.show];if(!sh)return;const r=showIsle(sh);isle[r]=(isle[r]||0)+1});
+  openSheet(`${tHead("已聽集數")}
+   ${tSum([[S.listens.length,"總共聽過"],["+"+wk,"這 7 天"],[totalMin>=120?Math.round(totalMin/6)/10+`<small style="font-size:13px;color:inherit"> 小時</small>`:totalMin+`<small style="font-size:13px;color:inherit"> 分</small>`,"總收聽時間"]])}
+   ${S.listens.length?`<div class="tsec">五座島各聽了幾集</div><div class="wchips">${REG.map(r=>`<span class="chip ${isle[r.id]?"on":""}">${r.t} ${isle[r.id]||0}</span>`).join("")}</div>
+   ${top.length?`<div class="tsec">最常聽的節目</div>${top.map(([id,n])=>`<div class="trow">${img(id)}<div class="grow"><b>${esc((SHOW[id]||{}).name||id)}</b><small>${n} 集</small></div></div>`).join("")}`:""}
+   <div class="tsec">最近聽完的集數</div><div class="mute" style="font-size:12.5px;margin-bottom:4px">按錯了或其實沒聽完，按「未聽完」會把這次打卡、分鐘數和經驗值扣回去；答過的題目和單字會保留。</div>
+   ${ls.slice(0,10).map(l=>`<div class="trow">${img(l.show)}<div class="grow"><b>${esc(l.title)}</b><small>${l.date}・${l.min||"?"} 分</small></div><button class="btn sm ghost" data-act="unlisten" data-v="${l.ts}" type="button">未聽完</button></div>`).join("")}`
+   :`<p class="empty">還沒有聽完的集數。在網站播放器聽完會自動打卡；在 Spotify 或官網聽的，可以到節目庫的「補登記」登記。</p>`}
+   <div class="tacts"><button class="btn sm dark" data-act="t-go" data-v="log" type="button">${ic("plus",2)}補登記</button><button class="btn sm" data-act="t-go" data-v="history" type="button">${ic("heart",1.8)}看全部紀錄</button></div>`);
+}
+function quizSheet(){
+  const pct=S.stats.answered?Math.round(S.stats.correct/S.stats.answered*100):0;
+  let wa=0,wc=0;for(let i=0;i<7;i++){const d=S.days[daysAgo(i)];if(d){wa+=d.q||0;wc+=d.c||0}}
+  const miss=Object.values(S.words).filter(w=>w.x>w.r).length;
+  const recent=[...S.qlog].reverse().slice(0,6);
+  openSheet(`${tHead("答對題數")}
+   ${tSum([[S.stats.correct,"答對"],[pct+"%","總正確率"],[S.stats.perfect||0,"全對的挑戰"]])}
+   <div class="tsec">這 7 天：答 ${wa} 題、對 ${wc} 題</div><div class="tbar"><i style="width:${wa?Math.round(wc/wa*100):0}%"></i></div><small class="mute">${wa?`這週正確率 ${Math.round(wc/wa*100)}%`:"這週還沒答題"}</small>
+   <div class="tsec">最近的挑戰</div>
+   ${recent.length?recent.map(x=>`<div class="trow"><div class="grow"><b>${esc(x.title)}</b><small>${x.date}</small></div><b class="num" style="font-weight:600">${x.c}/${x.n}</b>${x.items?`<button class="btn sm ghost" data-act="review" data-v="${x.ts}" type="button">看題目</button>`:""}</div>`).join(""):`<p class="empty">還沒有挑戰紀錄，去答 3 題看看吧。</p>`}
+   <div class="tacts"><button class="btn sm dark" data-act="t-go" data-v="play" type="button">${ic("play",2)}去挑戰</button>${miss?`<button class="btn sm gold" data-act="mode" data-v="review" type="button">複習 ${miss} 個錯題單字</button>`:""}</div>`);
+}
+function wordsSheet(){
+  const ws=Object.entries(S.words);const miss=ws.filter(([,w])=>w.x>w.r);
+  const t0=new Date(today()).getTime();const todayN=ws.filter(([,w])=>(w.t||0)>=t0).length;
+  const recent=[...ws].sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,12);
+  openSheet(`${tHead("單字本")}
+   ${tSum([[ws.length,"收集的單字"],["+"+todayN,"今天新增"],[miss.length,"待加強"]])}
+   <div class="tsec">最近收進來的單字（點一下看解釋）</div>
+   ${recent.length?`<div class="wchips">${recent.map(([k,w])=>`<button class="${w.x>w.r?"miss":""}" data-act="wcard" data-k="${esc(k)}" type="button">${esc(k)}</button>`).join("")}</div>`:`<p class="empty">答題時遇到的單字會自動收進來，首頁的「今日單字」也可以手動加入。</p>`}
+   ${miss.length?`<div class="tsec">最需要加強</div>${miss.sort((a,b)=>(b[1].x-b[1].r)-(a[1].x-a[1].r)).slice(0,3).map(([k,w])=>`<div class="trow"><div class="grow"><b>${esc(k)}</b><small>${esc(w.zh||"")}</small></div><small>錯 ${w.x}・對 ${w.r}</small></div>`).join("")}`:""}
+   <div class="tacts"><button class="btn sm dark" data-act="t-go" data-v="words" type="button">${ic("words",1.8)}打開單字本</button>${miss.length?`<button class="btn sm gold" data-act="mode" data-v="review" type="button">複習錯題</button>`:""}</div>`);
 }
 function askQuizAfter(ep,gain){prepQuiz(ep,`${autoDone.has(ep.id)?"Spotify 那邊播完了，已自動打卡。":"Nice one! 聽完打卡。"} +${gain} XP<br>趁還記得，來 3 題嗎？`)}
 function prepQuiz(ep,line){
@@ -2023,10 +2079,10 @@ function vHome(){
         <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armG)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armG)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></div>
     </section>
     <div class="tiles">
-      <div class="tile lift rise" ${I()}><div class="ic">${ic("fire",2)}</div><div class="lab">連續打卡</div><div class="big">${cnt(st)}<small>天</small></div><div class="note">最佳紀錄 ${Math.max(S.best||0,st)} 天</div></div>
-      <button class="tile lift rise" ${I()} data-act="undo-list" type="button" style="text-align:left;cursor:pointer;font:inherit;color:inherit" aria-label="已聽集數，點開可以取消打卡"><div class="ic">${ic("head",2)}</div><div class="lab">已聽集數 <span class="mute" style="font-size:11px">・點開可修改</span></div><div class="big">${cnt(S.listens.length)}</div><div class="note"><b>+${wk}</b> 這 7 天・共 ${totalMin} 分</div></button>
-      <div class="tile lift rise" ${I()}><div class="ic">${ic("check",2)}</div><div class="lab">答對題數</div><div class="big">${cnt(S.stats.correct)}</div><div class="note">正確率 <b>${pct}%</b>・共 ${S.stats.answered} 題</div></div>
-      <div class="tile lift rise" ${I()}><div class="ic">${ic("words",2)}</div><div class="lab">單字本</div><div class="big">${cnt(Object.keys(S.words).length)}</div><div class="note"><b>+${td.w}</b> 今天</div></div>
+      <button class="tile lift rise tbtn" ${I()} data-act="t-streak" type="button" aria-label="連續打卡，點開看月曆"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("fire",2)}</div><div class="lab">連續打卡</div><div class="big">${cnt(st)}<small>天</small></div><div class="note">最佳紀錄 ${Math.max(S.best||0,st)} 天</div></button>
+      <button class="tile lift rise tbtn" ${I()} data-act="undo-list" type="button" aria-label="已聽集數，點開看紀錄"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("head",2)}</div><div class="lab">已聽集數</div><div class="big">${cnt(S.listens.length)}</div><div class="note"><b>+${wk}</b> 這 7 天・共 ${totalMin} 分</div></button>
+      <button class="tile lift rise tbtn" ${I()} data-act="t-quiz" type="button" aria-label="答對題數，點開看最近的挑戰"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("check",2)}</div><div class="lab">答對題數</div><div class="big">${cnt(S.stats.correct)}</div><div class="note">正確率 <b>${pct}%</b>・共 ${S.stats.answered} 題</div></button>
+      <button class="tile lift rise tbtn" ${I()} data-act="t-words" type="button" aria-label="單字本，點開看最近收集的單字"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("words",2)}</div><div class="lab">單字本</div><div class="big">${cnt(Object.keys(S.words).length)}</div><div class="note"><b>+${td.w}</b> 今天</div></button>
     </div>
   </div>
 
@@ -3492,6 +3548,10 @@ document.addEventListener("click",ev=>{
   if(a==="wish-again"){wishDone=false;render();return}
   if(a==="syncnow"){syncNow();return}
   if(a==="undo-list"){undoSheet();return}
+  if(a==="t-streak"){streakSheet();return}
+  if(a==="t-quiz"){quizSheet();return}
+  if(a==="t-words"){wordsSheet();return}
+  if(a==="t-go"){closeSheet();if(v==="log"){lib.tab="log";location.hash="#shows";entering=true;render()}else location.hash="#"+v;return}
   if(a==="name"){nameSheet();return}
   if(a==="appeal"){appealForm();return}
   if(a==="review"){reviewSheet(Number(v));return}
