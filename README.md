@@ -76,6 +76,18 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 - **移除**：跟一般 App 一樣。手機長按圖示 →「移除」；電腦在 App 視窗右上角選單 →「解除安裝」。移除前記得先「備份紀錄」，紀錄只存在這台裝置。
 - **換手機或電腦**：舊裝置「回味 → 備份紀錄 → 下載備份」，新裝置同一頁「匯入備份」。
 
+## 常見問題
+
+### Windows 的 Firefox 顏色看起來偏亮、偏鮮豔？
+
+這不是網站的問題，是 Windows 版 Firefox 預設不幫網頁顏色做「色彩管理」，在廣色域螢幕上所有網站的顏色都會被拉得更飽和。Chrome、Edge、Safari（Mac／iPhone）都會自動校正，看到的才是原本設計的顏色。
+
+想讓 Firefox 顏色正確（所有網站都會一起變正確）：
+
+1. 在網址列輸入 `about:config`，按「接受風險並繼續」
+2. 搜尋 `gfx.color_management.mode`，把值從 `2` 改成 `1`
+3. 關掉 Firefox 再重新打開
+
 ## 之後上架 Google Play（準備事項）
 
 目標是把這個網頁版用 Trusted Web Activity（TWA，例如 Bubblewrap 或 PWABuilder）包成 Android App。現在的設定已經照這個規格準備好：
