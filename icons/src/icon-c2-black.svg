@@ -4,7 +4,7 @@
 <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C79D4C"/><stop offset=".35" stop-color="#FBF0CC"/><stop offset=".6" stop-color="#DDBB6E"/><stop offset="1" stop-color="#A97F35"/></linearGradient>
 <linearGradient id="dk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A2B30"/><stop offset="1" stop-color="#0E0F11"/></linearGradient>
 <radialGradient id="sh" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<radialGradient id="glow" cx=".5" cy=".52" r=".6"><stop offset="0" stop-color="#D2B06A" stop-opacity=".30"/><stop offset="1" stop-color="#D2B06A" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#dk)"/><rect width="1024" height="1024" fill="url(#glow)"/>
+<radialGradient id="glow" cx=".5" cy=".52" r="0.6"><stop offset="0" stop-color="#F4E5BA" stop-opacity="0.55"/><stop offset=".55" stop-color="#D2B06A" stop-opacity="0.22"/><stop offset="1" stop-color="#D2B06A" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#dk)"/><rect width="1024" height="1024" fill="url(#glow)"/>
 <g transform="translate(512 525) scale(1.06) translate(-512 -525)">
 <path d="M250 470 C 236 150 788 150 774 470" fill="none" stroke="#1B1C1F" stroke-width="66" stroke-linecap="round"/>
 <path d="M250 470 C 236 150 788 150 774 470" fill="none" stroke="url(#band)" stroke-width="28" stroke-linecap="round"/>
