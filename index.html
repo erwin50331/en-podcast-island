@@ -493,7 +493,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .pod .q b{display:block;font-size:13.5px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 .pod .q small{color:var(--mute);font-size:12px}
 
-form.manual{display:grid;grid-template-columns:1.2fr 2fr 90px auto;gap:10px;align-items:end}
+form.manual{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}form.manual label{flex:1 1 200px;min-width:0}form.manual label.wide{flex:3 1 340px}form.manual label#mMinL{flex:0 1 110px}form.manual [hidden]{display:none!important}form.manual select{max-width:100%}
 form.manual label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
 form.manual input,form.manual select{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--panel);color:var(--ink)}
 
@@ -833,8 +833,7 @@ details summary::-webkit-details-marker{display:none}
   .covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .shows{grid-template-columns:1fr}
   .tbl .hide-m{display:none}
-  form.manual{grid-template-columns:1fr 1fr}
-  form.manual .wide{grid-column:1/-1}
+  form.manual label,form.manual label.wide{flex:1 1 100%}form.manual label#mMinL{flex:1 1 100%}
   .badges{grid-template-columns:repeat(4,1fr)}
   .player{left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));padding:8px 10px 8px 8px;gap:10px;border-radius:20px}
   .player .np .art{width:44px;height:44px}
@@ -943,7 +942,7 @@ const YT = q => "https://www.youtube.com/results?search_query=" + encodeURICompo
 
 const SHOWS = [
   {id:"bep", name:"The British English Podcast", host:"Charlie Baxter", accent:"UK", cat:"core", uri:"24VJZTZKP8ONYKCTTeVxQK", animal:"cat", video:YT("The British English Podcast Charlie Baxter"),
-   why:"英式口音、短篇故事學單字。電腦上開影片版，看得到 Charlie 的表情和字卡。"},
+   why:"英式口音、短篇故事學單字。YouTube 上也有影片版，看得到 Charlie 的表情和字卡。"},
   {id:"be", name:"Business English from All Ears English", host:"Lindsay McMahon", accent:"US", cat:"core", uri:"5HFUjaqFFXUiHC5SA6uVEz", animal:"bear", video:YT("Business English All Ears English"),
    why:"美式職場英文：開會、Email、介系詞小細節，十幾分鐘一集，通勤剛好。"},
   {id:"aee", name:"All Ears English Podcast", host:"Lindsay McMahon", accent:"US", cat:"core", uri:"6qXldSz1Ulq1Nvj2JK5kSR", animal:"rabbit", video:YT("All Ears English Podcast"),
@@ -1630,14 +1629,14 @@ function isleQs(id,n){
   if(qs.length<n){const have=new Set(qs.map(qKey));qs=[...qs,...shuffle(own.filter(q=>!have.has(qKey(q))))].slice(0,n)}
   return qs}
 function lockedToast(id){toast(`${REG.find(r=>r.id===id).t}還沒解鎖：先聽完一集${ISLE_HINT[id]}的節目再來挑戰`)}
-function quickQuiz(){const open=isleOpen();if(!open.length){toast("先聽完一集、按 ✓ 打卡，就能開始挑戰");return}
+function quickQuiz(){const open=isleOpen();if(!open.length){toast("先聽完一集（網站播放器會自動打卡，在別處聽的到節目庫「補登記」），就能開始挑戰");return}
   const qs=[];for(let k=0;k<3;k++){const id=open[Math.floor(Math.random()*open.length)];const have=new Set(qs.map(qKey));const q=isleQs(id,4).find(x=>!have.has(qKey(x)));if(q)qs.push(q)}
   startQuiz("隨機三題",qs)}
 function modeQuiz(m){
   const MI={UK:"uk",US:"us",AU:"au",work:"work",know:"know"};
   if(MI[m]){const id=MI[m];if(!heardIsle(id)){lockedToast(id);return}
     startQuiz({UK:"英式口音關",US:"美式口音關",AU:"紐澳口音關",work:"職場英文關",know:"知識點心關"}[m],isleQs(id,3));return}
-  if(m==="boss"){const open=isleOpen();if(!open.length){toast("先聽完一集、按 ✓ 打卡，就能開始挑戰");return}
+  if(m==="boss"){const open=isleOpen();if(!open.length){toast("先聽完一集（網站播放器會自動打卡，在別處聽的到節目庫「補登記」），就能開始挑戰");return}
     const qs=[];let k=0;while(qs.length<5&&k<15){const id=open[k%open.length];const have=new Set(qs.map(qKey));const q=isleQs(id,6).find(x=>!have.has(qKey(x)));if(q)qs.push(q);k++}
     startQuiz("Boss 五題混合",qs);return}
   const map={
@@ -1721,7 +1720,7 @@ function youtubeApi(){if(window.YT&&window.YT.Player)return Promise.resolve(wind
 function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer()}
 function dockEnded(){pausePlay();
   const fin=DK.id,nx=S.queue&&S.queue.length?qNext():null;
-  if(!nx){renderPlayer();toast("這集播完了！按播放器上的 ✓ 打卡");return}
+  if(!nx){renderPlayer();toast("這集播完了！沒有自動打卡的話，到節目庫「補登記」");return}
   if(fin&&!listened(fin)){autoDone.add(fin);markListened(fin,null,true)}
   const e=EP(nx);P={ep:nx,acc:0,since:null};savePlayer();render();
   toast(`${fin?"已自動打卡，":""}接著播佇列：${e.title.slice(0,22)}${e.title.length>22?"…":""}`);
@@ -1965,10 +1964,9 @@ function renderPlayer(){
     <button class="tb" data-act="prev" type="button" aria-label="上一集">${ic("prev",1.8)}</button>
     ${playing()&&!synced()?`<button class="pp" data-act="pause" type="button" aria-label="暫停計時">${ic("pause",2.2)}</button>`:`<a class="pp" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play" aria-label="播放">${ic("play",2.2)}</a>`}
     <button class="tb" data-act="next-ep" type="button" aria-label="下一集">${ic("next",1.8)}</button>
-    <button class="tb" data-act="done" data-id="${e.id}" type="button" aria-label="聽完了，打卡" title="聽完了">${ic("check",2)}</button>
   </div>
   <div class="prog"><span id="pNow" class="num">${mmss(el)}</span><div class="track"><i id="pTrack" style="width:${(el/tot*100).toFixed(2)}%"></i></div><span class="num">${mmss(tot)}</span></div></div>
-  <div class="rt">${badgesFor(e)}${sh.video?`<a class="btn sm" href="${sh.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
+  <div class="rt">${badgesFor(e)}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
 }
 
 /* ---------- HOME ---------- */
@@ -2005,8 +2003,6 @@ function vHome(){
         <div class="meta"><b>${esc(sh.name)}</b><span>·</span><span>${ACC[sh.accent]}口音</span><span>·</span><span class="num">${e.min} 分鐘</span>${badgesFor(e)}</div>
         <p class="desc clamp" data-act="expand" title="點一下展開／收合">${esc(e.desc||sh.why)}</p>
         <div class="acts">${heroPlayBtn(e)}
-          <button class="btn" data-act="done" data-id="${e.id}" type="button">${ic("check",2)}聽完了</button>
-          ${sh.video?`<a class="btn" href="${sh.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}
           <button class="btn ghost" data-act="pshuffle" type="button">${ic("shuffle",1.8)}換一集</button>
           <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
         </div>
@@ -2146,7 +2142,7 @@ function vShows(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   const head=`<div class="top rise" ${I()}><div><h1>節目庫</h1><p>${SHOWS.length} 個節目・${allEps().length} 集・${Object.keys(DBP).length} 集有專屬題組</p></div>
     <button class="btn gold" data-act="pshuffle" type="button">${ic("shuffle",1.8)}隨機一集</button></div>
-    <div class="tabs rise" ${I()}><a class="${lib.tab==="eps"?"on":""}" data-act="libtab" data-v="eps">集數</a><a class="${lib.tab==="shows"?"on":""}" data-act="libtab" data-v="shows">節目</a><a class="${lib.tab==="log"?"on":""}" data-act="libtab" data-v="log">手動打卡</a></div>
+    <div class="tabs rise" ${I()}><a class="${lib.tab==="eps"?"on":""}" data-act="libtab" data-v="eps">集數</a><a class="${lib.tab==="shows"?"on":""}" data-act="libtab" data-v="shows">節目</a><a class="${lib.tab==="log"?"on":""}" data-act="libtab" data-v="log">補登記</a></div>
     ${lib.tab==="eps"?`<div class="chips rise" ${I()} style="justify-content:space-between"><div class="chips">${[["all","全部"],...REG.map(r=>[r.id,r.t])].map(([k,v])=>`<button class="chip ${lib.cat===k?"on":""}" data-act="libcat" data-v="${k}" type="button" ${k==="all"?"":`style="--c:${ISLE_BAR[k]}"`}>${k==="all"?"":`<span class="cdot"></span>`}${v}<i>${isleN(k)}</i></button>`).join("")}</div>
      ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新在前"],["short","最短在前"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>`:""}`;
   if(lib.tab==="shows"){
@@ -2163,22 +2159,25 @@ function vShows(){
       return `<article class="card showcard lift rise" ${I()}><div class="art">${img(s.id)}</div><div style="min-width:0">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span>${packs?`<span class="pill gold">${packs} 集題組</span>`:`<span class="pill soft">題組準備中</span>`}${heard?`<span class="pill soft">聽過 ${heard}</span>`:""}</div>
         <h3>${esc(s.name)}</h3><div class="host">${esc(s.host)}</div><p class="why">${esc(s.why)}</p>
-        <div class="acts"><a class="btn sm dark" href="${s.page||SPS(s.uri)}" target="_blank" rel="noopener">${ic(s.page?"arrow":"spot",1.8)}${s.page?(/bbc/.test(s.page)?"BBC 官網":"官網"):"開節目"}</a>${s.video?`<a class="btn sm" href="${s.video}" target="_blank" rel="noopener">${ic("video",1.8)}影片版</a>`:""}${mcpApi&&s.uri?`<button class="btn sm ghost" data-act="refresh" data-id="${s.id}" type="button" ${refreshing.has(s.id)?"disabled":""}>${ic("refresh",1.8)}${refreshing.has(s.id)?"更新中…":"抓最新"}</button>`:""}</div></div></article>`}).join("")}</div>`;
+        <div class="acts"><a class="btn sm dark" href="${s.page||SPS(s.uri)}" target="_blank" rel="noopener">${ic(s.page?"arrow":"spot",1.8)}${s.page?(/bbc/.test(s.page)?"BBC 官網":"官網"):"開節目"}</a>${mcpApi&&s.uri?`<button class="btn sm ghost" data-act="refresh" data-id="${s.id}" type="button" ${refreshing.has(s.id)?"disabled":""}>${ic("refresh",1.8)}${refreshing.has(s.id)?"更新中…":"抓最新"}</button>`:""}</div></div></article>`}).join("")}</div>`;
   }
   if(lib.tab==="log"){
-    return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>聽了清單外的集數？</h2><div class="sub">一樣可以打卡、出題。</div></div></div>
+    const sid=lib.logShow&&SHOW[lib.logShow]?lib.logShow:SHOWS[0].id;
+    return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>在別的地方聽完了？</h2><div class="sub">在網站下方的播放器聽完會自動打卡。如果是在 Spotify App、YouTube 或官網聽的，就在這裡補登記，一樣算打卡，也能用這集出題。</div></div></div>
     <form class="manual" data-form="manual">
-      <label for="mShow">節目<select id="mShow">${SHOWS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></label>
-      <label for="mTitle" class="wide">集數標題<input id="mTitle" required placeholder="貼上或打幾個字就好"></label>
-      <label for="mMin">分鐘<input id="mMin" type="number" min="1" max="300" value="20"></label>
-      <button class="btn dark" type="submit">${ic("plus",2)}打卡</button>
-    </form></section>`;
+      <label for="mShow">節目<select id="mShow">${SHOWS.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
+      <label for="mEp" class="wide">集數<select id="mEp">${logEpOpts(sid)}</select></label>
+      <label for="mTitle" class="wide" id="mTitleL" hidden>集數標題<input id="mTitle" placeholder="貼上或打幾個字就好"></label>
+      <label for="mMin" id="mMinL" hidden>分鐘<input id="mMin" type="number" min="1" max="300" value="20"></label>
+      <button class="btn dark" type="submit">${ic("check",2)}補登記</button>
+    </form>
+    ${recentLog()}</section>`;
   }
   return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th><th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
       <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small></div></div></td>
       <td class="hide-m mute">${esc(sh.name)}</td><td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
-      <td><div class="acts">${queueBtn(e.id)}<a class="btn sm icon" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="播放">${ic("play",2)}</a>${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:`<button class="btn sm" data-act="done" data-id="${e.id}" type="button" aria-label="聽完了">${ic("check",2)}</button>`}</div></td></tr>`}).join("")}
+      <td><div class="acts">${queueBtn(e.id)}<a class="btn sm icon" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="播放">${ic("play",2)}</a>${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:""}</div></td></tr>`}).join("")}
   </tbody></table></section>`;
 }
 
@@ -2854,7 +2853,7 @@ function vPlay(){
   ${digCard()}
   <div class="split2">
     <section class="card rise" ${I()}><div class="hd"><div><h2>依集數出題</h2><div class="sub">只考你聽完的集數，最近聽的排前面</div></div></div>
-      ${recent.length?`<div class="pod">${recent.map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date})).slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">聽完一集、按 ✓ 打卡，這裡就會出現可以挑戰的集數。</p>`}
+      ${recent.length?`<div class="pod">${recent.map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date})).slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">聽完一集，這裡就會出現可以挑戰的集數。在網站播放器聽會自動打卡，在別處聽的可以到節目庫「補登記」。</p>`}
     </section>
     <section class="card rise" id="badgeCard" ${I()}><div class="hd"><div><h2>徽章</h2><div class="sub">${badges.filter(b=>b[2]).length} / ${badges.length} 已解鎖</div></div></div>
       <div class="badges">${badges.map(b=>`<div class="badge ${b[2]?"got":""}" ${b[2]?`data-act="badgecard" data-v="${esc(b[0])}" role="button" tabindex="0" title="點一下分享這個徽章" style="cursor:pointer"`:""}><div class="b">${ic(b[3],1.8)}</div><span>${b[0]}</span><small>${b[1]}</small></div>`).join("")}</div>
@@ -3023,6 +3022,15 @@ const WISH_URL="https://formspree.io/f/moewadnr";
 let wishDone=false;
 const WISH_LV=3; // 許願池要 Lv3 才開放
 function xpTo(n){let t=0;for(let k=1;k<n;k++)t+=need(k);return t}
+function logEpOpts(sid){
+  const eps=allEps().filter(e=>e.show===sid&&!listened(e.id)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return eps.map(e=>`<option value="${e.id}">${esc(e.date||"")}・${esc(e.title.length>70?e.title.slice(0,70)+"…":e.title)}</option>`).join("")+`<option value="__other" ${eps.length?"":"selected"}>清單裡沒有？自己輸入標題</option>`;
+}
+function recentLog(){
+  const ls=(S.listens||[]).slice(-5).reverse();
+  return ls.length?`<div class="mute" style="font-size:13px;margin:16px 0 6px">最近打卡</div><div class="pod">${ls.map(l=>`<div class="q">${img(l.show)}<div><b>${esc(l.title)}</b><small>${l.date}・${l.min||"?"} 分</small></div></div>`).join("")}</div>`:"";
+}
+function syncLogForm(){const o=document.getElementById("mEp");const other=!o||o.value==="__other";["mTitleL","mMinL"].forEach(k=>{const el=document.getElementById(k);if(el)el.hidden=!other})}
 function vWish(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   const L=lvl(),locked=L.n<WISH_LV,goalXP=xpTo(WISH_LV),have=Math.min(S.xp||0,goalXP);
@@ -3464,7 +3472,7 @@ document.addEventListener("click",ev=>{
   if(a==="next-ep"){step(1);return}
   if(a==="pshuffle"){const q=queue().filter(e=>e.id!==P.ep);const best=q.filter(e=>txScore(e)>=2);const pool=best.length?best:q;if(pool.length)setEp(pick(pool).id);return}
   if(a==="done"){const wasCur=P.ep===id;markListened(id);if(wasCur){P={ep:null,acc:0,since:null};savePlayer();nudged=false;renderPlayer()}return}
-  if(a==="quiz-ep"&&!listened(id)&&!S.listens.some(l=>l.ep===id)){toast("先聽完這集、按 ✓ 打卡，再來挑戰");return}
+  if(a==="quiz-ep"&&!listened(id)&&!S.listens.some(l=>l.ep===id)){toast("先聽完這集再來挑戰（在別處聽完的，到節目庫「補登記」）");return}
   if(a==="quiz-ep"){const e=EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})();if(e)prepQuiz(e);return}
   if(a==="quiz-go"){epQuiz(id);return}
   if(a==="fav"){toggleFav(id);requestAnimationFrame(()=>document.querySelectorAll(`[data-act="fav"][data-id="${id}"]`).forEach(b=>b.classList.add("pop")));return}
@@ -3498,12 +3506,14 @@ document.addEventListener("submit",ev=>{
   if(f.dataset.form==="name"){S.name=document.getElementById("nameIn").value.trim().slice(0,24);save();closeSheet();render();toast(S.name?`Hi, ${S.name}!`:"已改回預設名字");return}
   if(f.dataset.form==="fill"){const i=document.getElementById("fillIn");if(i&&i.value.trim())answer(null,i.value)}
   if(f.dataset.form==="manual"){
-    const show=document.getElementById("mShow").value,title=document.getElementById("mTitle").value.trim(),min=Math.max(1,Math.min(300,Number(document.getElementById("mMin").value)||20));
-    if(!title)return;
+    const show=document.getElementById("mShow").value,epSel=document.getElementById("mEp"),pick=epSel&&epSel.value;
+    if(pick&&pick!=="__other"){lib.logShow=show;markListened(pick);return}
+    const title=document.getElementById("mTitle").value.trim(),min=Math.max(1,Math.min(300,Number(document.getElementById("mMin").value)||20));
+    if(!title){toast("輸入集數標題就能補登記");return}
     markListened(null,{id:"m"+Date.now().toString(36),show,title,min,date:today(),desc:""});
   }
 });
-document.addEventListener("change",ev=>{if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
+document.addEventListener("change",ev=>{if(ev.target.id==="mShow"){lib.logShow=ev.target.value;const o=document.getElementById("mEp");if(o)o.innerHTML=logEpOpts(ev.target.value);syncLogForm();return}if(ev.target.id==="mEp"){syncLogForm();return}if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
 document.addEventListener("input",ev=>{
   if(ev.target.id==="wq"){wordFilt.q=ev.target.value;const pos=ev.target.selectionStart;render();const n=document.getElementById("wq");if(n){n.focus();n.setSelectionRange(pos,pos)}}
   if(ev.target.id==="q")runSearch(ev.target.value);
