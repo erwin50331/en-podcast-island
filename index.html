@@ -814,7 +814,6 @@ details summary::-webkit-details-marker{display:none}
 
 .toast{opacity:0;pointer-events:none;position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--primary);color:var(--on-primary);border-radius:99px;padding:10px 20px;z-index:70;transition:all .3s var(--ease);max-width:calc(100% - 32px);text-align:center;box-shadow:var(--shadow-up);font-size:14px}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px}.toast.act span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:260px}.toast .undo{all:unset;cursor:pointer;font-weight:600;padding:6px 14px;border-radius:99px;background:var(--gold-ink);color:#fff;white-space:nowrap}.toast .undo:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 /* ---------- responsive ---------- */
 .tabbar{display:none}
@@ -1431,11 +1430,9 @@ function markListened(epId,manual,quiet){
   burst();
   askQuizAfter(ep,gain);
 }
-var UNDO=null,undoT=null;
 function unlisten(ts){
   const i=S.listens.findIndex(l=>l.ts===ts);if(i<0)return;
-  const l=S.listens[i];
-  UNDO={listens:S.listens.slice(),day:S.days[l.date]?{...S.days[l.date]}:null,date:l.date,xp:S.xp,pending:S.pending.slice(),auto:autoDone.has(l.ep),ep:l.ep,since:P.ep===l.ep?P.since:undefined};S.listens.splice(i,1);
+  const l=S.listens[i];S.listens.splice(i,1);
   const d=S.days[l.date];
   if(d){d.l=Math.max(0,(d.l||0)-1);
     const credit=l.credit!=null?l.credit:Math.max(0,(l.min||0)*60-((S.epSec||{})[l.ep]||0));
@@ -1445,17 +1442,8 @@ function unlisten(ts){
   autoDone.delete(l.ep);
   if(P.ep===l.ep){P.since=null;savePlayer()}
   save();render();
-  undoToast(`已取消打卡：${l.title}`);
+  toast(`已取消打卡：${l.title.slice(0,24)}${l.title.length>24?"…":""}`);
 }
-function undoToast(t){const el=document.getElementById("toast");clearTimeout(tt);clearTimeout(undoT);
-  el.innerHTML=`<span>${esc(t)}</span><button class="undo" data-act="undo-unlisten" type="button">收回</button>`;el.classList.add("on","act");
-  undoT=setTimeout(()=>{el.classList.remove("on","act");UNDO=null},7000)}
-function redoListen(){const u=UNDO;if(!u)return;UNDO=null;clearTimeout(undoT);
-  S.listens=u.listens;if(u.day)S.days[u.date]=u.day;S.xp=u.xp;S.pending=u.pending;if(u.auto)autoDone.add(u.ep);
-  if(u.since!==undefined){P.since=u.since;savePlayer()}
-  save();const el=document.getElementById("toast");el.classList.remove("act");render();
-  if(u.inSheet&&document.getElementById("veil").classList.contains("on"))undoSheet();
-  toast("已收回，打卡恢復了")}
 function reviewSheet(ts){
   const x=S.qlog.find(l=>l.ts===ts);if(!x||!x.items)return;
   openSheet(`<div class="qhead"><div><b style="font-size:19px;font-weight:600">${esc(x.title)}</b><div class="mute" style="font-size:13px">${x.date}・${x.c} / ${x.n}${x.src?"・"+esc(x.src):""}</div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
@@ -1493,7 +1481,7 @@ function undoSheet(){
    ${tSum([[S.listens.length,"總共聽過"],["+"+wk,"這 7 天"],[totalMin>=120?Math.round(totalMin/6)/10+`<small style="font-size:13px;color:inherit"> 小時</small>`:totalMin+`<small style="font-size:13px;color:inherit"> 分</small>`,"總收聽時間"]])}
    ${S.listens.length?`<div class="tsec">五座島各聽了幾集</div><div class="wchips">${REG.map(r=>`<span class="chip ${isle[r.id]?"on":""}">${r.t} ${isle[r.id]||0}</span>`).join("")}</div>
    ${top.length?`<div class="tsec">最常聽的節目</div>${top.map(([id,n])=>`<div class="trow">${img(id)}<div class="grow"><b>${esc((SHOW[id]||{}).name||id)}</b><small>${n} 集</small></div></div>`).join("")}`:""}
-   <div class="tsec">最近聽完的集數</div><div class="mute" style="font-size:12.5px;margin-bottom:4px">按錯了或其實沒聽完，按「未聽完」會把這次打卡、分鐘數和經驗值扣回去；答過的題目和單字會保留。不小心按到的話，7 秒內按下方的「收回」就能恢復。</div>
+   <div class="tsec">最近聽完的集數</div><div class="mute" style="font-size:12.5px;margin-bottom:4px">按錯了或其實沒聽完，按「未聽完」會把這次打卡、分鐘數和經驗值扣回去；答過的題目和單字會保留。</div>
    ${ls.slice(0,10).map(l=>`<div class="trow">${img(l.show)}<div class="grow"><b>${esc(l.title)}</b><small>${l.date}・${l.min||"?"} 分</small></div><button class="btn sm ghost" data-act="unlisten" data-v="${l.ts}" type="button">未聽完</button></div>`).join("")}`
    :`<p class="empty">還沒有聽完的集數。在網站播放器聽完會自動打卡；在 Spotify 或官網聽的，可以到節目庫的「補登記」登記。</p>`}
    <div class="tacts"><button class="btn sm dark" data-act="t-go" data-v="log" type="button">${ic("plus",2)}補登記</button><button class="btn sm" data-act="t-go" data-v="history" type="button">${ic("heart",1.8)}看全部紀錄</button></div>`);
@@ -3434,7 +3422,7 @@ function openSheet(html){
 }
 function closeSheet(){if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
 let tt=null;
-function toast(t){const el=document.getElementById("toast");clearTimeout(undoT);el.classList.remove("act");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
 /* ---------- sound effects (synthesised with Web Audio, no files) ---------- */
 let AC=null,sfxOn=true;
 try{sfxOn=localStorage.getItem("podcast-quest-sfx")!=="off"}catch(e){}
@@ -3567,8 +3555,7 @@ document.addEventListener("click",ev=>{
   if(a==="appeal"){appealForm();return}
   if(a==="review"){reviewSheet(Number(v));return}
   if(a==="expand"){t.classList.toggle("open");return}
-  if(a==="undo-unlisten"){redoListen();return}
-  if(a==="unlisten"){const inSheet=!!t.closest("#sheet");unlisten(Number(v));if(UNDO)UNDO.inSheet=inSheet;if(inSheet)undoSheet();return}
+  if(a==="unlisten"){const inSheet=!!t.closest("#sheet");unlisten(Number(v));if(inSheet)undoSheet();return}
   if(a==="play-ep"){P={ep:id,acc:0,since:Date.now()};savePlayer();nudged=false;render();return}
   if(a==="cue"){setEp(id);closeSheet();toast("已放進播放器");return}
   if(a==="pause"){if(DK.ctl&&DK.live){try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(err){}}pausePlay();return}
