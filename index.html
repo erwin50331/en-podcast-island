@@ -819,6 +819,7 @@ details summary::-webkit-details-marker{display:none}
 
 .toast{opacity:0;pointer-events:none;position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--primary);color:var(--on-primary);border-radius:99px;padding:10px 20px;z-index:70;transition:all .3s var(--ease);max-width:calc(100% - 32px);text-align:center;box-shadow:var(--shadow-up);font-size:14px}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.act{pointer-events:auto;z-index:90;display:flex;width:max-content;white-space:nowrap;align-items:center;gap:12px;padding:8px 8px 8px 18px}.tundo{border:0;border-radius:99px;padding:7px 14px;font:inherit;font-weight:600;font-size:13.5px;background:var(--gold);color:#2A2210;cursor:pointer;white-space:nowrap}
 
 /* ---------- responsive ---------- */
 .tabbar{display:none}
@@ -1442,6 +1443,7 @@ function markListened(epId,manual,quiet){
 }
 function unlisten(ts){
   const i=S.listens.findIndex(l=>l.ts===ts);if(i<0)return;
+  const snap=JSON.stringify(S),had=autoDone.has(S.listens[i].ep),psince=P.since;
   const l=S.listens[i];S.listens.splice(i,1);
   const d=S.days[l.date];
   if(d){d.l=Math.max(0,(d.l||0)-1);
@@ -1452,7 +1454,7 @@ function unlisten(ts){
   autoDone.delete(l.ep);
   if(P.ep===l.ep){P.since=null;savePlayer()}
   save();render();
-  toast(`已取消打卡：${l.title.slice(0,24)}${l.title.length>24?"…":""}`);
+  toastUndo("已取消這集的打卡",()=>{S=normalize(JSON.parse(snap));if(P.ep===l.ep&&psince!=null){P.since=psince;savePlayer()}if(had)autoDone.add(l.ep);save();render();if(document.querySelector("#sheet .tsec")&&document.getElementById("veil").classList.contains("on"))undoSheet();toast("已復原，這集還是算聽完")});
 }
 function reviewSheet(ts){
   const x=S.qlog.find(l=>l.ts===ts);if(!x||!x.items)return;
@@ -3484,7 +3486,8 @@ function openSheet(html){
 }
 function closeSheet(){if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
 let tt=null;
-function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
+function toastUndo(t,fn){const el=document.getElementById("toast");el.innerHTML="";el.append(t);const b=document.createElement("button");b.type="button";b.className="tundo";b.textContent="復原";b.onclick=ev=>{ev.stopPropagation();clearTimeout(tt);el.classList.remove("on","act");fn()};el.appendChild(b);el.classList.add("on","act");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on","act"),6000)}
+function toast(t){document.getElementById("toast").classList.remove("act");const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
 /* ---------- sound effects (synthesised with Web Audio, no files) ---------- */
 let AC=null,sfxOn=true;
 try{sfxOn=localStorage.getItem("podcast-quest-sfx")!=="off"}catch(e){}
