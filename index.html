@@ -909,6 +909,31 @@ html[data-mode="dark"] .tutpic{background:linear-gradient(180deg,#24252B,#1C1D22
 .wishform .input{border-radius:12px;width:100%;min-width:0}
 .dropzone{border:1.5px dashed var(--line2);border-radius:var(--r-lg);padding:18px;display:flex;align-items:center;gap:12px;cursor:pointer;background:var(--panel2)}
 .dropzone:hover{border-color:var(--gold-ink);background:var(--gold-soft)}
+/* ---------- 新手導覽 ---------- */
+.tourh{font-size:21px;font-weight:600;letter-spacing:-.2px;margin:0;line-height:1.35}
+.tourbox .tutcap p{font-size:15.5px;line-height:1.75;color:var(--ink2)}.tourbox .tutcap p b{color:var(--ink);font-weight:600}
+.tournote{display:block;margin-top:10px;font-size:13px;color:var(--mute);line-height:1.6;padding:8px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.tourbox .tutpic{background:var(--silver);border:1px solid var(--line);min-height:300px;align-items:center}
+html[data-mode="dark"] .tourbox .tutpic{background:linear-gradient(160deg,#2A2B30,#1C1D22 60%,#24252A)}
+.tourhello{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 10px;text-align:center}
+.tourhello img{border-radius:30px;box-shadow:0 18px 40px rgba(20,20,25,.28)}
+.tourhello b{font-size:19px;font-weight:600;margin-top:8px;color:#17181B}.tourhello span{font-size:13px;color:#85878D;letter-spacing:1px}
+html[data-mode="dark"] .tourhello b{color:#EEEDEA}
+.tourask{display:flex;gap:16px;align-items:center}.tourask img{border-radius:18px;flex:none;box-shadow:var(--shadow-up)}.tourask p{margin:0;font-size:15px;line-height:1.75;color:var(--ink2)}
+#sheet:has(.tourbox){max-width:820px;width:min(820px,calc(100vw - 32px))}
+@media (max-width:700px){.tourbox .tutpic{min-height:0}.tourbox .tutart{max-width:176px}.tourh{font-size:19px}.tourbox .tutcap p{font-size:14.5px}.tourhello{padding:14px 10px}.tourhello img{width:104px;height:104px}#sheet:has(.tourbox){width:auto}.tourask img{width:56px;height:56px}}
+.helpib{font-weight:600;font-size:16px;color:var(--ink)}
+@media (max-width:820px){.helpib{display:none}}
+.coach{position:fixed;inset:0;z-index:90;animation:fadein .25s both}
+.coach-hole{position:fixed;box-shadow:0 0 0 200vmax rgba(15,16,18,.6),0 0 0 2px #D2B06A,0 0 0 7px rgba(210,176,106,.32);cursor:pointer;transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease),opacity .2s}
+.coach-hole::after{content:"";position:absolute;inset:-9px;border-radius:inherit;border:2px solid rgba(232,210,154,.75);animation:coachp 1.5s ease-in-out infinite}
+@keyframes coachp{50%{transform:scale(1.06);opacity:.25}}
+.coach-tip{position:fixed;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;transition:opacity .2s}
+.coach-tip::before{content:"";position:absolute;left:calc(var(--ax,50%) - 7px);width:14px;height:14px;background:var(--panel);border:1px solid var(--line);transform:rotate(45deg)}
+.coach-tip[data-side="below"]::before{top:-8px;border-right:0;border-bottom:0}.coach-tip[data-side="above"]::before{bottom:-8px;border-left:0;border-top:0}
+.coach-tip b{font-size:17px;font-weight:600}.coach-tip p{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink2)}
+.coach-nav{display:flex;gap:8px;width:100%;margin-top:6px;align-items:center}
+.coach.moving .coach-tip{opacity:0}
 </style>
 </head>
 <body>
@@ -929,6 +954,7 @@ html[data-mode="dark"] .tutpic{background:linear-gradient(180deg,#24252B,#1C1D22
         <input id="q" type="search" autocomplete="off" placeholder="搜尋集數、節目、單字…" aria-label="搜尋"><kbd>Ctrl K</kbd><div class="sres" id="sres" role="listbox"></div></div>
       <button class="ib theme-ic" data-act="theme" type="button" aria-label="切換淺色／深色"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <button class="ib sfx" id="sfxBtn" data-act="sfx" type="button" aria-label="關閉音效" aria-pressed="true" title="音效開關"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="offi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+      <button class="ib helpib" id="helpBtn" data-act="tour" type="button" aria-label="新手導覽" title="新手導覽">?</button>
       <button class="ib" data-act="bell" type="button" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><span class="badge" id="bellN"></span></button>
       <button class="avatar" id="avatarBtn" data-act="level" type="button" aria-label="等級與升級獎勵"><span id="avatarTxt">Lv1</span></button>
     </header>
@@ -2092,7 +2118,7 @@ function vHome(){
   </div>
 
   <div class="split">
-    <section class="card rise" ${I()}><div class="hd"><div><h2>今日任務</h2><div class="sub">全部完成就拿到今天的金色腳印</div></div>${mis.every(m=>m[0])?`<span class="pill gold">完成</span>`:""}</div>
+    <section class="card rise" id="misCard" ${I()}><div class="hd"><div><h2>今日任務</h2><div class="sub">全部完成就拿到今天的金色腳印</div></div>${mis.every(m=>m[0])?`<span class="pill gold">完成</span>`:""}</div>
       <div class="missions">${mis.map(m=>`<div class="mis ${m[0]?"done":""}"><span class="box">${m[0]?ic("check",2.4):""}</span><span class="t">${m[1]}</span><span class="c num">${m[2]}</span></div>`).join("")}</div>
       <button class="btn dark" data-act="quick" type="button" style="width:100%;margin-top:14px">${ic("bolt",1.8)}現在就來 3 題</button></section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽一集踩一腳，再答滿 3 題變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${pawToggle()}<button class="btn sm lvbtn" data-act="leave" type="button">${suitcase()}請假</button></div></section>
@@ -3421,7 +3447,7 @@ function openSheet(html){
   document.getElementById("sheet").innerHTML=html;v.classList.add("on");
   const f=document.querySelector("#sheet button, #sheet input, #sheet textarea");if(f&&!document.getElementById("fillIn"))f.focus();
 }
-function closeSheet(){if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
+function closeSheet(){if(tourOn)tourDone("skip");if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
 let tt=null;
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
 /* ---------- sound effects (synthesised with Web Audio, no files) ---------- */
@@ -3501,6 +3527,13 @@ document.addEventListener("click",ev=>{
   if(a==="q-play"){S.queue=S.queue.filter(x=>x!==id);save();closeSheet();P={ep:id,acc:0,since:null};savePlayer();render();if(canDock(id))dockPlay(id);else{renderPlayer();window.open(SP(id),"_blank","noopener")}return}
   if(a==="dock-min"){dockMin(!DK.min);return}
   if(a==="dock-x"){dockClose();return}
+  if(a==="tour"){tourSheet(0);return}
+  if(a==="tour-go"){tourSheet(Number(v));return}
+  if(a==="tour-skip"){tourDone("skip");closeSheet();return}
+  if(a==="tour-coach"){tourDone("done",true);closeSheet();coachStart();return}
+  if(a==="coach-next"){coachGo(CO?CO.i+1:0);return}
+  if(a==="coach-prev"){coachGo(CO?CO.i-1:0);return}
+  if(a==="coach-skip"){coachEnd(false);return}
   if(a==="close"){closeSheet();return}
   if(a==="isle"){isleSheet(v);return}
   if(a==="quick"){quickQuiz();return}
@@ -3541,7 +3574,7 @@ document.addEventListener("click",ev=>{
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
   if(a==="more"){openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">更多</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",support:"請島主喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}</div>`);return}
+    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",support:"請島主喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
   if(a==="install-now"){installNow();return}
   if(a==="export"){exportData();return}
   if(a==="import-yes"){if(window.__imp){S=window.__imp;window.__imp=null;save();closeSheet();entering=true;render();toast("匯入完成，歡迎回來！")}return}
@@ -3623,6 +3656,7 @@ document.addEventListener("keydown",ev=>{
     else if(ev.key==="Escape"){document.getElementById("sres").classList.remove("on");ev.target.blur();return}
     document.querySelectorAll("#sres button").forEach((b,j)=>b.classList.toggle("hl",j===sHl));return;
   }
+  if(ev.key==="Escape"&&CO){coachEnd(false);return}
   if(ev.key==="Escape"&&document.getElementById("veil").classList.contains("on")){closeSheet();return}
   if(Q&&!Q.answered&&Q.qs[Q.i].type==="mc"&&/^[1-5]$/.test(ev.key)){const k=Number(ev.key)-1;if(k<Q.qs[Q.i].opts.length)answer(k)}
   if(ev.key==="Enter"&&ev.target.classList&&ev.target.classList.contains("word")){ev.target.click()}
@@ -3632,9 +3666,144 @@ document.addEventListener("keydown",ev=>{
 document.getElementById("veil").addEventListener("click",ev=>{if(ev.target.id==="veil")closeSheet()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-packsAt>30*60e3)loadPacks()});
 addEventListener("hashchange",()=>{entering=true;render();document.getElementById("main").focus({preventScroll:true});scrollTo({top:0,behavior:"smooth"})});
+/* =========================================================
+   新手導覽: (1) six intro pages with phone pictures, (2) coach marks on the real screen.
+   Shown once: installed app opens it directly, the web version asks first. Reopen from 更多 or the ? button.
+   ========================================================= */
+const TOUR_KEY="podcast-quest-tour";
+const tourSeen=()=>{try{return !!localStorage.getItem(TOUR_KEY)}catch(e){return true}};
+const tourMark=v=>{try{localStorage.setItem(TOUR_KEY,v)}catch(e){}};
+const TOURP=(()=>{
+  const F="'Outfit','Noto Sans TC',-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif";
+  const INK="#17181B",MUTE="#85878D",LINE="#E0E0DB";
+  const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-family="${F}" font-size="${o.s||10}" font-weight="${o.w||400}" fill="${o.c||INK}" text-anchor="${o.a||"start"}">${t}</text>`;
+  const tap=(x,y,r=15)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(210,176,106,.28)" stroke="#C9A35A" stroke-width="2.4" class="tutpulse"/><g transform="translate(${x+4} ${y+4})"><path d="M0 0 l0 15 l4 -4 l3 7 l3 -1.4 l-3 -7 l5.6 0 Z" fill="#FFFFFF" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></g>`;
+  const pill=(x,y,w,t,k)=>`<rect x="${x}" y="${y}" width="${w}" height="22" rx="11" ${k==="dark"?`fill="#16171A"`:k==="gold"?`fill="url(#goldG)"`:k==="ring"?`fill="#FBF6E8" stroke="#C9A35A" stroke-width="1.6"`:`fill="#FFFFFF" stroke="#CFCFCA" stroke-dasharray="3 2.5"`}/>${tx(x+w/2,y+15,t,{s:9.5,w:k==="dark"||k==="gold"||k==="ring"?600:500,c:k==="dark"?"#F6F4EF":k==="gold"?"#2A2210":INK,a:"middle"})}`;
+  const card=(x,y,w,h,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#FFFFFF" stroke="${LINE}"/>`;
+  const cover=(x,y,s,k=0)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.24}" fill="${["#DDDFE3","#E9DFC4","#D5D8DE","#E6E2DA"][k%4]}"/><path d="M${x+s*.4} ${y+s*.32} v${s*.36} l${s*.3} -${s*.18}Z" fill="rgba(23,24,27,.55)"/>`;
+  const bars=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="#C9CACF"/><rect x="${x}" y="${y+11}" width="${w*.6}" height="5" rx="2.5" fill="#E2E3E6"/>`;
+  const tabs=(on,hl)=>{const L=["首頁","節目庫","挑戰","回味","更多"];return `<rect x="24" y="322" width="172" height="38" rx="15" fill="#FFFFFF" stroke="${LINE}"/>`+L.map((t,k)=>{const cx=41.2+k*34.4;return `${k===on?`<rect x="${cx-15}" y="326" width="30" height="30" rx="11" fill="#16171A"/>`:""}<circle cx="${cx}" cy="337" r="3.6" fill="none" stroke="${k===on?"#F6F4EF":MUTE}" stroke-width="1.3"/>${tx(cx,351,t,{s:7,c:k===on?"#F6F4EF":MUTE,a:"middle"})}${k===hl?tap(cx,340,15):""}`}).join("")};
+  const phone=inner=>`<svg viewBox="0 0 220 380" class="tutart" aria-hidden="true"><rect x="8" y="4" width="204" height="372" rx="30" fill="#1B1C1F"/><rect x="16" y="12" width="188" height="356" rx="23" fill="#F2F2F0"/><rect x="84" y="18" width="52" height="12" rx="6" fill="#1B1C1F"/>${inner}</svg>`;
+  const pawd=(cx,cy,g)=>`<g fill="${g?"url(#goldG)":"#3A3B40"}"><ellipse cx="${cx}" cy="${cy+2}" rx="4" ry="3.2"/><circle cx="${cx-4.4}" cy="${cy-2.2}" r="1.7"/><circle cx="${cx-1.5}" cy="${cy-4.4}" r="1.7"/><circle cx="${cx+1.5}" cy="${cy-4.4}" r="1.7"/><circle cx="${cx+4.4}" cy="${cy-2.2}" r="1.7"/></g>`;
+  const home=phone(`${tx(28,54,"Good morning",{s:14,w:600})}${tx(28,68,"連續 0 天・已聽 0 集",{s:8,c:MUTE})}
+    ${card(24,78,172,124,16)}<rect x="34" y="88" width="40" height="13" rx="6.5" fill="#F3F3F0" stroke="${LINE}"/>${tx(54,97.5,"Paused",{s:7,c:MUTE,a:"middle"})}
+    ${tx(34,119,"今天推薦的一集",{s:13,w:600})}${tx(34,133,"英式口音 · 6 分鐘",{s:8,c:MUTE})}
+    ${pill(34,142,56,"▶ 播放","dark")}${pill(94,142,46,"換一集")}${pill(144,142,42,"佇列")}
+    <circle cx="44" cy="183" r="9" fill="none" stroke="#E4E4E0" stroke-width="3"/>${tx(60,181,"今天 0 分鐘",{s:9,w:600})}${tx(60,192,"每日目標 20 分鐘",{s:7,c:MUTE})}
+    ${[["連續打卡",0],["已聽集數",0],["答對題數",0],["單字本",0]].map((t,k)=>{const x=24+(k%2)*90,y=210+Math.floor(k/2)*52;return card(x,y,82,46,12)+tx(x+10,y+17,t[0],{s:7.5,c:MUTE})+tx(x+10,y+36,t[1],{s:15,w:600})}).join("")}
+    ${tabs(0)}${tap(62,153,16)}`);
+  const lib=phone(`${tx(28,54,"節目庫",{s:15,w:600})}
+    ${pill(24,64,40,"集數","dark")}${pill(68,64,40,"節目")}${pill(112,64,50,"補登記","ring")}
+    ${[0,1,2,3].map(k=>{const y=96+k*55;return card(24,y,172,49,13)+cover(31,y+7,35,k)+bars(74,y+9,72)+(k===0?pill(124,y+23,66,"＋ 加入佇列","gold"):`<rect x="124" y="${y+23}" width="66" height="22" rx="11" fill="#FFFFFF" stroke="#CFCFCA"/>${tx(157,y+38,"＋ 加入佇列",{s:9.5,c:INK,a:"middle"})}`)}).join("")}
+    ${tabs(1)}${tap(157,130,15)}`);
+  const quiz=phone(`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(20,20,24,.32)"/><rect x="24" y="64" width="172" height="296" rx="20" fill="#FFFFFF"/>
+    <rect x="36" y="78" width="48" height="15" rx="7.5" fill="url(#goldG)"/>${tx(60,89,"第 1／3 題",{s:7.5,w:600,c:"#2A2210",a:"middle"})}<rect x="90" y="78" width="56" height="15" rx="7.5" fill="#F3F3F0"/>${tx(118,89,"AI 產生的題目",{s:7,c:MUTE,a:"middle"})}
+    ${tx(36,116,"“call it a day” 的意思",{s:12.5,w:600})}${tx(36,132,"最接近哪一個？",{s:12.5,w:600})}
+    ${["今天就到這裡","打電話預約","取個名字","過了很久"].map((t,k)=>{const y=148+k*40;return `<rect x="36" y="${y}" width="148" height="32" rx="11" fill="${k===0?"#FBF6E8":"#F7F7F5"}" stroke="${k===0?"#C9A35A":LINE}" stroke-width="${k===0?1.6:1}"/><circle cx="50" cy="${y+16}" r="7" fill="${k===0?"url(#goldG)":"#FFFFFF"}" stroke="${k===0?"none":"#CFCFCA"}"/>${tx(50,y+19,k+1,{s:8,w:600,a:"middle",c:k===0?"#2A2210":MUTE})}${tx(64,y+20,t,{s:10.5,w:k===0?600:400})}`}).join("")}
+    ${tx(110,330,"答對拿 XP，單字自動收進單字本",{s:8,c:MUTE,a:"middle"})}${tap(150,166,15)}`);
+  const cal=phone(`${tx(28,54,"打卡腳印",{s:15,w:600})}${tx(28,68,"聽一集踩一腳，再答滿 3 題變金色",{s:8,c:MUTE})}
+    ${card(24,78,172,112,16)}${(()=>{let g="";const st=[1,1,2,1,0,2,2,1,2,0,1,2,2,3,0,0,0,0,0,0,0];for(let k=0;k<21;k++){const cx=42+(k%7)*22.6,cy=98+Math.floor(k/7)*30;g+=`<circle cx="${cx}" cy="${cy}" r="9.5" fill="${st[k]===3?"#FBF6E8":"#F7F7F5"}" stroke="${st[k]===3?"#C9A35A":LINE}" ${st[k]===3?'stroke-width="1.6"':""}/>`+(st[k]===1?pawd(cx,cy+1,0):st[k]>=2?pawd(cx,cy+1,1):"")}return g})()}
+    ${tx(28,212,"今日任務",{s:11,w:600})}
+    ${[["聽完 1 集","1/1",1],["答 3 題（對錯都算）","1/3",0],["收集 2 個新單字","0/2",0]].map((t,k)=>{const y=220+k*31;return card(24,y,172,26,10)+`<rect x="32" y="${y+7}" width="12" height="12" rx="4" fill="${t[2]?"url(#goldG)":"#FFFFFF"}" stroke="${t[2]?"none":"#CFCFCA"}"/>${t[2]?`<path d="M35 ${y+13} l2.4 2.4 4.2 -4.6" fill="none" stroke="#2A2210" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`:""}${tx(52,y+17,t[0],{s:9.5})}${tx(188,y+17,t[1],{s:9,c:MUTE,a:"end"})}`}).join("")}
+    ${tabs(0)}`);
+  const more=phone(`${tx(28,54,"回味",{s:15,w:600})}
+    ${pill(24,64,48,"我的最愛")}${pill(76,64,48,"收聽紀錄")}${pill(128,64,54,"備份紀錄","ring")}
+    ${card(24,96,172,74,16)}${tx(36,117,"紀錄存在這台裝置",{s:11,w:600})}${tx(36,131,"換手機或清除瀏覽器資料前先匯出",{s:8,c:MUTE})}${pill(36,140,64,"匯出紀錄","dark")}${pill(104,140,64,"匯入紀錄")}
+    <rect x="16" y="196" width="188" height="172" rx="23" fill="rgba(20,20,24,.18)"/><rect x="22" y="204" width="176" height="158" rx="18" fill="#FFFFFF"/>${tx(36,224,"更多",{s:11.5,w:600})}
+    ${["單字本","統計","安裝 App","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
+  const hello=`<div class="tourhello"><img src="icons/icon-512.png" alt="" width="132" height="132"><b>Podcast 闖關島</b><span>聽一集・答幾題・收單字</span></div>`;
+  return [
+    {art:hello,h:"歡迎來到 Podcast 闖關島",p:"這裡把聽英文 Podcast 變成每天一小關：<b>聽一集</b>，回答幾題和這集有關的英文用法，遇到的單字會自動收起來。<br><span class=\"tournote\">題目是 AI 依官方逐字稿或節目說明產生的，不是人工逐題出題，偶爾會有不夠好的題目。</span>"},
+    {art:home,h:"先從播放鍵開始",p:"首頁每天會推薦一集。按<b>「播放」</b>就在網站裡聽，播完會自動打卡。不想聽這集就按<b>「換一集」</b>；<b>「佇列」</b>是你排好要聽的清單。"},
+    {art:lib,h:"到節目庫挑想聽的",p:"看到有興趣的集數，按<b>「加入佇列」</b>排進清單，一集播完會自動接下一集。在 Spotify App、YouTube 或官網聽完的，到<b>「補登記」</b>記一筆就算數。"},
+    {art:quiz,h:"聽完，再來答題",p:"聽過的集數會出現<b>「考我」</b>，每次 3 題，考的是這集出現的英文用法。「挑戰」裡的每座島，也要<b>先聽過島上的節目</b>才會開放。答對的題目會幫小島蓋東西，會長成什麼樣子，留給你自己發現。"},
+    {art:cal,h:"每天踩一個腳印",p:"聽一集就踩下當天的腳印，再答滿 3 題，腳印會變成<b>金色</b>。首頁的「今日任務」會告訴你今天還差什麼。"},
+    {art:more,h:"紀錄存在你的裝置裡",p:"不用註冊帳號，進度只存在這台裝置。換手機或清除瀏覽器資料前，記得到<b>「回味 → 備份紀錄」</b>匯出。這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。"}
+  ];
+})();
+let tourOn=false;
+function tourAsk(){
+  tourOn=true;
+  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">第一次來 Podcast 闖關島嗎？</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+   <div class="tourask"><img src="icons/icon-192.png" alt="" width="72" height="72"><p>花一分鐘看 ${TOURP.length} 頁介紹，再帶你認識畫面上幾個重點按鈕。之後想重看，手機在「更多」裡，電腦在右上角的問號。</p></div>
+   <div class="tutnav"><button class="btn" data-act="tour-skip" type="button">我用過了，直接開始</button><button class="btn dark" data-act="tour-go" data-v="0" type="button">第一次來，帶我看看</button></div>`);
+}
+function tourSheet(i=0){
+  const n=TOURP.length;i=Math.max(0,Math.min(n-1,i));tourSheet.i=i;tourOn=true;const T=TOURP[i],last=i===n-1;
+  openSheet(`<div class="qhead"><span class="pill gold">新手導覽　${i+1}／${n}</span><button class="btn sm ghost" data-act="tour-skip" type="button">跳過</button></div>
+   <div class="tutbox tourbox"><div class="tutpic">${T.art}</div>
+   <div class="tutcap"><h3 class="tourh">${T.h}</h3><p>${T.p}</p></div></div>
+   <div class="tutdots">${TOURP.map((_,j)=>`<i class="${j===i?"on":""}" data-act="tour-go" data-v="${j}" role="button" aria-label="第 ${j+1} 頁"></i>`).join("")}</div>
+   <div class="tutnav">${last?`<button class="btn" data-act="tour-skip" type="button">不用提示，直接開始</button><button class="btn dark" data-act="tour-coach" type="button">開始，帶我認識畫面</button>`:`<button class="btn" data-act="tour-go" data-v="${i-1}" type="button" ${i===0?"disabled":""}>上一頁</button><button class="btn dark" data-act="tour-go" data-v="${i+1}" type="button">下一頁</button>`}</div>`);
+  const s=document.getElementById("sheet");if(s)s.scrollTop=0;
+}
+function tourDone(v,quiet){const first=!tourSeen();tourOn=false;tourMark(v);if(first&&!quiet)toast(matchMedia("(max-width:820px)").matches?"之後可以從「更多 → 新手導覽」重看":"之後可以點右上角的問號重看導覽")}
+/* ---------- coach marks: a spotlight on the real buttons, one at a time ---------- */
+const COACH=[
+  {sel:["#heroPlay"],h:"先聽一集",p:"按這顆播放鍵開始聽。在網站裡播完的集數會自動打卡。"},
+  {sel:['.hero [data-act="pshuffle"]'],h:"換一集",p:"今天推薦的不合胃口，按這裡換一集。"},
+  {sel:['.hero [data-act="q-open"]'],h:"佇列",p:"你排好要聽的清單。在節目庫按「加入佇列」的集數都會排進來，一集播完自動接下一集。"},
+  {sel:['#tabBar a[href="#shows"]','#sideNav a[href="#shows"]'],h:"節目庫",p:"全部的節目和集數都在這裡。在 Spotify App、YouTube 或官網聽完的，到裡面的「補登記」記一筆。"},
+  {sel:['#tabBar a[href="#play"]','#sideNav a[href="#play"]'],h:"挑戰",p:"聽過的集數才會出題，題目由 AI 產生。每座島要先聽過島上的一個節目才會開放。"},
+  {sel:["#misCard"],h:"今日任務",p:"每天的小目標：聽 1 集、答 3 題、收 2 個新單字。全部完成，當天的腳印會變金色。"},
+  {sel:['#tabBar [data-act="more"]'],h:"更多",p:"單字本、統計、許願池、安裝 App 都收在這裡，也可以從這裡重看這份導覽。"},
+  {sel:['#sideNav a[href="#words"]'],h:"單字本",p:"答題時遇到的單字和片語會收進這裡，可以回來複習。"},
+  {sel:["#helpBtn"],h:"想再看一次",p:"點這個問號，隨時重看這份導覽。"}
+];
+let CO=null;
+const coachEl=s=>{for(const q of s.sel)for(const e of document.querySelectorAll(q)){if(e.getClientRects().length)return e}return null};
+function coachStart(){
+  if(CO)return;
+  const go=()=>{
+    const steps=COACH.filter(coachEl);if(!steps.length)return;
+    const box=document.createElement("div");box.id="coach";box.className="coach";box.setAttribute("role","dialog");box.setAttribute("aria-label","畫面提示");
+    box.innerHTML=`<div class="coach-hole" data-act="coach-next"></div><div class="coach-tip" id="coachTip"></div>`;
+    document.body.appendChild(box);
+    CO={steps,i:0,box,tick:setInterval(coachPlace,350)};
+    addEventListener("resize",coachPlace);addEventListener("scroll",coachPlace,{passive:true});
+    coachGo(0);
+  };
+  if(route!=="home"){location.hash="#home";setTimeout(go,600)}else go();
+}
+function coachGo(i){
+  if(!CO)return;if(i>=CO.steps.length){coachEnd(true);return}
+  CO.i=Math.max(0,i);const s=CO.steps[CO.i],n=CO.steps.length,el=coachEl(s);
+  if(!el){coachGo(i+1);return}
+  const fixed=!!el.closest(".tabbar,.side,.topbar,.player");
+  if(!fixed){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top+r.height/2-innerHeight*.42),behavior:"smooth"})}
+  CO.box.classList.add("moving");
+  document.getElementById("coachTip").innerHTML=`<span class="pill gold">提示　${CO.i+1}／${n}</span><b>${s.h}</b><p>${s.p}</p><div class="coach-nav"><button class="btn sm ghost" data-act="coach-skip" type="button">跳過提示</button><span style="flex:1"></span>${CO.i?`<button class="btn sm" data-act="coach-prev" type="button">上一個</button>`:""}<button class="btn sm dark" data-act="coach-next" type="button">${CO.i===n-1?"完成":"下一個"}</button></div>`;
+  setTimeout(()=>{if(!CO)return;CO.box.classList.remove("moving");coachPlace();const b=CO.box.querySelector('.coach-nav .dark');if(b)b.focus({preventScroll:true})},fixed?60:420);
+  coachPlace();
+}
+function coachPlace(){
+  if(!CO)return;const el=coachEl(CO.steps[CO.i]);if(!el)return;
+  const r=el.getBoundingClientRect(),pad=6,h=CO.box.firstElementChild,tip=document.getElementById("coachTip");
+  const rad=parseFloat(getComputedStyle(el).borderRadius)||14;
+  h.style.cssText=`left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px;border-radius:${Math.min(rad+pad,(r.height+pad*2)/2)}px`;
+  const w=Math.min(340,innerWidth-24),cx=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w-12,cx-w/2));
+  const below=r.top+r.height/2<innerHeight*.55;
+  tip.style.width=w+"px";tip.style.left=left+"px";
+  if(below){tip.style.top=(r.bottom+pad+14)+"px";tip.style.bottom="auto"}else{tip.style.bottom=(innerHeight-r.top+pad+14)+"px";tip.style.top="auto"}
+  tip.dataset.side=below?"below":"above";tip.style.setProperty("--ax",Math.max(22,Math.min(w-22,cx-left))+"px");
+}
+function coachEnd(done){
+  if(!CO)return;clearInterval(CO.tick);removeEventListener("resize",coachPlace);removeEventListener("scroll",coachPlace);CO.box.remove();CO=null;
+  scrollTo({top:0,behavior:"smooth"});
+  toast(done?"導覽結束，先聽一集吧":matchMedia("(max-width:820px)").matches?"之後可以從「更多 → 新手導覽」重看":"之後可以點右上角的問號重看導覽");
+}
+function tourBoot(){
+  let force=false;try{force=new URLSearchParams(location.search).get("tour")==="1"}catch(e){}
+  if(!force){
+    if(tourSeen()||DEMO)return;
+    if(S.xp>0||S.listens.length||Object.keys(S.words).length){tourMark("old");return}
+  }
+  setTimeout(()=>{if(document.getElementById("veil").classList.contains("on"))return;if(isStandalone())tourSheet(0);else tourAsk()},1700);
+}
 
 render();
 setSfx(sfxOn,true);
+tourBoot();
 try{if(!sessionStorage.getItem("pq-nudged")&&(L=>L.need-L.into<=nearOf(L))(lvl())){sessionStorage.setItem("pq-nudged","1");setTimeout(()=>nudge(true),2500)}}catch(e){}
 loadPacks();
 loadCovers();
