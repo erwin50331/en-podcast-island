@@ -599,6 +599,11 @@ html[data-mode="dark"][data-accent="ruby"]{--gold-ink:#D4A6A9;--gold-soft:rgba(1
 .sky .m1{top:40px;left:55%}.sky .m2{top:90px;left:25%;animation-delay:-3.4s;animation-duration:9s}
 @keyframes meteor{0%{opacity:0;translate:0 0}3%{opacity:1}12%{opacity:0;translate:-180px 80px}100%{opacity:0;translate:-180px 80px}}
 @media (prefers-reduced-motion:reduce){.sky .mt{display:none}}
+.testpill{position:fixed;left:14px;bottom:14px;z-index:85;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;border:1px dashed #B48A2E;background:#FFF7E3;color:#6B5216;font-family:inherit;font-size:12.5px;font-weight:500;line-height:1;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);cursor:pointer}
+.testpill i{width:7px;height:7px;border-radius:50%;background:#D19A1F}
+@media (max-width:860px){.testpill{left:10px;bottom:calc(176px + env(safe-area-inset-bottom));padding:6px 10px;font-size:11.5px;opacity:.92}}
+.testopts{display:grid;gap:10px;margin-top:14px}.testopt{text-align:left;padding:13px 15px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;cursor:pointer}
+.testopt b{display:block;font-weight:600;font-size:15px;margin-bottom:3px}.testopt small{color:var(--mute,#777);font-size:13px;line-height:1.5}.testopt.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
 .demobar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:99px;background:var(--gold);color:#2A2210;box-shadow:var(--shadow-up);font-size:13.5px;font-weight:500;max-width:calc(100% - 24px)}
 .demobar>span{display:inline-flex;align-items:center;gap:6px}.demobar svg{width:15px;height:15px}
 .demobar em{font-style:normal}.skycard.night .btn{background:rgba(255,255,255,.1);color:#F1ECDF;border-color:rgba(255,255,255,.22)}
@@ -969,6 +974,11 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 <canvas class="confetti" id="confetti"></canvas>
 
 <script>
+/* ---------- 測試模式：只在 Claude 預覽（嵌在 claude.ai 裡）啟用，正式網站完全不受影響 ----------
+   pq-testmode：mid＝每次打開都回到「玩到一半」，blank＝每次打開都是空機新玩家，keep＝保留上次玩的進度 */
+const TEST=(()=>{try{const h=location.hostname||"";if(/github\.io$/i.test(h))return false;return /claude/i.test(h)||[...(location.ancestorOrigins||[])].some(o=>/claude\.ai/i.test(o))||window.self!==window.top}catch(e){return true}})();
+const TEST_MODE=(()=>{if(!TEST)return "";let m="mid";try{m=localStorage.getItem("pq-testmode")||"mid"}catch(e){}return ["mid","blank","keep"].includes(m)?m:"mid"})();
+if(TEST&&TEST_MODE!=="keep"){try{Object.keys(localStorage).forEach(k=>{if(k!=="pq-testmode")localStorage.removeItem(k)});sessionStorage.clear()}catch(e){}}
 /* =========================================================
    Data
    ========================================================= */
@@ -2436,6 +2446,57 @@ function demoStart(){
   setTimeout(()=>fireworks(10),900);setTimeout(()=>toast("天空城開啟了！五座島全部蓋滿 +300 XP"),1200);
 }
 function demoEnd(){if(!DEMO)return;S=normalize(JSON.parse(DEMO));DEMO=null;const bn=document.getElementById("demoBar");if(bn)bn.remove();closeSheet();applyLook();render();toast("示範結束，你的紀錄完全沒變")}
+
+/* ---------- 測試用「玩到一半」狀態（只在 TEST 預覽用，玩家介面沒有入口） ---------- */
+let testSeedDone=false;
+function testSeed(){
+  const ago=k=>{const x=new Date();x.setDate(x.getDate()-k);return dkey(x)},tsOf=(k,h)=>{const x=new Date();x.setDate(x.getDate()-k);x.setHours(h,12,0,0);return x.getTime()};
+  const eps=Object.keys(DBP).map(dbpEp).filter(e=>e&&(DBP[e.id].questions||[]).length>=4).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||a.id.localeCompare(b.id));
+  const of=(isle,skip,n)=>eps.filter(e=>showIsle(SHOW[e.show])===isle).slice(skip,skip+n);
+  const heard=[...of("uk",3,7),...of("us",3,5),...of("work",2,4)];
+  if(heard.length<6)return null;
+  const d=blank();
+  /* 16 天有聽：昨天往前連續 12 天，再加更早 4 天；今天留白，可以測今天的打卡 */
+  const actDays=[1,2,3,4,5,6,7,8,9,10,11,12,15,17,18,20];
+  const order=[0,7,12,1,8,2,13,3,9,4,14,5,10,15,6,11].map(i=>heard[i%heard.length]);
+  order.reverse().forEach((e,i)=>{const k=actDays[actDays.length-1-i],dk=ago(k);
+    const gain=20+Math.min(20,Math.round((e.min||10)/3));
+    d.listens.push({ep:e.id,show:e.show,title:e.title,min:e.min||0,date:dk,ts:tsOf(k,8),gain,credit:(e.min||0)*60});
+    const dd=d.days[dk]||(d.days[dk]={l:0,q:0,c:0,w:0});dd.l++;dd.s=(dd.s||0)+(e.min||0)*60;
+    if(k===1){d.pending.push(e.id);return} // 昨天聽的還沒挑戰：測「待挑戰」
+    const qs=packFor(e.id).qs.filter(q=>okQ(q)&&notPromo(q)).slice(0,4);if(!qs.length)return;
+    const wrong=i%3===0?[1]:i%4===1?[2,3]:[];
+    const items=qs.map((q,j)=>{const ok=!wrong.includes(j),a=q.type==="mc"?q.opts[q.a]:q.a,m=ok?a:(q.type==="mc"?q.opts[(q.a+1)%q.opts.length]:"");
+      d.seen[qKey(q)]=1;
+      if(q.word){const w=q.word.trim();if(!d.words[w]){d.words[w]={zh:q.zh||"",ac:SHOW[e.show].accent==="INTL"?"ALL":SHOW[e.show].accent,show:e.show,r:0,x:0,t:tsOf(k,9),ex:q.ex||""};dd.w++}if(ok)d.words[w].r++;else d.words[w].x++}
+      return {q:q.q,t:q.type,o:q.type==="mc"?q.opts:null,a,m,k:ok,w:q.word||"",z:q.zh||"",x:q.ex||"",ap:null}});
+    const c=items.filter(x=>x.k).length;dd.q+=items.length;dd.c+=c;
+    d.qlog.push({ep:e.id,title:e.title,c,n:items.length,src:SHOW[e.show].name,date:dk,ts:tsOf(k,9),items});
+    if(c===items.length)d.stats.perfect++});
+  d.listens.sort((a,b)=>a.ts-b.ts);d.qlog.sort((a,b)=>a.ts-b.ts);
+  /* 三座島已解鎖（英倫、美國、職場），紐澳、知識森林還鎖著；英倫島挖到一半（3 層多） */
+  d.dig={uk:95,us:50,work:24,au:0,know:0};d.digSeen={...d.dig};d.digMigrated=true;
+  const dug=95+50+24;d.stats.correct=dug;d.stats.answered=dug+Math.round(dug*.22);d.stats.perfect=Math.max(d.stats.perfect,9);
+  d.xp=base(5)+150;d.lvSeen=5;d.nearShown=5;d.best=12;d.name="Erwin";
+  /* 佇列 4 集：兩集英式、一集紐澳、一集知識森林（後兩座聽完就能測解鎖） */
+  d.queue=[...of("uk",0,2),...of("au",0,1),...of("know",0,1)].map(e=>e.id);
+  heard.slice(0,3).forEach((e,i)=>{d.fav[e.id]={title:e.title,show:e.show,min:e.min||0,ts:tsOf(4+i,20)}});
+  d.bgV2=1;d.bg={};
+  const keep=S;S=normalize(d);const got=badgeList().filter(b=>b[2]);S=keep;
+  got.forEach((b,i)=>d.bg[b[0]]=ago(Math.max(1,12-i)));
+  return normalize(d);
+}
+function testApplySeed(){if(!TEST||TEST_MODE!=="mid"||testSeedDone)return;const d=testSeed();if(!d)return;testSeedDone=true;S=d;save();applyLook();render()}
+function testBar(){if(!TEST)return;const lab={mid:"玩到一半",blank:"空機新玩家",keep:"保留進度"}[TEST_MODE];
+  const b=document.createElement("button");b.type="button";b.className="testpill";b.id="testPill";b.innerHTML=`<i></i>測試：${lab}`;b.onclick=testSheet;document.body.appendChild(b)}
+function testSheet(){
+  const opt=(v,t,d)=>`<button class="testopt ${TEST_MODE===v?"on":""}" data-tm="${v}" type="button"><b>${t}${TEST_MODE===v?"・目前":""}</b><small>${d}</small></button>`;
+  openSheet(`<div class="qhead"><div><b style="font-size:19px;font-weight:600">測試狀態</b><div class="mute" style="font-size:13px">只有預覽看得到，正式網站的玩家看不到這個按鈕</div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+   <div class="testopts">${opt("mid","玩到一半","Lv5、連續 12 天、聽過 16 集、單字本約 60 字、三座島已解鎖、英倫島蓋了 3 棟、佇列 4 集。每次打開預覽都會回到這個狀態。")}
+   ${opt("blank","空機新玩家","什麼都沒有，像第一次下載。每次打開都重來，適合測新手導覽。")}
+   ${opt("keep","保留進度","從現在的樣子繼續玩，關掉再打開也不會重設。")}</div>`);
+  document.querySelectorAll("#sheet [data-tm]").forEach(x=>x.onclick=()=>{try{localStorage.setItem("pq-testmode",x.dataset.tm)}catch(e){}location.reload()});
+}
 /* ---------- SHARE CARDS: one look for the finish card and the milestone cards ---------- */
 const CARD_FONT="Outfit,'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
 const CARD_INK="#16171A",CARD_MUTE="#85878D",CARD_GOLD="#9A7731";
@@ -3106,7 +3167,7 @@ async function loadPacks(){
   let known=null;try{known=JSON.parse(localStorage.getItem(PK_KEY)||"null")}catch(e){}
   const fresh=Array.isArray(known)?ids.filter(id=>!known.includes(id)):[];
   try{localStorage.setItem(PK_KEY,JSON.stringify(ids))}catch(e){}
-  DBP=m;render();
+  DBP=m;if(TEST&&TEST_MODE==="mid"&&!testSeedDone){testApplySeed();return}render();
   if(fresh.length)setTimeout(()=>{toast(`新題組到貨：${fresh.length} 集，到節目庫看看`);sfx("sparkle")},1200);
 }
 
@@ -3802,6 +3863,7 @@ function tourBoot(){
 }
 
 render();
+testBar();
 setSfx(sfxOn,true);
 tourBoot();
 try{if(!sessionStorage.getItem("pq-nudged")&&(L=>L.need-L.into<=nearOf(L))(lvl())){sessionStorage.setItem("pq-nudged","1");setTimeout(()=>nudge(true),2500)}}catch(e){}
