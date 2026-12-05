@@ -483,6 +483,9 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .mascot>svg{width:46px;height:46px;flex:none;border-radius:50%;background:var(--silver);border:1px solid var(--line);padding:3px}
 .bubble{font-size:14px;line-height:1.45;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 14px;background:var(--panel);max-width:440px;box-shadow:var(--shadow)}
 .bubble b{font-weight:600}
+.potw{all:unset;cursor:pointer;display:inline;line-height:1.45}.potw:hover b,.potw:focus-visible b{text-decoration:underline;text-underline-offset:3px}.potw:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.potm{display:inline-block;margin-left:8px;font-size:12px;color:var(--gold-ink,var(--mute));font-weight:500;white-space:nowrap}
+.potex{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--panel2)}.potex .en{font-size:16px;line-height:1.55}.potans{color:var(--gold-ink,inherit);background:color-mix(in srgb,var(--gold) 18%,transparent);padding:0 4px;border-radius:5px}
 .wishlock .bubble b{display:flex;align-items:center;gap:6px;margin-bottom:4px}.wishlock .bubble b svg{width:16px;height:16px;flex:none}
 .empty{color:var(--mute);font-size:14px;padding:8px 2px;margin:0}
 
@@ -1258,6 +1261,7 @@ const IC={
   heart:'<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
   words:'<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>',
   fire:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/>',
+  sound:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
   head:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/>',
   check:'<path d="M4 12l5 5L20 6"/>',
   star:'<path d="M12 2l2.6 6.2 6.4.5-4.9 4.2 1.5 6.3L12 16l-5.6 3.2 1.5-6.3L3 8.7l6.4-.5z"/>',
@@ -1993,7 +1997,7 @@ function vHome(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
-   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`今日單字：<b>${esc(pot.word)}</b>　${esc(pot.zh)}`}</div></div></div>
+   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`<button class="potw" data-act="pot" type="button" title="點開看解釋和例句">今日單字：<b>${esc(pot.word)}</b>　${esc(pot.zh)}<span class="potm">看例句 ›</span></button>`}</div></div></div>
 
   <div class="grid-home">
     <section class="card hero rise ${playing()?"playing":""}" data-playing ${I()} aria-label="正在推薦">
@@ -3305,6 +3309,21 @@ function openHit(j){
   if(h.k==="ep"){setEp(h.id);if(route!=="home")location.hash="#home";toast("已放進播放器")}
   else{const el=document.querySelector(`[data-k="${CSS.escape(h.id)}"]`);wordCard(h.id)}
 }
+const potQ=()=>BANK[Math.floor(new Date(today()).getTime()/864e5)%BANK.length];
+function potExample(q){
+  let t=String(q.q||"").replace(/\s*\((?:[^()]*)\)\s*$/,"").trim().replace(/(_{2,})\s+([.,!?;:])/g,"$1$2");
+  const ans=q.type==="mc"?(q.opts||[])[q.a]:q.a;
+  if(/_{2,}/.test(t)&&ans)return {html:esc(t).replace(/_{2,}/,`<b class="potans">${esc(ans)}</b>`),full:t.replace(/_{2,}/,ans)};
+  return null;
+}
+function sayWord(text,ac){try{const u=new SpeechSynthesisUtterance(text);u.lang=ac==="UK"?"en-GB":ac==="AU"?"en-AU":"en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("這個瀏覽器不支援朗讀")}}
+function potCard(){
+  const q=potQ();if(!q)return;const k=String(q.word||"").trim();const ex=potExample(q);const have=!!S.words[k];const canSay="speechSynthesis" in window;
+  openSheet(`<div class="qhead"><div><div class="mute" style="font-size:12.5px;letter-spacing:.6px">今日單字${q.ac&&ACC[q.ac]?"・"+ACC[q.ac]:""}</div><b style="font-size:26px;font-weight:600">${esc(k)}</b></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+   <div style="font-size:17px;margin:2px 0 12px">${esc(q.zh||"")}</div>
+   ${q.ex?`<div class="fb"><b>怎麼用</b><div class="w">${esc(q.ex)}</div></div>`:""}
+   ${ex?`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">例句</div><div class="en">${ex.html}</div></div>`:`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">情境</div><div class="en">${esc(q.q||"")}</div><div class="mute" style="margin-top:6px">答案：<b>${esc(q.type==="mc"?(q.opts||[])[q.a]:q.a)}</b></div></div>`}
+   <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${canSay?`<button class="btn sm" data-act="pot-say" type="button">${ic("sound",1.8)}聽發音</button>`:""}<button class="btn sm ${have?"":"dark"}" data-act="pot-save" type="button" ${have?"disabled":""}>${ic(have?"check":"plus",2)}${have?"已在單字本":"加入單字本"}</button></div>`)}
 function wordCard(k){const w=S.words[k];if(!w)return;
   openSheet(`<div class="qhead"><b style="font-size:24px;font-weight:600">${esc(k)}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div style="font-size:17px">${esc(w.zh)}</div>${w.ex?`<div class="fb"><div class="w">${esc(w.ex)}</div></div>`:""}
@@ -3497,6 +3516,9 @@ document.addEventListener("click",ev=>{
     const card=t.closest(".word");if(card)card.classList.add("bye");
     setTimeout(()=>{delete S.words[k];S.wordBan=S.wordBan||{};S.wordBan[k]=1;save();if(document.getElementById("veil").classList.contains("on"))closeSheet();render();toast(`已刪除「${k}」，之後答題也不會再收進來`)},card?320:0);return}
   if(a==="wcard"){wordCard(t.dataset.k);return}
+  if(a==="pot"){potCard();return}
+  if(a==="pot-say"){const q=potQ(),ex=potExample(q);sayWord(ex?ex.full:q.word,q.ac);return}
+  if(a==="pot-save"){const q=potQ(),k=String(q.word||"").trim();if(k&&!S.words[k]){S.words[k]={zh:q.zh||"",ac:q.ac||"ALL",show:q.show||"",r:0,x:0,t:Date.now(),ex:q.ex||""};if(S.wordBan)delete S.wordBan[k];save();toast("已加入單字本");potCard()}return}
   if(a==="shit"){openHit(Number(v));return}
 });
 document.addEventListener("submit",ev=>{
