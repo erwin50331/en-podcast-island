@@ -3857,6 +3857,7 @@ function tourBoot(){
   let force=false;try{force=new URLSearchParams(location.search).get("tour")==="1"}catch(e){}
   if(!force){
     if(tourSeen()||DEMO)return;
+    if(typeof TEST!=="undefined"&&TEST&&TEST_MODE==="mid")return; // preview test mode seeds a half-played state after load
     if(S.xp>0||S.listens.length||Object.keys(S.words).length){tourMark("old");return}
   }
   setTimeout(()=>{if(document.getElementById("veil").classList.contains("on"))return;if(isStandalone())tourSheet(0);else tourAsk()},1700);
