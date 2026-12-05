@@ -483,6 +483,10 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .mascot>svg{width:46px;height:46px;flex:none;border-radius:50%;background:var(--silver);border:1px solid var(--line);padding:3px}
 .bubble{font-size:14px;line-height:1.45;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 14px;background:var(--panel);max-width:440px;box-shadow:var(--shadow)}
 .bubble b{font-weight:600}
+.wotd{all:unset;cursor:pointer;display:inline;line-height:inherit}.wotd:hover b,.wotd:focus-visible b{text-decoration:underline;text-underline-offset:3px}.wotd:focus-visible{outline:2px solid var(--gold-ink);outline-offset:3px;border-radius:6px}
+.wotdgo{display:inline-flex;vertical-align:-3px;margin-left:6px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center}.wotdgo svg{width:11px;height:11px}
+.wcx{font-size:16px;line-height:1.6;padding:14px 16px;border-left:3px solid var(--gold-ink);background:var(--soft,rgba(127,127,127,.08));border-radius:0 14px 14px 0}.wcx mark{background:none;color:var(--gold-ink);font-weight:600}
+.wclab{font-size:12px;letter-spacing:.08em;color:var(--mute,#888);margin-bottom:6px}
 .wishlock .bubble b{display:flex;align-items:center;gap:6px;margin-bottom:4px}.wishlock .bubble b svg{width:16px;height:16px;flex:none}
 .empty{color:var(--mute);font-size:14px;padding:8px 2px;margin:0}
 
@@ -1260,6 +1264,7 @@ const IC={
   fire:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/>',
   head:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/>',
   check:'<path d="M4 12l5 5L20 6"/>',
+  speak:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   star:'<path d="M12 2l2.6 6.2 6.4.5-4.9 4.2 1.5 6.3L12 16l-5.6 3.2 1.5-6.3L3 8.7l6.4-.5z"/>',
   spot:'<circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.6 10 1M7.5 12.8c3-.7 5.8-.4 8.3.9M8 16c2.3-.5 4.5-.3 6.5.7"/>',
   video:'<rect x="2" y="5" width="15" height="14" rx="3"/><path d="M17 10l5-3v10l-5-3z"/>',
@@ -1980,7 +1985,7 @@ function vHome(){
   const wk=(()=>{let n=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);n+=S.listens.filter(l=>l.date===dkey(d)).length}return n})();
   const todayMin=minsOn(today());
   const gp=todayMin/goal();
-  const pot=BANK[Math.floor(new Date(today()).getTime()/864e5)%BANK.length];
+  const pot=potToday();
   const atRisk=st>0&&!active(today())&&!onLeave(today());const resting=onLeave(today());
   const mis=[[td.l>=1,"聽完 1 集",`${Math.min(td.l,1)}/1`],[td.q>=3,"答 3 題（對錯都算）",`${Math.min(td.q,3)}/3`],[td.w>=2,"收集 2 個新單字",`${Math.min(td.w,2)}/2`]];
   const pend=S.pending.map(id=>EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})()).filter(Boolean).slice(-3).reverse();
@@ -1993,7 +1998,7 @@ function vHome(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
-   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`今日單字：<b>${esc(pot.word)}</b>　${esc(pot.zh)}`}</div></div></div>
+   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`<button class="wotd" data-act="wotd" type="button" title="點開看說明和例句">今日單字：<b>${esc(pot.word)}</b>　${esc(pot.zh)}<span class="wotdgo">${ic("arrow",2)}</span></button>`}</div></div></div>
 
   <div class="grid-home">
     <section class="card hero rise ${playing()?"playing":""}" data-playing ${I()} aria-label="正在推薦">
@@ -3305,6 +3310,28 @@ function openHit(j){
   if(h.k==="ep"){setEp(h.id);if(route!=="home")location.hash="#home";toast("已放進播放器")}
   else{const el=document.querySelector(`[data-k="${CSS.escape(h.id)}"]`);wordCard(h.id)}
 }
+/* ---------- today's word card (built from the question's own text; no AI call) ---------- */
+function potToday(){return BANK[Math.floor(new Date(today()).getTime()/864e5)%BANK.length]}
+function wotdExample(q){
+  let t="";
+  if(q.type==="fill"&&typeof q.a==="string"&&q.q.includes("___"))t=q.q.replace(/\s*\([^)]*\)\s*$/,"").replace(/^[A-Z][a-zA-Z ]{0,20}:\s*/,"").replace("___",q.a);
+  else{const m=q.q.match(/[“"]([^”"]{8,})[”"]/);if(m)t=m[1]}
+  return t.trim();
+}
+function wotdMark(t,w){const h=esc(t);const k=String(w||"").replace(/[?!.]+$/,"").trim();if(!k)return h;
+  const re=new RegExp("("+esc(k).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");return h.replace(re,"<mark>$1</mark>")}
+function wotdSay(t){try{const u=new SpeechSynthesisUtterance(t);const q=potToday();u.lang=q.ac==="US"?"en-US":q.ac==="AU"?"en-AU":"en-GB";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("這個瀏覽器不支援朗讀")}}
+function wotdCard(){const q=potToday();if(!q)return;const ex=wotdExample(q);const has=!!S.words[q.word.trim()];
+  const src=[q.ac&&ACC[q.ac]?ACC[q.ac]:"",q.show&&SHOW[q.show]?SHOW[q.show].name:""].filter(Boolean).join("・");
+  const tts="speechSynthesis" in window;
+  openSheet(`<div class="qhead"><div><div class="wclab">今日單字</div><b style="font-size:28px;font-weight:600">${esc(q.word)}</b></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+   <div style="font-size:18px">${esc(q.zh)}</div>
+   ${q.ex?`<div><div class="wclab">說明</div><div style="font-size:15px;line-height:1.7">${esc(q.ex)}</div></div>`:""}
+   ${ex?`<div><div class="wclab">例句</div><div class="wcx">${wotdMark(ex,q.word)}</div></div>`:""}
+   ${src?`<div class="mute" style="font-size:13px">${esc(src)}</div>`:""}
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${tts?`<button class="btn sm ghost" data-act="wsay" data-v="w" type="button">${ic("speak",1.8)}唸單字</button>${ex?`<button class="btn sm ghost" data-act="wsay" data-v="x" type="button">${ic("speak",1.8)}唸例句</button>`:""}`:""}
+   <button class="btn sm${has?" ghost":""}" data-act="wadd" type="button" ${has?"disabled":""}>${ic(has?"check":"plus",2)}${has?"已在單字本":"收進單字本"}</button></div>
+   <div class="mute" style="font-size:12px">說明和例句來自題庫題目（AI 生成）；朗讀用的是你裝置內建的語音。</div>`)}
 function wordCard(k){const w=S.words[k];if(!w)return;
   openSheet(`<div class="qhead"><b style="font-size:24px;font-weight:600">${esc(k)}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div style="font-size:17px">${esc(w.zh)}</div>${w.ex?`<div class="fb"><div class="w">${esc(w.ex)}</div></div>`:""}
@@ -3493,6 +3520,9 @@ document.addEventListener("click",ev=>{
   if(a==="mode"){if(v==="quick")quickQuiz();else modeQuiz(v);return}
   if(a==="wmiss"){wordFilt.miss=!wordFilt.miss;render();return}
   if(a==="whide"){wordFilt.hide=!wordFilt.hide;render();return}
+  if(a==="wotd"){wotdCard();return}
+  if(a==="wsay"){const q=potToday();wotdSay(v==="x"?wotdExample(q):q.word);return}
+  if(a==="wadd"){const q=potToday();const k=q.word.trim();if(!S.words[k]){S.words[k]={zh:q.zh||"",ac:q.ac||"ALL",show:q.show||"",r:0,x:0,t:Date.now(),ex:q.ex||""};if(S.wordBan)delete S.wordBan[k];save();render()}wotdCard();toast(`「${k}」收進單字本了`);return}
   if(a==="wdel"){ev.stopPropagation();const k=t.dataset.k;if(!S.words[k])return;
     const card=t.closest(".word");if(card)card.classList.add("bye");
     setTimeout(()=>{delete S.words[k];S.wordBan=S.wordBan||{};S.wordBan[k]=1;save();if(document.getElementById("veil").classList.contains("on"))closeSheet();render();toast(`已刪除「${k}」，之後答題也不會再收進來`)},card?320:0);return}
