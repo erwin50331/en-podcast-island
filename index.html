@@ -930,8 +930,8 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 @media (max-width:700px){.tourbox .tutpic{min-height:0}.tourbox .tutart{max-width:176px}.tourh{font-size:19px}.tourbox .tutcap p{font-size:14.5px}.tourhello{padding:14px 10px}.tourhello img{width:104px;height:104px}#sheet:has(.tourbox){width:auto}.tourask img{width:56px;height:56px}}
 .helpib{font-weight:600;font-size:16px;color:var(--ink)}
 @media (max-width:820px){.helpib{display:none}}
-.coach{position:fixed;inset:0;z-index:90;animation:fadein .25s both}
-.coach-hole{position:fixed;box-shadow:0 0 0 200vmax rgba(15,16,18,.6),0 0 0 2px #D2B06A,0 0 0 7px rgba(210,176,106,.32);cursor:pointer;transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease),opacity .2s}
+.coach{position:fixed;inset:0;z-index:90;animation:fadein .25s both;background:rgba(15,16,18,0);transition:background .22s ease}.coach.moving{background:rgba(15,16,18,.6)}
+.coach-hole{position:fixed;box-shadow:0 0 0 200vmax rgba(15,16,18,.6),0 0 0 2px #D2B06A,0 0 0 7px rgba(210,176,106,.32);cursor:pointer;transition:opacity .22s ease}.coach.moving .coach-hole{opacity:0;pointer-events:none}
 .coach-hole::after{content:"";position:absolute;inset:-9px;border-radius:inherit;border:2px solid rgba(232,210,154,.75);animation:coachp 1.5s ease-in-out infinite}
 @keyframes coachp{50%{transform:scale(1.06);opacity:.25}}
 .coach-tip{position:fixed;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;transition:opacity .2s}
@@ -3855,7 +3855,7 @@ function coachGo(i,dir=1){
     const fixed=!!el.closest(".tabbar,.side,.topbar,.player");
     if(!fixed){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top+Math.min(r.height,innerHeight*.5)/2-innerHeight*.36),behavior:"smooth"})}
     document.getElementById("coachTip").innerHTML=`<span class="pill gold">提示　${i+1}／${n}</span><b>${s.h}</b><p>${s.p}</p><div class="coach-nav"><button class="btn sm ghost" data-act="coach-skip" type="button">跳過提示</button><span style="flex:1"></span>${i?`<button class="btn sm" data-act="coach-prev" type="button">上一個</button>`:""}<button class="btn sm dark" data-act="coach-next" type="button">${i===n-1?"完成":"下一個"}</button></div>`;
-    CO.t2=setTimeout(()=>{if(!CO||CO.i!==i)return;coachPlace();CO.box.classList.remove("moving");const b=CO.box.querySelector(".coach-nav .dark");if(b)b.focus({preventScroll:true})},fixed?80:460);
+    CO.t2=setTimeout(()=>{if(!CO||CO.i!==i)return;CO.box.classList.remove("moving");coachPlace();const b=CO.box.querySelector(".coach-nav .dark");if(b)b.focus({preventScroll:true})},fixed?80:460);
   },wait);
 }
 function coachPlace(){
