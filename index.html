@@ -948,9 +948,9 @@ html[data-mode="dark"] .tutpic{background:linear-gradient(180deg,#24252B,#1C1D22
 <canvas class="confetti" id="confetti"></canvas>
 
 <script>
-/* ---------- 測試模式：只在 Claude 預覽（網址含 claude）啟用，正式網站完全不受影響 ----------
+/* ---------- 測試模式：只在 Claude 預覽（嵌在 claude.ai 裡）啟用，正式網站完全不受影響 ----------
    pq-testmode：mid＝每次打開都回到「玩到一半」，blank＝每次打開都是空機新玩家，keep＝保留上次玩的進度 */
-const TEST=(()=>{try{return /claude/i.test(location.hostname)}catch(e){return false}})();
+const TEST=(()=>{try{const h=location.hostname||"";if(/github\.io$/i.test(h))return false;return /claude/i.test(h)||[...(location.ancestorOrigins||[])].some(o=>/claude\.ai/i.test(o))||window.self!==window.top}catch(e){return true}})();
 const TEST_MODE=(()=>{if(!TEST)return "";let m="mid";try{m=localStorage.getItem("pq-testmode")||"mid"}catch(e){}return ["mid","blank","keep"].includes(m)?m:"mid"})();
 if(TEST&&TEST_MODE!=="keep"){try{Object.keys(localStorage).forEach(k=>{if(k!=="pq-testmode")localStorage.removeItem(k)});sessionStorage.clear()}catch(e){}}
 /* =========================================================
