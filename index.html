@@ -819,6 +819,7 @@ details summary::-webkit-details-marker{display:none}
 
 .toast{opacity:0;pointer-events:none;position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--primary);color:var(--on-primary);border-radius:99px;padding:10px 20px;z-index:70;transition:all .3s var(--ease);max-width:calc(100% - 32px);text-align:center;box-shadow:var(--shadow-up);font-size:14px}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px}.toast.act span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:260px}.toast .undo{all:unset;cursor:pointer;font-weight:600;padding:6px 14px;border-radius:99px;background:var(--gold-ink);color:#fff;white-space:nowrap}.toast .undo:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 /* ---------- responsive ---------- */
 .tabbar{display:none}
@@ -1466,9 +1467,11 @@ function markListened(epId,manual,quiet){
   burst();
   askQuizAfter(ep,gain);
 }
+var UNDO=null,undoT=null;
 function unlisten(ts){
   const i=S.listens.findIndex(l=>l.ts===ts);if(i<0)return;
-  const l=S.listens[i];S.listens.splice(i,1);
+  const l=S.listens[i];
+  UNDO={listens:S.listens.slice(),day:S.days[l.date]?{...S.days[l.date]}:null,date:l.date,xp:S.xp,pending:S.pending.slice(),auto:autoDone.has(l.ep),ep:l.ep,since:P.ep===l.ep?P.since:undefined};S.listens.splice(i,1);
   const d=S.days[l.date];
   if(d){d.l=Math.max(0,(d.l||0)-1);
     const credit=l.credit!=null?l.credit:Math.max(0,(l.min||0)*60-((S.epSec||{})[l.ep]||0));
@@ -1478,8 +1481,17 @@ function unlisten(ts){
   autoDone.delete(l.ep);
   if(P.ep===l.ep){P.since=null;savePlayer()}
   save();render();
-  toast(`已取消打卡：${l.title.slice(0,24)}${l.title.length>24?"…":""}`);
+  undoToast(`已取消打卡：${l.title}`);
 }
+function undoToast(t){const el=document.getElementById("toast");clearTimeout(tt);clearTimeout(undoT);
+  el.innerHTML=`<span>${esc(t)}</span><button class="undo" data-act="undo-unlisten" type="button">收回</button>`;el.classList.add("on","act");
+  undoT=setTimeout(()=>{el.classList.remove("on","act");UNDO=null},7000)}
+function redoListen(){const u=UNDO;if(!u)return;UNDO=null;clearTimeout(undoT);
+  S.listens=u.listens;if(u.day)S.days[u.date]=u.day;S.xp=u.xp;S.pending=u.pending;if(u.auto)autoDone.add(u.ep);
+  if(u.since!==undefined){P.since=u.since;savePlayer()}
+  save();const el=document.getElementById("toast");el.classList.remove("act");render();
+  if(u.inSheet&&document.getElementById("veil").classList.contains("on"))undoSheet();
+  toast("已收回，打卡恢復了")}
 function reviewSheet(ts){
   const x=S.qlog.find(l=>l.ts===ts);if(!x||!x.items)return;
   openSheet(`<div class="qhead"><div><b style="font-size:19px;font-weight:600">${esc(x.title)}</b><div class="mute" style="font-size:13px">${x.date}・${x.c} / ${x.n}${x.src?"・"+esc(x.src):""}</div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
@@ -1517,7 +1529,7 @@ function undoSheet(){
    ${tSum([[S.listens.length,"總共聽過"],["+"+wk,"這 7 天"],[totalMin>=120?Math.round(totalMin/6)/10+`<small style="font-size:13px;color:inherit"> 小時</small>`:totalMin+`<small style="font-size:13px;color:inherit"> 分</small>`,"總收聽時間"]])}
    ${S.listens.length?`<div class="tsec">五座島各聽了幾集</div><div class="wchips">${REG.map(r=>`<span class="chip ${isle[r.id]?"on":""}">${r.t} ${isle[r.id]||0}</span>`).join("")}</div>
    ${top.length?`<div class="tsec">最常聽的節目</div>${top.map(([id,n])=>`<div class="trow">${img(id)}<div class="grow"><b>${esc((SHOW[id]||{}).name||id)}</b><small>${n} 集</small></div></div>`).join("")}`:""}
-   <div class="tsec">最近聽完的集數</div><div class="mute" style="font-size:12.5px;margin-bottom:4px">按錯了或其實沒聽完，按「未聽完」會把這次打卡、分鐘數和經驗值扣回去；答過的題目和單字會保留。</div>
+   <div class="tsec">最近聽完的集數</div><div class="mute" style="font-size:12.5px;margin-bottom:4px">按錯了或其實沒聽完，按「未聽完」會把這次打卡、分鐘數和經驗值扣回去；答過的題目和單字會保留。不小心按到的話，7 秒內按下方的「收回」就能恢復。</div>
    ${ls.slice(0,10).map(l=>`<div class="trow">${img(l.show)}<div class="grow"><b>${esc(l.title)}</b><small>${l.date}・${l.min||"?"} 分</small></div><button class="btn sm ghost" data-act="unlisten" data-v="${l.ts}" type="button">未聽完</button></div>`).join("")}`
    :`<p class="empty">還沒有聽完的集數。在網站播放器聽完會自動打卡；在 Spotify 或官網聽的，可以到節目庫的「補登記」登記。</p>`}
    <div class="tacts"><button class="btn sm dark" data-act="t-go" data-v="log" type="button">${ic("plus",2)}補登記</button><button class="btn sm" data-act="t-go" data-v="history" type="button">${ic("heart",1.8)}看全部紀錄</button></div>`);
@@ -3245,11 +3257,10 @@ function dogBarista(){const O='stroke="#8A4F1C" stroke-width="1.8" stroke-linejo
 function supCafe(){ // animated island café for the sponsor page; the barista is the island owner's dog
   const aw=[...Array(7)].map((_,n)=>`<path d="M${222+n*22} 168 h22 v14 a11 11 0 0 1 -22 0z" fill="${n%2?"#FFFFFF":"#F28B82"}" stroke="#C4645C" stroke-width="1.4"/>`).join("");
   const O='stroke="#8A4F1C" stroke-width="1.8" stroke-linejoin="round"';
-  const body=`<path d="M266 254 Q264 206 300 202 Q336 206 334 254Z" fill="#F4D6AA" ${O}/>
-    <path d="M280 254 V222 Q300 214 320 222 V254Z" fill="#FFFFFF" ${O}/><path d="M280 222 L288 205 M320 222 L312 205" stroke="#F28B82" stroke-width="3" stroke-linecap="round"/>
-    <path d="M300 238 C293 232 296 226 300 230 C304 226 307 232 300 238Z" fill="#F28B82"/>`;
-  const paws=[280,320].map(x=>`<g><ellipse cx="${x}" cy="241" rx="9" ry="6" fill="#F4D6AA" ${O}/><path d="M${x-3} 238 v4 M${x+3} 238 v4" stroke="#B9794A" stroke-width="1.4" stroke-linecap="round"/></g>`).join("");
-  const hero=`${body}<g class="supbob">${nest(dogBarista(),256,136,88,88)}</g>
+  const body=`<path d="M276 244 Q274 208 300 206 Q326 208 324 244Z" fill="#F4D6AA" ${O}/>
+    <path d="M300 236 C294 231 296.5 226 300 229.5 C303.5 226 306 231 300 236Z" fill="#F28B82"/>`;
+  const paws=[283,317].map(x=>`<g><ellipse cx="${x}" cy="243" rx="12" ry="8" fill="#F4D6AA" ${O}/><path d="M${x-5} 239.5 v4.5 M${x} 238.5 v5 M${x+5} 239.5 v4.5" stroke="#B9794A" stroke-width="1.5" stroke-linecap="round"/></g>`).join("");
+  const hero=`${body}<g class="supbob">${nest(dogBarista(),244,124,112,112)}</g>
     <rect x="226" y="124" width="6" height="120" rx="3" fill="#B98A5E"/><rect x="368" y="124" width="6" height="120" rx="3" fill="#B98A5E"/>
     <g transform="translate(0 -40)"><path d="M214 150 L386 150 L396 168 L204 168Z" fill="#F7EFE2" stroke="#8A6243" stroke-width="1.6" stroke-linejoin="round"/>
     <text x="300" y="164" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="3" fill="#8A6243">ISLAND CAFÉ</text>${aw}</g>
@@ -3311,8 +3322,9 @@ const TUT=(()=>{
   const home=(dark)=>{let g="";const cols=["#7FB2E5","#8FD19E","#F2A7BE","#F6C978","#B9A8E0","#9ED3DC","#F4A3A3","#C9CDD3"];for(let k=0;k<12;k++){const x=32+(k%4)*44,y=56+Math.floor(k/4)*58;g+=k===9?icon(x,y,32)+tx(x+16,y+46,"Podcast 闖關島",{s:7.5,a:"middle",c:"#fff"}):`<rect x="${x}" y="${y}" width="32" height="32" rx="8" fill="${cols[k%8]}" opacity=".85"/>`}
     return `<rect x="16" y="12" width="188" height="356" rx="23" fill="url(#tuthome)"/><defs><linearGradient id="tuthome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7BA7D9"/><stop offset="1" stop-color="#B7A2D8"/></linearGradient></defs>${g}${tap(124,188,22)}`};
   const chromeTop=(hl)=>`<rect x="16" y="34" width="188" height="36" fill="#FFFFFF"/><rect x="26" y="40" width="148" height="24" rx="12" fill="#EEF0F3"/>${tx(36,56,"erwin50331.github.io",{s:9.5,c:"#333"})}<g fill="#444"><circle cx="190" cy="45" r="1.8"/><circle cx="190" cy="52" r="1.8"/><circle cx="190" cy="59" r="1.8"/></g>${hl==="dots"?tap(190,52,13):""}${hl==="url"?tap(100,52,16):""}`;
-  const chromeMenu=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.18)"/><rect x="84" y="40" width="114" height="230" rx="10" fill="#FFFFFF" stroke="#DDD"/>${["新增分頁","無痕分頁","書籤","下載","分享…","安裝應用程式","設定"].map((t,k)=>`${k===5?`<rect x="88" y="${48+k*30}" width="106" height="26" rx="6" fill="#FFF4D6" stroke="#D2A030" stroke-width="1.4"/>`:""}${tx(98,65+k*30,t,{s:10.5,w:k===5?700:400})}`).join("")}${tap(140,208,15)}`;
+  const chromeMenu=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.18)"/><rect x="84" y="40" width="114" height="230" rx="10" fill="#FFFFFF" stroke="#DDD"/>${["新增分頁","無痕分頁","書籤","下載","分享…","新增至主畫面","設定"].map((t,k)=>`${k===5?`<rect x="88" y="${48+k*30}" width="106" height="26" rx="6" fill="#FFF4D6" stroke="#D2A030" stroke-width="1.4"/>`:""}${tx(98,65+k*30,t,{s:10.5,w:k===5?700:400})}`).join("")}${tap(140,208,15)}`;
   const andDlg=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.3)"/><rect x="30" y="130" width="160" height="120" rx="14" fill="#FFFFFF"/>${tx(44,156,"要安裝應用程式嗎？",{s:11.5,w:700})}${icon(44,170,30)}${tx(82,184,"Podcast 闖關島",{s:10.5,w:600})}${tx(82,198,"erwin50331.github.io",{s:8.5,c:"#888"})}${tx(110,236,"取消",{s:10.5,c:"#1A73E8",a:"end"})}<rect x="128" y="222" width="50" height="22" rx="11" fill="#1A73E8"/>${tx(153,237,"安裝",{s:10.5,w:700,c:"#fff",a:"middle"})}${tap(153,233,15)}`;
+  const andPick=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.3)"/><rect x="30" y="140" width="160" height="104" rx="14" fill="#FFFFFF"/>${tx(44,164,"新增至主畫面",{s:11.5,w:700})}<rect x="38" y="176" width="144" height="26" rx="8" fill="#FFF4D6" stroke="#D2A030" stroke-width="1.4"/>${tx(50,193,"安裝",{s:10.5,w:700})}${tx(50,226,"建立捷徑",{s:10.5,c:"#888"})}${tap(110,189,15)}`;
   const andBanner=`<rect x="16" y="296" width="188" height="72" fill="#FFFFFF"/>${icon(28,310,30)}${tx(66,324,"Podcast 闖關島",{s:10.5,w:600})}${tx(66,338,"加到主畫面",{s:9,c:"#888"})}<rect x="146" y="316" width="46" height="22" rx="11" fill="#1A73E8"/>${tx(169,331,"安裝",{s:10,w:700,c:"#fff",a:"middle"})}${tap(169,327,14)}`;
   const win=(inner,bar)=>`<svg viewBox="0 0 360 230" class="tutart wide" aria-hidden="true"><rect x="4" y="4" width="352" height="222" rx="12" fill="#FFFFFF" stroke="#CFD3DA"/><rect x="4" y="4" width="352" height="${bar?54:26}" rx="12" fill="#ECEEF2"/><circle cx="20" cy="17" r="4.5" fill="#F26B5E"/><circle cx="34" cy="17" r="4.5" fill="#F5BF4F"/><circle cx="48" cy="17" r="4.5" fill="#62C554"/>${bar||""}${inner}</svg>`;
   const deskBar=(hl)=>`<rect x="70" y="32" width="250" height="20" rx="10" fill="#FFFFFF"/>${tx(84,46,"erwin50331.github.io/en-podcast-island",{s:9.5,c:"#333"})}<g transform="translate(296 35)" stroke="#444" stroke-width="1.3" fill="none"><rect x="0" y="1" width="13" height="9" rx="1.5"/><path d="M6.5 3.5 v5 M4 6 l2.5 2.5 2.5 -2.5"/><path d="M3 13 h7"/></g><g fill="#444"><circle cx="340" cy="37" r="1.6"/><circle cx="340" cy="42" r="1.6"/><circle cx="340" cy="47" r="1.6"/></g>${hl==="inst"?tap(303,42,13):""}${hl==="dots"?tap(340,42,12):""}${hl==="url"?tap(200,42,16):""}${hl==="star"?`<path d="M282 37 l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="#F2C14E" stroke="#B8914A"/>`+tap(282,42,12):""}`;
@@ -3336,11 +3348,11 @@ const TUT=(()=>{
       [phone(home()),"完成！回到主畫面，點<b>Podcast 闖關島</b>圖示就會全螢幕打開，像 App 一樣。"]]},
     android:{t:"Android",steps:[
       [phone(chromeTop("url")+page(16,72,188)),"用 <b>Chrome</b> 打開 erwin50331.github.io/en-podcast-island。"],
-      [phone(chromeTop()+page(16,72,188)+andBanner),"如果畫面下方跳出<b>「安裝」</b>提示，直接按它，跳到第 5 步。"],
-      [phone(chromeTop("dots")+page(16,72,188)),"沒有跳出來的話，點右上角的<b>⋮</b>。"],
-      [phone(chromeTop()+page(16,72,188)+chromeMenu),"選<b>「安裝應用程式」</b>。有些手機寫的是「加到主畫面」。"],
+      [phone(chromeTop("dots")+page(16,72,188)),"點右上角的<b>⋮</b>（三個點）。"],
+      [phone(chromeTop()+page(16,72,188)+chromeMenu),"往下找<b>「新增至主畫面」</b>點下去。有些手機或舊版 Chrome 寫的是<b>「安裝應用程式」</b>，點它就好。"],
+      [phone(chromeTop()+page(16,72,188)+andPick),"跳出選項時選<b>「安裝」</b>，不要選「建立捷徑」（捷徑只是書籤，不會全螢幕）。"],
       [phone(chromeTop()+page(16,72,188)+andDlg),"再按一次<b>「安裝」</b>。"],
-      [phone(home()),"完成！在主畫面或應用程式列表找到<b>Podcast 闖關島</b>，點開就能用。"]]},
+      [phone(home()),"完成！在主畫面或應用程式列表找到<b>Podcast 闖關島</b>，點開就能用。之後如果看到畫面下方跳出「安裝」提示，那是同一件事，按不按都可以。"]]},
     desktop:{t:"電腦（Chrome／Edge）",steps:[
       [win(deskPage,deskBar("url")),"用 <b>Chrome</b> 或 <b>Edge</b> 打開 erwin50331.github.io/en-podcast-island。"],
       [win(deskPage,deskBar("inst")),"點網址列右邊的<b>安裝圖示</b>（螢幕加向下箭頭）。"],
@@ -3510,7 +3522,7 @@ function openSheet(html){
 }
 function closeSheet(){if(tourOn)tourDone("skip");if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
 let tt=null;
-function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
+function toast(t){const el=document.getElementById("toast");clearTimeout(undoT);el.classList.remove("act");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
 /* ---------- sound effects (synthesised with Web Audio, no files) ---------- */
 let AC=null,sfxOn=true;
 try{sfxOn=localStorage.getItem("podcast-quest-sfx")!=="off"}catch(e){}
@@ -3650,7 +3662,8 @@ document.addEventListener("click",ev=>{
   if(a==="appeal"){appealForm();return}
   if(a==="review"){reviewSheet(Number(v));return}
   if(a==="expand"){t.classList.toggle("open");return}
-  if(a==="unlisten"){const inSheet=!!t.closest("#sheet");unlisten(Number(v));if(inSheet)undoSheet();return}
+  if(a==="undo-unlisten"){redoListen();return}
+  if(a==="unlisten"){const inSheet=!!t.closest("#sheet");unlisten(Number(v));if(UNDO)UNDO.inSheet=inSheet;if(inSheet)undoSheet();return}
   if(a==="play-ep"){P={ep:id,acc:0,since:Date.now()};savePlayer();nudged=false;render();return}
   if(a==="cue"){setEp(id);closeSheet();toast("已放進播放器");return}
   if(a==="pause"){if(DK.ctl&&DK.live){try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(err){}}pausePlay();return}
