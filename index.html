@@ -192,6 +192,13 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;letter-spacing:.6px;border:1px solid var(--line2);border-radius:99px;padding:1px 8px;color:var(--ink2);background:var(--panel);text-decoration:none;white-space:nowrap}
 .pill.gold{background:var(--gold);color:#2A2210;border-color:transparent}
 .pill.dark{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.txbtn{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;letter-spacing:.3px;padding:9px 15px;border-radius:99px;border:0;color:#2A2210;background:var(--gold);box-shadow:0 2px 8px rgba(120,90,30,.18);text-decoration:none;white-space:nowrap;line-height:1.2;transition:filter .15s,transform .15s}
+.txbtn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.txbtn.sm{color:var(--ink);background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--gold) border-box;border:1.5px solid transparent;box-shadow:none}
+.txbtn svg{width:16px;height:16px;flex:none}
+.txbtn.sm{font-size:12px;padding:4px 10px;gap:4px;border-width:1px}.txbtn.sm svg{width:13px;height:13px}
+.txrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:12px 0 2px}.txrow small{color:var(--mute);font-size:12px}
+.tbl .show-m{display:none}
 .pill.soft{background:var(--panel2);border-color:transparent;color:var(--mute)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--panel);cursor:pointer;font-size:13px;color:var(--ink2);display:inline-flex;gap:6px;align-items:center;transition:all .2s}
@@ -854,6 +861,7 @@ details summary::-webkit-details-marker{display:none}
   .covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .shows{grid-template-columns:1fr}
   .tbl .hide-m{display:none}
+  .tbl .show-m{display:inline-flex;margin-top:5px;padding:3px 9px;font-size:11.5px}.tbl .show-m svg{display:none}
   form.manual label,form.manual label.wide{flex:1 1 100%}form.manual label#mMinL{flex:1 1 100%}
   .badges{grid-template-columns:repeat(4,1fr)}
   .player{left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));padding:8px 10px 8px 8px;gap:10px;border-radius:20px}
@@ -1309,6 +1317,7 @@ function paw(kind){kind=kind||(S.paw==="cat"?"cat":"dog");
   return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 20c-5.4 0-10.5 4.6-10.5 9.2 0 3.4 2.9 4.9 6 4.2 1.6-.4 3-.9 4.5-.9s2.9.5 4.5.9c3.1.7 6-.8 6-4.2C30.5 24.6 25.4 20 20 20Z"/><ellipse cx="8.6" cy="17.8" rx="3.3" ry="4.6" transform="rotate(-24 8.6 17.8)"/><ellipse cx="15.6" cy="11.2" rx="3.3" ry="4.8" transform="rotate(-8 15.6 11.2)"/><ellipse cx="24.4" cy="11.2" rx="3.3" ry="4.8" transform="rotate(8 24.4 11.2)"/><ellipse cx="31.4" cy="17.8" rx="3.3" ry="4.6" transform="rotate(24 31.4 17.8)"/><path d="M7 12.6l-.9-3 2.4 2ZM14.6 5.9l-.2-3.1 1.9 2.6ZM25.4 5.9l.2-3.1-1.9 2.6ZM33 12.6l.9-3-2.4 2Z"/></svg>`}
 function pawToggle(){const c=S.paw==="cat";return `<div class="chips pawsw" role="group" aria-label="打卡腳印樣式"><button class="chip ${c?"":"on"}" data-act="paw" data-v="dog" type="button"><span class="pawi">${paw("dog")}</span>狗狗腳印</button><button class="chip ${c?"on":""}" data-act="paw" data-v="cat" type="button"><span class="pawi">${paw("cat")}</span>貓貓腳印</button></div>`}
 const IC={
+  doc:'<path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 15.5h6M9 19h3.5"/>',
   coffee:'<path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5c-.8 1 .8 2 0 3M12 2.5c-.8 1 .8 2 0 3"/>',
   home:'<path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-6h6v6"/>',
   shows:'<rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 3l4 4 4-4"/><circle cx="12" cy="14" r="3"/>',
@@ -1565,7 +1574,7 @@ function prepQuiz(ep,line){
   openSheet(`<div class="qhead"><div class="epbar">${img(sh.id)}<div><b style="font-weight:600">${esc(ep.title)}</b><div style="color:var(--mute);font-size:13px">${esc(sh.name)}・${ACC[sh.accent]}口音</div></div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="bubble">${line||(S.qlog.some(x=>x.ep===ep.id)?"這集考過了，這次換一組新題，只考英文用法，不考劇情":"準備好了嗎？這集出 3 題")}</div>
    ${pk&&pk.ready?`<div class="fb"><b>Ready when you are.</b><div class="w">這集的專屬題組已經備好，直接開始就好。</div></div>`:`<div class="fb"><div class="w">${pk?"這集先用依官方節目說明寫的題目。":"這集還沒有專屬題組，先從題庫挑同節目、同口音的題目。"}新題組每週六更新 7 集，打開網頁就會自動下載。</div></div>`}
-   ${tx?`<div class="mute" style="font-size:13px">想對照原文？<a href="${esc(tx.url)}" target="_blank" rel="noopener">${tx.k==="逐字稿"?"官方逐字稿":"官方"+esc(tx.k)}</a></div>`:""}
+   ${tx?`<div class="txrow" style="margin:0">${txBtn(ep)}<small>想對照原文？${TXHINT}</small></div>`:""}
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="quiz-go" data-id="${ep.id}" type="button">${ic("bolt")}來吧，3 題！</button><button class="btn" data-act="close" type="button">等等再挑戰</button></div>`);
 }
 
@@ -1852,7 +1861,7 @@ function dockSwap(nx){ // keep the same embed when we can, so the next episode c
   if(!dockPlay(nx))renderPlayer()}
 function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
   return `<div class="dockhd"><div class="dockt"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
-   <a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
+   ${txBtn(e,"sm","逐字稿")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
    <button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
 async function dockPlay(id){
@@ -2008,10 +2017,13 @@ function queueSheet(){
   ${ids.length?`<ol class="qlist">${ids.map((id,k)=>{const e=EP(id),sh=SHOW[e.show];return `<li><span class="num qn">${k+1}</span>${img(e.show)}<div class="qt"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${e.min} 分</small></div>
     <div class="qa"><button class="ib" data-act="q-mv" data-id="${id}" data-v="-1" type="button" aria-label="往上" ${k?"":"disabled"}>${ic("up",2)}</button><button class="ib" data-act="q-mv" data-id="${id}" data-v="1" type="button" aria-label="往下" ${k<ids.length-1?"":"disabled"}>${ic("down",2)}</button><button class="ib" data-act="q-play" data-id="${id}" type="button" aria-label="現在播">${ic("play",2)}</button><button class="ib" data-act="q-add" data-id="${id}" type="button" aria-label="移除">${ic("x",2)}</button></div></li>`}).join("")}</ol>
     <button class="btn sm ghost" data-act="q-clear" type="button">${ic("trash",1.8)}清空佇列</button>`:`<p class="empty">佇列是空的。到節目庫按集數旁的 ${ic("qadd",1.8)} 就能排進來。</p>`}</div>`)}
-function badgesFor(e){
+const TXHINT="會開啟節目官方頁面，本站不放逐字稿內容";
+const txLabel=t=>t.k==="逐字稿"?"官方逐字稿":"官方"+t.k;
+function txBtn(e,cls,lab){const t=txOf(e);if(!t)return "";return `<a class="txbtn${cls?" "+cls:""}" href="${esc(t.url)}" target="_blank" rel="noopener" title="${TXHINT}" aria-label="看${txLabel(t)}（${TXHINT}）">${ic("doc",1.8)}${lab||"看"+txLabel(t)} ↗</a>`}
+function badgesFor(e,noTx){
   const out=[];
   if(!DBP[e.id]&&!PACKS[e.id])out.push(`<span class="pill soft" title="這集的 AI 題組還沒做好">題組準備中</span>`);
-  const t=txOf(e);if(t)out.push(`<a class="pill" href="${esc(t.url)}" target="_blank" rel="noopener" title="打開節目官網的${t.k}，可以邊聽邊看原文">官方${t.k} ↗</a>`);
+  if(!noTx){const t=txOf(e);if(t)out.push(txBtn(e,"sm",txLabel(t)))}
   return out.join("");
 }
 function heroPlayBtn(e){
@@ -2083,7 +2095,7 @@ function renderPlayer(){
     <button class="tb" data-act="next-ep" type="button" aria-label="下一集">${ic("next",1.8)}</button>
   </div>
   <div class="prog"><span id="pNow" class="num">${mmss(el)}</span><div class="track"><i id="pTrack" style="width:${(el/tot*100).toFixed(2)}%"></i></div><span class="num">${mmss(tot)}</span></div></div>
-  <div class="rt">${badgesFor(e)}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
+  <div class="rt">${badgesFor(e,1)}${txBtn(e,"sm")}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
 }
 
 /* ---------- HOME ---------- */
@@ -2117,12 +2129,13 @@ function vHome(){
       <div style="position:relative;z-index:1">
         <span class="chipnow" id="heroChip"><span class="eq"><i></i><i></i><i></i></span>${playing()?"Now spinning・計時中":"Paused"}</span>
         <h3 class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</h3>
-        <div class="meta"><b>${esc(sh.name)}</b><span>·</span><span>${ACC[sh.accent]}口音</span><span>·</span><span class="num">${e.min} 分鐘</span>${badgesFor(e)}</div>
+        <div class="meta"><b>${esc(sh.name)}</b><span>·</span><span>${ACC[sh.accent]}口音</span><span>·</span><span class="num">${e.min} 分鐘</span>${badgesFor(e,1)}</div>
         <p class="desc clamp" data-act="expand" title="點一下展開／收合">${esc(e.desc||sh.why)}</p>
         <div class="acts">${heroPlayBtn(e)}
           <button class="btn ghost" data-act="pshuffle" type="button">${ic("shuffle",1.8)}換一集</button>
           <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
         </div>
+        ${txOf(e)?`<div class="txrow">${txBtn(e)}<small>想對照原文？${TXHINT}</small></div>`:""}
         <div class="goal">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?"・達成！":""}</small></div></div>
       </div>
       <div class="vinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
@@ -2292,7 +2305,7 @@ function vShows(){
   }
   return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th><th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
-      <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small></div></div></td>
+      <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
       <td class="hide-m mute">${esc(sh.name)}</td><td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
       <td><div class="acts">${queueBtn(e.id)}<a class="btn sm icon" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="播放">${ic("play",2)}</a>${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:""}</div></td></tr>`}).join("")}
   </tbody></table></section>`;
