@@ -86,7 +86,13 @@ Podcast 闖關島想處理的就是這件事。它不另外做教材，用的是
 ## 特色一覽
 
 <div align="center">
-<img src="docs/readme/features.jpg" alt="特色一覽：36 個節目各種口音、在網站裡直接聽與播放佇列、20 隻小動物陪你升級、單字本可以遮住中文考自己、深色模式與 8 種主題色、許願池；另外不用註冊、可以安裝成 App、可以請假" width="820">
+<img src="docs/readme/feat-1-shows.jpg" alt="36 個節目，各種口音都有：英、美、澳、紐、加，700 多集有題組，可以依島或口音挑" width="900">
+<img src="docs/readme/feat-2-listen.jpg" alt="在網站裡直接聽：播完自動打卡，排好佇列一集接一集播" width="900">
+<img src="docs/readme/feat-3-animals.jpg" alt="20 隻小動物陪你升級：從愛睏的小烏龜開始，每升一級換一隻" width="900">
+<img src="docs/readme/feat-4-words.jpg" alt="學過的字自動收好：答題遇到的單字和片語都會進單字本，可以遮住中文考自己" width="900">
+<img src="docs/readme/feat-5-dark.jpg" alt="深色模式與 8 種主題色：主題色隨等級慢慢解鎖" width="900">
+<img src="docs/readme/feat-6-wish.jpg" alt="許願池：把你想聽的英文 Podcast 告訴我，我會優先準備題組" width="900">
+<img src="docs/readme/feat-7-more.jpg" alt="不用註冊、可以安裝成 App、可以請假" width="900">
 </div>
 
 ## 安裝成 App（文字版教學）
