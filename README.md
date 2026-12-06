@@ -85,24 +85,9 @@ Podcast 闖關島想處理的就是這件事。它不另外做教材，用的是
 
 ## 特色一覽
 
-<table>
-<tr>
-<td width="33%" valign="top"><img src="docs/readme/feat-shows.jpg" alt="節目庫"><br><b>36 個節目，各種口音</b><br>英、美、澳、紐、加都有，可以依島或口音挑。</td>
-<td width="33%" valign="top"><img src="docs/readme/feat-queue.jpg" alt="播放佇列"><br><b>在網站裡直接聽</b><br>播完自動打卡。排好佇列，一集接一集播。</td>
-<td width="33%" valign="top"><img src="docs/readme/feat-animals.jpg" alt="等級與小動物"><br><b>20 隻小動物陪你升級</b><br>每升一級換一隻，還會解鎖新的主題色。</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/readme/feat-words.jpg" alt="單字本遮住中文"><br><b>單字本可以自己考自己</b><br>答題遇到的單字自動收進來，遮住中文練習。</td>
-<td width="33%" valign="top"><img src="docs/readme/feat-dark.jpg" alt="深色模式"><br><b>深色模式與 8 種主題色</b><br>晚上聽也舒服，顏色隨你換。</td>
-<td width="33%" valign="top"><img src="docs/readme/feat-wish.jpg" alt="許願池"><br><b>許願池</b><br>想練哪個 Podcast，直接推薦給我。</td>
-</tr>
-</table>
-
-另外還有：
-
-- **不用註冊**：紀錄只存在你自己的裝置，可以匯出備份，換裝置時再匯入。
-- **可以安裝成 App**：手機和電腦都能裝，離線也能答題、看單字本。
-- **可以請假**：先請假，連續天數就不會斷。
+<div align="center">
+<img src="docs/readme/features.jpg" alt="特色一覽：36 個節目各種口音、在網站裡直接聽與播放佇列、20 隻小動物陪你升級、單字本可以遮住中文考自己、深色模式與 8 種主題色、許願池；另外不用註冊、可以安裝成 App、可以請假" width="820">
+</div>
 
 ## 安裝成 App（文字版教學）
 
