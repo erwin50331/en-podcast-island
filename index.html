@@ -2431,7 +2431,7 @@ function dig(id,n=1){
   for(let c=before+1;c<=before+n;c++){
     const inLayer=((c-1)%DN);
     if(GEMS.includes(inLayer)){S.xp+=10;setTimeout(()=>{toast(`${r.t}挖到寶石！+10 XP`);sfx("fanfare")},400)}
-    if(inLayer===DN-1){S.xp+=40;const k=Math.floor(c/DN)-1,bd=BUILD[id]&&BUILD[id][k],gi=k-BUILD[id].length,gf=!bd&&gi<GIFTS.length?giftOf(id,gi):null,grow=bd&&(k===2||k===4)?`島擴大成${STAGE[k===2?2:3].t}了！`:gi===0?`島再擴一圈，${rideName(id)}開始繞島了！`:"";setTimeout(()=>{toast(bd?`${r.t}挖通一層，蓋好了「${bd.t}」！${grow}+40 XP`:gf&&gf.k==="landmark"?`${r.t}的${gf.t}完成了！夜裡燈火通明 +40 XP`:gf?`${r.t}挖通一層，${grow}${gf.t}來了 +40 XP`:`${r.t}這一層挖通了！島上多了一棵樹 +40 XP`);burst();if(grow||gf&&gf.k==="landmark")fireworks(4)},900)}
+    if(inLayer===DN-1){S.xp+=40;const k=Math.floor(c/DN)-1,bd=BUILD[id]&&BUILD[id][k],gi=k-BUILD[id].length,gf=!bd&&gi<GIFTS.length?giftOf(id,gi):null,grow=bd&&(k===2||k===4)?`島擴大成${STAGE[k===2?2:3].t}了！`:gi===0?`島再擴一圈，${rideName(id)}開始繞島了！`:"";setTimeout(()=>{toast(bd?`${r.t}開拓完一區，蓋好了「${bd.t}」！${grow}+40 XP`:gf&&gf.k==="landmark"?`${r.t}的${gf.t}完成了！夜裡燈火通明 +40 XP`:gf?`${r.t}開拓完一區，${grow}${gf.t}來了 +40 XP`:`${r.t}又開拓完一區！島上多了一棵樹 +40 XP`);burst();if(grow||gf&&gf.k==="landmark")fireworks(4)},900)}
   }
   if(Q){Q.dug=Q.dug||{};Q.dug[id]=(Q.dug[id]||0)+n}
   {const a=isleInfo(id,before),z=isleInfo(id,before+n);if(z.stage>a.stage)queueCard({k:"isle",id,stage:z.stage});if(z.landmark&&!a.landmark)queueCard({k:"lm",id})}
@@ -2508,7 +2508,7 @@ function testSeed(){
     d.qlog.push({ep:e.id,title:e.title,c,n:items.length,src:SHOW[e.show].name,date:dk,ts:tsOf(k,9),items});
     if(c===items.length)d.stats.perfect++});
   d.listens.sort((a,b)=>a.ts-b.ts);d.qlog.sort((a,b)=>a.ts-b.ts);
-  /* 三座島已解鎖（英倫、美國、職場），紐澳、知識森林還鎖著；英倫島挖到一半（3 層多） */
+  /* 三座島已解鎖（英倫、美國、職場），紐澳、知識森林還鎖著；英倫島挖到一半（3 區多） */
   d.dig={uk:95,us:50,work:24,au:0,know:0};d.digSeen={...d.dig};d.digMigrated=true;
   const dug=95+50+24;d.stats.correct=dug;d.stats.answered=dug+Math.round(dug*.22);d.stats.perfect=Math.max(d.stats.perfect,9);
   d.xp=base(5)+150;d.lvSeen=5;d.nearShown=5;d.best=12;d.name="Erwin";
@@ -2901,29 +2901,29 @@ function skyPano(){ // finale: five islands joined by rainbow bridges, a white f
 }
 function islesCard(){
   const isl=REG.map((r,k)=>{const I=isleInfo(r.id);
-    const lf=ISLE_FULL()-I.n;const cap=I.next?(lf<=30?`最後一棟・${I.next.t}<br>再 <span class="num">${lf}</span> 題就蓋滿`:`第 ${I.built+1} 棟・${I.next.t}<br><span class="num">${I.inL} / ${DN}</span> 格`):I.gift?`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>下一層：${I.gift.t}<br><span class="num">${I.inL} / ${DN}</span> 格`:`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>再挖一層多種一棵樹`;
+    const lf=ISLE_FULL()-I.n;const cap=I.next?(lf<=30?`最後一棟・${I.next.t}<br>再 <span class="num">${lf}</span> 題就蓋滿`:`第 ${I.built+1} 棟・${I.next.t}<br><span class="num">${I.inL} / ${DN}</span> 格`):I.gift?`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>下一區：${I.gift.t}<br><span class="num">${I.inL} / ${DN}</span> 格`:`<span class="isdone">${ic("star",1.8)} ${r.t}島主</span><br>再開拓一區多種一棵樹`;
     const lk=!heardIsle(r.id)&&!I.n;
     return `<button class="isle ${lk?"locked":""}" style="--k:${k}" data-act="isle" data-v="${r.id}" type="button" aria-label="${r.t}，${lk?"還沒解鎖":`已蓋 ${I.built} 棟`}，點開看詳細">${isleSVG(r.id)}${lk?`<span class="ilock">${ic("lock",2)}</span>`:""}<div class="icap"><b>${r.t}<span class="istage">${lk?"未解鎖":STAGE[I.stage].t}</span></b><small>${lk?`聽一集${ISLE_HINT[r.id]}的節目<br>就能來這裡挑戰`:cap}</small></div></button>`}).join("");
   const built=REG.reduce((a,r)=>a+isleInfo(r.id).built,0),all=REG.length*6;
   const heaven=skyInfo().open,night=!heaven&&lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
   return `<section class="card rise skycard ${night?"night":""} ${heaven?"heaven":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
-    <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每座島對應一個挖掘區域。那一區每挖通一層（30 格），島上就蓋好一棟新建物；正在挖的建地會先搭起金色鷹架。蓋到第 3 棟島會擴大成小鎮，第 5 棟變城市；六棟蓋滿後繼續挖，島會再擴一圈、有巴士繞島，每層都有新禮物，第 3 層招牌建築升級成地標。</div></div>
+    <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每答對一題，就在那題所屬的島上挖開一格。每挖滿 30 格就開拓完一區，島上蓋好一棟新建物；正在蓋的建地會先搭起金色鷹架。蓋到第 3 棟島會擴大成小鎮，第 5 棟變城市；六棟蓋滿後繼續開拓，島會再擴一圈、有巴士繞島，每一區都有新禮物，到第 9 區招牌建築升級成地標。</div></div>
     <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span></div></div>
     ${skyBlock()}<div class="isles ${heaven?"joined":""}">${isl}</div></section>`;
 }
 function isleSheet(id){
   const r=REG.find(x=>x.id===id),I=isleInfo(id);
   const rows=I.list.map((b,k)=>{const got=k<I.built,nx=k===I.built;
-    return `<div class="lvrow ${got?"got":""} ${nx?"next":""}"><div style="flex:1;min-width:0"><b>${k+1}. ${b.t}</b><small>挖通第 ${k+1} 層・累積 ${(k+1)*DN} 格${k===2?"・島擴大成小鎮":k===4?"・島擴大成城市":""}</small></div><span class="pill ${got?"gold":nx?"dark":"soft"}">${got?"已完工":nx?`還差 ${DN-I.inL} 格`:"未解鎖"}</span></div>`}).join("");
+    return `<div class="lvrow ${got?"got":""} ${nx?"next":""}"><div style="flex:1;min-width:0"><b>${k+1}. ${b.t}</b><small>開拓第 ${k+1} 區・累積 ${(k+1)*DN} 格${k===2?"・島擴大成小鎮":k===4?"・島擴大成城市":""}</small></div><span class="pill ${got?"gold":nx?"dark":"soft"}">${got?"已完工":nx?`還差 ${DN-I.inL} 格`:"未解鎖"}</span></div>`}).join("");
   const grows=GIFTS.map((x,k)=>{const gf=giftOf(id,k),got=k<I.extra,nx=!I.next&&k===I.extra;
-    return `<div class="lvrow ${got?"got":""} ${nx?"next":""}"><div style="flex:1;min-width:0"><b>第 ${7+k} 層・${gf.t}</b><small>${k===0?`島再擴一圈，${rideName(id)}開始繞島・`:""}${gf.k==="landmark"?`「${I.list[LANDMARK[id].k].t}」升級，夜裡燈火通明・`:""}累積 ${(7+k)*DN} 格</small></div><span class="pill ${got?"gold":nx?"dark":"soft"}">${got?"已出現":nx?`還差 ${DN-I.inL} 格`:"未解鎖"}</span></div>`}).join("");
-  const st=[1,2,3,4].map(k=>`<div class="${I.stage>=k?"on":""} ${I.stage===k?"cur":""}"><b>${STAGE[k].t}</b><small>${["一開始","第 3 棟","第 5 棟","第 7 層"][k-1]}</small></div>`).join("");
+    return `<div class="lvrow ${got?"got":""} ${nx?"next":""}"><div style="flex:1;min-width:0"><b>第 ${7+k} 區・${gf.t}</b><small>${k===0?`島再擴一圈，${rideName(id)}開始繞島・`:""}${gf.k==="landmark"?`「${I.list[LANDMARK[id].k].t}」升級，夜裡燈火通明・`:""}累積 ${(7+k)*DN} 格</small></div><span class="pill ${got?"gold":nx?"dark":"soft"}">${got?"已出現":nx?`還差 ${DN-I.inL} 格`:"未解鎖"}</span></div>`}).join("");
+  const st=[1,2,3,4].map(k=>`<div class="${I.stage>=k?"on":""} ${I.stage===k?"cur":""}"><b>${STAGE[k].t}</b><small>${["一開始","第 3 棟","第 5 棟","第 7 區"][k-1]}</small></div>`).join("");
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">${r.t}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
     <div class="isbig">${isleSVG(id,true)}</div>
     <div class="stagerow">${st}</div>
-    <div class="mute" style="font-size:13px;text-align:center">已挖 ${I.n} 格・蓋好 ${I.built} / ${I.list.length} 棟${I.next?`・下一棟是「${I.next.t}」，還差 ${DN-I.inL} 格`:I.gift?`・下一層是「${I.gift.t}」，還差 ${DN-I.inL} 格`:""}</div>
+    <div class="mute" style="font-size:13px;text-align:center">已挖 ${I.n} 格・蓋好 ${I.built} / ${I.list.length} 棟${I.next?`・下一棟是「${I.next.t}」，還差 ${DN-I.inL} 格`:I.gift?`・下一區是「${I.gift.t}」，還差 ${DN-I.inL} 格`:""}</div>
     <div><b style="font-size:15px">建造清單</b><div class="lvroad">${rows}</div></div>
-    <div><b style="font-size:15px">島主之後</b><div class="lvroad">${grows}</div><div class="mute" style="font-size:12px;margin-top:6px">這些都拿到之後，每再挖通一層，島上會多種一棵樹。</div></div>
+    <div><b style="font-size:15px">島主之後</b><div class="lvroad">${grows}</div><div class="mute" style="font-size:12px;margin-top:6px">這些都拿到之後，每再開拓一區，島上會多種一棵樹。</div></div>
     <button class="btn dark" data-act="mode" data-v="${r.mode}" type="button">去${r.s}練習，繼續蓋</button>`);
 }
 
@@ -2943,13 +2943,13 @@ function digCard(){
     const lastCell=inL?ord[inL-1]:ord[0];
     const cells=Array.from({length:DN},(_,c)=>{const i=pos.get(c);const d=i<inL;const g=GEMS.includes(i);
       return `<i class="${d?"dug":"rock"} ${d&&i>=seenIn?"new":""} ${g?(d?"gem got":"gem"):""}" style="--d:${Math.max(0,i-seenIn)*90}ms">${c===lastCell?`<b class="digger">${animal(L.animal)}</b>`:""}</i>`}).join("");
-    return `<button class="dig rise" style="--i:${ri+1}" data-act="mode" data-v="${r.mode}" type="button" aria-label="${r.t}，第 ${layer} 層，已挖 ${inL} / ${DN} 格，點一下去練習">
-      <div class="dh"><span class="mi">${animal(r.an)}</span><div><b>${r.t}</b><small>第 ${layer} 層・${r.s}</small></div><span class="pill ${inL?"gold":""}">${inL} / ${DN}</span></div>
+    return `<button class="dig rise" style="--i:${ri+1}" data-act="mode" data-v="${r.mode}" type="button" aria-label="${r.t}，第 ${layer} 區，已挖 ${inL} / ${DN} 格，點一下去練習">
+      <div class="dh"><span class="mi">${animal(r.an)}</span><div><b>${r.t}</b><small>第 ${layer} 區・${r.s}</small></div><span class="pill ${inL?"gold":""}">${inL} / ${DN}</span></div>
       <div class="grid layer${Math.min(layer,4)}">${cells}</div></button>`;
   }).join("");
   const now={};REG.forEach(r=>now[r.id]=digCount(r.id));
   setTimeout(()=>{if(JSON.stringify(now)!==JSON.stringify(S.digSeen||{})){S.digSeen=now;save()}},2500);
-  return `<section class="card rise digmap" style="--i:2"><div class="hd"><div><h2>挖掘地圖</h2><div class="sub">不管哪種練習，每答對一題，就在那題所屬的區域挖開一格：英式題挖英倫小鎮，職場題挖職場英文。挖到寶石 +10 XP，挖通一層 +40 XP，再往更深一層挖。點區域就去那裡練習。</div></div>
+  return `<section class="card rise digmap" style="--i:2"><div class="hd"><div><h2>挖掘地圖</h2><div class="sub">不管哪種練習，每答對一題，就在那題所屬的島上挖開一格：英式題挖英倫小鎮，職場題挖職場英文。挖到寶石 +10 XP，開拓完一區 +40 XP，接著開拓下一區。點卡片就去那裡練習。</div></div>
     <div class="chips"><span class="pill gold">已挖 ${total} 格</span></div></div>
     <div class="digs">${cards}</div></section>`;
 }
@@ -2988,7 +2988,7 @@ function xpBreakdown(){
   const listen=S.listens.reduce((a,l)=>a+(l.gain!=null?l.gain:20+Math.min(20,Math.round((l.min||10)/3))),0);
   const correct=S.stats.correct*10,wrong=(S.stats.answered-S.stats.correct)*2,perfect=(S.stats.perfect||0)*15;
   let gems=0,layers=0;Object.values(S.dig||{}).forEach(n=>{for(let c=0;c<n;c++){const i=c%DN;if(GEMS.includes(i))gems++;if(i===DN-1)layers++}});
-  return [["聽完打卡",listen,"每集 20，再加長度÷3（最多 +20）"],["答對",correct,"每題 +10"],["答錯也有",wrong,"每題 +2，鼓勵你多試"],["全對獎勵",perfect,"一輪全對 +15"],["挖到寶石",gems*10,"每顆 +10"],["挖通一層",layers*40,"每層 +40"]];
+  return [["聽完打卡",listen,"每集 20，再加長度÷3（最多 +20）"],["答對",correct,"每題 +10"],["答錯也有",wrong,"每題 +2，鼓勵你多試"],["全對獎勵",perfect,"一輪全對 +15"],["挖到寶石",gems*10,"每顆 +10"],["開拓一區",layers*40,"每區 +40"]];
 }
 function levelSheet(){
   const L=lvl();applyLook();
