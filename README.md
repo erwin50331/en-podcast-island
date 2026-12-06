@@ -6,15 +6,15 @@
 
 把「聽完就過去了」的英文 Podcast，變成一條看得見的軌跡。
 
+<a href="https://erwin50331.github.io/en-podcast-island/intro.html"><img src="docs/readme/intro-banner.jpg" alt="Podcast 闖關島介紹頁：聽一集、答幾題、蓋一座島。點圖看完整介紹" width="900"></a>
+
+<a href="https://erwin50331.github.io/en-podcast-island/intro.html"><b>👆 點圖看完整的圖文介紹頁</b></a>
+
 <a href="https://erwin50331.github.io/en-podcast-island/"><img src="docs/readme/btn-open.png" alt="打開網站，直接開始" width="330"></a>
 
 **[erwin50331.github.io/en-podcast-island](https://erwin50331.github.io/en-podcast-island/)**
 
 免費・不用註冊・手機和電腦都能用
-
-**[看完整的圖文介紹頁 →](https://erwin50331.github.io/en-podcast-island/intro.html)**
-
-<a href="https://erwin50331.github.io/en-podcast-island/"><img src="docs/readme/hero.jpg" alt="Podcast 闖關島的首頁（電腦與手機）" width="900"></a>
 
 </div>
 
