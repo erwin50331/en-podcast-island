@@ -344,6 +344,17 @@ footer a{color:#cfc8b6}
 .day.today{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(201,164,90,.2)}
 .day.fut{opacity:.35;cursor:default;pointer-events:none}
 .cal .ft{display:flex;gap:10px;margin-top:16px}
+.cal .bud{display:flex;gap:12px;align-items:flex-end;margin-top:16px}
+.cal .bud .who{position:relative;flex:none;width:68px;height:68px;border-radius:50%;background:#fbf6e9;border:1.5px solid var(--gold2);display:grid;place-items:center}
+.cal .bud .who>svg{width:58px;height:58px;margin-top:-3px}
+.cal .bud .who i{position:absolute;right:-7px;bottom:-5px;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#3a2c0b;display:grid;place-items:center;transform:rotate(-14deg);box-shadow:0 4px 10px rgba(60,40,0,.25)}
+.cal .bud .who i svg{width:19px;height:19px}
+.cal .bud .who.go{animation:budin .45s cubic-bezier(.3,1.5,.5,1)}
+.cal .bud .who.go i{animation:budst .4s .25s cubic-bezier(.3,1.6,.5,1) both}
+.cal .bud .say{flex:1;background:#f6f2e8;border-radius:18px 18px 18px 5px;padding:11px 14px;font-size:15px;line-height:1.5;color:var(--ink)}
+@keyframes budin{from{transform:translateY(12px) scale(.8)}to{transform:none}}
+@keyframes budst{from{opacity:0;transform:rotate(-14deg) scale(2.2)}to{opacity:1;transform:rotate(-14deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.cal .bud .who.go,.cal .bud .who.go i{animation:none}}
 .cal .ft div{flex:1;background:#f6f2e8;border-radius:16px;padding:12px 14px}
 .cal .ft small{display:block;color:var(--mute);font-size:12.5px}
 .cal .ft b{font-size:26px;font-weight:700}
@@ -566,11 +577,12 @@ footer a{color:#cfc8b6}
 </div></section>
 
 <section class="feat f-cream"><div class="wrap">
-  <div class="txt reveal"><div class="no">05　紀錄</div><h3>每一天<br>都<em>留下腳印</em></h3><p>聽一集踩一腳，狗狗或貓貓腳印自己選。連續天數、收聽時間、答對率，都看得見。</p><div class="tapme">點月曆上的格子，踩一腳試試</div></div>
+  <div class="txt reveal"><div class="no">05　紀錄</div><h3>每一天<br>都<em>留下腳印</em></h3><p>聽完一集，小狗或小貓就幫你踩一腳，要誰來踩自己選。連續天數、收聽時間、答對率，都看得見。</p><div class="tapme">點月曆上的格子，踩一腳試試</div></div>
   <div class="vis play"><div class="cal" id="cal">
     <div class="hd"><b>打卡腳印</b><div class="sw" id="pawsw"><button type="button" class="on" data-k="dog"></button><button type="button" data-k="cat"></button></div></div>
     <div class="wk"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
     <div class="days" id="days"></div>
+    <div class="bud"><span class="who" id="budwho"></span><div class="say" id="budsay" aria-live="polite"></div></div>
     <div class="ft"><div><small>連續天數</small><b id="streak">0<i>天</i></b></div><div><small>這個月踩了</small><b id="stamped">0<i>天</i></b></div></div>
   </div></div>
 </div></section>
@@ -902,17 +914,20 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
 // 腳印月曆
 (function(){
   var box=document.getElementById("days");if(!box)return;
-  var DOG='<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 20c-5.4 0-10.5 4.6-10.5 9.2 0 3.4 2.9 4.9 6 4.2 1.6-.4 3-.9 4.5-.9s2.9.5 4.5.9c3.1.7 6-.8 6-4.2C30.5 24.6 25.4 20 20 20Z"/><ellipse cx="8.6" cy="17.8" rx="3.3" ry="4.6" transform="rotate(-24 8.6 17.8)"/><ellipse cx="15.6" cy="11.2" rx="3.3" ry="4.8" transform="rotate(-8 15.6 11.2)"/><ellipse cx="24.4" cy="11.2" rx="3.3" ry="4.8" transform="rotate(8 24.4 11.2)"/><ellipse cx="31.4" cy="17.8" rx="3.3" ry="4.6" transform="rotate(24 31.4 17.8)"/><path d="M7 12.6l-.9-3 2.4 2ZM14.6 5.9l-.2-3.1 1.9 2.6ZM25.4 5.9l.2-3.1-1.9 2.6ZM33 12.6l.9-3-2.4 2Z"/></svg>';
-  var CAT='<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 19.5c-4.6 0-9.6 5.4-9.6 9.6 0 3.2 2.7 4.5 5.2 3.6 1.6-.6 2.9-1.3 4.4-1.3s2.8.7 4.4 1.3c2.5.9 5.2-.4 5.2-3.6 0-4.2-5-9.6-9.6-9.6Z"/><circle cx="9.5" cy="18" r="3.7"/><circle cx="16" cy="11.5" r="3.7"/><circle cx="24" cy="11.5" r="3.7"/><circle cx="30.5" cy="18" r="3.7"/></svg>';
+  var DOG='<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 21.5c-4.4 0-8.4 5-8.4 9.3 0 3.2 2.7 4.7 5.4 3.9 1.1-.3 2-.7 3-.7s1.9.4 3 .7c2.7.8 5.4-.7 5.4-3.9 0-4.3-4-9.3-8.4-9.3Z"/><ellipse cx="8" cy="20.2" rx="3.1" ry="4.8" transform="rotate(-28 8 20.2)"/><ellipse cx="15.1" cy="13.3" rx="3.1" ry="5.1" transform="rotate(-8 15.1 13.3)"/><ellipse cx="24.9" cy="13.3" rx="3.1" ry="5.1" transform="rotate(8 24.9 13.3)"/><ellipse cx="32" cy="20.2" rx="3.1" ry="4.8" transform="rotate(28 32 20.2)"/></svg>';
+  var CAT='<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 19c-6 0-11.2 3.9-11.2 8.6 0 3.9 3.3 6 6.3 5.3 1.9-.4 3.1-1.5 4.9-1.5s3 1.1 4.9 1.5c3 .7 6.3-1.4 6.3-5.3C31.2 22.9 26 19 20 19Z"/><circle cx="7.9" cy="17.4" r="4.3"/><circle cx="15.3" cy="10" r="4.6"/><circle cx="24.7" cy="10" r="4.6"/><circle cx="32.1" cy="17.4" r="4.3"/></svg>';
+  var HEAD={dog:'<svg viewBox="0 0 100 100"><ellipse cx="23" cy="54" rx="9" ry="19" fill="#1B1C1F" transform="rotate(18 23 54)"/><ellipse cx="77" cy="54" rx="9" ry="19" fill="#1B1C1F" transform="rotate(-18 77 54)"/><circle cx="50" cy="58" r="29" fill="#F2F2F0" stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="56" r="3.6" fill="#1B1C1F"/><circle cx="60" cy="56" r="3.6" fill="#1B1C1F"/><ellipse cx="32" cy="65" rx="5" ry="3" fill="#C2C4C8"/><ellipse cx="68" cy="65" rx="5" ry="3" fill="#C2C4C8"/><ellipse cx="50" cy="64" rx="4.5" ry="3.2" fill="#1B1C1F"/><path d="M50 67 v3 q-5 4 -8 0 M50 70 q5 4 8 0" fill="none" stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/><path d="M53 72 q0 6 -3 6 q-3 0 -3 -6" fill="#C2C4C8" stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>',cat:'<svg viewBox="0 0 100 100"><path d="M25 44 L28 16 L48 32 Z" fill="#F2F2F0" stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M75 44 L72 16 L52 32 Z" fill="#F2F2F0" stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="58" r="29" fill="#F2F2F0" stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="56" r="3.6" fill="#1B1C1F"/><circle cx="60" cy="56" r="3.6" fill="#1B1C1F"/><ellipse cx="32" cy="65" rx="5" ry="3" fill="#C2C4C8"/><ellipse cx="68" cy="65" rx="5" ry="3" fill="#C2C4C8"/><path d="M47 62 h6 l-3 3z" fill="#1B1C1F"/><path d="M45 65 q5 5 10 0" fill="none" stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M22 60 h10 M22 67 l10 -2 M78 60 h-10 M78 67 l-10 -2" stroke="#1B1C1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/></svg>'};
+  var who=document.getElementById("budwho"),say=document.getElementById("budsay");
+  function bud(msg){who.innerHTML=HEAD[kind]+'<i>'+(kind==="dog"?DOG:CAT)+'</i>';say.textContent=msg;who.classList.remove("go");void who.offsetWidth;who.classList.add("go")}
   var kind="dog",today=18,on={};[3,4,5,9,10,11,12,15,16,17].forEach(function(d){on[d]=1});
   var sw=document.getElementById("pawsw");sw.children[0].innerHTML=DOG+"狗狗";sw.children[1].innerHTML=CAT+"貓貓";
   function stats(bump){var s=0,d=today;if(!on[d])d--;while(on[d]){s++;d--}var c=Object.keys(on).length;
     var a=document.getElementById("streak"),b=document.getElementById("stamped");a.innerHTML=s+"<i>天</i>";b.innerHTML=c+"<i>天</i>";
     if(bump){[a,b].forEach(function(x){x.classList.remove("bump");void x.offsetWidth;x.classList.add("bump")})}}
   function render(fresh){var h="";for(var d=1;d<=28;d++){h+='<button type="button" class="day'+(on[d]?" on":"")+(d===fresh?" new":"")+(d===today?" today":"")+(d>today?" fut":"")+'" data-d="'+d+'" aria-label="'+d+' 日"><u>'+d+'</u><span class="pw">'+(kind==="dog"?DOG:CAT)+'</span></button>'}box.innerHTML=h}
-  box.addEventListener("click",function(e){var b=e.target.closest(".day");if(!b)return;var d=+b.dataset.d;if(d>today)return;if(on[d]){delete on[d];render(0)}else{on[d]=1;render(d)}stats(true)});
-  sw.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;kind=b.dataset.k;[].forEach.call(sw.children,function(x){x.classList.toggle("on",x===b)});render(0)});
-  render(0);stats(false);
+  box.addEventListener("click",function(e){var b=e.target.closest(".day");if(!b)return;var d=+b.dataset.d;if(d>today)return;if(on[d]){delete on[d];render(0);bud("收回來了，再點一次就踩回去。")}else{on[d]=1;render(d);bud((kind==="dog"?"Nice one! ":"Purr-fect! ")+d+" 日的腳印我幫你踩好了。")}stats(true)});
+  sw.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;kind=b.dataset.k;[].forEach.call(sw.children,function(x){x.classList.toggle("on",x===b)});render(0);bud(kind==="dog"?"換我來踩！點一天試試。":"換我來踩，喵。點一天試試。")});
+  render(0);stats(false);bud("點一天，我幫你踩腳印。");
 })();
 // 主題色：點色票，整個介紹頁跟著換
 (function(){

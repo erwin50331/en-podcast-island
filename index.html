@@ -501,6 +501,14 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .mascot>svg{width:46px;height:46px;flex:none;border-radius:50%;background:var(--silver);border:1px solid var(--line);padding:3px}
 .bubble{font-size:14px;line-height:1.45;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 14px;background:var(--panel);max-width:440px;box-shadow:var(--shadow)}
 .bubble b{font-weight:600}
+.pbud{display:flex;gap:12px;align-items:flex-end}.pbud .bubble{flex:1}
+.pbwho{position:relative;flex:none;width:76px;height:76px;border-radius:50%;background:var(--tint-a);border:1.5px solid var(--line2);display:grid;place-items:center;animation:pbin .5s cubic-bezier(.3,1.5,.5,1) both}
+.pbwho>svg{width:64px;height:64px;margin-top:-3px}
+.pbst{position:absolute;right:-8px;bottom:-6px;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2A2210;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.22);transform:rotate(-14deg);animation:pbstamp .45s .45s cubic-bezier(.3,1.6,.5,1) both}
+.pbst svg{width:22px;height:22px}
+@keyframes pbin{from{opacity:0;transform:translateY(18px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes pbstamp{from{opacity:0;transform:rotate(-14deg) scale(2.2)}to{opacity:1;transform:rotate(-14deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pbwho,.pbst{animation:none}}
 .potw{all:unset;cursor:pointer;display:inline;line-height:1.45}.potw:hover b,.potw:focus-visible b{text-decoration:underline;text-underline-offset:3px}.potw:focus-visible{outline:2px solid var(--gold-ink);outline-offset:3px;border-radius:6px}
 .potm{display:inline-block;margin-left:8px;font-size:12px;color:var(--gold-ink,var(--mute));font-weight:500;white-space:nowrap}
 .potex{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--panel2)}.potex .en{font-size:16px;line-height:1.55}.potans{color:var(--gold-ink,inherit);font-weight:600}
@@ -1313,8 +1321,8 @@ function animal(kind){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${ears}${face()}${mid}</svg>`;
 }
 function paw(kind){kind=kind||(S.paw==="cat"?"cat":"dog");
-  if(kind==="cat")return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 19.5c-4.6 0-9.6 5.4-9.6 9.6 0 3.2 2.7 4.5 5.2 3.6 1.6-.6 2.9-1.3 4.4-1.3s2.8.7 4.4 1.3c2.5.9 5.2-.4 5.2-3.6 0-4.2-5-9.6-9.6-9.6Z"/><circle cx="9.5" cy="18" r="3.7"/><circle cx="16" cy="11.5" r="3.7"/><circle cx="24" cy="11.5" r="3.7"/><circle cx="30.5" cy="18" r="3.7"/></svg>`;
-  return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 20c-5.4 0-10.5 4.6-10.5 9.2 0 3.4 2.9 4.9 6 4.2 1.6-.4 3-.9 4.5-.9s2.9.5 4.5.9c3.1.7 6-.8 6-4.2C30.5 24.6 25.4 20 20 20Z"/><ellipse cx="8.6" cy="17.8" rx="3.3" ry="4.6" transform="rotate(-24 8.6 17.8)"/><ellipse cx="15.6" cy="11.2" rx="3.3" ry="4.8" transform="rotate(-8 15.6 11.2)"/><ellipse cx="24.4" cy="11.2" rx="3.3" ry="4.8" transform="rotate(8 24.4 11.2)"/><ellipse cx="31.4" cy="17.8" rx="3.3" ry="4.6" transform="rotate(24 31.4 17.8)"/><path d="M7 12.6l-.9-3 2.4 2ZM14.6 5.9l-.2-3.1 1.9 2.6ZM25.4 5.9l.2-3.1-1.9 2.6ZM33 12.6l.9-3-2.4 2Z"/></svg>`}
+  if(kind==="cat")return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 19c-6 0-11.2 3.9-11.2 8.6 0 3.9 3.3 6 6.3 5.3 1.9-.4 3.1-1.5 4.9-1.5s3 1.1 4.9 1.5c3 .7 6.3-1.4 6.3-5.3C31.2 22.9 26 19 20 19Z"/><circle cx="7.9" cy="17.4" r="4.3"/><circle cx="15.3" cy="10" r="4.6"/><circle cx="24.7" cy="10" r="4.6"/><circle cx="32.1" cy="17.4" r="4.3"/></svg>`;
+  return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 21.5c-4.4 0-8.4 5-8.4 9.3 0 3.2 2.7 4.7 5.4 3.9 1.1-.3 2-.7 3-.7s1.9.4 3 .7c2.7.8 5.4-.7 5.4-3.9 0-4.3-4-9.3-8.4-9.3Z"/><ellipse cx="8" cy="20.2" rx="3.1" ry="4.8" transform="rotate(-28 8 20.2)"/><ellipse cx="15.1" cy="13.3" rx="3.1" ry="5.1" transform="rotate(-8 15.1 13.3)"/><ellipse cx="24.9" cy="13.3" rx="3.1" ry="5.1" transform="rotate(8 24.9 13.3)"/><ellipse cx="32" cy="20.2" rx="3.1" ry="4.8" transform="rotate(28 32 20.2)"/></svg>`}
 function pawToggle(){const c=S.paw==="cat";return `<div class="chips pawsw" role="group" aria-label="打卡腳印樣式"><button class="chip ${c?"":"on"}" data-act="paw" data-v="dog" type="button"><span class="pawi">${paw("dog")}</span>狗狗腳印</button><button class="chip ${c?"on":""}" data-act="paw" data-v="cat" type="button"><span class="pawi">${paw("cat")}</span>貓貓腳印</button></div>`}
 const IC={
   doc:'<path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 15.5h6M9 19h3.5"/>',
@@ -1575,11 +1583,11 @@ function wordsSheet(){
    ${miss.length?`<div class="tsec">最需要加強</div>${miss.sort((a,b)=>(b[1].x-b[1].r)-(a[1].x-a[1].r)).slice(0,3).map(([k,w])=>`<div class="trow"><div class="grow"><b>${esc(k)}</b><small>${esc(w.zh||"")}</small></div><small>錯 ${w.x}・對 ${w.r}</small></div>`).join("")}`:""}
    <div class="tacts"><button class="btn sm dark" data-act="t-go" data-v="words" type="button">${ic("words",1.8)}打開單字本</button>${miss.length?`<button class="btn sm gold" data-act="mode" data-v="review" type="button">複習錯題</button>`:""}</div>`);
 }
-function askQuizAfter(ep,gain){prepQuiz(ep,`${autoDone.has(ep.id)?"Spotify 那邊播完了，已自動打卡。":"Nice one! 聽完打卡。"} +${gain} XP<br>趁還記得，來 3 題嗎？`)}
-function prepQuiz(ep,line){
+function askQuizAfter(ep,gain){const c=S.paw==="cat";prepQuiz(ep,`${autoDone.has(ep.id)?"Spotify 那邊播完了，":c?"Purr-fect! ":"Nice one! "}今天的腳印我幫你踩好了。<b class="gold-t"> +${gain} XP</b><br>趁還記得，來 3 題嗎？`,true)}
+function prepQuiz(ep,line,buddy){
   const sh=SHOW[ep.show];if(!sh)return;const pk=packFor(ep.id);const tx=txOf(ep);
   openSheet(`<div class="qhead"><div class="epbar">${img(sh.id)}<div><b style="font-weight:600">${esc(ep.title)}</b><div style="color:var(--mute);font-size:13px">${esc(sh.name)}・${ACC[sh.accent]}口音</div></div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-   <div class="bubble">${line||(S.qlog.some(x=>x.ep===ep.id)?"這集考過了，這次換一組新題，只考英文用法，不考劇情":"準備好了嗎？這集出 3 題")}</div>
+   ${buddy?`<div class="pbud"><span class="pbwho">${animal(S.paw==="cat"?"cat":"dog")}<i class="pbst">${paw()}</i></span>`:""}<div class="bubble">${line||(S.qlog.some(x=>x.ep===ep.id)?"這集考過了，這次換一組新題，只考英文用法，不考劇情":"準備好了嗎？這集出 3 題")}</div>${buddy?"</div>":""}
    ${pk&&pk.ready?`<div class="fb"><b>Ready when you are.</b><div class="w">這集的專屬題組已經備好，直接開始就好。</div></div>`:`<div class="fb"><div class="w">${pk?"這集先用依官方節目說明寫的題目。":"這集還沒有專屬題組，先從題庫挑同節目、同口音的題目。"}新題組每週六更新 7 集，打開網頁就會自動下載。</div></div>`}
    ${tx?`<div class="txrow" style="margin:0">${txBtn(ep)}<small>想對照原文？${TXHINT}</small></div>`:""}
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="quiz-go" data-id="${ep.id}" type="button">${ic("bolt")}來吧，3 題！</button><button class="btn" data-act="close" type="button">等等再挑戰</button></div>`);
@@ -3780,7 +3788,7 @@ const TOURP=(()=>{
   const bars=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="#C9CACF"/><rect x="${x}" y="${y+11}" width="${w*.6}" height="5" rx="2.5" fill="#E2E3E6"/>`;
   const tabs=(on,hl)=>{const L=["首頁","節目庫","挑戰","回味","更多"];return `<rect x="24" y="322" width="172" height="38" rx="15" fill="#FFFFFF" stroke="${LINE}"/>`+L.map((t,k)=>{const cx=41.2+k*34.4;return `${k===on?`<rect x="${cx-15}" y="326" width="30" height="30" rx="11" fill="#16171A"/>`:""}<circle cx="${cx}" cy="337" r="3.6" fill="none" stroke="${k===on?"#F6F4EF":MUTE}" stroke-width="1.3"/>${tx(cx,351,t,{s:7,c:k===on?"#F6F4EF":MUTE,a:"middle"})}${k===hl?tap(cx,340,15):""}`}).join("")};
   const phone=inner=>`<svg viewBox="0 0 220 380" class="tutart" aria-hidden="true"><rect x="8" y="4" width="204" height="372" rx="30" fill="#1B1C1F"/><rect x="16" y="12" width="188" height="356" rx="23" fill="#F2F2F0"/><rect x="84" y="18" width="52" height="12" rx="6" fill="#1B1C1F"/>${inner}</svg>`;
-  const pawd=(cx,cy,g)=>`<g fill="${g?"url(#goldG)":"#3A3B40"}"><ellipse cx="${cx}" cy="${cy+2}" rx="4" ry="3.2"/><circle cx="${cx-4.4}" cy="${cy-2.2}" r="1.7"/><circle cx="${cx-1.5}" cy="${cy-4.4}" r="1.7"/><circle cx="${cx+1.5}" cy="${cy-4.4}" r="1.7"/><circle cx="${cx+4.4}" cy="${cy-2.2}" r="1.7"/></g>`;
+  const pawd=(cx,cy,g)=>`<g fill="${g?"url(#goldG)":"#3A3B40"}"><ellipse cx="${cx}" cy="${cy+2}" rx="4" ry="3.2"/><ellipse cx="${cx-4.6}" cy="${cy-2}" rx="1.4" ry="2.1" transform="rotate(-28 ${cx-4.6} ${cy-2})"/><ellipse cx="${cx-1.7}" cy="${cy-4.6}" rx="1.4" ry="2.2" transform="rotate(-8 ${cx-1.7} ${cy-4.6})"/><ellipse cx="${cx+1.7}" cy="${cy-4.6}" rx="1.4" ry="2.2" transform="rotate(8 ${cx+1.7} ${cy-4.6})"/><ellipse cx="${cx+4.6}" cy="${cy-2}" rx="1.4" ry="2.1" transform="rotate(28 ${cx+4.6} ${cy-2})"/></g>`;
   const home=phone(`${tx(28,54,"Good morning",{s:14,w:600})}${tx(28,68,"連續 0 天・已聽 0 集",{s:8,c:MUTE})}
     ${card(24,78,172,124,16)}<rect x="34" y="88" width="40" height="13" rx="6.5" fill="#F3F3F0" stroke="${LINE}"/>${tx(54,97.5,"Paused",{s:7,c:MUTE,a:"middle"})}
     ${tx(34,119,"今天推薦的一集",{s:13,w:600})}${tx(34,133,"英式口音 · 6 分鐘",{s:8,c:MUTE})}
