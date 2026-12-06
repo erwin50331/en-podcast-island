@@ -12,6 +12,8 @@
 
 免費・不用註冊・手機和電腦都能用
 
+**[看完整的圖文介紹頁 →](https://erwin50331.github.io/en-podcast-island/intro.html)**
+
 <a href="https://erwin50331.github.io/en-podcast-island/"><img src="docs/readme/hero.jpg" alt="Podcast 闖關島的首頁（電腦與手機）" width="900"></a>
 
 </div>
