@@ -18,7 +18,7 @@
 
 </div>
 
-> 目前是試營運階段，介面和內容還在調整。歡迎先玩玩看，遇到問題可以到網站裡的「許願池」告訴我。
+> 目前是試營運階段，介面和內容還在調整。歡迎先玩玩看，遇到問題可以用[介紹頁最下面的「聯絡我」表單](https://podcast-island.pages.dev/intro.html#contact)告訴我，或到 [GitHub 開 issue](https://github.com/erwin50331/en-podcast-island/issues)。
 
 ## 宣傳片
 
@@ -167,7 +167,7 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 
 ### 這些 Podcast 是你做的嗎？
 
-不是。闖關島和這些節目沒有合作或隸屬關係，節目的著作權都屬於各自的製作方。網站用 Spotify 和 YouTube 提供的官方播放器播放，封面圖也是從官方來源載入。如果你是節目方，希望調整或移除，請到「許願池」留言，我會處理。
+不是。闖關島和這些節目沒有合作或隸屬關係，節目的著作權都屬於各自的製作方。網站用 Spotify 和 YouTube 提供的官方播放器播放，封面圖也是從官方來源載入。如果你是節目方，希望調整或移除，請用[介紹頁最下面的「聯絡我」表單](https://podcast-island.pages.dev/intro.html#contact)告訴我，或到 [GitHub 開 issue](https://github.com/erwin50331/en-podcast-island/issues)，我會處理。
 
 ### 題目出錯了怎麼辦？
 

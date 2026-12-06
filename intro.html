@@ -222,6 +222,27 @@ h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,48px);lin
 .qa .ans p{margin:0 0 10px}
 .qa code{background:#f1ede3;padding:2px 7px;border-radius:6px;font-size:.9em}
 
+/* 聯絡我 */
+.contact{background:var(--paper)}
+.cform{max-width:640px;margin:46px auto 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px 32px;display:grid;gap:18px;box-shadow:0 30px 60px -40px rgba(60,45,10,.35)}
+.cform label{display:grid;gap:8px;font-weight:600;font-size:15.5px;color:var(--ink)}
+.cform label small{font-weight:400;color:var(--mute)}
+.cform input,.cform textarea{font:inherit;font-weight:400;font-size:16.5px;color:var(--ink);background:#fbfaf6;border:1px solid var(--line);border-radius:12px;padding:13px 15px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+.cform textarea{min-height:150px;resize:vertical;line-height:1.7}
+.cform input:focus,.cform textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(201,164,90,.18)}
+.cform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cform button{border:0;cursor:pointer;font-family:inherit;justify-self:start}
+.cform button[disabled]{opacity:.6;cursor:default}
+.cform .msg{font-size:15.5px;color:var(--ink2)}
+.cform .msg:empty{display:none}
+.cform .msg.err{color:#b4472f}
+.cdone{max-width:640px;margin:46px auto 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:44px 32px;text-align:center}
+.cdone b{display:block;font-size:22px;margin-bottom:6px}
+.cdone span{color:var(--ink2)}
+.calt{text-align:center;color:var(--mute);font-size:15.5px;margin-top:22px}
+.calt a{color:var(--gold3);font-weight:600}
+@media(max-width:560px){.cform{padding:26px 20px;border-radius:20px}}
+
 /* 結尾 */
 .end{background:radial-gradient(60% 80% at 50% 100%,rgba(201,164,90,.28),transparent 70%),var(--night);color:#fff;text-align:center;padding:130px 0}
 .end h2{font-size:clamp(36px,6vw,68px);font-weight:700}
@@ -404,11 +425,30 @@ footer a{color:#cfc8b6}
     <h2 class="reveal">你可能想問</h2>
     <div class="qa">
       <details class="reveal"><summary>為什麼不能把逐字稿直接秀在網站裡？</summary><div class="ans"><p>因為逐字稿的內容屬於節目製作方。節目方把逐字稿免費放在自己的網站上給大家看，不代表別人可以把它複製到另一個網站。</p><p>所以闖關島的做法是：有官方逐字稿或講義的集數，會放一顆連結按鈕，帶你到節目的官方頁面去看。網站本身不複製、不存放逐字稿，題目也不照抄內容。</p><p>這是我自己對創作者的尊重和謹慎，不是法律意見。你點過去看的是節目方自己的網頁，流量和支持也會回到做節目的人身上。</p></div></details>
-      <details class="reveal"><summary>這些 Podcast 是你做的嗎？</summary><div class="ans"><p>不是。闖關島和這些節目沒有合作或隸屬關係，節目的著作權都屬於各自的製作方。網站用 Spotify 和 YouTube 提供的官方播放器播放，封面圖也是從官方來源載入。如果你是節目方，希望調整或移除，請到「許願池」留言，我會處理。</p></div></details>
+      <details class="reveal"><summary>這些 Podcast 是你做的嗎？</summary><div class="ans"><p>不是。闖關島和這些節目沒有合作或隸屬關係，節目的著作權都屬於各自的製作方。網站用 Spotify 和 YouTube 提供的官方播放器播放，封面圖也是從官方來源載入。如果你是節目方，希望調整或移除，請用下面的<a href="#contact">「聯絡我」</a>表單告訴我，我會處理。</p></div></details>
       <details class="reveal"><summary>題目出錯了怎麼辦？</summary><div class="ans"><p>題目是 AI 產生的，難免有錯。答題後按「這題有問題？回報」或「上訴」就可以。</p></div></details>
       <details class="reveal"><summary>要付費或註冊嗎？</summary><div class="ans"><p>目前免費，也不用註冊。你的紀錄只存在自己的裝置上，所以換手機或清除瀏覽器資料之前，記得先到「回味 → 備份紀錄」匯出。</p></div></details>
       <details class="reveal"><summary>Windows 的 Firefox 顏色看起來偏亮、偏鮮豔？</summary><div class="ans"><p>這不是網站的問題，是 Windows 版 Firefox 預設不幫網頁顏色做「色彩管理」，在廣色域螢幕上所有網站的顏色都會被拉得更飽和。Chrome、Edge、Safari 都會自動校正。</p><p>想讓 Firefox 顏色正確：在網址列輸入 <code>about:config</code>，搜尋 <code>gfx.color_management.mode</code>，把值從 <code>2</code> 改成 <code>1</code>，再重新打開 Firefox。</p></div></details>
     </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="kicker reveal">聯絡我</div>
+    <h2 class="reveal">有話想說？</h2>
+    <div class="prose reveal"><p>遇到問題、想給建議，或你是節目方想調整或移除內容，都可以寫在這裡。<br>不用註冊，也不用先玩到哪一級。</p></div>
+    <form class="cform reveal" id="cform" action="https://formspree.io/f/moewadnr" method="POST">
+      <label for="cName">怎麼稱呼你<input id="cName" name="name" required maxlength="80" autocomplete="name" placeholder="名字或節目名稱"></label>
+      <label for="cMail"><span>Email <small>（我會用它回覆你，不會公開）</small></span><input id="cMail" name="email" type="email" required maxlength="200" autocomplete="email" placeholder="you@example.com"></label>
+      <label for="cMsg">想說的話<textarea id="cMsg" name="message" required maxlength="3000" placeholder="想告訴我什麼？"></textarea></label>
+      <input type="hidden" name="_subject" value="闖關島・聯絡我表單">
+      <input type="hidden" name="from" value="介紹頁聯絡表單">
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn dark" type="submit">送出</button>
+      <div class="msg" id="cMsgOut" role="status"></div>
+    </form>
+    <p class="calt reveal">也可以到 <a href="https://github.com/erwin50331/en-podcast-island/issues" target="_blank" rel="noopener">GitHub 開 issue ↗</a>（內容會公開）。</p>
   </div>
 </section>
 
@@ -426,6 +466,26 @@ footer a{color:#cfc8b6}
   <a href="https://github.com/erwin50331/en-podcast-island">GitHub</a>
 </footer>
 
+<script>
+// 聯絡我：送到 Formspree，留在原頁顯示結果
+(function(){
+  var f=document.getElementById("cform");if(!f||!window.fetch)return;
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var out=document.getElementById("cMsgOut"),btn=f.querySelector("button");
+    out.className="msg";out.textContent="送出中…";btn.disabled=true;
+    fetch(f.action,{method:"POST",body:new FormData(f),headers:{Accept:"application/json"}}).then(function(r){
+      if(!r.ok)throw 0;
+      var d=document.createElement("div");d.className="cdone";d.setAttribute("role","status");
+      d.innerHTML="<b>收到了，謝謝你！</b><span>我會盡快用 Email 回覆。</span>";
+      f.parentNode.replaceChild(d,f);
+    }).catch(function(){
+      btn.disabled=false;out.className="msg err";
+      out.textContent="沒有送出去，請檢查網路後再試一次，或改到 GitHub 開 issue。";
+    });
+  });
+})();
+</script>
 <script>
 // 小動物：只露出前 8 隻，其餘用問號
 (function(){
