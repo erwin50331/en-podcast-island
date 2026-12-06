@@ -88,7 +88,13 @@ a{color:inherit}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
 .stats b{display:block;font-family:var(--sans);font-weight:300;font-size:clamp(40px,6.4vw,76px);line-height:1;letter-spacing:-.01em}
 .stats b i{font-style:normal;font-size:.5em;color:var(--gold1)}
-.stats span{display:block;margin-top:12px;color:#a79f8c;font-size:15px;letter-spacing:.18em}
+.stats .wrap>div>span{display:block;margin-top:12px;color:#a79f8c;font-size:15px;letter-spacing:.18em}
+.slot{display:flex!important;justify-content:center;align-items:flex-start}
+.slot .reel{display:inline-block;height:1em;overflow:hidden}
+.slot .reel span{display:block;margin:0;color:inherit;font-size:1em;letter-spacing:0;height:1em;line-height:1}
+.slot .reel .col{display:block;will-change:transform;transition:transform var(--d,1.6s) cubic-bezier(.12,.72,.12,1)}
+.slot .reel .col.blur{filter:blur(1.2px)}
+.slot i{align-self:flex-start;opacity:0;transition:opacity .4s ease 2.2s}.slot.done i{opacity:1}
 @media(max-width:640px){.stats .wrap{grid-template-columns:repeat(2,1fr);gap:40px 10px}}
 
 /* 一般段落 */
@@ -270,10 +276,10 @@ footer a{color:#cfc8b6}
 
 <div class="stats">
   <div class="wrap">
-    <div><b>36</b><span>個節目</span></div>
-    <div><b>700<i>+</i></b><span>集有題組</span></div>
-    <div><b>5</b><span>座島</span></div>
-    <div><b>20</b><span>隻小動物</span></div>
+    <div><b class="slot" data-n="36" aria-label="36">36</b><span>個節目</span></div>
+    <div><b class="slot" data-n="700" data-suffix="+" aria-label="700 以上">700<i>+</i></b><span>集有題組</span></div>
+    <div><b class="slot" data-n="5" aria-label="5">5</b><span>座島</span></div>
+    <div><b class="slot" data-n="20" aria-label="20">20</b><span>隻小動物</span></div>
   </div>
 </div>
 
@@ -437,6 +443,38 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   var id=sc.getAttribute("data-yt");if(!id)return;
   var f=sc.querySelector(".frame");f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0" title="宣傳片" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
 });
+// 數字像拉霸一樣轉出來
+(function(){
+  var slots=document.querySelectorAll(".slot");if(!slots.length)return;
+  var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(calm||!("IntersectionObserver" in window)){slots.forEach(function(s){s.classList.add("done")});return}
+  var order=0;
+  slots.forEach(function(s){
+    var n=s.getAttribute("data-n"),suf=s.getAttribute("data-suffix");s.textContent="";
+    n.split("").forEach(function(ch){
+      var reel=document.createElement("span");reel.className="reel";reel.setAttribute("aria-hidden","true");
+      var col=document.createElement("span");col.className="col blur";
+      var loops=3+order,seq=[];
+      for(var k=0;k<loops*10;k++)seq.push((k*7+order*3)%10);   // 亂序滾動的數字
+      seq.push(+ch);
+      seq.forEach(function(d){var x=document.createElement("span");x.textContent=d;col.appendChild(x)});
+      col.style.setProperty("--d",(1.3+order*0.28)+"s");col.dataset.end=seq.length-1;
+      reel.appendChild(col);s.appendChild(reel);order++;
+    });
+    if(suf){var i=document.createElement("i");i.textContent=suf;s.appendChild(i)}
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;io.disconnect();
+    slots.forEach(function(s){
+      s.querySelectorAll(".col").forEach(function(c){
+        c.style.transform="translateY(-"+c.dataset.end+"em)";
+        c.addEventListener("transitionend",function(){c.classList.remove("blur")},{once:true});
+      });
+      s.classList.add("done");
+    });
+  })},{threshold:.5});
+  io.observe(document.querySelector(".stats"));
+})();
 // 捲動時淡入
 (function(){
   var els=document.querySelectorAll(".reveal");
