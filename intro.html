@@ -58,10 +58,11 @@ a{color:inherit}
 .sky{position:absolute!important;inset:0;pointer-events:none;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.75) 14%,transparent 33%,transparent 67%,rgba(0,0,0,.75) 86%,#000 100%);
   mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.75) 14%,transparent 33%,transparent 67%,rgba(0,0,0,.75) 86%,#000 100%)}
-.sky .fi{position:absolute;width:var(--w);left:var(--x);top:var(--y);opacity:var(--o,.5);animation:bob var(--t,9s) ease-in-out var(--dl,0s) infinite alternate;will-change:transform}
-.sky .fi svg{display:block;width:100%;height:auto;overflow:visible}
-@keyframes bob{from{transform:translateY(-10px) rotate(-.6deg)}to{transform:translateY(12px) rotate(.6deg)}}
-@media(max-width:760px){.sky{-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 26%,transparent 80%,#000 100%);mask-image:linear-gradient(180deg,#000 0%,transparent 26%,transparent 80%,#000 100%)}.sky .fi{opacity:calc(var(--o,.5)*.8)}}
+.sky .fi{position:absolute;width:var(--w);left:var(--x);top:var(--y);pointer-events:auto;animation:bob var(--t,6s) ease-in-out var(--dl,0s) infinite alternate;will-change:transform}
+.sky .fi svg{display:block;width:100%;height:auto;overflow:visible;opacity:var(--o,.4);transform:translate(calc(var(--mx,0)*var(--p,10px)),calc(var(--my,0)*var(--p,10px)));transition:opacity .45s ease,filter .45s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.sky .fi:hover svg{opacity:1;filter:drop-shadow(0 0 22px rgba(240,220,160,.55)) brightness(1.15);transform:translate(calc(var(--mx,0)*var(--p,10px)),calc(var(--my,0)*var(--p,10px))) scale(1.08)}
+@keyframes bob{0%{transform:translate(-6px,-24px) rotate(-2deg)}50%{transform:translate(5px,2px) rotate(.6deg)}100%{transform:translate(-3px,26px) rotate(2deg)}}
+@media(max-width:760px){.sky{-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 26%,transparent 80%,#000 100%);mask-image:linear-gradient(180deg,#000 0%,transparent 26%,transparent 80%,#000 100%)}.sky .fi svg{opacity:calc(var(--o,.4)*.85)}}
 @media(prefers-reduced-motion:reduce){.sky .fi{animation:none}}
 .eyebrow{font-size:13px;letter-spacing:.42em;color:var(--gold1);margin-bottom:26px;padding-left:.42em}
 .hero h1{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(44px,9vw,108px);line-height:1.1;letter-spacing:.01em}
@@ -549,21 +550,32 @@ footer a{color:#cfc8b6}
   }
   var wide=window.innerWidth>760;
   var spots=wide?[
-    {x:"3%",y:"16%",w:"clamp(120px,13vw,210px)",o:.5,t:9,d:0,k:0},
-    {x:"13%",y:"58%",w:"clamp(90px,9vw,150px)",o:.34,t:11,d:-3,k:3},
-    {x:"-2%",y:"76%",w:"clamp(110px,11vw,180px)",o:.42,t:8,d:-5,k:4},
-    {x:"84%",y:"13%",w:"clamp(110px,12vw,190px)",o:.46,t:10,d:-2,k:1},
-    {x:"75%",y:"52%",w:"clamp(84px,8vw,136px)",o:.32,t:12,d:-6,k:2},
-    {x:"88%",y:"70%",w:"clamp(120px,12vw,200px)",o:.44,t:9,d:-4,k:3}
+    {x:"3%",y:"16%",w:"clamp(120px,13vw,210px)",o:0.39,t:5.0,d:0,k:0},
+    {x:"13%",y:"58%",w:"clamp(90px,9vw,150px)",o:0.27,t:6.1,d:-3,k:3},
+    {x:"-2%",y:"76%",w:"clamp(110px,11vw,180px)",o:0.33,t:4.4,d:-5,k:4},
+    {x:"84%",y:"13%",w:"clamp(110px,12vw,190px)",o:0.36,t:5.5,d:-2,k:1},
+    {x:"75%",y:"52%",w:"clamp(84px,8vw,136px)",o:0.25,t:6.6,d:-6,k:2},
+    {x:"88%",y:"70%",w:"clamp(120px,12vw,200px)",o:0.34,t:5.0,d:-4,k:3}
   ]:[
-    {x:"-6%",y:"9%",w:"112px",o:.4,t:9,d:0,k:0},
-    {x:"76%",y:"12%",w:"100px",o:.34,t:11,d:-3,k:1},
-    {x:"-4%",y:"86%",w:"104px",o:.36,t:10,d:-5,k:3},
-    {x:"74%",y:"88%",w:"112px",o:.36,t:8,d:-2,k:2}
+    {x:"-6%",y:"9%",w:"112px",o:0.31,t:5.0,d:0,k:0},
+    {x:"76%",y:"12%",w:"100px",o:0.27,t:6.1,d:-3,k:1},
+    {x:"-4%",y:"86%",w:"104px",o:0.28,t:5.5,d:-5,k:3},
+    {x:"74%",y:"88%",w:"112px",o:0.28,t:4.4,d:-2,k:2}
   ];
   var h="";
-  spots.forEach(function(p){h+='<div class="fi" style="--x:'+p.x+';--y:'+p.y+';--w:'+p.w+';--o:'+p.o+';--t:'+p.t+'s;--dl:'+p.d+'s">'+isle(p.k)+'</div>'});
+  spots.forEach(function(p,i){h+='<div class="fi" style="--x:'+p.x+';--y:'+p.y+';--w:'+p.w+';--o:'+p.o+';--t:'+p.t+'s;--dl:'+p.d+'s;--p:'+(8+(i%3)*9)+'px">'+isle(p.k)+'</div>'});
   sky.innerHTML=h;
+  // 滑鼠移動時小島跟著輕輕偏移（遠近不同）
+  var hero=sky.parentNode,raf=0;
+  if(window.matchMedia&&matchMedia("(hover:hover)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    hero.addEventListener("mousemove",function(e){
+      if(raf)return;raf=requestAnimationFrame(function(){raf=0;
+        var r=hero.getBoundingClientRect();
+        sky.style.setProperty("--mx",((e.clientX-r.left)/r.width-.5)*-2);
+        sky.style.setProperty("--my",((e.clientY-r.top)/r.height-.5)*-2);
+      });
+    });
+  }
 })();
 // 宣傳片：有填 data-src 的畫面換成內嵌播放框（捲到才播、靜音開始、可開聲音、捲走暫停）
 (function(){
