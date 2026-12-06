@@ -1,30 +1,111 @@
+<div align="center">
+
 # Podcast 闖關島
 
-聽英文 Podcast、答 AI 出的小題目、收集單字的闖關遊戲。網頁版可以直接用，也可以安裝成 App（PWA），離線也能練。
+**聽英文 Podcast，答幾題，蓋一座自己的島。**
 
-**網址：** https://erwin50331.github.io/en-podcast-island/
+把「聽完就過去了」的英文 Podcast，變成一條看得見的軌跡。
 
-## 有什麼
+<a href="https://podcast-island.pages.dev/intro.html"><img src="docs/readme/intro-banner.jpg" alt="Podcast 闖關島介紹頁：聽一集、答幾題、蓋一座島。點圖看完整介紹" width="900"></a>
 
-- 19 個英／美／澳／加口音的 Podcast，500 多集附專屬題組（只考英文用法，不放逐字稿）
-- 挑戰關卡、挖掘地圖、夢幻島、等級與徽章、單字本、統計
-- 許願池：推薦想練的 Podcast（Formspree 代收）
-- 紀錄只存在自己的裝置，可以在「回味 → 備份紀錄」匯出／匯入
-- 封面圖由 Spotify 官方 oEmbed 載入，repo 不放圖檔
+<a href="https://podcast-island.pages.dev/intro.html"><b>👆 點圖看完整的圖文介紹頁</b></a>
 
-## 題目是怎麼來的
+<a href="https://podcast-island.pages.dev/"><img src="docs/readme/btn-open.png" alt="打開網站，直接開始" width="330"></a>
 
-題目是用 AI 產生的：AI 依每一集的內容出題，只考英文單字、片語和用法，不放逐字稿，也不照抄節目內容。題組整理好之後放在 `data/packs.json`，網站本身玩的時候不會即時呼叫 AI。
+**[podcast-island.pages.dev](https://podcast-island.pages.dev/)**
 
-AI 偶爾會出錯或出得不夠精準。遇到怪怪的題目，可以在答題後按「這題有問題？回報」或「上訴」。
+免費・不用註冊・手機和電腦都能用
 
-## 安裝教學
+</div>
 
-Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在主畫面或桌面，點開是全螢幕，就像一般 App；不用經過 App Store，也不會出現「未知來源」之類的警告。App 裡的「安裝 App」頁也有同樣的教學。
+> 目前是試營運階段，介面和內容還在調整。歡迎先玩玩看，遇到問題可以到網站裡的「許願池」告訴我。
+
+## 宣傳片
+
+<div align="center">
+<img src="docs/readme/videos.jpg" alt="宣傳片 1 與宣傳片 2 製作中" width="820">
+</div>
+
+兩支影片都還在製作，完成後會放在這裡：宣傳片 1 是小島慢慢長大的概念短片，宣傳片 2 是實際介面的導覽。
+
+## 這是什麼
+
+很多人想靠聽英文 Podcast 練英文，我也是。但聽完一集，常常就這樣過去了：聽了多少、聽懂多少、有沒有比上個月好一點，都沒有東西留下來。看不見累積，就很難一直聽下去。
+
+Podcast 闖關島想處理的就是這件事。它不另外做教材，用的是大家本來就會想聽的真實節目：
+
+<div align="center">
+<img src="docs/readme/steps.jpg" alt="三個步驟：聽一集、答幾題、蓋你的島" width="820">
+</div>
+
+1. **聽一集**：從節目庫挑一集，在網站裡直接播放（用 Spotify 或 YouTube 的官方播放器）。
+2. **答幾題**：每集有幾題選擇題，考的是那一集出現的單字、片語和用法，不考劇情。答完會看到中文解釋和例句。
+3. **蓋你的島**：每答對一題，島上就挖開一格。挖得夠多，島上會蓋出新的建築。
+
+題目只會考你聽過的集數，所以要先聽，才有題目可以答。
+
+## 開始動手蓋島吧！
+
+你的第一座島，一開始是一座空空的小浮島。聽完一集、答對第一題，島上就挖開第一格；答對 30 題，第一棟建築就蓋好了。
+
+<div align="center">
+<img src="docs/readme/islands.jpg" alt="挑戰頁的五座島：英倫小鎮、美國公路、紐澳海岸、職場英文、知識森林" width="820">
+</div>
+
+一共有五座島等你登島，每座島對應一類節目：
+
+| 島 | 上面聽得到什麼 |
+| --- | --- |
+| **英倫小鎮** | 英式口音的節目 |
+| **美國公路** | 美式口音的節目 |
+| **紐澳海岸** | 澳洲與紐西蘭的節目 |
+| **職場英文** | 開會、Email、職場用語 |
+| **知識森林** | 科學、心理、工程等知識型節目 |
+
+先聽一集那座島的節目，那座島就會解鎖。每座島蓋出來的建築都不一樣，之後會長成什麼樣子，留給你自己發現。
+
+一路上還有這些陪你：
+
+- **小動物夥伴**：20 個等級，每升一級就換一隻新的小動物。
+- **打卡腳印**：聽一集踩一腳，狗狗腳印或貓貓腳印自己選。
+- **徽章**：32 個，等你一個一個收集。
+- **單字本**：答題遇到的單字和片語會自動收進來。
+
+<div align="center">
+<img src="docs/readme/track.jpg" alt="打卡腳印、單字本、統計" width="820">
+</div>
+
+小提醒：島會長多快，看的是你聽了多少。網站負責把你聽過、答過、學過的都留下來，英文要進步，還是得靠你自己一集一集聽。
+
+## 題目是 AI 產生的
+
+每一集的題目都是用 AI 產生的。AI 依據節目官方公開的免費逐字稿或節目說明出題，用自己的話寫，只考英文單字、片語和用法，不照抄節目內容。
+
+- 題組是事先整理好放進網站的，你在玩的時候，網站不會即時呼叫 AI。
+- AI 偶爾會出錯，或出得不夠精準。遇到怪怪的題目，答題後可以按「這題有問題？回報」或「上訴」。
+- 目前收錄 36 個節目、700 多集有題組，每週六會再加 7 集新的。
+
+## 特色一覽
+
+<div align="center">
+<img src="docs/readme/feat-1-shows.jpg" alt="36 個節目，各種口音都有：英、美、澳、紐、加，700 多集有題組，可以依島或口音挑" width="900">
+<img src="docs/readme/feat-2-listen.jpg" alt="在網站裡直接聽：播完自動打卡，排好佇列一集接一集播" width="900">
+<img src="docs/readme/feat-3-animals.jpg" alt="20 隻小動物陪你升級：從愛睏的小烏龜開始，每升一級換一隻" width="900">
+<img src="docs/readme/feat-4-words.jpg" alt="學過的字自動收好：答題遇到的單字和片語都會進單字本，可以遮住中文考自己" width="900">
+<img src="docs/readme/feat-5-dark.jpg" alt="深色模式與 8 種主題色：主題色隨等級慢慢解鎖" width="900">
+<img src="docs/readme/feat-6-wish.jpg" alt="許願池：把你想聽的英文 Podcast 告訴我，我會優先準備題組" width="900">
+<img src="docs/readme/feat-7-more.jpg" alt="不用註冊、可以安裝成 App、可以請假" width="900">
+</div>
+
+## 安裝成 App（文字版教學）
+
+Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在主畫面或桌面，點開是全螢幕，就像一般 App；不用經過 App Store，也不會出現「未知來源」之類的警告。網站裡的「安裝 App」頁有同樣的教學，還附圖解。
+
+不安裝也可以，直接用瀏覽器打開網址就能玩。
 
 ### Android 手機（Chrome）
 
-1. 用 **Chrome** 打開 https://erwin50331.github.io/en-podcast-island/
+1. 用 **Chrome** 打開 https://podcast-island.pages.dev/
 2. 畫面下方通常會跳出「**安裝應用程式**」，按「安裝」就好。
 3. 沒跳出來的話：點右上角「⋮」選單 →「**安裝應用程式**」或「**加到主畫面**」→「安裝」。
 4. 主畫面會多一隻戴耳機的小狗圖示，點它就能開始玩。
@@ -33,7 +114,7 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 
 ### iPhone / iPad（Safari）
 
-1. 用 **Safari** 打開 https://erwin50331.github.io/en-podcast-island/
+1. 用 **Safari** 打開 https://podcast-island.pages.dev/
 2. 點畫面下方的「**分享**」按鈕（方框加向上箭頭）。
 3. 往下找「**加入主畫面**」。沒看到的話，點「更多」或拉到清單最下面。
 4. 名稱可以不改，按右上角「**加入**」。
@@ -47,7 +128,7 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 
 **Chrome 或 Edge（推薦）**
 
-1. 打開 https://erwin50331.github.io/en-podcast-island/
+1. 打開 https://podcast-island.pages.dev/
 2. 網址列右邊會出現「**安裝**」小圖示（螢幕加向下箭頭），點它 →「安裝」。
 3. 沒看到的話：
    - Chrome：右上角「⋮」→「**投放、儲存及分享**」→「**安裝頁面…**」。
@@ -76,22 +157,48 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 - **移除**：跟一般 App 一樣。手機長按圖示 →「移除」；電腦在 App 視窗右上角選單 →「解除安裝」。移除前記得先「備份紀錄」，紀錄只存在這台裝置。
 - **換手機或電腦**：舊裝置「回味 → 備份紀錄 → 下載備份」，新裝置同一頁「匯入備份」。
 
-## 之後上架 Google Play（準備事項）
+## 常見問題
 
-目標是把這個網頁版用 Trusted Web Activity（TWA，例如 Bubblewrap 或 PWABuilder）包成 Android App。現在的設定已經照這個規格準備好：
+### 為什麼不能把逐字稿直接秀在網站裡？
 
-- `manifest.webmanifest` 有固定的 `id`、`start_url`、`scope`、中文名稱和短名稱、主題色，以及 192／512 的一般圖示和 maskable 圖示（Android 圓形、方形圖示都不會被切到）。
-- `screenshots/` 有手機直式和電腦橫式截圖，Chrome 的安裝視窗和之後的商店頁都可以用。
-- Service worker 支援離線，TWA 的品質檢查會用到。
+因為逐字稿的內容屬於節目製作方。節目方把逐字稿免費放在自己的網站上給大家看，不代表別人可以把它複製到另一個網站。所以闖關島的做法是：有官方逐字稿或講義的集數，會放一顆連結按鈕，帶你到節目的官方頁面去看；網站本身不複製、不存放逐字稿，題目也不照抄內容。
 
-上架前還要做的事：
+這是我自己對創作者的尊重和謹慎，不是法律意見。這樣也有好處：你點過去看的是節目方自己的網頁，流量和支持都會回到做節目的人身上。
 
-1. **網址驗證（Digital Asset Links）**：Google 要求 `/.well-known/assetlinks.json` 放在網域的**根目錄**。現在網址是 `erwin50331.github.io/en-podcast-island/`，所以要另外建一個 `erwin50331/erwin50331.github.io` repo 放這個檔案，或改用自己的網域。檔案內容要等產生 App 簽章後才知道。
-2. Google Play 開發者帳號（一次性 25 美元）和實名驗證。
-3. 新的個人帳號要先做封閉測試：至少 12 人安裝、連續 14 天，之後才能申請正式上架。大約預留 3 週。
-4. 商店頁需要：512×512 圖示（`icons/icon-512.png`）、1024×500 主視覺圖、至少 2 張手機截圖、隱私權政策網址。
+### 這些 Podcast 是你做的嗎？
 
-## 檔案
+不是。闖關島和這些節目沒有合作或隸屬關係，節目的著作權都屬於各自的製作方。網站用 Spotify 和 YouTube 提供的官方播放器播放，封面圖也是從官方來源載入。如果你是節目方，希望調整或移除，請到「許願池」留言，我會處理。
+
+### 題目出錯了怎麼辦？
+
+題目是 AI 產生的，難免有錯。答題後按「這題有問題？回報」或「上訴」就可以。
+
+### 要付費或註冊嗎？
+
+目前免費，也不用註冊。你的紀錄只存在自己的裝置上，所以換手機或清除瀏覽器資料之前，記得先到「回味 → 備份紀錄」匯出。
+
+### Windows 的 Firefox 顏色看起來偏亮、偏鮮豔？
+
+這不是網站的問題，是 Windows 版 Firefox 預設不幫網頁顏色做「色彩管理」，在廣色域螢幕上所有網站的顏色都會被拉得更飽和。Chrome、Edge、Safari（Mac／iPhone）都會自動校正，看到的才是原本設計的顏色。
+
+想讓 Firefox 顏色正確（所有網站都會一起變正確）：
+
+1. 在網址列輸入 `about:config`，按「接受風險並繼續」
+2. 搜尋 `gfx.color_management.mode`，把值從 `2` 改成 `1`
+3. 關掉 Firefox 再重新打開
+
+<details>
+<summary><b>給開發者的技術細節</b>（一般使用者可以跳過）</summary>
+
+### 技術概要
+
+- 單一檔案的網頁 App（`index.html`），沒有後端、沒有框架、沒有建置步驟。
+- PWA：`manifest.webmanifest` 加上 service worker，可安裝、可離線。
+- 紀錄存在瀏覽器的 localStorage，可匯出／匯入 JSON 備份。
+- 播放使用 Spotify 與 YouTube 的官方 IFrame 播放器；封面由 Spotify 官方 oEmbed 載入，repo 不放封面圖檔。
+- 許願池表單由 Formspree 代收。
+
+### 檔案
 
 | 路徑 | 說明 |
 | --- | --- |
@@ -101,15 +208,38 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 | `data/packs.json` | 題組資料 |
 | `scripts/build_packs.py` | 把匯出的題組轉成 `data/packs.json` |
 
-## 更新題組
+### 更新題組
 
 1. 把題組匯出成一個資料夾，每集一個 `<集數 id>.json`。
 2. 執行 `python3 scripts/build_packs.py <資料夾> data/packs.json`。只有 `original: true` 的題組會被收錄，非官方來源的逐字稿連結會被拿掉。
 3. Commit 並 push 到 `main`。已安裝的人下次打開 App 就會自動拿到新題組，並看到「新題組到貨」提示。
 
-## 本機預覽
+### 本機預覽
 
 ```bash
 python3 -m http.server 8000
 # 打開 http://localhost:8000/
 ```
+
+### 之後的計畫
+
+- 電腦版安裝檔（Tauri，Windows／Mac／Linux）。
+- 可選擇的 Google 登入雲端備份（不登入也能玩）。
+- 上架 Google Play。
+
+#### 上架 Google Play 的準備事項
+
+目標是把這個網頁版用 Trusted Web Activity（TWA，例如 Bubblewrap 或 PWABuilder）包成 Android App。現在的設定已經照這個規格準備好：
+
+- `manifest.webmanifest` 有固定的 `id`、`start_url`、`scope`、中文名稱和短名稱、主題色，以及 192／512 的一般圖示和 maskable 圖示（Android 圓形、方形圖示都不會被切到）。
+- `screenshots/` 有手機直式和電腦橫式截圖，Chrome 的安裝視窗和之後的商店頁都可以用。
+- Service worker 支援離線，TWA 的品質檢查會用到。
+
+上架前還要做的事：
+
+1. **網址驗證（Digital Asset Links）**：Google 要求 `/.well-known/assetlinks.json` 放在網域的**根目錄**。網站現在在 `podcast-island.pages.dev`（Cloudflare Pages），根目錄就是這個 repo 的根目錄，直接把檔案放進 `.well-known/` 即可。檔案內容要等產生 App 簽章後才知道。
+2. Google Play 開發者帳號（一次性 25 美元）和實名驗證。
+3. 新的個人帳號要先做封閉測試：至少 12 人安裝、連續 14 天，之後才能申請正式上架。大約預留 3 週。
+4. 商店頁需要：512×512 圖示（`icons/icon-512.png`）、1024×500 主視覺圖、至少 2 張手機截圖、隱私權政策網址。
+
+</details>

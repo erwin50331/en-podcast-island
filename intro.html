@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>認識 Podcast 闖關島</title>
+<!-- 試營運：先不讓搜尋引擎收錄。正式公開時刪掉下面這一行 -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="聽英文 Podcast，答幾題，蓋一座自己的島。題目由 AI 產生，免費、不用註冊，手機和電腦都能用。">
+<meta name="theme-color" content="#121317">
+<link rel="canonical" href="https://podcast-island.pages.dev/intro.html">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17181c;--ink2:#5d584e;--mute:#8b8578;
+  --paper:#f6f3ec;--paper2:#efeadf;--card:#fff;--line:#e4dccb;
+  --night:#121317;--night2:#1d1e24;
+  --gold1:#f0dca0;--gold2:#c9a45a;--gold3:#9a7731;
+  --gold:linear-gradient(135deg,#f4e5ba 0%,#d2b06a 45%,#efdca6 68%,#b8914a 100%);
+  --serif:"Outfit","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; /* 標題與 App 用同一套字體 */
+  --sans:"Outfit","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.8;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.serif{font-family:var(--serif)}
+
+/* 頂部列 */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;background:rgba(18,19,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;letter-spacing:.02em}
+.brand img{width:30px;height:30px;border-radius:9px}
+.brand b{font-weight:600}.brand span{color:var(--gold1)}
+.top nav{display:flex;align-items:center;gap:22px;font-size:14.5px}
+.top nav a{color:#cfc8b6;text-decoration:none}
+.top nav a:hover{color:#fff}
+.top .go{color:#231a05;background:var(--gold);padding:8px 18px;border-radius:999px;font-weight:600}
+.top .go:hover{color:#231a05;filter:brightness(1.05)}
+@media(max-width:720px){.top nav a:not(.go){display:none}}
+
+/* 主視覺 */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:110px 24px 70px;overflow:hidden;
+  background:
+   radial-gradient(60% 50% at 50% 38%,rgba(201,164,90,.20),transparent 70%),
+   radial-gradient(120% 90% at 50% 0%,#24252c,#121317 65%)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+  background-image:radial-gradient(rgba(240,220,160,.16) 1px,transparent 1.4px);background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
+.hero>*{position:relative}
+.eyebrow{font-size:13px;letter-spacing:.42em;color:var(--gold1);margin-bottom:26px;padding-left:.42em}
+.hero h1{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(44px,9vw,108px);line-height:1.1;letter-spacing:.01em}
+.hero h1 span{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-family:var(--serif);font-weight:400;font-size:clamp(19px,3vw,32px);letter-spacing:.2em;margin:26px 0 0;padding-left:.2em;color:#f1ead8}
+.hero .lead{margin:22px auto 0;max-width:560px;color:#b9b2a0;font-size:clamp(15px,1.7vw,18px)}
+.hero .lead b{color:#fff;font-weight:600}
+.cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:14px;font-size:17px;font-weight:600;text-decoration:none;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.gold{background:var(--gold);color:#231a05;box-shadow:0 14px 34px -14px rgba(201,164,90,.8)}
+.btn.line{border:1px solid rgba(255,255,255,.28);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn svg{width:18px;height:18px}
+.hero .shot{margin:64px auto 0;width:min(980px,100%);border-radius:22px 22px 0 0;border:1px solid rgba(255,255,255,.14);border-bottom:0;box-shadow:0 -20px 80px -20px rgba(201,164,90,.35);overflow:hidden;max-height:46vh}
+.note{position:relative;z-index:2;width:100%;background:#0c0d10;color:#a79f8c;font-size:13.5px;text-align:center;padding:11px 20px;border-top:1px solid rgba(255,255,255,.06)}
+.note a{color:var(--gold1)}
+
+/* 宣傳片：一個畫面一支 */
+.cinema{background:var(--night)}
+.screen{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:84px 24px 40px}
+.screen+.screen{padding-top:40px}
+.frame{position:relative;width:min(1180px,100%,calc((100svh - 150px)*16/9));aspect-ratio:16/9;border-radius:26px;overflow:hidden;background:#0c0d10 var(--poster) center/cover no-repeat;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 120px -40px rgba(201,164,90,.45)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(70% 80% at 50% 50%,rgba(18,19,23,.72),rgba(18,19,23,.9));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:20px}
+.veil .pl{width:clamp(64px,9vw,104px);height:clamp(64px,9vw,104px);border-radius:50%;border:2px solid var(--gold2);display:grid;place-items:center;margin-bottom:22px}
+.veil small{letter-spacing:.36em;color:var(--gold1);font-size:14px;padding-left:.36em}
+.veil b{font-size:clamp(24px,4.4vw,52px);font-weight:700;letter-spacing:.06em;margin-top:6px}
+.veil em{font-style:normal;margin-top:18px;font-size:14.5px;padding:6px 18px;border-radius:999px;background:rgba(201,164,90,.18);color:#e2c88b}
+@media(max-width:720px){.screen{min-height:70svh}}
+
+/* 數字列 */
+.stats{background:var(--night);color:#fff;padding:70px 0 78px;background-image:radial-gradient(80% 120% at 50% 0%,#1f2026,#121317)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+.stats b{display:block;font-family:var(--sans);font-weight:300;font-size:clamp(40px,6.4vw,76px);line-height:1;letter-spacing:-.01em}
+.stats b i{font-style:normal;font-size:.5em;color:var(--gold1)}
+.stats .wrap>div>span{display:block;margin-top:12px;color:#a79f8c;font-size:15px;letter-spacing:.18em}
+.slot{display:flex!important;justify-content:center;align-items:flex-start}
+.slot .reel{display:inline-block;height:1em;overflow:hidden}
+.slot .reel span{display:block;margin:0;color:inherit;font-size:1em;letter-spacing:0;height:1em;line-height:1}
+.slot .reel .col{display:block;will-change:transform;transition:transform var(--d,1.6s) cubic-bezier(.12,.72,.12,1)}
+.slot .reel .col.blur{filter:blur(1.2px)}
+.slot i{align-self:flex-start;opacity:0;transition:opacity .4s ease 2.2s}.slot.done i{opacity:1}
+@media(max-width:640px){.stats .wrap{grid-template-columns:repeat(2,1fr);gap:40px 10px}}
+
+/* 一般段落 */
+section{padding:110px 0}
+.kicker{font-size:13px;letter-spacing:.36em;color:var(--gold3);text-align:center;margin-bottom:16px;padding-left:.36em}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,48px);line-height:1.3;text-align:center;margin:0;letter-spacing:.04em}
+.prose{max-width:640px;margin:34px auto 0;text-align:center;color:var(--ink2);font-size:18.5px}
+.prose p{margin:0 0 6px}
+.prose strong{color:var(--ink)}
+@media(max-width:640px){section{padding:76px 0}.prose{font-size:17px}}
+
+/* 手機框 */
+.ph{border-radius:38px;padding:8px;background:#17181c;box-shadow:0 30px 60px -24px rgba(40,30,10,.5)}
+.ph .sc{border-radius:30px;overflow:hidden;aspect-ratio:390/700}
+.ph .sc img{width:100%}
+
+/* 三步驟 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:70px}
+.step{text-align:center}
+.step .ph{max-width:290px;margin:0 auto}
+.step .n{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#231a05;font-weight:700;font-size:19px;margin:30px 0 10px}
+.step h3{font-family:var(--serif);font-size:25px;margin:0;letter-spacing:.06em}
+.step p{margin:8px auto 0;color:var(--ink2);max-width:260px;font-size:16px}
+@media(max-width:820px){.steps{grid-template-columns:1fr;gap:60px}}
+
+/* 宣傳片 */
+.films{background:var(--paper2)}
+.filmgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:54px}
+.film{aspect-ratio:16/9;border-radius:24px;background:radial-gradient(120% 120% at 20% 10%,#2b2c33,#131418);color:#f3ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.film .pl{width:66px;height:66px;border-radius:50%;border:2px solid var(--gold2);display:grid;place-items:center;margin-bottom:16px}
+.film b{font-family:var(--serif);font-size:clamp(20px,2.6vw,28px);letter-spacing:.08em}
+.film span{color:#b9b2a0;font-size:15px;margin-top:4px}
+.film em{font-style:normal;margin-top:14px;font-size:13.5px;padding:5px 16px;border-radius:999px;background:rgba(201,164,90,.16);color:#e2c88b}
+@media(max-width:720px){.filmgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* 五座島 */
+.isleshot{margin:56px auto 0;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px -34px rgba(40,30,10,.45)}
+.isles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:30px}
+.isle{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px;text-align:center;transition:transform .18s,box-shadow .18s}
+.isle:hover{transform:translateY(-4px);box-shadow:0 18px 34px -20px rgba(40,30,10,.4)}
+.isle i{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 12px}
+.isle b{display:block;font-family:var(--serif);font-size:20px;letter-spacing:.06em}
+.isle span{display:block;color:var(--mute);font-size:14.5px;margin-top:6px;line-height:1.6}
+@media(max-width:860px){.isles{grid-template-columns:repeat(2,1fr)}.isle:last-child{grid-column:1/-1}}
+
+/* 特色（整幅交錯） */
+.feat{padding:0;overflow:hidden}
+.feat .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;min-height:600px}
+.feat .txt{padding:80px 0}
+.feat .no{font-size:13px;letter-spacing:.32em;color:var(--gold3);margin-bottom:18px}
+.feat h3{font-family:var(--serif);font-weight:700;font-size:clamp(34px,4.8vw,58px);line-height:1.22;margin:0;letter-spacing:.03em}
+.feat h3 em{font-style:normal;background:linear-gradient(120deg,#c9a45a,#8f6f2c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.feat p{color:var(--ink2);font-size:19px;margin:22px 0 0;max-width:430px}
+.feat .vis{position:relative;align-self:end;height:560px}
+.feat .vis .ph{position:absolute;width:280px;bottom:-150px}
+.feat .vis .ph .sc{aspect-ratio:390/760}
+.feat .vis .a{left:50%;margin-left:-140px;transform:rotate(4deg)}
+.feat .vis .l{left:calc(50% - 250px);transform:rotate(-5deg);bottom:-190px}
+.feat .vis .r{left:calc(50% - 30px);transform:rotate(4deg)}
+.feat.rev .txt{order:2}
+.feat.rev .vis .a{transform:rotate(-4deg)}
+.f-cream{background:radial-gradient(90% 120% at 85% 20%,#fbf6ea,#efeadf)}
+.f-sage{background:radial-gradient(90% 120% at 15% 20%,#eef1ea,#dde4da)}
+.f-gold{background:linear-gradient(120deg,#f6ecd0,#e9d39a 60%,#d8b970)}
+.f-dark{background:radial-gradient(100% 130% at 20% 0%,#2a2b32,#121317 70%);color:#fff}
+.f-dark p{color:#b9b2a0}.f-dark .no{color:var(--gold1)}
+.f-dark h3 em{background:linear-gradient(120deg,#f0dca0,#c9a45a);-webkit-background-clip:text;background-clip:text}
+.f-dark .ph{background:#3a3b42;box-shadow:0 34px 70px -22px #000}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.tag{padding:7px 15px;border-radius:999px;background:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(60,40,0,.06)}
+.tag i{width:10px;height:10px;border-radius:50%}
+.zoo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;width:100%;max-width:500px;margin:0 auto;align-self:center}
+.zoo div{aspect-ratio:1;border-radius:26%;background:#fff;box-shadow:0 10px 24px -12px rgba(60,40,0,.35);overflow:hidden;position:relative}
+.zoo div img{position:absolute;max-width:none;width:520%}
+.zoo .q{background:rgba(255,255,255,.4);box-shadow:none;border:2px dashed #c9a45a;display:grid;place-items:center;font-weight:700;font-size:clamp(20px,3vw,30px);color:#b8924a}
+.feat .zoowrap{display:flex;align-items:center;height:auto;padding:70px 0}
+@media(max-width:860px){
+  .feat .wrap{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}
+  .feat .txt{padding:70px 0 30px;text-align:center}.feat p{margin-left:auto;margin-right:auto}
+  .feat.rev .txt{order:0}.tags{justify-content:center}
+  .feat .vis{height:430px}.feat .vis .ph{width:230px;bottom:-140px}
+  .feat .vis .a{margin-left:-115px}.feat .vis .l{left:calc(50% - 200px)}.feat .vis .r{left:calc(50% - 30px)}
+  .feat .zoowrap{padding:20px 0 70px}
+}
+
+/* 三個小重點 */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:0}
+.chip{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.chip i{flex:none;width:48px;height:48px;border-radius:15px;background:var(--gold);display:grid;place-items:center}
+.chip i svg{width:24px;height:24px}
+.chip b{display:block;font-size:19px}.chip span{display:block;color:var(--ink2);font-size:15px;line-height:1.55}
+@media(max-width:820px){.trio{grid-template-columns:1fr}}
+
+/* AI 說明 */
+.ai{background:var(--night);color:#fff;background-image:radial-gradient(70% 90% at 50% 0%,#23242b,#121317)}
+.ai .kicker{color:var(--gold1)}
+.ai .prose{color:#c4bdab}.ai .prose strong{color:#fff}
+.aigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:54px}
+.aic{border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:26px;background:rgba(255,255,255,.03)}
+.aic b{font-family:var(--serif);font-size:20px;letter-spacing:.05em;color:var(--gold1)}
+.aic p{margin:10px 0 0;color:#b9b2a0;font-size:16px}
+@media(max-width:820px){.aigrid{grid-template-columns:1fr}}
+
+/* 安裝 */
+.inst{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+.ic{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
+.ic h3{font-family:var(--serif);margin:0 0 4px;font-size:23px;letter-spacing:.05em}
+.ic small{color:var(--gold3);letter-spacing:.14em;font-size:13px}
+.ic ol{margin:16px 0 0;padding-left:1.3em;color:var(--ink2);font-size:16px}
+.ic li{margin-bottom:6px}
+.ic li b{color:var(--ink)}
+.hint{text-align:center;color:var(--mute);font-size:15px;margin-top:26px}
+@media(max-width:860px){.inst{grid-template-columns:1fr}}
+
+/* 常見問題 */
+.faq{background:var(--paper2)}
+.qa{max-width:760px;margin:50px auto 0}
+.qa details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;padding:20px 24px;font-weight:600;font-size:18px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";font-size:24px;font-weight:300;color:var(--gold3);transition:transform .2s}
+.qa details[open] summary::after{transform:rotate(45deg)}
+.qa .ans{padding:0 24px 22px;color:var(--ink2);font-size:16.5px}
+.qa .ans p{margin:0 0 10px}
+.qa code{background:#f1ede3;padding:2px 7px;border-radius:6px;font-size:.9em}
+
+/* 結尾 */
+.end{background:radial-gradient(60% 80% at 50% 100%,rgba(201,164,90,.28),transparent 70%),var(--night);color:#fff;text-align:center;padding:130px 0}
+.end h2{font-size:clamp(36px,6vw,68px);font-weight:700}
+.end h2 span{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.end p{color:#b9b2a0;font-size:18px;margin:20px 0 0}
+footer{background:#0c0d10;color:#8b8578;font-size:14px;text-align:center;padding:34px 24px;line-height:1.9}
+footer a{color:#cfc8b6}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="icons/icon-192.png" alt=""><b>Podcast <span>闖關島</span></b></a>
+  <nav>
+    <a href="#films">宣傳片</a>
+    <a href="#how">怎麼玩</a>
+    <a href="#features">特色</a>
+    <a href="#install">安裝</a>
+    <a href="#faq">常見問題</a>
+    <a class="go" href="./">開始蓋島</a>
+  </nav>
+</header>
+
+<div class="hero" id="top">
+  <div class="eyebrow">英文 PODCAST 闖關遊戲</div>
+  <h1>Podcast <span>闖關島</span></h1>
+  <p class="sub">聽一集・答幾題・蓋一座島</p>
+  <p class="lead">把聽完就過去了的英文 Podcast，<b>變成一條看得見的軌跡</b>。<br>免費、不用註冊，手機和電腦都能用。</p>
+  <div class="cta">
+    <a class="btn gold" href="./"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>開始蓋島</a>
+    <a class="btn line" href="#films">先看宣傳片</a>
+  </div>
+</div>
+<div class="note">題目由 AI 產生，偶爾會出錯，歡迎在答題後回報。網站目前是試營運，還在調整中。</div>
+
+<!-- 宣傳片：一個畫面一支。影片發布後，把 data-yt 填上 YouTube 影片 id，就會變成可播放的影片 -->
+<div class="cinema" id="films">
+  <div class="screen" data-yt="">
+    <div class="frame" style="--poster:url(docs/readme/islands.jpg)">
+      <div class="veil"><div class="pl"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f0dca0"><path d="M8 5v14l12-7z"/></svg></div><small>宣傳片 1</small><b>小島長大的樣子</b><em>製作中，敬請期待</em></div>
+    </div>
+  </div>
+  <div class="screen" data-yt="">
+    <div class="frame" style="--poster:url(docs/readme/screens/desktop-home.jpg)">
+      <div class="veil"><div class="pl"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f0dca0"><path d="M8 5v14l12-7z"/></svg></div><small>宣傳片 2</small><b>介面導覽</b><em>製作中，敬請期待</em></div>
+    </div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="wrap">
+    <div><b class="slot" data-n="36" aria-label="36">36</b><span>個節目</span></div>
+    <div><b class="slot" data-n="700" data-suffix="+" aria-label="700 以上">700<i>+</i></b><span>集有題組</span></div>
+    <div><b class="slot" data-n="5" aria-label="5">5</b><span>座島</span></div>
+    <div><b class="slot" data-n="20" aria-label="20">20</b><span>隻小動物</span></div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="kicker reveal">怎麼玩</div>
+    <h2 class="reveal">聽完一集，然後呢？</h2>
+    <div class="prose reveal">
+      <p>聽英文 Podcast 是很好的練習，但聽完常常就這樣過去了。</p>
+      <p>聽了多少、聽懂多少，都沒有東西留下來。</p>
+      <p><strong>闖關島讓每一集都留下一點什麼。</strong></p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/home.jpg" alt="首頁：挑一集來聽" loading="lazy"></div></div><div class="n">1</div><h3>聽一集</h3><p>挑一集想聽的真實節目，在網站裡直接播放。</p></div>
+      <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/quiz.jpg" alt="答題畫面：選擇題與中文解釋" loading="lazy"></div></div><div class="n">2</div><h3>答幾題</h3><p>考那一集出現的單字、片語和用法，答完有中文解釋。</p></div>
+      <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/isles.jpg" alt="挑戰頁上的小島" loading="lazy"></div></div><div class="n">3</div><h3>蓋你的島</h3><p>每答對一題，島上就挖開一格，慢慢蓋出新的建築。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="islands">
+  <div class="wrap">
+    <div class="kicker reveal">五座島</div>
+    <h2 class="reveal">開始動手蓋島吧！</h2>
+    <div class="prose reveal">
+      <p>你的第一座島，一開始是一座空空的小浮島。</p>
+      <p>答對 30 題，第一棟建築就蓋好了。</p>
+      <p>之後會長成什麼樣子，留給你自己發現。</p>
+    </div>
+    <img class="isleshot reveal" src="docs/readme/islands.jpg" alt="挑戰頁的五座島" loading="lazy">
+    <div class="isles">
+      <div class="isle reveal"><i style="background:#5b84c4"></i><b>英倫小鎮</b><span>英式口音的節目</span></div>
+      <div class="isle reveal"><i style="background:#c96f4a"></i><b>美國公路</b><span>美式口音的節目</span></div>
+      <div class="isle reveal"><i style="background:#dba63c"></i><b>紐澳海岸</b><span>澳洲與紐西蘭的節目</span></div>
+      <div class="isle reveal"><i style="background:#7d8796"></i><b>職場英文</b><span>開會、Email、職場用語</span></div>
+      <div class="isle reveal"><i style="background:#58a06a"></i><b>知識森林</b><span>科學、心理、工程等知識型節目</span></div>
+    </div>
+    <p class="hint reveal">先聽一集那座島的節目，那座島就會解鎖。</p>
+  </div>
+</section>
+
+<div id="features">
+<section class="feat f-cream"><div class="wrap">
+  <div class="txt reveal"><div class="no">01　節目庫</div><h3><em>36</em> 個節目<br>各種口音都有</h3><p>英、美、澳、紐、加，700 多集有題組，每週六再加 7 集。依島或口音挑，也可以隨機來一集。</p>
+    <div class="tags"><span class="tag"><i style="background:#5b84c4"></i>英式</span><span class="tag"><i style="background:#c96f4a"></i>美式</span><span class="tag"><i style="background:#dba63c"></i>澳洲</span><span class="tag"><i style="background:#58a06a"></i>紐西蘭</span><span class="tag"><i style="background:#7d8796"></i>加拿大</span></div></div>
+  <div class="vis"><div class="ph a"><div class="sc"><img src="docs/readme/screens/shows.jpg" alt="節目庫" loading="lazy"></div></div></div>
+</div></section>
+
+<section class="feat f-dark rev"><div class="wrap">
+  <div class="txt reveal"><div class="no">02　播放</div><h3>在網站裡<br><em>直接聽</em></h3><p>用 Spotify 或 YouTube 的官方播放器播放，播完自動打卡。排好佇列，一集接一集播下去。</p></div>
+  <div class="vis"><div class="ph l"><div class="sc"><img src="docs/readme/screens/home.jpg" alt="首頁播放器" loading="lazy"></div></div><div class="ph r"><div class="sc"><img src="docs/readme/screens/queue.jpg" alt="播放佇列" loading="lazy" style="margin-top:-38%"></div></div></div>
+</div></section>
+
+<section class="feat f-gold"><div class="wrap">
+  <div class="txt reveal"><div class="no">03　等級</div><h3><em>20</em> 隻小動物<br>陪你升級</h3><p>從愛睏的小烏龜開始，每升一級換一隻。後面是誰？留給你自己解鎖。</p></div>
+  <div class="vis zoowrap"><div class="zoo" id="zoo"></div></div>
+</div></section>
+
+<section class="feat f-sage rev"><div class="wrap">
+  <div class="txt reveal"><div class="no">04　單字本</div><h3>學過的字<br><em>自動收好</em></h3><p>答題遇到的單字和片語都會進單字本。遮住中文，隨時考考自己。</p></div>
+  <div class="vis"><div class="ph l"><div class="sc"><img src="docs/readme/screens/quiz.jpg" alt="答題後的中文解釋" loading="lazy" style="margin-top:-40%"></div></div><div class="ph r"><div class="sc"><img src="docs/readme/screens/words.jpg" alt="單字本遮住中文" loading="lazy"></div></div></div>
+</div></section>
+
+<section class="feat f-cream"><div class="wrap">
+  <div class="txt reveal"><div class="no">05　紀錄</div><h3>每一天<br>都<em>留下腳印</em></h3><p>聽一集踩一腳，狗狗或貓貓腳印自己選。連續天數、收聽時間、答對率，都看得見。</p></div>
+  <div class="vis"><div class="ph l"><div class="sc"><img src="docs/readme/screens/paw.jpg" alt="打卡腳印" loading="lazy"></div></div><div class="ph r"><div class="sc"><img src="docs/readme/screens/stats.jpg" alt="統計" loading="lazy"></div></div></div>
+</div></section>
+
+<section class="feat f-dark rev"><div class="wrap">
+  <div class="txt reveal"><div class="no">06　外觀</div><h3>深色模式<br>與 <em>8 種主題色</em></h3><p>晚上聽也舒服。主題色隨等級慢慢解鎖。</p></div>
+  <div class="vis"><div class="ph l"><div class="sc"><img src="docs/readme/screens/home.jpg" alt="淺色模式" loading="lazy"></div></div><div class="ph r"><div class="sc"><img src="docs/readme/screens/dark.jpg" alt="深色模式" loading="lazy"></div></div></div>
+</div></section>
+
+<section class="feat f-sage"><div class="wrap">
+  <div class="txt reveal"><div class="no">07　許願池</div><h3>想練哪個節目<br><em>告訴我</em></h3><p>把你想聽的英文 Podcast 丟進許願池，我會優先幫它準備題組。</p></div>
+  <div class="vis"><div class="ph a"><div class="sc"><img src="docs/readme/screens/wish.jpg" alt="許願池" loading="lazy"></div></div></div>
+</div></section>
+</div>
+
+<section style="padding:70px 0">
+  <div class="wrap trio">
+    <div class="chip reveal"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><div><b>不用註冊</b><span>紀錄存在你自己的裝置，可以匯出備份。</span></div></div>
+    <div class="chip reveal"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></i><div><b>可以安裝成 App</b><span>手機電腦都能裝，離線也能答題。</span></div></div>
+    <div class="chip reveal"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/></svg></i><div><b>可以請假</b><span>先請假，連續天數就不會斷。</span></div></div>
+  </div>
+</section>
+
+<section class="ai" id="ai">
+  <div class="wrap">
+    <div class="kicker reveal">先說清楚</div>
+    <h2 class="reveal">題目是 AI 產生的</h2>
+    <div class="prose reveal">
+      <p>每一集的題目，都是 AI 依據節目官方公開的逐字稿或節目說明產生的。</p>
+      <p><strong>只考英文單字、片語和用法，不照抄節目內容。</strong></p>
+    </div>
+    <div class="aigrid">
+      <div class="aic reveal"><b>會出錯</b><p>AI 偶爾會出錯或出得不夠精準。答題後可以按「這題有問題？回報」或「上訴」。</p></div>
+      <div class="aic reveal"><b>不即時呼叫 AI</b><p>題組是事先整理好放進網站的。你在玩的時候，網站不會把你的資料送去給 AI。</p></div>
+      <div class="aic reveal"><b>不保證進步</b><p>網站負責把你聽過、答過、學過的留下來。英文要進步，還是得靠你一集一集聽。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="kicker reveal">安裝</div>
+    <h2 class="reveal">裝到主畫面，像 App 一樣用</h2>
+    <div class="prose reveal"><p>不安裝也可以，用瀏覽器打開就能玩。<br>安裝不用經過 App Store，也不用下載檔案。</p></div>
+    <div class="inst">
+      <div class="ic reveal"><small>ANDROID</small><h3>Android 手機</h3><ol><li>用 <b>Chrome</b> 打開網站。</li><li>下方跳出「<b>安裝應用程式</b>」，按安裝。</li><li>沒跳出來：右上角「⋮」→「<b>加到主畫面</b>」。</li></ol></div>
+      <div class="ic reveal"><small>IPHONE / IPAD</small><h3>iPhone、iPad</h3><ol><li>用 <b>Safari</b> 打開網站。</li><li>點下方的「<b>分享</b>」按鈕。</li><li>選「<b>加入主畫面</b>」→「加入」。</li></ol></div>
+      <div class="ic reveal"><small>WINDOWS / MAC</small><h3>電腦</h3><ol><li>用 <b>Chrome</b> 或 <b>Edge</b> 打開網站。</li><li>點網址列右邊的「<b>安裝</b>」小圖示。</li><li>Mac 的 Safari：「檔案」→「<b>加入 Dock</b>」。</li></ol></div>
+    </div>
+    <p class="hint reveal">網站裡的「安裝 App」頁有附圖解的完整教學。</p>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="kicker reveal">常見問題</div>
+    <h2 class="reveal">你可能想問</h2>
+    <div class="qa">
+      <details class="reveal"><summary>為什麼不能把逐字稿直接秀在網站裡？</summary><div class="ans"><p>因為逐字稿的內容屬於節目製作方。節目方把逐字稿免費放在自己的網站上給大家看，不代表別人可以把它複製到另一個網站。</p><p>所以闖關島的做法是：有官方逐字稿或講義的集數，會放一顆連結按鈕，帶你到節目的官方頁面去看。網站本身不複製、不存放逐字稿，題目也不照抄內容。</p><p>這是我自己對創作者的尊重和謹慎，不是法律意見。你點過去看的是節目方自己的網頁，流量和支持也會回到做節目的人身上。</p></div></details>
+      <details class="reveal"><summary>這些 Podcast 是你做的嗎？</summary><div class="ans"><p>不是。闖關島和這些節目沒有合作或隸屬關係，節目的著作權都屬於各自的製作方。網站用 Spotify 和 YouTube 提供的官方播放器播放，封面圖也是從官方來源載入。如果你是節目方，希望調整或移除，請到「許願池」留言，我會處理。</p></div></details>
+      <details class="reveal"><summary>題目出錯了怎麼辦？</summary><div class="ans"><p>題目是 AI 產生的，難免有錯。答題後按「這題有問題？回報」或「上訴」就可以。</p></div></details>
+      <details class="reveal"><summary>要付費或註冊嗎？</summary><div class="ans"><p>目前免費，也不用註冊。你的紀錄只存在自己的裝置上，所以換手機或清除瀏覽器資料之前，記得先到「回味 → 備份紀錄」匯出。</p></div></details>
+      <details class="reveal"><summary>Windows 的 Firefox 顏色看起來偏亮、偏鮮豔？</summary><div class="ans"><p>這不是網站的問題，是 Windows 版 Firefox 預設不幫網頁顏色做「色彩管理」，在廣色域螢幕上所有網站的顏色都會被拉得更飽和。Chrome、Edge、Safari 都會自動校正。</p><p>想讓 Firefox 顏色正確：在網址列輸入 <code>about:config</code>，搜尋 <code>gfx.color_management.mode</code>，把值從 <code>2</code> 改成 <code>1</code>，再重新打開 Firefox。</p></div></details>
+    </div>
+  </div>
+</section>
+
+<div class="end">
+  <div class="wrap">
+    <h2 class="reveal">你的島，<span>等你來蓋</span></h2>
+    <p class="reveal">從一集開始就好。</p>
+    <div class="cta reveal"><a class="btn gold" href="./"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>開始蓋島</a></div>
+  </div>
+</div>
+
+<footer>
+  Podcast 闖關島・題目由 AI 產生・目前為試營運<br>
+  本站與各 Podcast 節目沒有合作或隸屬關係，節目著作權屬於各自的製作方。<br>
+  <a href="https://github.com/erwin50331/en-podcast-island">GitHub</a>
+</footer>
+
+<script>
+// 小動物：只露出前 8 隻，其餘用問號
+(function(){
+  var z=document.getElementById("zoo");if(!z)return;
+  // 原圖 800px 寬：臉的中心 x=97+151k，y=第一排 78、第二排 250（略偏上，避開下方的等級文字）
+  for(var i=0;i<15;i++){
+    var d=document.createElement("div");
+    if(i<8){var k=i%5,r=i<5?0:1,cx=(97+151*k)/800,cy=(r?250:78)/800;
+      var im=document.createElement("img");im.src="docs/readme/screens/animals.png";im.alt="";im.loading="lazy";
+      im.style.left=(50-cx*520)+"%";im.style.top=(50-cy*520)+"%";d.appendChild(im)}
+    else{d.className="q";d.textContent="?"}
+    z.appendChild(d)}
+})();
+// 宣傳片：有填 data-yt 的畫面換成 YouTube 播放器
+document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
+  var id=sc.getAttribute("data-yt");if(!id)return;
+  var f=sc.querySelector(".frame");f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0" title="宣傳片" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+});
+// 數字像拉霸一樣轉出來
+(function(){
+  var slots=document.querySelectorAll(".slot");if(!slots.length)return;
+  var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(calm||!("IntersectionObserver" in window)){slots.forEach(function(s){s.classList.add("done")});return}
+  var order=0;
+  slots.forEach(function(s){
+    var n=s.getAttribute("data-n"),suf=s.getAttribute("data-suffix");s.textContent="";
+    n.split("").forEach(function(ch){
+      var reel=document.createElement("span");reel.className="reel";reel.setAttribute("aria-hidden","true");
+      var col=document.createElement("span");col.className="col blur";
+      var loops=3+order,seq=[];
+      for(var k=0;k<loops*10;k++)seq.push((k*7+order*3)%10);   // 亂序滾動的數字
+      seq.push(+ch);
+      seq.forEach(function(d){var x=document.createElement("span");x.textContent=d;col.appendChild(x)});
+      col.style.setProperty("--d",(1.3+order*0.28)+"s");col.dataset.end=seq.length-1;
+      reel.appendChild(col);s.appendChild(reel);order++;
+    });
+    if(suf){var i=document.createElement("i");i.textContent=suf;s.appendChild(i)}
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;io.disconnect();
+    slots.forEach(function(s){
+      s.querySelectorAll(".col").forEach(function(c){
+        c.style.transform="translateY(-"+c.dataset.end+"em)";
+        c.addEventListener("transitionend",function(){c.classList.remove("blur")},{once:true});
+      });
+      s.classList.add("done");
+    });
+  })},{threshold:.5});
+  io.observe(document.querySelector(".stats"));
+})();
+// 捲動時淡入
+(function(){
+  var els=document.querySelectorAll(".reveal");
+  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>

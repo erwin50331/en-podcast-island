@@ -987,7 +987,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 <script>
 /* ---------- 測試模式：只在 Claude 預覽（嵌在 claude.ai 裡）啟用，正式網站完全不受影響 ----------
    pq-testmode：mid＝每次打開都回到「玩到一半」，blank＝每次打開都是空機新玩家，keep＝保留上次玩的進度 */
-const TEST=(()=>{try{const h=location.hostname||"";if(/github\.io$/i.test(h))return false;return /claude/i.test(h)||[...(location.ancestorOrigins||[])].some(o=>/claude\.ai/i.test(o))||window.self!==window.top}catch(e){return true}})();
+const TEST=(()=>{try{const h=location.hostname||"";if(/github\.io$/i.test(h)||/\.pages\.dev$/i.test(h))return false;return /claude/i.test(h)||[...(location.ancestorOrigins||[])].some(o=>/claude\.ai/i.test(o))||window.self!==window.top}catch(e){return true}})();
 const TEST_MODE=(()=>{if(!TEST)return "";let m="mid";try{m=localStorage.getItem("pq-testmode")||"mid"}catch(e){}return ["mid","blank","keep"].includes(m)?m:"mid"})();
 if(TEST&&TEST_MODE!=="keep"){try{Object.keys(localStorage).forEach(k=>{if(k!=="pq-testmode")localStorage.removeItem(k)});sessionStorage.clear()}catch(e){}}
 /* =========================================================
@@ -2573,7 +2573,7 @@ function cardBuild(o){ // returns {svg,shapes,texts,w,h}: text is kept apart so 
     g+=DK?`<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="18" fill="#FFFFFF" fill-opacity=".045" stroke="#D2B06A" stroke-opacity=".45"/>`:`<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="18" fill="#FFFFFF" fill-opacity=".82" stroke="#E4E4E0"/>`;
     t(x+tw/2,y+th/2+4,v,30,500,ink);t(x+tw/2,y+th/2+28,l,12.5,400,mute)});
   g+=`<line x1="${W/2-150}" y1="${H-74}" x2="${W/2+150}" y2="${H-74}" stroke="url(#cgGold)" stroke-width="1.5"/><path d="M${W/2} ${H-80} l3 6 -3 6 -3 -6Z" fill="url(#cgGold)"/>`;
-  t(W/2,H-44,"erwin50331.github.io/en-podcast-island",13,400,mute,"middle",.5);
+  t(W/2,H-44,"podcast-island.pages.dev",13,400,mute,"middle",.5);
   const esc2=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const txt=T.map(a=>`<text x="${a.x}" y="${a.y}" text-anchor="${a.anchor}" font-family="${CARD_FONT.replace(/'/g,"&apos;")}" font-size="${a.size}" font-weight="${a.weight}" fill="${a.color}"${a.ls?` letter-spacing="${a.ls}"`:""}>${esc2(a.s)}</text>`).join("");
   const head=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
@@ -2658,7 +2658,7 @@ function cardPng(){const C=finishCard.spec;return new Promise((res,rej)=>{const 
     c.toBlob(b=>b?res(b):rej(),"image/png")};img.onerror=rej;
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(C.shapes)})}
 async function cardOut(share){try{const b=await cardPng();const f=new File([b],"podcast-island-card.png",{type:"image/png"});
-  if(share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Podcast 闖關島",text:"我在 Podcast 闖關島用英文 Podcast 練聽力，一起來玩：https://erwin50331.github.io/en-podcast-island/"});return}
+  if(share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Podcast 闖關島",text:"我在 Podcast 闖關島用英文 Podcast 練聽力，一起來玩：https://podcast-island.pages.dev/"});return}
   const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="podcast-island-card.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){if(!(e&&e.name==="AbortError"))toast("圖片沒有存成功，可以直接截圖這張卡")}}/* ---------- FLOATING ISLANDS: every finished dig layer (30 tiles) builds one building on that area's island ---------- */
 const ISO_S=13;
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -3100,7 +3100,7 @@ function miniSVG(c){
    <text x="300" y="548" text-anchor="middle" font-size="19" fill="#8A7A58">${esc(nameOf())}・${today()}</text>
    <line x1="90" y1="582" x2="510" y2="582" stroke="#D2B06A" stroke-width="2" stroke-dasharray="6 6"/>
    <text x="300" y="628" text-anchor="middle" font-size="21" fill="#2A2210">Lv.${L.n}・答對 ${S.stats.correct} 題・連續 ${best} 天</text>
-   <text x="300" y="672" text-anchor="middle" font-size="16" fill="#8A6F35">erwin50331.github.io/en-podcast-island</text></svg>`}
+   <text x="300" y="672" text-anchor="middle" font-size="16" fill="#8A6F35">podcast-island.pages.dev</text></svg>`}
 function pickCard(i){const list=showCards.list||[];if(!list[i])return;const C=miniSpec(list[i]),svg=C.svg;finishCard.spec=C;finishCard.svg=svg;
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">分享小卡</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    ${list.length>1?`<div class="chips" style="justify-content:center">${list.map((c,k)=>`<button class="btn sm ${k===i?"dark":""}" data-act="cardpick" data-v="${k}" type="button">${esc(cardLabel(c))}</button>`).join("")}</div>`:""}
@@ -3335,23 +3335,23 @@ const TUT=(()=>{
   const icon=(x,y,s=34)=>`<g transform="translate(${x} ${y})"><rect width="${s}" height="${s}" rx="${s*.24}" fill="#E5C06A"/><rect x="2" y="2" width="${s-4}" height="${s-4}" rx="${s*.2}" fill="none" stroke="#FFF3CF" stroke-width="1"/>${tx(s/2,s*.66,"闖",{s:s*.48,w:700,c:"#5A4316",a:"middle"})}</g>`;
   const page=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="34" fill="#FFFFFF"/>${icon(x+10,y+6,22)}${tx(x+40,y+22,"Podcast 闖關島",{s:12,w:600})}<rect x="${x+10}" y="${y+46}" width="${w-20}" height="60" rx="10" fill="#F4EFE2"/><rect x="${x+10}" y="${y+116}" width="${(w-30)/2}" height="44" rx="10" fill="#EEF1F6"/><rect x="${x+20+(w-30)/2}" y="${y+116}" width="${(w-30)/2}" height="44" rx="10" fill="#EEF1F6"/>${tx(x+20,y+72,"Good morning",{s:12,w:600})}${tx(x+20,y+90,"今天也來聽一集吧",{s:10,c:"#777"})}`;
   const phone=(inner,dark)=>`<svg viewBox="0 0 220 380" class="tutart" aria-hidden="true"><rect x="8" y="4" width="204" height="372" rx="30" fill="${dark?"#2A2B30":"#1B1C1F"}"/><rect x="16" y="12" width="188" height="356" rx="23" fill="#F6F5F2"/><rect x="84" y="18" width="52" height="12" rx="6" fill="#1B1C1F"/>${inner}</svg>`;
-  const safariBar=(hl)=>`<rect x="16" y="300" width="188" height="68" fill="#F2F2F4"/><rect x="28" y="306" width="164" height="24" rx="8" fill="#E3E3E8"/>${tx(110,322,"erwin50331.github.io",{s:10,a:"middle",c:"#333"})}
+  const safariBar=(hl)=>`<rect x="16" y="300" width="188" height="68" fill="#F2F2F4"/><rect x="28" y="306" width="164" height="24" rx="8" fill="#E3E3E8"/>${tx(110,322,"podcast-island.pages.dev",{s:10,a:"middle",c:"#333"})}
     <g stroke="#2F7BF6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M38 344 l-6 6 6 6"/><path d="M66 344 l6 6 -6 6" opacity=".4"/><path d="M104 352 v-14 M99 343 l5 -5 5 5"/><path d="M98 346 h-3 v12 h18 v-12 h-3"/><path d="M140 341 h12 v14 h-12 z M146 341 v14"/><rect x="176" y="340" width="12" height="12" rx="2"/><rect x="179" y="343" width="12" height="12" rx="2"/></g>${hl==="share"?tap(104,348,14):""}${hl==="url"?tap(110,318,16):""}`;
-  const shareSheet=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.28)"/><rect x="16" y="110" width="188" height="258" rx="16" fill="#F2F2F4"/>${icon(28,122,30)}${tx(66,134,"Podcast 闖關島",{s:11,w:600})}${tx(66,149,"erwin50331.github.io",{s:9,c:"#888"})}
+  const shareSheet=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.28)"/><rect x="16" y="110" width="188" height="258" rx="16" fill="#F2F2F4"/>${icon(28,122,30)}${tx(66,134,"Podcast 闖關島",{s:11,w:600})}${tx(66,149,"podcast-island.pages.dev",{s:9,c:"#888"})}
     ${["拷貝","加入閱讀列表","加入書籤","加入主畫面","標示"].map((t,k)=>`<rect x="26" y="${168+k*36}" width="168" height="32" rx="8" fill="${k===3?"#FFF4D6":"#FFFFFF"}" ${k===3?'stroke="#D2A030" stroke-width="1.6"':""}/>${tx(38,189+k*36,t,{s:11,w:k===3?700:400})}${k===3?`<rect x="168" y="${176+k*36}" width="16" height="16" rx="4" fill="none" stroke="#1B1C1F" stroke-width="1.4"/><path d="M176 ${180+k*36} v8 M172 ${184+k*36} h8" stroke="#1B1C1F" stroke-width="1.4"/>`:""}`).join("")}${tap(110,292,16)}`;
   const addDlg=`<rect x="16" y="12" width="188" height="356" rx="23" fill="#F2F2F4"/><rect x="16" y="40" width="188" height="34" fill="#F8F8FA"/>${tx(30,62,"取消",{s:11,c:"#2F7BF6"})}${tx(110,62,"加入主畫面",{s:11,w:700,a:"middle"})}${tx(190,62,"新增",{s:11,w:700,c:"#2F7BF6",a:"end"})}${tap(178,58,15)}
-    <rect x="26" y="90" width="168" height="66" rx="10" fill="#FFFFFF"/>${icon(36,100,46)}${tx(92,118,"Podcast 闖關島",{s:12,w:600})}${tx(92,138,"erwin50331.github.io",{s:9,c:"#888"})}${tx(30,182,"名字可以自己改，按「新增」就好。",{s:9.5,c:"#777"})}`;
+    <rect x="26" y="90" width="168" height="66" rx="10" fill="#FFFFFF"/>${icon(36,100,46)}${tx(92,118,"Podcast 闖關島",{s:12,w:600})}${tx(92,138,"podcast-island.pages.dev",{s:9,c:"#888"})}${tx(30,182,"名字可以自己改，按「新增」就好。",{s:9.5,c:"#777"})}`;
   const home=(dark)=>{let g="";const cols=["#7FB2E5","#8FD19E","#F2A7BE","#F6C978","#B9A8E0","#9ED3DC","#F4A3A3","#C9CDD3"];for(let k=0;k<12;k++){const x=32+(k%4)*44,y=56+Math.floor(k/4)*58;g+=k===9?icon(x,y,32)+tx(x+16,y+46,"Podcast 闖關島",{s:7.5,a:"middle",c:"#fff"}):`<rect x="${x}" y="${y}" width="32" height="32" rx="8" fill="${cols[k%8]}" opacity=".85"/>`}
     return `<rect x="16" y="12" width="188" height="356" rx="23" fill="url(#tuthome)"/><defs><linearGradient id="tuthome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7BA7D9"/><stop offset="1" stop-color="#B7A2D8"/></linearGradient></defs>${g}${tap(124,188,22)}`};
-  const chromeTop=(hl)=>`<rect x="16" y="34" width="188" height="36" fill="#FFFFFF"/><rect x="26" y="40" width="148" height="24" rx="12" fill="#EEF0F3"/>${tx(36,56,"erwin50331.github.io",{s:9.5,c:"#333"})}<g fill="#444"><circle cx="190" cy="45" r="1.8"/><circle cx="190" cy="52" r="1.8"/><circle cx="190" cy="59" r="1.8"/></g>${hl==="dots"?tap(190,52,13):""}${hl==="url"?tap(100,52,16):""}`;
+  const chromeTop=(hl)=>`<rect x="16" y="34" width="188" height="36" fill="#FFFFFF"/><rect x="26" y="40" width="148" height="24" rx="12" fill="#EEF0F3"/>${tx(36,56,"podcast-island.pages.dev",{s:9.5,c:"#333"})}<g fill="#444"><circle cx="190" cy="45" r="1.8"/><circle cx="190" cy="52" r="1.8"/><circle cx="190" cy="59" r="1.8"/></g>${hl==="dots"?tap(190,52,13):""}${hl==="url"?tap(100,52,16):""}`;
   const chromeMenu=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.18)"/><rect x="84" y="40" width="114" height="230" rx="10" fill="#FFFFFF" stroke="#DDD"/>${["新增分頁","無痕分頁","書籤","下載","分享…","新增至主畫面","設定"].map((t,k)=>`${k===5?`<rect x="88" y="${48+k*30}" width="106" height="26" rx="6" fill="#FFF4D6" stroke="#D2A030" stroke-width="1.4"/>`:""}${tx(98,65+k*30,t,{s:10.5,w:k===5?700:400})}`).join("")}${tap(140,208,15)}`;
-  const andDlg=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.3)"/><rect x="30" y="130" width="160" height="120" rx="14" fill="#FFFFFF"/>${tx(44,156,"要安裝應用程式嗎？",{s:11.5,w:700})}${icon(44,170,30)}${tx(82,184,"Podcast 闖關島",{s:10.5,w:600})}${tx(82,198,"erwin50331.github.io",{s:8.5,c:"#888"})}${tx(110,236,"取消",{s:10.5,c:"#1A73E8",a:"end"})}<rect x="128" y="222" width="50" height="22" rx="11" fill="#1A73E8"/>${tx(153,237,"安裝",{s:10.5,w:700,c:"#fff",a:"middle"})}${tap(153,233,15)}`;
+  const andDlg=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.3)"/><rect x="30" y="130" width="160" height="120" rx="14" fill="#FFFFFF"/>${tx(44,156,"要安裝應用程式嗎？",{s:11.5,w:700})}${icon(44,170,30)}${tx(82,184,"Podcast 闖關島",{s:10.5,w:600})}${tx(82,198,"podcast-island.pages.dev",{s:8.5,c:"#888"})}${tx(110,236,"取消",{s:10.5,c:"#1A73E8",a:"end"})}<rect x="128" y="222" width="50" height="22" rx="11" fill="#1A73E8"/>${tx(153,237,"安裝",{s:10.5,w:700,c:"#fff",a:"middle"})}${tap(153,233,15)}`;
   const andPick=`<rect x="16" y="12" width="188" height="356" rx="23" fill="rgba(0,0,0,.3)"/><rect x="30" y="140" width="160" height="104" rx="14" fill="#FFFFFF"/>${tx(44,164,"新增至主畫面",{s:11.5,w:700})}<rect x="38" y="176" width="144" height="26" rx="8" fill="#FFF4D6" stroke="#D2A030" stroke-width="1.4"/>${tx(50,193,"安裝",{s:10.5,w:700})}${tx(50,226,"建立捷徑",{s:10.5,c:"#888"})}${tap(110,189,15)}`;
   const andBanner=`<rect x="16" y="296" width="188" height="72" fill="#FFFFFF"/>${icon(28,310,30)}${tx(66,324,"Podcast 闖關島",{s:10.5,w:600})}${tx(66,338,"加到主畫面",{s:9,c:"#888"})}<rect x="146" y="316" width="46" height="22" rx="11" fill="#1A73E8"/>${tx(169,331,"安裝",{s:10,w:700,c:"#fff",a:"middle"})}${tap(169,327,14)}`;
   const win=(inner,bar)=>`<svg viewBox="0 0 360 230" class="tutart wide" aria-hidden="true"><rect x="4" y="4" width="352" height="222" rx="12" fill="#FFFFFF" stroke="#CFD3DA"/><rect x="4" y="4" width="352" height="${bar?54:26}" rx="12" fill="#ECEEF2"/><circle cx="20" cy="17" r="4.5" fill="#F26B5E"/><circle cx="34" cy="17" r="4.5" fill="#F5BF4F"/><circle cx="48" cy="17" r="4.5" fill="#62C554"/>${bar||""}${inner}</svg>`;
-  const deskBar=(hl)=>`<rect x="70" y="32" width="250" height="20" rx="10" fill="#FFFFFF"/>${tx(84,46,"erwin50331.github.io/en-podcast-island",{s:9.5,c:"#333"})}<g transform="translate(296 35)" stroke="#444" stroke-width="1.3" fill="none"><rect x="0" y="1" width="13" height="9" rx="1.5"/><path d="M6.5 3.5 v5 M4 6 l2.5 2.5 2.5 -2.5"/><path d="M3 13 h7"/></g><g fill="#444"><circle cx="340" cy="37" r="1.6"/><circle cx="340" cy="42" r="1.6"/><circle cx="340" cy="47" r="1.6"/></g>${hl==="inst"?tap(303,42,13):""}${hl==="dots"?tap(340,42,12):""}${hl==="url"?tap(200,42,16):""}${hl==="star"?`<path d="M282 37 l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="#F2C14E" stroke="#B8914A"/>`+tap(282,42,12):""}`;
+  const deskBar=(hl)=>`<rect x="70" y="32" width="250" height="20" rx="10" fill="#FFFFFF"/>${tx(84,46,"podcast-island.pages.dev",{s:9.5,c:"#333"})}<g transform="translate(296 35)" stroke="#444" stroke-width="1.3" fill="none"><rect x="0" y="1" width="13" height="9" rx="1.5"/><path d="M6.5 3.5 v5 M4 6 l2.5 2.5 2.5 -2.5"/><path d="M3 13 h7"/></g><g fill="#444"><circle cx="340" cy="37" r="1.6"/><circle cx="340" cy="42" r="1.6"/><circle cx="340" cy="47" r="1.6"/></g>${hl==="inst"?tap(303,42,13):""}${hl==="dots"?tap(340,42,12):""}${hl==="url"?tap(200,42,16):""}${hl==="star"?`<path d="M282 37 l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="#F2C14E" stroke="#B8914A"/>`+tap(282,42,12):""}`;
   const deskPage=`<rect x="14" y="66" width="332" height="150" rx="8" fill="#F6F5F2"/>${page(24,74,312).replace(/<rect x="[\d.]+" y="[\d.]+" width="312" height="34" fill="#FFFFFF"\/>/,"")}`;
-  const deskDlg=`<rect x="160" y="58" width="190" height="96" rx="10" fill="#FFFFFF" stroke="#CFD3DA"/>${tx(174,80,"要安裝應用程式嗎？",{s:11,w:700})}${icon(174,90,26)}${tx(208,102,"Podcast 闖關島",{s:10,w:600})}${tx(208,115,"erwin50331.github.io",{s:8.5,c:"#888"})}<rect x="236" y="124" width="50" height="22" rx="6" fill="#1A73E8"/>${tx(261,139,"安裝",{s:10,w:700,c:"#fff",a:"middle"})}${tx(318,139,"取消",{s:10,a:"middle"})}${tap(261,135,14)}`;
+  const deskDlg=`<rect x="160" y="58" width="190" height="96" rx="10" fill="#FFFFFF" stroke="#CFD3DA"/>${tx(174,80,"要安裝應用程式嗎？",{s:11,w:700})}${icon(174,90,26)}${tx(208,102,"Podcast 闖關島",{s:10,w:600})}${tx(208,115,"podcast-island.pages.dev",{s:8.5,c:"#888"})}<rect x="236" y="124" width="50" height="22" rx="6" fill="#1A73E8"/>${tx(261,139,"安裝",{s:10,w:700,c:"#fff",a:"middle"})}${tx(318,139,"取消",{s:10,a:"middle"})}${tap(261,135,14)}`;
   const deskMenu=`<rect x="200" y="56" width="150" height="160" rx="8" fill="#FFFFFF" stroke="#CFD3DA"/>${["新增分頁","書籤和清單","投放、儲存及分享 ›","設定"].map((t,k)=>`${k===2?`<rect x="204" y="${62+k*28}" width="142" height="24" rx="5" fill="#FFF4D6" stroke="#D2A030"/>`:""}${tx(214,78+k*28,t,{s:10,w:k===2?700:400})}`).join("")}<rect x="96" y="112" width="140" height="56" rx="8" fill="#FFFFFF" stroke="#CFD3DA"/><rect x="100" y="118" width="132" height="22" rx="5" fill="#FFF4D6" stroke="#D2A030"/>${tx(108,133,"安裝頁面為應用程式…",{s:9.5,w:700})}${tx(108,158,"建立捷徑…",{s:9.5})}${tap(170,129,13)}`;
   const deskApp=`<rect x="14" y="34" width="332" height="182" rx="8" fill="#F6F5F2"/>${page(24,42,312)}<rect x="110" y="196" width="140" height="24" rx="12" fill="#1B1C1F"/>${tx(180,212,"獨立視窗，像 App 一樣",{s:9.5,c:"#fff",a:"middle"})}`;
   const macMenu=`<rect x="4" y="4" width="352" height="18" fill="#ECEEF2"/>${tx(70,17,"Safari",{s:10,w:700})}<rect x="110" y="6" width="34" height="14" rx="3" fill="#2F7BF6"/>${tx(127,17,"檔案",{s:10,c:"#fff",a:"middle"})}${tx(160,17,"編輯",{s:10})}${tx(192,17,"顯示方式",{s:10})}<rect x="108" y="24" width="150" height="110" rx="6" fill="#FFFFFF" stroke="#CFD3DA"/>${["新增視窗","新增分頁","打開檔案…","加入 Dock…","共享"].map((t,k)=>`${k===3?`<rect x="112" y="${30+k*20}" width="142" height="18" rx="4" fill="#2F7BF6"/>`:""}${tx(120,43+k*20,t,{s:9.5,c:k===3?"#fff":"#1B1C1F",w:k===3?700:400})}`).join("")}${tap(170,99,12)}`;
@@ -3359,30 +3359,30 @@ const TUT=(()=>{
   const dock=`<rect x="14" y="34" width="332" height="150" rx="8" fill="url(#tutmac)"/><defs><linearGradient id="tutmac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9DB8E8"/><stop offset="1" stop-color="#D7B8E6"/></linearGradient></defs><rect x="80" y="188" width="200" height="32" rx="10" fill="rgba(255,255,255,.6)"/>${["#7FB2E5","#8FD19E","#F2A7BE","#F6C978"].map((c,k)=>`<rect x="${92+k*30}" y="${193+0}" width="22" height="22" rx="6" fill="${c}"/>`).join("")}${icon(214,193,22)}${tap(225,204,14)}`;
   return {
     web:{t:"網頁版",steps:[
-      [win(deskPage,deskBar("url")),"在任何瀏覽器的網址列輸入 <b>erwin50331.github.io/en-podcast-island</b>，按 Enter。"],
+      [win(deskPage,deskBar("url")),"在任何瀏覽器的網址列輸入 <b>podcast-island.pages.dev</b>，按 Enter。"],
       [win(deskPage,deskBar("star")),"按網址列的<b>星星</b>加入書籤，下次一點就回來。手機也可以這樣用。"],
       [win(deskPage,deskBar()),"紀錄會存在這個瀏覽器裡。要換瀏覽器或換裝置前，先到「回味 → 備份紀錄」匯出。"]]},
     ios:{t:"iPhone／iPad",steps:[
-      [phone(page(16,40,188)+safariBar("url")),"用 <b>Safari</b> 打開 erwin50331.github.io/en-podcast-island。"],
+      [phone(page(16,40,188)+safariBar("url")),"用 <b>Safari</b> 打開 podcast-island.pages.dev。"],
       [phone(page(16,40,188)+safariBar("share")),"點下方中間的<b>分享</b>按鈕（方框加向上箭頭）。iPad 的分享按鈕在右上角。"],
       [phone(page(16,40,188)+safariBar()+shareSheet),"往下滑，找到並點<b>「加入主畫面」</b>。"],
       [phone(addDlg),"右上角按<b>「新增」</b>。"],
       [phone(home()),"完成！回到主畫面，點<b>Podcast 闖關島</b>圖示就會全螢幕打開，像 App 一樣。"]]},
     android:{t:"Android",steps:[
-      [phone(chromeTop("url")+page(16,72,188)),"用 <b>Chrome</b> 打開 erwin50331.github.io/en-podcast-island。"],
+      [phone(chromeTop("url")+page(16,72,188)),"用 <b>Chrome</b> 打開 podcast-island.pages.dev。"],
       [phone(chromeTop("dots")+page(16,72,188)),"點右上角的<b>⋮</b>（三個點）。"],
       [phone(chromeTop()+page(16,72,188)+chromeMenu),"往下找<b>「新增至主畫面」</b>點下去。有些手機或舊版 Chrome 寫的是<b>「安裝應用程式」</b>，點它就好。"],
       [phone(chromeTop()+page(16,72,188)+andPick),"跳出選項時選<b>「安裝」</b>，不要選「建立捷徑」（捷徑只是書籤，不會全螢幕）。"],
       [phone(chromeTop()+page(16,72,188)+andDlg),"再按一次<b>「安裝」</b>。"],
       [phone(home()),"完成！在主畫面或應用程式列表找到<b>Podcast 闖關島</b>，點開就能用。之後如果看到畫面下方跳出「安裝」提示，那是同一件事，按不按都可以。"]]},
     desktop:{t:"電腦（Chrome／Edge）",steps:[
-      [win(deskPage,deskBar("url")),"用 <b>Chrome</b> 或 <b>Edge</b> 打開 erwin50331.github.io/en-podcast-island。"],
+      [win(deskPage,deskBar("url")),"用 <b>Chrome</b> 或 <b>Edge</b> 打開 podcast-island.pages.dev。"],
       [win(deskPage,deskBar("inst")),"點網址列右邊的<b>安裝圖示</b>（螢幕加向下箭頭）。"],
       [win(deskPage+deskDlg,deskBar()),"跳出視窗後按<b>「安裝」</b>。"],
       [win(deskPage+deskMenu,deskBar("dots")),"找不到安裝圖示的話：Chrome 點 <b>⋮ → 投放、儲存及分享 → 安裝頁面為應用程式</b>。Edge 是 <b>⋯ → 應用程式 → 將此網站安裝為應用程式</b>。"],
       [win(deskApp),"完成！Podcast 闖關島會變成獨立視窗，開始選單、桌面或工作列都找得到。"]]},
     mac:{t:"Mac Safari",steps:[
-      [win(deskPage,deskBar("url")),"用 <b>Safari 17 以上</b>打開 erwin50331.github.io/en-podcast-island。"],
+      [win(deskPage,deskBar("url")),"用 <b>Safari 17 以上</b>打開 podcast-island.pages.dev。"],
       [win(deskPage+macMenu,""),"點上方選單列的<b>檔案 → 加入 Dock</b>。"],
       [win(deskPage+macDlg,deskBar()),"按<b>「加入」</b>。"],
       [win(dock),"完成！Podcast 闖關島會出現在 Dock，點一下就打開。"]]}
@@ -3410,7 +3410,7 @@ function vInstall(){
   <section class="card rise inststat" ${I()}>${status}</section>
   <div class="inst">
     <section data-act="tut" data-v="web" role="button" tabindex="0" class="card rise tutcard" ${I()}><h2>${ic("globe",1.8)}網頁版${tag("none")}</h2>
-      <ol class="steps"><li>直接打開 <b>erwin50331.github.io/en-podcast-island</b> 就能用。</li><li>加進書籤，下次一點就回來。</li><li>紀錄存在這個瀏覽器裡，換瀏覽器前先到「回味 → 備份紀錄」匯出。</li></ol><button class="btn sm dark tutbtn" data-act="tut" data-v="web" type="button">看圖解教學 ${ic("arrow",1.8)}</button></section>
+      <ol class="steps"><li>直接打開 <b>podcast-island.pages.dev</b> 就能用。</li><li>加進書籤，下次一點就回來。</li><li>紀錄存在這個瀏覽器裡，換瀏覽器前先到「回味 → 備份紀錄」匯出。</li></ol><button class="btn sm dark tutbtn" data-act="tut" data-v="web" type="button">看圖解教學 ${ic("arrow",1.8)}</button></section>
     <section data-act="tut" data-v="ios" role="button" tabindex="0" class="card rise tutcard ${mine==="ios"?"mine":""}" ${I()}><h2>${ic("phone",1.8)}iPhone／iPad${tag("ios")}</h2>
       <ol class="steps"><li>用 <b>Safari</b> 打開這個網站。</li><li>點下方（iPad 在上方）的<b>分享</b>按鈕（方框加向上箭頭）。</li><li>往下滑，選<b>「加入主畫面」</b>。</li><li>右上角按<b>「新增」</b>，主畫面就會出現闖關島。</li></ol>
       <div class="note-s">iOS 16.4 以後，Chrome 和 Edge 也可以從分享選單加入主畫面。</div><button class="btn sm dark tutbtn" data-act="tut" data-v="ios" type="button">看圖解教學 ${ic("arrow",1.8)}</button></section>
