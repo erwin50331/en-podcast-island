@@ -9,10 +9,36 @@ fields are dropped, and transcript links that are not the show's own source are 
 
 Usage:  python3 scripts/build_packs.py <export folder> [data/packs.json]
 """
-import json, sys, pathlib, datetime
+import json, sys, pathlib, datetime, re
 
 BLOCKED_TX_HOSTS = ("happyscribe.com",)
 KINDS = {"usage", "story"}
+
+
+# Questions must teach English usage, never a show's ads, sponsors, self-promotion or
+# admin details (how to join a quiz, email the show, subscribe, buy a course, the host's
+# book or other videos, where an episode was recorded...). These patterns only flag
+# candidates for a human/AI re-check; they do not block the build.
+PROMO_PATTERNS = re.compile(
+    r"\b(?:sponsor|advert|promo code|discount code|coupon|subscribe|newsletter|patreon|premium member"
+    r"|membership|course students|sign up|enroll?|take part in|subject line|email the show"
+    r"|write in to|send (us|in) |get in touch with us|listeners? (can|should|asked)|listener question"
+    r"|our (website|app|course)|book (is )?called|guest's book|ted talk|also known as"
+    r"|motto|show describes itself|how does the show|where was this episode recorded"
+    r"|this episode (was|is) (made|released|recorded)|part \d of this series|later in the show"
+    r"|point listeners to|first time .?on mic)\b",
+    re.I,
+)
+
+
+def promo_flags(packs):
+    out = []
+    for p in packs:
+        for i, q in enumerate(p["questions"]):
+            text = " ".join([q["q"], " ".join(q.get("opts", [])), str(q.get("a", ""))])
+            if PROMO_PATTERNS.search(text):
+                out.append((p["id"], p["show"], i, q["q"]))
+    return out
 
 
 def clean_q(q):
@@ -90,6 +116,13 @@ def main():
     print(f"wrote {len(packs)} packs to {dst} ({dst.stat().st_size // 1024} KB); skipped {len(skipped)}")
     for pid, why in skipped:
         print(f"  skip {pid}: {why}")
+    flags = promo_flags(packs)
+    if flags:
+        print(f"PROMO CHECK: {len(flags)} question(s) look like ads/self-promotion/admin; review and rewrite:")
+        for pid, show, i, q in flags:
+            print(f"  {show} {pid} q{i}: {q}")
+    else:
+        print("PROMO CHECK: no questions flagged")
 
 
 if __name__ == "__main__":
