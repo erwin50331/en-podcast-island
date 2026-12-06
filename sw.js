@@ -3,7 +3,7 @@
      (data/packs.json) and new versions of the site as soon as they are online.
    - Icons and other static files are cache-first.
    - Offline, everything falls back to the last copy in the cache. */
-const VERSION = "2026-12-06-03";
+const VERSION = "2026-12-06-04";
 const STATIC = "pq-static-" + VERSION;
 const DATA = "pq-data";
 const SHELL = [
@@ -62,6 +62,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Spotify, Formspree, fonts: straight to the network
+  if (url.pathname.includes("/media/")) return; // 影片：直接走網路，不進快取（檔案大，而且要支援分段讀取）
   if (url.pathname.endsWith("/intro.html")) {
     // 介紹頁是另一頁：自己存一份，不能蓋掉 App 的 index.html 離線版
     event.respondWith(networkFirst(req, STATIC, "intro.html"));
