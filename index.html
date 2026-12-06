@@ -3929,6 +3929,7 @@ function tourBoot(){
 render();
 testBar();
 setSfx(sfxOn,true);
+(function tutBoot(){try{const k=new URLSearchParams(location.search).get("tut");if(!k||!TUT[k])return;history.replaceState(null,"",location.pathname+"#install");route="install";render();setTimeout(()=>tutSheet(k),1000)}catch(e){}})(); // 介紹頁安裝卡片：直接打開該裝置的圖解
 tourBoot();
 try{if(!sessionStorage.getItem("pq-nudged")&&(L=>L.need-L.into<=nearOf(L))(lvl())){sessionStorage.setItem("pq-nudged","1");setTimeout(()=>nudge(true),2500)}}catch(e){}
 loadPacks();
