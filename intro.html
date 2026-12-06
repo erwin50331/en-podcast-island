@@ -275,6 +275,153 @@ h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,48px);lin
 footer{background:#0c0d10;color:#8b8578;font-size:14px;text-align:center;padding:34px 24px;line-height:1.9}
 footer a{color:#cfc8b6}
 
+/* ===== 互動草稿 ===== */
+.feat .vis.play{height:auto;align-self:center;padding:70px 0;display:flex;justify-content:center}
+.tapme{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font-size:14.5px;font-weight:600;color:var(--gold3);letter-spacing:.06em}
+.tapme::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 0 rgba(201,164,90,.6);animation:ping 1.8s infinite}
+.f-dark .tapme{color:var(--gold1)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(201,164,90,.55)}100%{box-shadow:0 0 0 14px rgba(201,164,90,0)}}
+@keyframes pop{0%{transform:scale(0) rotate(-18deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+
+/* 試玩：答一題，島長一格 */
+.try{background:radial-gradient(90% 120% at 50% 0%,#23242b,#121317 70%);color:#fff;padding:110px 0}
+.try .kicker{color:var(--gold1)}
+.try .prose{color:#c4bdab}
+.trygrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;align-items:center;margin-top:56px}
+.qcard{background:#fff;color:var(--ink);border-radius:26px;padding:28px;box-shadow:0 40px 90px -40px rgba(0,0,0,.8)}
+.qcard .meta{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--mute);margin-bottom:14px}
+.qcard .meta b{color:var(--gold3);letter-spacing:.12em}
+.qcard .dots{display:flex;gap:6px}.qcard .dots i{width:26px;height:5px;border-radius:9px;background:#e9e3d4}.qcard .dots i.on{background:var(--gold)}
+.qcard h3{font-size:clamp(19px,2.2vw,23px);line-height:1.5;margin:0 0 18px;font-weight:600}
+.qcard h3 em{font-style:normal;background:linear-gradient(transparent 62%,rgba(201,164,90,.4) 62%)}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:16.5px;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fbfaf6;color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center;transition:transform .12s,border-color .12s,background .12s}
+.opt:hover:not([disabled]){transform:translateY(-2px);border-color:var(--gold2)}
+.opt i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
+.opt.ok{background:#eef6ea;border-color:#6aa860}.opt.ok i{background:#6aa860;border-color:#6aa860;color:#fff}
+.opt.no{background:#fbeeea;border-color:#c9755f}.opt.no i{background:#c9755f;border-color:#c9755f;color:#fff}
+.opt[disabled]{cursor:default}
+.explain{margin-top:16px;padding:14px 16px;border-radius:14px;background:#f6eeda;font-size:15.5px;line-height:1.7;display:none}
+.explain b{color:var(--gold3)}
+.explain.show{display:block;animation:fadeup .35s ease}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.qnext{margin-top:16px;display:none;border:0;cursor:pointer;font-family:inherit}
+.qnext.show{display:inline-flex}
+.qnote{font-size:13px;color:var(--mute);margin-top:14px}
+.isleplay{text-align:center}
+.isleplay #isle{width:min(440px,100%);height:auto;overflow:visible;animation:bob2 6s ease-in-out infinite alternate}
+@keyframes bob2{from{transform:translateY(-8px)}to{transform:translateY(10px)}}
+.isleplay .tile{transform-box:fill-box;transform-origin:50% 60%;animation:tilein .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes tilein{0%{transform:translateY(-70px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
+.isleplay .count{margin-top:6px;font-size:17px;color:#c4bdab}
+.isleplay .count b{font-size:34px;font-weight:700;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 6px}
+.isleplay .plus{display:inline-block;margin-left:8px;color:var(--gold1);font-weight:700;opacity:0}
+.isleplay .plus.go{animation:plus 1.2s ease}
+@keyframes plus{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.trydone{display:none;margin-top:14px;color:#e9dfc6;font-size:16px}
+.trydone.show{display:block;animation:fadeup .4s ease}
+@media(max-width:860px){.trygrid{grid-template-columns:minmax(0,1fr);gap:26px}.isleplay{order:-1}.isleplay #isle{width:min(300px,82%)}.try{padding:76px 0}.qcard{padding:22px}}
+
+/* 腳印月曆 */
+.cal{width:min(430px,100%);background:#fff;border-radius:26px;padding:24px;box-shadow:0 30px 70px -34px rgba(40,30,10,.5);color:var(--ink)}
+.cal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.cal .hd b{font-size:19px}
+.sw{display:flex;background:#f1ede3;border-radius:999px;padding:4px}
+.sw button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;padding:7px 14px;border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.sw button svg{width:17px;height:17px}
+.sw button.on{background:var(--ink);color:#fff}
+.cal .wk,.cal .days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal .wk span{text-align:center;font-size:12.5px;color:var(--mute);padding-bottom:4px}
+.day{position:relative;aspect-ratio:1;border-radius:14px;border:1.5px solid var(--line);background:#fbfaf6;font:inherit;font-size:12px;color:var(--mute);cursor:pointer;padding:0;transition:transform .12s,border-color .12s}
+.day:hover{transform:translateY(-2px);border-color:var(--gold2)}
+.day u{position:absolute;left:7px;top:5px;text-decoration:none}
+.day .pw{position:absolute;inset:16%;color:var(--gold3);display:none}
+.day .pw svg{width:100%;height:100%}
+.day.on{background:var(--gold);border-color:transparent;color:#5b4514}
+.day.on .pw{display:block;color:#3a2c0b}
+.day.on u{display:none}
+.day.on.new .pw{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.day.today{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(201,164,90,.2)}
+.day.fut{opacity:.35;cursor:default;pointer-events:none}
+.cal .ft{display:flex;gap:10px;margin-top:16px}
+.cal .ft div{flex:1;background:#f6f2e8;border-radius:16px;padding:12px 14px}
+.cal .ft small{display:block;color:var(--mute);font-size:12.5px}
+.cal .ft b{font-size:26px;font-weight:700}
+.cal .ft b i{font-style:normal;font-size:14px;font-weight:500;color:var(--ink2);margin-left:4px}
+.cal .ft b.bump{animation:bump .4s ease}
+@keyframes bump{50%{transform:scale(1.25);color:var(--gold3)}}
+
+/* 主題色：手機模型＋色票 */
+.themer{display:flex;flex-direction:column;align-items:center;gap:26px}
+.mock{--bg:#f4f2ee;--card:#fff;--tx:#17181c;--mt:#8b8578;--ln:#e6e0d2;--btn:#17181c;--btx:#fff;width:270px;border-radius:40px;padding:9px;background:#3a3b42;box-shadow:0 34px 70px -22px #000;transition:transform .3s}
+.mock.dark{--bg:#121317;--card:#1d1e24;--tx:#f3efe6;--mt:#9a9486;--ln:#2c2d35;--btn:var(--gold);--btx:#231a05}
+.mock .scr{border-radius:32px;overflow:hidden;background:var(--bg);color:var(--tx);padding:18px 16px 12px;transition:background .35s,color .35s;text-align:left}
+.mock .r1{display:flex;justify-content:space-between;align-items:center}
+.mock .r1 b{font-size:18px;font-weight:600}.mock .r1 b span{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mock .lv{width:34px;height:34px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:11px;font-weight:700;color:#231a05}
+.mock .pill{margin-top:12px;font-size:11.5px;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--ln);color:var(--mt);transition:background .35s}
+.mock .hero2{margin-top:12px;background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;position:relative;overflow:hidden;transition:background .35s}
+.mock .hero2::after{content:"";position:absolute;right:-34px;top:-34px;width:110px;height:110px;border-radius:50%;background:var(--gold);opacity:.9}
+.mock .hero2 small{font-size:10.5px;letter-spacing:.14em;color:var(--mt)}
+.mock .hero2 h4{margin:8px 0 4px;font-size:16.5px;line-height:1.35;max-width:150px}
+.mock .hero2 p{margin:0;font-size:11.5px;color:var(--mt)}
+.mock .bt{display:flex;gap:8px;margin-top:14px}
+.mock .bt span{font-size:12px;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--btn);color:var(--btx);transition:background .35s}
+.mock .bt span+span{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+.mock .prog{margin-top:12px;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;font-size:11.5px;color:var(--mt);transition:background .35s}
+.mock .prog b{color:var(--tx);font-size:13px}
+.mock .prog .barr{height:7px;border-radius:9px;background:var(--ln);margin-top:8px;overflow:hidden}.mock .prog .barr i{display:block;height:100%;width:62%;background:var(--gold);border-radius:9px}
+.mock .tabs{display:flex;justify-content:space-around;margin-top:14px;padding-top:10px;border-top:1px solid var(--ln)}
+.mock .tabs i{width:22px;height:22px;border-radius:8px;background:var(--ln)}.mock .tabs i.on{background:var(--gold)}
+.pick{display:flex;flex-direction:column;align-items:center;gap:14px}
+.modes{display:flex;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+.modes button{font:inherit;font-size:14.5px;font-weight:600;border:0;background:transparent;color:#c4bdab;padding:8px 18px;border-radius:999px;cursor:pointer}
+.modes button.on{background:#fff;color:#17181c}
+.swatches{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.swatch{width:46px;height:46px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;position:relative;transition:transform .15s;outline:2px solid rgba(255,255,255,.14);outline-offset:2px}
+.swatch:hover{transform:scale(1.12)}
+.swatch.on{outline:3px solid #fff;outline-offset:3px}
+.swatch.lock{background:rgba(255,255,255,.06);outline-style:dashed;cursor:default;color:#8b8578;font-weight:700;font-size:17px;display:grid;place-items:center}
+.swatch.lock:hover{transform:none}
+.feat h3 em{background-image:linear-gradient(120deg,var(--gold2),var(--gold3))}
+.f-dark h3 em{background-image:linear-gradient(120deg,var(--gold1),var(--gold2))}
+.swname{font-size:14.5px;color:#c4bdab;min-height:1.6em}.swname b{color:#fff}
+
+/* 等級：點小動物 */
+.zooplay{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+.buddy{display:flex;align-items:center;gap:18px;background:#fff;border-radius:26px;padding:16px 26px 16px 16px;box-shadow:0 20px 44px -22px rgba(60,40,0,.5);min-width:min(330px,100%)}
+.buddy .av{width:92px;height:92px;border-radius:26%;background:#f6f2e8;display:grid;place-items:center;flex:none}
+.buddy .av img{width:78%;height:78%;object-fit:contain}
+.buddy .av.q{font-size:40px;font-weight:700;color:#b8924a;border:2px dashed #c9a45a;background:#fbf6e6}
+.buddy.swap .av{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.buddy small{display:block;font-size:13px;letter-spacing:.14em;color:var(--gold3);font-weight:600}
+.buddy b{display:block;font-size:22px;line-height:1.3}
+.buddy span{display:block;font-size:14px;color:var(--ink2)}
+.zoo button{aspect-ratio:1;border-radius:26%;background:#fff;box-shadow:0 10px 24px -12px rgba(60,40,0,.35);overflow:hidden;position:relative;border:0;padding:0;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
+.zoo button img{position:absolute;left:10%;top:10%;width:80%;height:80%;object-fit:contain}
+.zoo button:hover{transform:translateY(-4px) scale(1.05)}
+.zoo button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold3)}
+.zoo button.q{background:rgba(255,255,255,.4);box-shadow:none;border:2px dashed #c9a45a;display:grid;place-items:center;font-weight:700;font-size:clamp(20px,3vw,30px);color:#b8924a}
+.zoo button.q.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-5px) rotate(-4deg)}50%{transform:translateX(5px) rotate(4deg)}80%{transform:translateX(-3px)}}
+/* 單字卡：點一下翻面 */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(560px,100%)}
+.fc{aspect-ratio:3/4;perspective:900px;border:0;background:none;padding:0;cursor:pointer;font:inherit}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .fa,.fc .bk{position:absolute;inset:0;border-radius:22px;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 12px;box-shadow:0 20px 44px -24px rgba(30,40,20,.55)}
+.fc .fa{background:#fff;color:var(--ink)}
+.fc .bk{background:var(--ink);color:#fff;transform:rotateY(180deg)}
+.fc .fa b{font-size:clamp(16px,1.9vw,21px);line-height:1.35}
+.fc .fa span{font-size:12.5px;color:var(--mute);margin-top:10px;line-height:1.55}
+.fc .fa i{font-style:normal;margin-top:14px;font-size:12px;color:var(--gold3);font-weight:600;letter-spacing:.08em}
+.fc .bk b{font-size:clamp(18px,2.1vw,23px);background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fc .bk span{font-size:12.5px;color:#c4bdab;margin-top:10px;line-height:1.6}
+.fc:hover .in{transform:translateY(-4px)}.fc.flip:hover .in{transform:rotateY(180deg) translateY(-4px)}
+.cardwrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+.cardnote{font-size:14.5px;color:var(--ink2)}
+@media(max-width:560px){.cards{gap:9px}.fc .fa,.fc .bk{border-radius:16px;padding:10px 7px}.fc .fa span,.fc .bk span{font-size:11px}}
+
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
@@ -347,6 +494,30 @@ footer a{color:#cfc8b6}
   </div>
 </section>
 
+
+<section class="try" id="try">
+  <div class="wrap">
+    <div class="kicker reveal">現在就試試</div>
+    <h2 class="reveal">答對一題，島就長一格</h2>
+    <div class="prose reveal"><p>不用聽完一集，先在這裡玩三題看看。</p></div>
+    <div class="trygrid">
+      <div class="qcard reveal" id="qcard">
+        <div class="meta"><b>示範題</b><div class="dots" id="qdots"><i></i><i></i><i></i></div></div>
+        <h3 id="qq"></h3>
+        <div class="opts" id="qopts"></div>
+        <div class="explain" id="qex"></div>
+        <button class="btn dark qnext" id="qnext" type="button">下一題</button>
+        <div class="qnote">這三題是介紹頁的示範題。遊戲裡的題目由 AI 依你聽的那一集產生。</div>
+      </div>
+      <div class="isleplay reveal">
+        <svg id="isle" viewBox="0 0 360 300" aria-hidden="true"></svg>
+        <div class="count">你的島現在有<b id="tiles">1</b>格<span class="plus" id="plus">+1 格</span></div>
+        <div class="trydone" id="trydone">就是這樣，一題一格。之後會長成什麼樣子，留給你自己發現。<div class="cta" style="margin-top:18px"><a class="btn gold" href="./"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>開始蓋島</a></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="islands">
   <div class="wrap">
     <div class="kicker reveal">五座島</div>
@@ -381,23 +552,47 @@ footer a{color:#cfc8b6}
 </div></section>
 
 <section class="feat f-gold"><div class="wrap">
-  <div class="txt reveal"><div class="no">03　等級</div><h3><em>20</em> 隻小動物<br>陪你升級</h3><p>從愛睏的小烏龜開始，每升一級換一隻。後面是誰？留給你自己解鎖。</p></div>
-  <div class="vis zoowrap"><div class="zoo" id="zoo"></div></div>
+  <div class="txt reveal"><div class="no">03　等級</div><h3><em>20</em> 隻小動物<br>陪你升級</h3><p>從愛睏的小烏龜開始，每升一級換一隻。後面是誰？留給你自己解鎖。</p><div class="tapme">點小動物，看看牠是誰</div></div>
+  <div class="vis play"><div class="zooplay">
+    <div class="buddy" id="buddy"><div class="av" id="bav"></div><div><small id="blv"></small><b id="bname"></b><span id="bsub"></span></div></div>
+    <div class="zoo" id="zoo"></div>
+  </div></div>
 </div></section>
 
 <section class="feat f-sage rev"><div class="wrap">
-  <div class="txt reveal"><div class="no">04　單字本</div><h3>學過的字<br><em>自動收好</em></h3><p>答題遇到的單字和片語都會進單字本。遮住中文，隨時考考自己。</p></div>
-  <div class="vis"><div class="ph l"><div class="sc"><img src="docs/readme/screens/quiz.jpg" alt="答題後的中文解釋" loading="lazy" style="margin-top:-40%"></div></div><div class="ph r"><div class="sc"><img src="docs/readme/screens/words.jpg" alt="單字本遮住中文" loading="lazy"></div></div></div>
+  <div class="txt reveal"><div class="no">04　單字本</div><h3>學過的字<br><em>自動收好</em></h3><p>答題遇到的單字和片語都會進單字本。遮住中文，隨時考考自己。</p><div class="tapme">先猜意思，再點卡片翻面</div></div>
+  <div class="vis play"><div class="cardwrap">
+    <div class="cards" id="cards"></div>
+    <div class="cardnote" id="cardnote">三張都還沒翻開</div>
+  </div></div>
 </div></section>
 
 <section class="feat f-cream"><div class="wrap">
-  <div class="txt reveal"><div class="no">05　紀錄</div><h3>每一天<br>都<em>留下腳印</em></h3><p>聽一集踩一腳，狗狗或貓貓腳印自己選。連續天數、收聽時間、答對率，都看得見。</p></div>
-  <div class="vis"><div class="ph l"><div class="sc"><img src="docs/readme/screens/paw.jpg" alt="打卡腳印" loading="lazy"></div></div><div class="ph r"><div class="sc"><img src="docs/readme/screens/stats.jpg" alt="統計" loading="lazy"></div></div></div>
+  <div class="txt reveal"><div class="no">05　紀錄</div><h3>每一天<br>都<em>留下腳印</em></h3><p>聽一集踩一腳，狗狗或貓貓腳印自己選。連續天數、收聽時間、答對率，都看得見。</p><div class="tapme">點月曆上的格子，踩一腳試試</div></div>
+  <div class="vis play"><div class="cal" id="cal">
+    <div class="hd"><b>打卡腳印</b><div class="sw" id="pawsw"><button type="button" class="on" data-k="dog"></button><button type="button" data-k="cat"></button></div></div>
+    <div class="wk"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="days" id="days"></div>
+    <div class="ft"><div><small>連續天數</small><b id="streak">0<i>天</i></b></div><div><small>這個月踩了</small><b id="stamped">0<i>天</i></b></div></div>
+  </div></div>
 </div></section>
 
 <section class="feat f-dark rev"><div class="wrap">
-  <div class="txt reveal"><div class="no">06　外觀</div><h3>深色模式<br>與 <em>8 種主題色</em></h3><p>晚上聽也舒服。主題色隨等級慢慢解鎖。</p></div>
-  <div class="vis"><div class="ph l"><div class="sc"><img src="docs/readme/screens/home.jpg" alt="淺色模式" loading="lazy"></div></div><div class="ph r"><div class="sc"><img src="docs/readme/screens/dark.jpg" alt="深色模式" loading="lazy"></div></div></div>
+  <div class="txt reveal"><div class="no">06　外觀</div><h3>深色模式<br>與 <em>8 種主題色</em></h3><p>晚上聽也舒服。主題色隨等級慢慢解鎖。</p><div class="tapme">點色票，整個頁面跟著換色</div></div>
+  <div class="vis play"><div class="themer">
+    <div class="mock" id="mock"><div class="scr">
+      <div class="r1"><b>Good evening, <span>島友</span></b><div class="lv">Lv3</div></div>
+      <div class="pill">連續 12 天・已聽 16 集</div>
+      <div class="hero2"><small>今天聽這集</small><h4>今天想聽<br>哪一集？</h4><p>聽完答幾題・約 15 分鐘</p><div class="bt"><span>▶ 播放</span><span>換一集</span></div></div>
+      <div class="prog"><b>英倫小鎮</b>　第 2 棟施工中<div class="barr"><i></i></div></div>
+      <div class="tabs"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    </div></div>
+    <div class="pick">
+      <div class="modes" id="modes"><button type="button" class="on" data-m="light">淺色</button><button type="button" data-m="dark">深色</button></div>
+      <div class="swatches" id="swatches"></div>
+      <div class="swname" id="swname"></div>
+    </div>
+  </div></div>
 </div></section>
 
 <section class="feat f-sage"><div class="wrap">
@@ -512,16 +707,6 @@ footer a{color:#cfc8b6}
 })();
 </script>
 <script>
-// 小動物：只露出前 8 隻，其餘用問號
-(function(){
-  var z=document.getElementById("zoo");if(!z)return;
-  // 每隻動物是一張裁好的小圖（docs/readme/screens/zoo/a1…a8.png），不含等級文字
-  for(var i=0;i<15;i++){
-    var d=document.createElement("div");
-    if(i<8){var im=document.createElement("img");im.src="docs/readme/screens/zoo/a"+(i+1)+".png";im.alt="";im.loading="lazy";d.appendChild(im)}
-    else{d.className="q";d.textContent="?"}
-    z.appendChild(d)}
-})();
 // 主視覺背後的漂浮小島（低多邊形、金色調，很淡）
 (function(){
   var sky=document.getElementById("sky");if(!sky)return;
@@ -679,6 +864,104 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});return}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
   els.forEach(function(e){io.observe(e)});
+})();
+</script>
+<script>
+/* ===== 互動草稿 ===== */
+// 試玩：答對一題，島長一格
+(function(){
+  var svg=document.getElementById("isle");if(!svg)return;
+  var Q=[
+    {q:'“I\'m feeling a bit <em>under the weather</em> today.” 這個人怎麼了？',o:["身體不太舒服","心情非常好","被雨淋濕了","忙得不得了"],a:0,w:"under the weather",z:"身體不太舒服",e:"字面是「在天氣底下」，其實是說身體微恙、不太舒服。"},
+    {q:'“OK, let\'s <em>call it a day</em>.” 說話的人想做什麼？',o:["改天再約","今天就到這裡","打電話給朋友","重新開始"],a:1,w:"call it a day",z:"今天到此為止",e:"工作或活動告一段落時說的，意思是今天先收工。"},
+    {q:'“Could you <em>give me a hand</em> with these boxes?” 他在請對方做什麼？',o:["鼓掌","握手","幫個忙","把箱子遞過來"],a:2,w:"give me a hand",z:"幫我一下",e:"give someone a hand 是幫忙；鼓掌是 give someone a big hand。"}
+  ];
+  var pos=[[180,150],[111,170],[249,170],[180,190]],n=1,qi=0,right=0;
+  function tile(c,fresh){var x=c[0],y=c[1],d=30;
+    return '<g class="'+(fresh?"tile":"")+'">'+
+      '<path d="M'+(x-46)+' '+y+'l23 20h46l23-20v'+d+'l-23 20h-46l-23-20z" fill="#8a6a45"/>'+
+      '<path d="M'+(x-23)+' '+(y+20)+'h46v'+d+'h-46z" fill="#a47c50"/>'+
+      '<path d="M'+(x-46)+' '+(y+d)+'l23 20h46l23-20-14 62-22 26-20-18-18 12-12-36z" fill="#4a4b54"/>'+
+      '<path d="M'+(x-46)+' '+y+'l23-20h46l23 20-23 20h-46z" fill="#7fb069"/>'+
+      '<path d="M'+(x-46)+' '+y+'l23 20h46l23-20v7l-23 20h-46l-23-20z" fill="#5f9150"/></g>'}
+  function house(){return '<g class="tile"><rect x="166" y="118" width="28" height="24" fill="#f3ead2"/><path d="M160 120l20-17 20 17z" fill="#c9755f"/><rect x="176" y="128" width="8" height="14" fill="#8a6a45"/><path d="M224 150l9-22 9 22z" fill="#4f8a4a"/><rect x="231" y="150" width="4" height="7" fill="#8a6a45"/></g>'}
+  function draw(fresh,withHouse){var order=pos.slice(0,n).map(function(p,i){return {p:p,i:i}}).sort(function(a,b){return a.p[1]-b.p[1]});
+    svg.innerHTML=order.map(function(o){return tile(o.p,fresh&&o.i===n-1)}).join("")+(withHouse?house():"")}
+  var qq=document.getElementById("qq"),qo=document.getElementById("qopts"),qe=document.getElementById("qex"),qn=document.getElementById("qnext"),dots=document.getElementById("qdots").children;
+  function show(){var it=Q[qi];qq.innerHTML=it.q;qe.className="explain";qn.className="btn dark qnext";
+    qo.innerHTML=it.o.map(function(t,i){return '<button class="opt" type="button" data-i="'+i+'"><i>'+"ABCD"[i]+'</i>'+t+'</button>'}).join("")}
+  qo.addEventListener("click",function(e){var b=e.target.closest(".opt");if(!b||b.disabled)return;var it=Q[qi],i=+b.dataset.i,ok=i===it.a;
+    [].forEach.call(qo.children,function(x,k){x.disabled=true;if(k===it.a)x.classList.add("ok")});if(!ok)b.classList.add("no");
+    qe.innerHTML=(ok?"答對了！":"差一點。")+"<b>"+it.w+"</b>："+it.z+"。"+it.e;qe.className="explain show";
+    dots[qi].className="on";
+    if(ok){right++;if(n<pos.length){n++;draw(true,false);document.getElementById("tiles").textContent=n;var p=document.getElementById("plus");p.classList.remove("go");void p.offsetWidth;p.classList.add("go")}}
+    if(qi<Q.length-1){qn.textContent="下一題";qn.className="btn dark qnext show"}
+    else{if(right===Q.length)setTimeout(function(){draw(false,true)},600);document.getElementById("trydone").className="trydone show";qn.textContent="再玩一次";qn.className="btn dark qnext show"}
+  });
+  qn.addEventListener("click",function(){if(qi<Q.length-1){qi++;show()}else{qi=0;right=0;n=1;[].forEach.call(dots,function(d){d.className=""});document.getElementById("tiles").textContent=1;document.getElementById("trydone").className="trydone";draw(false,false);show()}});
+  draw(false,false);show();
+})();
+// 腳印月曆
+(function(){
+  var box=document.getElementById("days");if(!box)return;
+  var DOG='<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 20c-5.4 0-10.5 4.6-10.5 9.2 0 3.4 2.9 4.9 6 4.2 1.6-.4 3-.9 4.5-.9s2.9.5 4.5.9c3.1.7 6-.8 6-4.2C30.5 24.6 25.4 20 20 20Z"/><ellipse cx="8.6" cy="17.8" rx="3.3" ry="4.6" transform="rotate(-24 8.6 17.8)"/><ellipse cx="15.6" cy="11.2" rx="3.3" ry="4.8" transform="rotate(-8 15.6 11.2)"/><ellipse cx="24.4" cy="11.2" rx="3.3" ry="4.8" transform="rotate(8 24.4 11.2)"/><ellipse cx="31.4" cy="17.8" rx="3.3" ry="4.6" transform="rotate(24 31.4 17.8)"/><path d="M7 12.6l-.9-3 2.4 2ZM14.6 5.9l-.2-3.1 1.9 2.6ZM25.4 5.9l.2-3.1-1.9 2.6ZM33 12.6l.9-3-2.4 2Z"/></svg>';
+  var CAT='<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 19.5c-4.6 0-9.6 5.4-9.6 9.6 0 3.2 2.7 4.5 5.2 3.6 1.6-.6 2.9-1.3 4.4-1.3s2.8.7 4.4 1.3c2.5.9 5.2-.4 5.2-3.6 0-4.2-5-9.6-9.6-9.6Z"/><circle cx="9.5" cy="18" r="3.7"/><circle cx="16" cy="11.5" r="3.7"/><circle cx="24" cy="11.5" r="3.7"/><circle cx="30.5" cy="18" r="3.7"/></svg>';
+  var kind="dog",today=18,on={};[3,4,5,9,10,11,12,15,16,17].forEach(function(d){on[d]=1});
+  var sw=document.getElementById("pawsw");sw.children[0].innerHTML=DOG+"狗狗";sw.children[1].innerHTML=CAT+"貓貓";
+  function stats(bump){var s=0,d=today;if(!on[d])d--;while(on[d]){s++;d--}var c=Object.keys(on).length;
+    var a=document.getElementById("streak"),b=document.getElementById("stamped");a.innerHTML=s+"<i>天</i>";b.innerHTML=c+"<i>天</i>";
+    if(bump){[a,b].forEach(function(x){x.classList.remove("bump");void x.offsetWidth;x.classList.add("bump")})}}
+  function render(fresh){var h="";for(var d=1;d<=28;d++){h+='<button type="button" class="day'+(on[d]?" on":"")+(d===fresh?" new":"")+(d===today?" today":"")+(d>today?" fut":"")+'" data-d="'+d+'" aria-label="'+d+' 日"><u>'+d+'</u><span class="pw">'+(kind==="dog"?DOG:CAT)+'</span></button>'}box.innerHTML=h}
+  box.addEventListener("click",function(e){var b=e.target.closest(".day");if(!b)return;var d=+b.dataset.d;if(d>today)return;if(on[d]){delete on[d];render(0)}else{on[d]=1;render(d)}stats(true)});
+  sw.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;kind=b.dataset.k;[].forEach.call(sw.children,function(x){x.classList.toggle("on",x===b)});render(0)});
+  render(0);stats(false);
+})();
+// 主題色：點色票，整個介紹頁跟著換
+(function(){
+  var box=document.getElementById("swatches");if(!box)return;
+  var T=[
+    ["經典金","linear-gradient(135deg,#f4e5ba 0%,#d2b06a 45%,#efdca6 68%,#b8914a 100%)","#f0dca0","#c9a45a","#9a7731"],
+    ["玫瑰金","linear-gradient(135deg,#F6D9CF 0%,#D49A8A 45%,#F1CBBE 68%,#B9786A 100%)","#f3d3c8","#d49a8a","#a9665a"],
+    ["白金","linear-gradient(135deg,#F4F6FA 0%,#AEB6C4 45%,#E8ECF2 68%,#8E97A6 100%)","#e8ecf2","#aeb6c4","#6b7484"],
+    ["黑曜金","linear-gradient(135deg,#E6DCC2 0%,#8A7448 45%,#DED0AC 68%,#3E3424 100%)","#e6dcc2","#a08a5c","#6e5a33"]
+  ];
+  var h="";T.forEach(function(t,i){h+='<button type="button" class="swatch'+(i?"":" on")+'" data-i="'+i+'" style="background:'+t[1]+'" aria-label="'+t[0]+'"></button>'});
+  for(var k=0;k<4;k++)h+='<span class="swatch lock" title="升級後解鎖">?</span>';
+  box.innerHTML=h;
+  var name=document.getElementById("swname"),R=document.documentElement.style;
+  function set(i){var t=T[i];R.setProperty("--gold",t[1]);R.setProperty("--gold1",t[2]);R.setProperty("--gold2",t[3]);R.setProperty("--gold3",t[4]);
+    [].forEach.call(box.querySelectorAll("button"),function(b){b.classList.toggle("on",+b.dataset.i===i)});
+    name.innerHTML="現在是 <b>"+t[0]+"</b>"+(i?"，往上捲看看，整頁都換了":"")+"。其餘四色留給你自己解鎖。"}
+  box.addEventListener("click",function(e){var b=e.target.closest("button");if(b)set(+b.dataset.i)});
+  var modes=document.getElementById("modes"),mock=document.getElementById("mock");
+  modes.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(modes.children,function(x){x.classList.toggle("on",x===b)});mock.classList.toggle("dark",b.dataset.m==="dark")});
+  set(0);
+})();
+
+// 等級：點小動物看牠是誰
+(function(){
+  var z=document.getElementById("zoo");if(!z)return;
+  var N=[["Sleepy Turtle","愛睏小烏龜，你的第一個夥伴"],["Curious Rabbit","好奇兔，什麼都想聽聽看"],["Chatty Cat","話匣子貓，開始敢開口了"],["Brave Bear","勇敢熊，不怕聽不懂"],["Wise Owl","智慧貓頭鷹，聽出門道了"],["Cool Koala","酷酷無尾熊，口音難不倒"],["Podcast Penguin","Podcast 企鵝，天天報到"],["Legend Pup","傳說小狗，已經是老島民"]];
+  var h="";for(var i=0;i<15;i++){h+=i<8?'<button type="button" data-i="'+i+'" aria-label="Lv.'+(i+1)+' '+N[i][0]+'"><img src="docs/readme/screens/zoo/a'+(i+1)+'.png" alt="" loading="lazy"></button>':'<button type="button" class="q" data-i="'+i+'" aria-label="還沒解鎖">?</button>'}
+  z.innerHTML=h;
+  var bud=document.getElementById("buddy"),av=document.getElementById("bav"),lv=document.getElementById("blv"),nm=document.getElementById("bname"),sub=document.getElementById("bsub");
+  function pick(i,anim){
+    [].forEach.call(z.children,function(b){b.classList.toggle("on",+b.dataset.i===i&&i<8)});
+    if(i<8){av.className="av";av.innerHTML='<img src="docs/readme/screens/zoo/a'+(i+1)+'.png" alt="">';lv.textContent="LV."+(i+1);nm.textContent=N[i][0];sub.textContent=N[i][1]}
+    else{av.className="av q";av.textContent="?";lv.textContent="LV."+(i+1);nm.textContent="還沒解鎖";sub.textContent="這一隻是誰，留給你自己發現";var b=z.children[i];b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+    if(anim){bud.classList.remove("swap");void bud.offsetWidth;bud.classList.add("swap")}
+  }
+  z.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(+b.dataset.i,true)});
+  pick(0,false);
+})();
+// 單字卡：點一下翻面
+(function(){
+  var box=document.getElementById("cards");if(!box)return;
+  var W=[["a piece of cake","“The quiz was a piece of cake.”","輕而易舉","小菜一碟，形容事情很簡單"],["hit the road","“It’s late. Let’s hit the road.”","出發、上路","該走了、動身離開"],["on the fence","“I’m still on the fence about it.”","還沒決定","坐在籬笆上：兩邊都還沒選"]];
+  box.innerHTML=W.map(function(w){return '<button type="button" class="fc" aria-label="'+w[0]+'，點一下看中文"><div class="in"><div class="fa"><b>'+w[0]+'</b><span>'+w[1]+'</span><i>點我翻面</i></div><div class="bk"><b>'+w[2]+'</b><span>'+w[3]+'</span></div></div></button>'}).join("");
+  var note=document.getElementById("cardnote");
+  box.addEventListener("click",function(e){var c=e.target.closest(".fc");if(!c)return;c.classList.toggle("flip");var n=box.querySelectorAll(".flip").length;
+    note.textContent=n===0?"三張都還沒翻開":n<3?"翻開了 "+n+" 張，還有 "+(3-n)+" 張":"都翻開了。遊戲裡答過的字會自動收進單字本，隨時可以這樣考自己。"});
 })();
 </script>
 </body>
