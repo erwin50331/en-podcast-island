@@ -419,7 +419,6 @@ footer a{color:#cfc8b6}
 .fc .bk span{font-size:12.5px;color:#c4bdab;margin-top:10px;line-height:1.6}
 .fc:hover .in{transform:translateY(-4px)}.fc.flip:hover .in{transform:rotateY(180deg) translateY(-4px)}
 .cardwrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
-.cardnote{font-size:14.5px;color:var(--ink2)}
 @media(max-width:560px){.cards{gap:9px}.fc .fa,.fc .bk{border-radius:16px;padding:10px 7px}.fc .fa span,.fc .bk span{font-size:11px}}
 
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
@@ -563,7 +562,6 @@ footer a{color:#cfc8b6}
   <div class="txt reveal"><div class="no">04　單字本</div><h3>學過的字<br><em>自動收好</em></h3><p>答題遇到的單字和片語都會進單字本。遮住中文，隨時考考自己。</p><div class="tapme">先猜意思，再點卡片翻面</div></div>
   <div class="vis play"><div class="cardwrap">
     <div class="cards" id="cards"></div>
-    <div class="cardnote" id="cardnote">三張都還沒翻開</div>
   </div></div>
 </div></section>
 
@@ -959,9 +957,7 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   var box=document.getElementById("cards");if(!box)return;
   var W=[["a piece of cake","“The quiz was a piece of cake.”","輕而易舉","小菜一碟，形容事情很簡單"],["hit the road","“It’s late. Let’s hit the road.”","出發、上路","該走了、動身離開"],["on the fence","“I’m still on the fence about it.”","還沒決定","坐在籬笆上：兩邊都還沒選"]];
   box.innerHTML=W.map(function(w){return '<button type="button" class="fc" aria-label="'+w[0]+'，點一下看中文"><div class="in"><div class="fa"><b>'+w[0]+'</b><span>'+w[1]+'</span><i>點我翻面</i></div><div class="bk"><b>'+w[2]+'</b><span>'+w[3]+'</span></div></div></button>'}).join("");
-  var note=document.getElementById("cardnote");
-  box.addEventListener("click",function(e){var c=e.target.closest(".fc");if(!c)return;c.classList.toggle("flip");var n=box.querySelectorAll(".flip").length;
-    note.textContent=n===0?"三張都還沒翻開":n<3?"翻開了 "+n+" 張，還有 "+(3-n)+" 張":"都翻開了。遊戲裡答過的字會自動收進單字本，隨時可以這樣考自己。"});
+  box.addEventListener("click",function(e){var c=e.target.closest(".fc");if(!c)return;c.classList.toggle("flip")});
 })();
 </script>
 </body>
