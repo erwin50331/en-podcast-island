@@ -416,6 +416,12 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .heart.on{color:#B8914A}
 .heart.on svg{fill:currentColor}
 .heart.pop svg{animation:heartpop .5s var(--ease)}
+.hfav{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:.3px;padding:9px 15px;border-radius:99px;cursor:pointer;white-space:nowrap;line-height:1.2;color:var(--ink);background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--gold) border-box;border:1.5px solid transparent;transition:transform .15s,filter .15s}
+.hfav:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.hfav svg{width:16px;height:16px;flex:none;color:#C9A35A;transition:fill .2s}
+.hfav.on{background:linear-gradient(rgba(201,163,90,.16),rgba(201,163,90,.16)) padding-box,linear-gradient(var(--panel),var(--panel)) padding-box,var(--gold) border-box;color:var(--ink)}
+.hfav.on svg{fill:currentColor}
+.hfav.pop svg{animation:heartpop .5s var(--ease)}
 .qb.on{color:var(--gold-ink,#B8914A)}.qb.on svg{fill:none}
 .qopen{position:relative;flex:none}.qopen .qc{position:absolute;top:-2px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--gold);color:#2A2210;font-size:10px;font-style:normal;font-weight:600;line-height:16px;text-align:center}
 #qSheet .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}#qSheet .sh-hd h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}#qSheet .sh-hd h2 svg{width:22px;height:22px}
@@ -1456,9 +1462,9 @@ function txRaw(e){
   return {url:near.replace(/[.,;]+$/,""),k:/worksheet/i.test(d)&&!/transcript/i.test(d)?"講義":"逐字稿"};
 }
 const isFav=id=>!!S.fav[id];
-function toggleFav(id){
+function toggleFav(id,now){ // now: 首頁大卡／下方播放器的愛心，正在播的這集聽到一半也能收藏
   if(S.fav[id]){delete S.fav[id];toast("已從收藏移除")}
-  else if(!listened(id)){toast("聽完這集才能加入最愛");return}
+  else if(!now&&!listened(id)){toast("聽完這集才能加入最愛");return}
   else{const e=EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})();if(!e)return;
     S.fav[id]={title:e.title,show:e.show,min:e.min||0,ts:Date.now()};toast("收進最愛了")}
   save();render();
@@ -2020,6 +2026,7 @@ function liveToday(){
 }
 
 /* ---------- small builders ---------- */
+const nowHeart=e=>`<button class="hfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"喜歡這集？收進「回味」的我的最愛"}">${ic("heart",1.8)}<span>${isFav(e.id)?"已收藏":"收藏"}</span></button>`;
 const heartBtn=(id,cls="heart")=>`<button class="${cls} ${isFav(id)?"on":""}" data-act="fav" data-id="${id}" type="button" aria-label="${isFav(id)?"取消收藏":"收藏"}" aria-pressed="${isFav(id)}">${ic("heart",1.8)}</button>`;
 const inQ=id=>(S.queue||[]).includes(id);
 const queueBtn=(id,cls="heart qb")=>`<button class="${cls} ${inQ(id)?"on":""}" data-act="q-add" data-id="${id}" type="button" aria-label="${inQ(id)?"從佇列移除":"加入佇列"}" title="${inQ(id)?"已在佇列（再按一下移除）":"加入佇列"}" aria-pressed="${inQ(id)}">${ic(inQ(id)?"qon":"qadd",1.8)}</button>`;
@@ -2103,7 +2110,7 @@ function renderPlayer(){
   if(!e){box.hidden=true;return}box.hidden=false;
   const sh=SHOW[e.show];const el=elapsed(),tot=total();
   box.classList.toggle("playing",playing());
-  box.innerHTML=`<div class="np"><div class="art">${img(e.show)}</div><div style="min-width:0"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button></div>
+  box.innerHTML=`<div class="np"><div class="art">${img(e.show)}</div><div style="min-width:0"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button><button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button></div>
   <div class="ctl"><div class="btns">
     <button class="tb opt-m" data-act="pshuffle" type="button" aria-label="隨機換一集">${ic("shuffle",1.8)}</button>
     <button class="tb" data-act="prev" type="button" aria-label="上一集">${ic("prev",1.8)}</button>
@@ -2151,7 +2158,7 @@ function vHome(){
           <button class="btn ghost" data-act="pshuffle" type="button">${ic("shuffle",1.8)}換一集</button>
           <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
         </div>
-        ${txOf(e)?`<div class="txrow">${txBtn(e)}<small>想對照原文？${TXHINT}</small></div>`:""}
+        <div class="txrow">${nowHeart(e)}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
         <div class="goal">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?"・達成！":""}</small></div></div>
       </div>
       <div class="vinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
@@ -2197,7 +2204,7 @@ function coverCard(e,hist){
     <div class="ov">${hist===true?heartBtn(e.id,"hb"):""}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
     <b class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</b>
     <small><span class="pill">${sh.accent}</span>${esc(sh.name)}・<span class="num">${e.min} 分</span></small>
-    <div class="row">${hist===true?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button><button class="btn sm ghost" data-act="cue" data-id="${e.id}" type="button">放進播放器</button>`:`<a class="btn sm" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}">${ic("play",2)}立即播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>`}</div>
+    <div class="row">${hist===true?`${listened(e.id)||S.listens.some(l=>l.ep===e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}<button class="btn sm ${listened(e.id)||S.listens.some(l=>l.ep===e.id)?"ghost":""}" data-act="cue" data-id="${e.id}" type="button">放進播放器</button>`:`<a class="btn sm" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}">${ic("play",2)}立即播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>`}</div>
   </article>`;
 }
 function listenChart(){
@@ -3182,7 +3189,7 @@ function vHistory(){
   if(hist.tab==="backup")return head+vBackup(I);
   if(hist.tab==="fav"){
     const items=favs.map(([id,f])=>EP(id)||{id,show:f.show,title:f.title,min:f.min,date:""});
-    return head+(items.length?`<div class="covers">${items.map(e=>coverCard(e,true)).join("")}</div>`:`<section class="card rise" ${I()}><p class="empty">還沒有收藏。到「收聽紀錄」，在聽完的集數按愛心，之後想複習就從這裡開。</p></section>`);
+    return head+(items.length?`<div class="covers">${items.map(e=>coverCard(e,true)).join("")}</div>`:`<section class="card rise" ${I()}><p class="empty">還沒有收藏。正在播的那集，可以在首頁大卡或下方播放器按愛心；聽完的集數也能在「收聽紀錄」按愛心。之後想複習就從這裡開。</p></section>`);
   }
   if(hist.tab==="quiz"){
     const q=[...S.qlog].reverse().slice(0,60);
@@ -3709,7 +3716,7 @@ document.addEventListener("click",ev=>{
   if(a==="quiz-ep"&&!listened(id)&&!S.listens.some(l=>l.ep===id)){toast("先聽完這集再來挑戰（在別處聽完的，到節目庫「補登記」）");return}
   if(a==="quiz-ep"){const e=EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})();if(e)prepQuiz(e);return}
   if(a==="quiz-go"){epQuiz(id);return}
-  if(a==="fav"){toggleFav(id);requestAnimationFrame(()=>document.querySelectorAll(`[data-act="fav"][data-id="${id}"]`).forEach(b=>b.classList.add("pop")));return}
+  if(a==="fav"){toggleFav(id,v==="now");requestAnimationFrame(()=>document.querySelectorAll(`[data-act="fav"][data-id="${id}"]`).forEach(b=>b.classList.add("pop")));return}
   if(a==="ftx"){filt.tx=!filt.tx;render();return}
   if(a==="flen"){filt.len=v;render();return}
   if(a==="facc"){filt.acc=v;render();return}
