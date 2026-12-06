@@ -231,6 +231,15 @@ h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,48px);lin
 .ic ol{margin:16px 0 0;padding-left:1.3em;color:var(--ink2);font-size:16px}
 .ic li{margin-bottom:6px}
 .ic li b{color:var(--ink)}
+.inst .ic{display:flex;flex-direction:column;cursor:pointer;position:relative;transition:transform .18s,box-shadow .18s,border-color .18s}
+.inst .ic:hover{transform:translateY(-4px);border-color:var(--gold2);box-shadow:0 24px 50px -30px rgba(40,30,10,.5)}
+.inst .ic.mine{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(201,164,90,.18)}
+.inst .ic.mine::after{content:"你的裝置";position:absolute;right:20px;top:22px;background:var(--gold);color:#3a2c0b;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px}
+.inst .gos{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.inst .go{display:inline-flex;align-items:center;gap:7px;background:#17181c;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:11px 18px;border-radius:999px;white-space:nowrap}
+.inst .go.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.inst .go svg{width:16px;height:16px;transition:transform .18s}
+.inst .ic:hover .go:first-child svg,.inst .go:hover svg{transform:translateX(3px)}
 .hint{text-align:center;color:var(--mute);font-size:15px;margin-top:26px}
 @media(max-width:860px){.inst{grid-template-columns:1fr}}
 
@@ -640,12 +649,12 @@ footer a{color:#cfc8b6}
     <div class="kicker reveal">安裝</div>
     <h2 class="reveal">裝到主畫面，像 App 一樣用</h2>
     <div class="prose reveal"><p>不安裝也可以，用瀏覽器打開就能玩。<br>安裝不用經過 App Store，也不用下載檔案。</p></div>
-    <div class="inst">
-      <div class="ic reveal"><small>ANDROID</small><h3>Android 手機</h3><ol><li>用 <b>Chrome</b> 打開網站。</li><li>下方跳出「<b>安裝應用程式</b>」，按安裝。</li><li>沒跳出來：右上角「⋮」→「<b>加到主畫面</b>」。</li></ol></div>
-      <div class="ic reveal"><small>IPHONE / IPAD</small><h3>iPhone、iPad</h3><ol><li>用 <b>Safari</b> 打開網站。</li><li>點下方的「<b>分享</b>」按鈕。</li><li>選「<b>加入主畫面</b>」→「加入」。</li></ol></div>
-      <div class="ic reveal"><small>WINDOWS / MAC</small><h3>電腦</h3><ol><li>用 <b>Chrome</b> 或 <b>Edge</b> 打開網站。</li><li>點網址列右邊的「<b>安裝</b>」小圖示。</li><li>Mac 的 Safari：「檔案」→「<b>加入 Dock</b>」。</li></ol></div>
+    <div class="inst" id="inst">
+      <div class="ic reveal" data-dev="android" data-go="./?tut=android#install"><small>ANDROID</small><h3>Android 手機</h3><ol><li>用 <b>Chrome</b> 打開網站。</li><li>下方跳出「<b>安裝應用程式</b>」，按安裝。</li><li>沒跳出來：右上角「⋮」→「<b>加到主畫面</b>」。</li></ol><div class="gos"><a class="go" href="./?tut=android#install">看圖解，照著裝<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
+      <div class="ic reveal" data-dev="ios" data-go="./?tut=ios#install"><small>IPHONE / IPAD</small><h3>iPhone、iPad</h3><ol><li>用 <b>Safari</b> 打開網站。</li><li>點下方的「<b>分享</b>」按鈕。</li><li>選「<b>加入主畫面</b>」→「加入」。</li></ol><div class="gos"><a class="go" href="./?tut=ios#install">看圖解，照著裝<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
+      <div class="ic reveal" data-dev="desktop" data-go="./?tut=desktop#install"><small>WINDOWS / MAC</small><h3>電腦</h3><ol><li>用 <b>Chrome</b> 或 <b>Edge</b> 打開網站。</li><li>點網址列右邊的「<b>安裝</b>」小圖示。</li><li>Mac 的 Safari：「檔案」→「<b>加入 Dock</b>」。</li></ol><div class="gos"><a class="go" href="./?tut=desktop#install">Chrome／Edge 圖解<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="go alt" href="./?tut=mac#install">Mac Safari 圖解<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
     </div>
-    <p class="hint reveal">網站裡的「安裝 App」頁有附圖解的完整教學。</p>
+    <p class="hint reveal">點你的裝置，會直接打開闖關島，圖解一步一步帶你裝好。</p>
   </div>
 </section>
 
@@ -910,6 +919,13 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   });
   qn.addEventListener("click",function(){if(qi<Q.length-1){qi++;show()}else{qi=0;right=0;n=1;[].forEach.call(dots,function(d){d.className=""});document.getElementById("tiles").textContent=1;document.getElementById("trydone").className="trydone";draw(false,false);show()}});
   draw(false,false);show();
+})();
+// 安裝卡片：整張可點，標出訪客的裝置
+(function(){
+  var box=document.getElementById("inst");if(!box)return;
+  var ua=navigator.userAgent||"",ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mine=ios?"ios":/android/i.test(ua)?"android":"desktop";
+  [].forEach.call(box.children,function(c){if(c.dataset.dev===mine){c.classList.add("mine");if(mine!=="desktop")box.insertBefore(c,box.firstChild)}
+    c.addEventListener("click",function(e){if(e.target.closest("a"))return;location.href=c.dataset.go})});
 })();
 // 腳印月曆
 (function(){
