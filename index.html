@@ -1431,7 +1431,14 @@ function allEps(){
 const EP=id=>allEps().find(e=>e.id===id);
 const listened=id=>S.listens.some(l=>l.ep===id);
 /* transcript / worksheet link: known on seeds, detected in descriptions of newly fetched episodes */
-function txOf(e){
+/* Only show a transcript button where the official page lets anyone read it straight away (checked 2026-12-06).
+   Pages that need an email, a membership, or that are just a player/landing page are left out. */
+const TX_OK=/(^|\.)(teacherluke\.co\.uk|drive\.google\.com|docs\.google\.com|bbc\.co\.uk|sbs\.com\.au|freakonomics\.com|pushkin\.fm|hiddenbrain\.org|hbr\.org|practicalai\.show|apa\.org|cfr\.org)$/i;
+function txOk(t){try{if(!t||!t.url)return null;const h=new URL(t.url).hostname;if(!TX_OK.test(h))return null;
+  // Luke's English Podcast: only files named as a transcript are verbatim; the other PDFs/pages are episode notes or scripts
+  if(/teacherluke\.co\.uk$/i.test(h)&&!/transcript/i.test(t.url))return {url:t.url,k:"講義"};return t}catch(err){return null}}
+function txOf(e){const t=txRaw(e);return txOk(t)}
+function txRaw(e){
   if(!e)return null;if(DBP[e.id]&&DBP[e.id].tx&&DBP[e.id].tx.url)return {url:String(DBP[e.id].tx.url),k:"逐字稿"};if(e.tx)return e.tx;
   const d=e.desc||"";if(!/transcript|pdf|worksheet/i.test(d))return null;
   const urls=d.match(/https?:\/\/[^\s"')<>]+/g)||[];
@@ -1861,7 +1868,7 @@ function dockSwap(nx){ // keep the same embed when we can, so the next episode c
   if(!dockPlay(nx))renderPlayer()}
 function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
   return `<div class="dockhd"><div class="dockt"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
-   ${txBtn(e,"sm","逐字稿")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
+   ${txBtn(e,"sm",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
    <button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
 async function dockPlay(id){
