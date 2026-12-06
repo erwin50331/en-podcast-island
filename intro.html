@@ -54,7 +54,15 @@ a{color:inherit}
   background-image:radial-gradient(rgba(240,220,160,.16) 1px,transparent 1.4px);background-size:26px 26px;
   -webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
 .hero>*{position:relative}
-.eyebrow{font-size:13px;letter-spacing:.42em;color:var(--gold1);margin-bottom:26px;padding-left:.42em}
+/* 主視覺背後的漂浮小島：只在左右兩側，往中間淡到看不見 */
+.sky{position:absolute!important;inset:0;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.75) 14%,transparent 33%,transparent 67%,rgba(0,0,0,.75) 86%,#000 100%);
+  mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.75) 14%,transparent 33%,transparent 67%,rgba(0,0,0,.75) 86%,#000 100%)}
+.sky .fi{position:absolute;width:var(--w);left:var(--x);top:var(--y);opacity:var(--o,.5);animation:bob var(--t,9s) ease-in-out var(--dl,0s) infinite alternate;will-change:transform}
+.sky .fi svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes bob{from{transform:translateY(-10px) rotate(-.6deg)}to{transform:translateY(12px) rotate(.6deg)}}
+@media(max-width:760px){.sky{-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 26%,transparent 80%,#000 100%);mask-image:linear-gradient(180deg,#000 0%,transparent 26%,transparent 80%,#000 100%)}.sky .fi{opacity:calc(var(--o,.5)*.8)}}
+@media(prefers-reduced-motion:reduce){.sky .fi,.eyebrow{font-size:13px;letter-spacing:.42em;color:var(--gold1);margin-bottom:26px;padding-left:.42em}
 .hero h1{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(44px,9vw,108px);line-height:1.1;letter-spacing:.01em}
 .hero h1 span{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .sub{font-family:var(--serif);font-weight:400;font-size:clamp(19px,3vw,32px);letter-spacing:.2em;margin:26px 0 0;padding-left:.2em;color:#f1ead8}
@@ -282,6 +290,7 @@ footer a{color:#cfc8b6}
 </header>
 
 <div class="hero" id="top">
+  <div class="sky" id="sky" aria-hidden="true"></div>
   <div class="eyebrow">英文 PODCAST 闖關遊戲</div>
   <h1>Podcast <span>闖關島</span></h1>
   <p class="sub">聽一集・答幾題・蓋一座島</p>
@@ -509,6 +518,51 @@ footer a{color:#cfc8b6}
       im.style.left=(50-cx*520)+"%";im.style.top=(50-cy*520)+"%";d.appendChild(im)}
     else{d.className="q";d.textContent="?"}
     z.appendChild(d)}
+})();
+// 主視覺背後的漂浮小島（低多邊形、金色調，很淡）
+(function(){
+  var sky=document.getElementById("sky");if(!sky)return;
+  var G1="#e9d39a",G2="#c9a45a",G3="#8f6f2c",R1="#4a4b54",R2="#33343b",R3="#25262c";
+  function tree(x,y,k){k=k||1;return '<path d="M'+x+' '+(y-22*k)+'l'+(9*k)+' '+(18*k)+'h'+(-18*k)+'z" fill="'+G2+'"/><rect x="'+(x-1.5)+'" y="'+(y-5*k)+'" width="3" height="'+(6*k)+'" fill="'+G3+'"/>'}
+  var deco=[
+    // 鐘塔＋小屋
+    '<rect x="88" y="6" width="16" height="50" fill="'+G1+'"/><path d="M84 6l12-14 12 14z" fill="'+G2+'"/><circle cx="96" cy="20" r="4" fill="'+R3+'"/><rect x="116" y="38" width="24" height="18" fill="'+G2+'"/><path d="M112 38l16-11 16 11z" fill="'+G3+'"/>'+tree(60,58)+tree(74,62,.8),
+    // 燈塔
+    '<path d="M92 56l3-44h10l3 44z" fill="'+G1+'"/><rect x="93" y="26" width="14" height="6" fill="'+G3+'"/><rect x="94" y="4" width="12" height="8" fill="'+G2+'"/><path d="M92 4l8-8 8 8z" fill="'+G3+'"/>'+tree(128,60)+tree(62,60,.9),
+    // 高樓
+    '<rect x="70" y="14" width="20" height="44" fill="'+G2+'"/><rect x="94" y="-2" width="18" height="60" fill="'+G1+'"/><rect x="116" y="24" width="18" height="34" fill="'+G3+'"/>'+tree(54,62,.8),
+    // 樹林
+    tree(70,58,1.2)+tree(92,54,1.5)+tree(114,60,1.1)+tree(132,62,.8)+'<rect x="52" y="48" width="14" height="10" fill="'+G1+'"/><path d="M49 48l10-7 10 7z" fill="'+G3+'"/>',
+    // 風車小屋
+    '<rect x="94" y="22" width="12" height="36" fill="'+G1+'"/><path d="M100 22l-20-8 20 2 8-20-2 20 20 8-20-2-8 20z" fill="'+G2+'"/>'+tree(126,62)+tree(66,60,.9)
+  ];
+  function isle(i){
+    return '<svg viewBox="0 -12 200 190" xmlns="http://www.w3.org/2000/svg">'+
+      '<path d="M22 66l40 16h76l40-16-22 52-30 46-22-20-26 14-24-44z" fill="'+R2+'"/>'+
+      '<path d="M62 82h76l-12 82-22-20-26 14z" fill="'+R1+'"/>'+
+      '<path d="M138 82l40-16-22 52-30 46z" fill="'+R3+'"/>'+
+      '<path d="M22 60l40 16h76l40-16v8l-40 16H62L22 68z" fill="'+G3+'"/>'+
+      '<path d="M22 60l40-14h76l40 14-40 16H62z" fill="'+G2+'" opacity=".9"/>'+
+      '<path d="M62 46h76l-10 10H74z" fill="'+G1+'" opacity=".35"/>'+
+      deco[i%deco.length]+'</svg>';
+  }
+  var wide=window.innerWidth>760;
+  var spots=wide?[
+    {x:"3%",y:"16%",w:"clamp(120px,13vw,210px)",o:.5,t:9,d:0,k:0},
+    {x:"13%",y:"58%",w:"clamp(90px,9vw,150px)",o:.34,t:11,d:-3,k:3},
+    {x:"-2%",y:"76%",w:"clamp(110px,11vw,180px)",o:.42,t:8,d:-5,k:4},
+    {x:"84%",y:"13%",w:"clamp(110px,12vw,190px)",o:.46,t:10,d:-2,k:1},
+    {x:"75%",y:"52%",w:"clamp(84px,8vw,136px)",o:.32,t:12,d:-6,k:2},
+    {x:"88%",y:"70%",w:"clamp(120px,12vw,200px)",o:.44,t:9,d:-4,k:3}
+  ]:[
+    {x:"-6%",y:"9%",w:"112px",o:.4,t:9,d:0,k:0},
+    {x:"76%",y:"12%",w:"100px",o:.34,t:11,d:-3,k:1},
+    {x:"-4%",y:"86%",w:"104px",o:.36,t:10,d:-5,k:3},
+    {x:"74%",y:"88%",w:"112px",o:.36,t:8,d:-2,k:2}
+  ];
+  var h="";
+  spots.forEach(function(p){h+='<div class="fi" style="--x:'+p.x+';--y:'+p.y+';--w:'+p.w+';--o:'+p.o+';--t:'+p.t+'s;--dl:'+p.d+'s">'+isle(p.k)+'</div>'});
+  sky.innerHTML=h;
 })();
 // 宣傳片：有填 data-src 的畫面換成內嵌播放框（捲到才播、靜音開始、可開聲音、捲走暫停）
 (function(){
