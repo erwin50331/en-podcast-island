@@ -62,7 +62,8 @@ a{color:inherit}
 .sky .fi svg{display:block;width:100%;height:auto;overflow:visible}
 @keyframes bob{from{transform:translateY(-10px) rotate(-.6deg)}to{transform:translateY(12px) rotate(.6deg)}}
 @media(max-width:760px){.sky{-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 26%,transparent 80%,#000 100%);mask-image:linear-gradient(180deg,#000 0%,transparent 26%,transparent 80%,#000 100%)}.sky .fi{opacity:calc(var(--o,.5)*.8)}}
-@media(prefers-reduced-motion:reduce){.sky .fi,.eyebrow{font-size:13px;letter-spacing:.42em;color:var(--gold1);margin-bottom:26px;padding-left:.42em}
+@media(prefers-reduced-motion:reduce){.sky .fi{animation:none}}
+.eyebrow{font-size:13px;letter-spacing:.42em;color:var(--gold1);margin-bottom:26px;padding-left:.42em}
 .hero h1{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(44px,9vw,108px);line-height:1.1;letter-spacing:.01em}
 .hero h1 span{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .sub{font-family:var(--serif);font-weight:400;font-size:clamp(19px,3vw,32px);letter-spacing:.2em;margin:26px 0 0;padding-left:.2em;color:#f1ead8}
