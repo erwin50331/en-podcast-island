@@ -104,6 +104,8 @@ a{color:inherit}
 .veil b{font-size:clamp(24px,4.4vw,52px);font-weight:700;letter-spacing:.06em;margin-top:6px}
 .veil em{font-style:normal;margin-top:18px;font-size:14.5px;padding:6px 18px;border-radius:999px;background:rgba(201,164,90,.18);color:#e2c88b}
 @media(max-width:720px){.screen{min-height:70svh}}
+.frame.v{aspect-ratio:9/16;width:min(100%,calc((100svh - var(--bar,64px) - 28px)*9/16))}
+.screen.v{min-height:100svh;padding-left:10px;padding-right:10px}
 
 /* 數字列 */
 .stats{background:var(--night);color:#fff;padding:70px 0 78px;background-image:radial-gradient(80% 120% at 50% 0%,#1f2026,#121317)}
@@ -304,14 +306,14 @@ footer a{color:#cfc8b6}
 </div>
 <div class="note">題目由 AI 產生，偶爾會出錯，歡迎在答題後回報。網站目前是試營運，還在調整中。</div>
 
-<!-- 宣傳片：一個畫面一支。正式版影片出來後，把影片檔放進 media/，在 data-src 填檔案路徑（例如 media/film1.mp4），data-poster 填封面圖，就會變成內嵌播放框：捲到才播、靜音開始、可開聲音、捲走暫停。data-yt 填 YouTube 影片 id 則改用 YouTube 播放器。 -->
+<!-- 宣傳片：一個畫面一支。正式版影片出來後，把影片檔放進 media/，在 data-src 填檔案路徑（例如 media/film1.mp4），data-poster 填封面圖，就會變成內嵌播放框；data-src-v／data-poster-v 填直式（9:16）版本，直拿的手機會改播直式、播放框也變直的：捲到才播、靜音開始、可開聲音、捲走暫停。data-yt 填 YouTube 影片 id 則改用 YouTube 播放器。 -->
 <div class="cinema" id="films">
-  <div class="screen" data-src="media/film1.mp4" data-poster="media/film1.jpg" data-yt="">
+  <div class="screen" data-src="media/film1.mp4" data-poster="media/film1.jpg" data-src-v="media/film1-v.mp4" data-poster-v="media/film1-v.jpg" data-yt="">
     <div class="frame" style="--poster:url(docs/readme/islands.jpg)">
       <div class="veil"><div class="pl"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f0dca0"><path d="M8 5v14l12-7z"/></svg></div><small>宣傳片 1</small><b>小島長大的樣子</b><em>製作中，敬請期待</em></div>
     </div>
   </div>
-  <div class="screen" data-src="" data-poster="" data-yt="">
+  <div class="screen" data-src="" data-poster="" data-src-v="" data-poster-v="" data-yt="">
     <div class="frame" style="--poster:url(docs/readme/screens/desktop-home.jpg)">
       <div class="veil"><div class="pl"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f0dca0"><path d="M8 5v14l12-7z"/></svg></div><small>宣傳片 2</small><b>介面導覽</b><em>製作中，敬請期待</em></div>
     </div>
@@ -581,10 +583,16 @@ footer a{color:#cfc8b6}
   var ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>';
   var vids=[];
   document.querySelectorAll(".screen[data-src]").forEach(function(sc){
-    var src=sc.getAttribute("data-src");if(!src)return;
+    var srcH=sc.getAttribute("data-src"),srcV=sc.getAttribute("data-src-v");if(!srcH)return;
+    var posterH=sc.getAttribute("data-poster"),posterV=sc.getAttribute("data-poster-v")||posterH;
+    // 直拿的手機播直式版，其餘（電腦、橫拿）播橫式版
+    var mqV=window.matchMedia?matchMedia("(orientation:portrait) and (max-width:760px)"):null;
+    function useV(){return !!(srcV&&mqV&&mqV.matches)}
+    var isV=useV(),src=isV?srcV:srcH;
     var f=sc.querySelector(".frame"),name=(f.querySelector(".veil b")||{}).textContent||"宣傳片";
-    var poster=sc.getAttribute("data-poster");
+    var poster=isV?posterV:posterH;
     f.innerHTML="";if(poster)f.style.setProperty("--poster","url("+poster+")");
+    f.classList.toggle("v",isV);sc.classList.toggle("v",isV);
     var v=document.createElement("video");
     v.src=src;v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="metadata";
     if(poster)v.poster=poster;v.setAttribute("aria-label","宣傳片："+name);
@@ -604,6 +612,11 @@ footer a{color:#cfc8b6}
     v.addEventListener("pause",function(){if(o.user)f.classList.add("is-paused")});
     v.addEventListener("timeupdate",function(){if(v.duration)bar.firstChild.style.width=(v.currentTime/v.duration*100)+"%"});
     f.appendChild(v);f.appendChild(pz);f.appendChild(bar);f.appendChild(b);
+    // 手機轉向時換成對應的版本
+    if(mqV&&srcV){var onflip=function(){var nv=useV();if(nv===isV)return;isV=nv;var was=!v.paused;
+      f.classList.toggle("v",isV);sc.classList.toggle("v",isV);var p2=isV?posterV:posterH;if(p2){v.poster=p2;f.style.setProperty("--poster","url("+p2+")")}
+      v.src=isV?srcV:srcH;v.load();if(was)v.play().catch(function(){})};
+      if(mqV.addEventListener)mqV.addEventListener("change",onflip);else if(mqV.addListener)mqV.addListener(onflip)}
     if(!("IntersectionObserver" in window)){v.controls=true;return}
     new IntersectionObserver(function(es){es.forEach(function(e){
       if(e.isIntersecting&&e.intersectionRatio>=.6){if(!o.user){var p=v.play();if(p&&p.catch)p.catch(function(){f.classList.add("is-paused")})}}
