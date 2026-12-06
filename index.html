@@ -3894,22 +3894,6 @@ function tourBoot(){
 }
 
 render();
-/* ---------- 搬家提示：只在舊網址（github.io）出現。紀錄跟著網址存，所以不自動跳轉，請玩家先備份 ---------- */
-const NEW_SITE="https://podcast-island.pages.dev/";
-function movedBar(){
-  let old=false;try{old=/github\.io$/i.test(location.hostname)}catch(e){}
-  if(!old)return;
-  try{if(sessionStorage.getItem("pq-moved-x"))return}catch(e){}
-  const st=document.createElement("style");
-  st.textContent=".movedbar{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9000;width:min(560px,calc(100vw - 24px));background:#17181c;color:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 18px 50px -12px rgba(0,0,0,.55);font-size:14.5px;line-height:1.65}.movedbar b{color:#f0dca0}.movedbar .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.movedbar a,.movedbar button{font:inherit;font-weight:600;border-radius:999px;padding:8px 16px;border:0;cursor:pointer;text-decoration:none}.movedbar .go{background:linear-gradient(135deg,#f4e5ba,#d2b06a 45%,#efdca6 68%,#b8914a);color:#231a05}.movedbar .bk{background:rgba(255,255,255,.14);color:#fff}.movedbar .x{background:none;color:#b9b2a0;margin-left:auto}";
-  document.head.appendChild(st);
-  const b=document.createElement("div");b.className="movedbar";b.setAttribute("role","status");
-  b.innerHTML=`<div><b>闖關島搬家了</b>，新網址是 <b style="white-space:nowrap">podcast-island.pages.dev</b>。你在這裡的紀錄不會自動過去：請先到「回味 → 備份紀錄」下載備份，再到新網址的同一頁匯入。</div><div class="row"><button class="bk" type="button">先去備份紀錄</button><a class="go" href="${NEW_SITE}">前往新網址</a><button class="x" type="button">稍後再說</button></div>`;
-  b.querySelector(".bk").onclick=()=>{hist.tab="backup";if(location.hash!=="#history")location.hash="#history";else render()};
-  b.querySelector(".x").onclick=()=>{try{sessionStorage.setItem("pq-moved-x","1")}catch(e){}b.remove()};
-  document.body.appendChild(b);
-}
-movedBar();
 testBar();
 setSfx(sfxOn,true);
 tourBoot();
