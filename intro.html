@@ -45,7 +45,7 @@ a{color:inherit}
 @media(max-width:720px){.top nav a:not(.go){display:none}}
 
 /* 主視覺 */
-.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:110px 24px 0;overflow:hidden;
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:110px 24px 70px;overflow:hidden;
   background:
    radial-gradient(60% 50% at 50% 38%,rgba(201,164,90,.20),transparent 70%),
    radial-gradient(120% 90% at 50% 0%,#24252c,#121317 65%)}
@@ -69,6 +69,19 @@ a{color:inherit}
 .hero .shot{margin:64px auto 0;width:min(980px,100%);border-radius:22px 22px 0 0;border:1px solid rgba(255,255,255,.14);border-bottom:0;box-shadow:0 -20px 80px -20px rgba(201,164,90,.35);overflow:hidden;max-height:46vh}
 .note{position:relative;z-index:2;width:100%;background:#0c0d10;color:#a79f8c;font-size:13.5px;text-align:center;padding:11px 20px;border-top:1px solid rgba(255,255,255,.06)}
 .note a{color:var(--gold1)}
+
+/* 宣傳片：一個畫面一支 */
+.cinema{background:var(--night)}
+.screen{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:84px 24px 40px}
+.screen+.screen{padding-top:40px}
+.frame{position:relative;width:min(1180px,100%,calc((100svh - 150px)*16/9));aspect-ratio:16/9;border-radius:26px;overflow:hidden;background:#0c0d10 var(--poster) center/cover no-repeat;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 120px -40px rgba(201,164,90,.45)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(70% 80% at 50% 50%,rgba(18,19,23,.72),rgba(18,19,23,.9));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:20px}
+.veil .pl{width:clamp(64px,9vw,104px);height:clamp(64px,9vw,104px);border-radius:50%;border:2px solid var(--gold2);display:grid;place-items:center;margin-bottom:22px}
+.veil small{letter-spacing:.36em;color:var(--gold1);font-size:14px;padding-left:.36em}
+.veil b{font-size:clamp(24px,4.4vw,52px);font-weight:700;letter-spacing:.06em;margin-top:6px}
+.veil em{font-style:normal;margin-top:18px;font-size:14.5px;padding:6px 18px;border-radius:999px;background:rgba(201,164,90,.18);color:#e2c88b}
+@media(max-width:720px){.screen{min-height:70svh}}
 
 /* 數字列 */
 .stats{background:var(--night);color:#fff;padding:70px 0 78px;background-image:radial-gradient(80% 120% at 50% 0%,#1f2026,#121317)}
@@ -220,6 +233,7 @@ footer a{color:#cfc8b6}
 <header class="top">
   <a class="brand" href="#top"><img src="icons/icon-192.png" alt=""><b>Podcast <span>闖關島</span></b></a>
   <nav>
+    <a href="#films">宣傳片</a>
     <a href="#how">怎麼玩</a>
     <a href="#features">特色</a>
     <a href="#install">安裝</a>
@@ -235,11 +249,24 @@ footer a{color:#cfc8b6}
   <p class="lead">把聽完就過去了的英文 Podcast，<b>變成一條看得見的軌跡</b>。<br>免費、不用註冊，手機和電腦都能用。</p>
   <div class="cta">
     <a class="btn gold" href="./"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>開始蓋島</a>
-    <a class="btn line" href="#how">先看看怎麼玩</a>
+    <a class="btn line" href="#films">先看宣傳片</a>
   </div>
-  <img class="shot" src="docs/readme/screens/desktop-home.jpg" alt="Podcast 闖關島的首頁畫面">
 </div>
 <div class="note">題目由 AI 產生，偶爾會出錯，歡迎在答題後回報。網站目前是試營運，還在調整中。</div>
+
+<!-- 宣傳片：一個畫面一支。影片發布後，把 data-yt 填上 YouTube 影片 id，就會變成可播放的影片 -->
+<div class="cinema" id="films">
+  <div class="screen" data-yt="">
+    <div class="frame" style="--poster:url(docs/readme/islands.jpg)">
+      <div class="veil"><div class="pl"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f0dca0"><path d="M8 5v14l12-7z"/></svg></div><small>宣傳片 1</small><b>小島長大的樣子</b><em>製作中，敬請期待</em></div>
+    </div>
+  </div>
+  <div class="screen" data-yt="">
+    <div class="frame" style="--poster:url(docs/readme/screens/desktop-home.jpg)">
+      <div class="veil"><div class="pl"><svg width="34" height="34" viewBox="0 0 24 24" fill="#f0dca0"><path d="M8 5v14l12-7z"/></svg></div><small>宣傳片 2</small><b>介面導覽</b><em>製作中，敬請期待</em></div>
+    </div>
+  </div>
+</div>
 
 <div class="stats">
   <div class="wrap">
@@ -263,17 +290,6 @@ footer a{color:#cfc8b6}
       <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/home.jpg" alt="首頁：挑一集來聽" loading="lazy"></div></div><div class="n">1</div><h3>聽一集</h3><p>挑一集想聽的真實節目，在網站裡直接播放。</p></div>
       <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/quiz.jpg" alt="答題畫面：選擇題與中文解釋" loading="lazy"></div></div><div class="n">2</div><h3>答幾題</h3><p>考那一集出現的單字、片語和用法，答完有中文解釋。</p></div>
       <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/isles.jpg" alt="挑戰頁上的小島" loading="lazy"></div></div><div class="n">3</div><h3>蓋你的島</h3><p>每答對一題，島上就挖開一格，慢慢蓋出新的建築。</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="films">
-  <div class="wrap">
-    <div class="kicker reveal">宣傳片</div>
-    <h2 class="reveal">兩支影片，正在路上</h2>
-    <div class="filmgrid">
-      <div class="film reveal"><div class="pl"><svg width="26" height="26" viewBox="0 0 24 24" fill="#d9bd7a"><path d="M8 5v14l12-7z"/></svg></div><b>宣傳片 1</b><span>小島長大的樣子</span><em>製作中，敬請期待</em></div>
-      <div class="film reveal"><div class="pl"><svg width="26" height="26" viewBox="0 0 24 24" fill="#d9bd7a"><path d="M8 5v14l12-7z"/></svg></div><b>宣傳片 2</b><span>介面導覽</span><em>製作中，敬請期待</em></div>
     </div>
   </div>
 </section>
@@ -416,6 +432,11 @@ footer a{color:#cfc8b6}
     else{d.className="q";d.textContent="?"}
     z.appendChild(d)}
 })();
+// 宣傳片：有填 data-yt 的畫面換成 YouTube 播放器
+document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
+  var id=sc.getAttribute("data-yt");if(!id)return;
+  var f=sc.querySelector(".frame");f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0" title="宣傳片" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+});
 // 捲動時淡入
 (function(){
   var els=document.querySelectorAll(".reveal");
