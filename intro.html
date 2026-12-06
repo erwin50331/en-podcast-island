@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="聽英文 Podcast，答幾題，蓋一座自己的島。題目由 AI 產生，免費、不用註冊，手機和電腦都能用。">
 <meta name="theme-color" content="#121317">
+<link rel="canonical" href="https://podcast-island.pages.dev/intro.html">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -426,6 +427,8 @@ footer a{color:#cfc8b6}
 </footer>
 
 <script>
+// 舊網址（github.io）直接帶到新網址的介紹頁
+try{if(/github\.io$/i.test(location.hostname))location.replace("https://podcast-island.pages.dev/intro.html")}catch(e){}
 // 小動物：只露出前 8 隻，其餘用問號
 (function(){
   var z=document.getElementById("zoo");if(!z)return;

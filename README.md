@@ -6,13 +6,13 @@
 
 把「聽完就過去了」的英文 Podcast，變成一條看得見的軌跡。
 
-<a href="https://erwin50331.github.io/en-podcast-island/intro.html"><img src="docs/readme/intro-banner.jpg" alt="Podcast 闖關島介紹頁：聽一集、答幾題、蓋一座島。點圖看完整介紹" width="900"></a>
+<a href="https://podcast-island.pages.dev/intro.html"><img src="docs/readme/intro-banner.jpg" alt="Podcast 闖關島介紹頁：聽一集、答幾題、蓋一座島。點圖看完整介紹" width="900"></a>
 
-<a href="https://erwin50331.github.io/en-podcast-island/intro.html"><b>👆 點圖看完整的圖文介紹頁</b></a>
+<a href="https://podcast-island.pages.dev/intro.html"><b>👆 點圖看完整的圖文介紹頁</b></a>
 
-<a href="https://erwin50331.github.io/en-podcast-island/"><img src="docs/readme/btn-open.png" alt="打開網站，直接開始" width="330"></a>
+<a href="https://podcast-island.pages.dev/"><img src="docs/readme/btn-open.png" alt="打開網站，直接開始" width="330"></a>
 
-**[erwin50331.github.io/en-podcast-island](https://erwin50331.github.io/en-podcast-island/)**
+**[podcast-island.pages.dev](https://podcast-island.pages.dev/)**
 
 免費・不用註冊・手機和電腦都能用
 
@@ -105,7 +105,7 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 
 ### Android 手機（Chrome）
 
-1. 用 **Chrome** 打開 https://erwin50331.github.io/en-podcast-island/
+1. 用 **Chrome** 打開 https://podcast-island.pages.dev/
 2. 畫面下方通常會跳出「**安裝應用程式**」，按「安裝」就好。
 3. 沒跳出來的話：點右上角「⋮」選單 →「**安裝應用程式**」或「**加到主畫面**」→「安裝」。
 4. 主畫面會多一隻戴耳機的小狗圖示，點它就能開始玩。
@@ -114,7 +114,7 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 
 ### iPhone / iPad（Safari）
 
-1. 用 **Safari** 打開 https://erwin50331.github.io/en-podcast-island/
+1. 用 **Safari** 打開 https://podcast-island.pages.dev/
 2. 點畫面下方的「**分享**」按鈕（方框加向上箭頭）。
 3. 往下找「**加入主畫面**」。沒看到的話，點「更多」或拉到清單最下面。
 4. 名稱可以不改，按右上角「**加入**」。
@@ -128,7 +128,7 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 
 **Chrome 或 Edge（推薦）**
 
-1. 打開 https://erwin50331.github.io/en-podcast-island/
+1. 打開 https://podcast-island.pages.dev/
 2. 網址列右邊會出現「**安裝**」小圖示（螢幕加向下箭頭），點它 →「安裝」。
 3. 沒看到的話：
    - Chrome：右上角「⋮」→「**投放、儲存及分享**」→「**安裝頁面…**」。
@@ -237,7 +237,7 @@ python3 -m http.server 8000
 
 上架前還要做的事：
 
-1. **網址驗證（Digital Asset Links）**：Google 要求 `/.well-known/assetlinks.json` 放在網域的**根目錄**。現在網址是 `erwin50331.github.io/en-podcast-island/`，所以要另外建一個 `erwin50331/erwin50331.github.io` repo 放這個檔案，或改用自己的網域。檔案內容要等產生 App 簽章後才知道。
+1. **網址驗證（Digital Asset Links）**：Google 要求 `/.well-known/assetlinks.json` 放在網域的**根目錄**。網站現在在 `podcast-island.pages.dev`（Cloudflare Pages），根目錄就是這個 repo 的根目錄，直接把檔案放進 `.well-known/` 即可。檔案內容要等產生 App 簽章後才知道。
 2. Google Play 開發者帳號（一次性 25 美元）和實名驗證。
 3. 新的個人帳號要先做封閉測試：至少 12 人安裝、連續 14 天，之後才能申請正式上架。大約預留 3 週。
 4. 商店頁需要：512×512 圖示（`icons/icon-512.png`）、1024×500 主視覺圖、至少 2 張手機截圖、隱私權政策網址。
