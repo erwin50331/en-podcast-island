@@ -23,10 +23,12 @@
 ## 宣傳片
 
 <div align="center">
-<img src="docs/readme/videos.jpg" alt="宣傳片 1 與宣傳片 2 製作中" width="820">
+<a href="https://youtu.be/UxVcHb7mGaU"><img src="docs/readme/video-1.jpg" alt="宣傳片 1：小島長大的樣子（點圖到 YouTube 觀看，41 秒）" width="820"></a>
+<br><br>
+<img src="docs/readme/video-2.jpg" alt="宣傳片 2：介面導覽，製作中" width="820">
 </div>
 
-兩支影片都還在製作，完成後會放在這裡：宣傳片 1 是小島慢慢長大的概念短片，宣傳片 2 是實際介面的導覽。
+**宣傳片 1**是小島慢慢長大的概念短片，點上面的圖就會到 YouTube 播放（41 秒），在[介紹頁](https://podcast-island.pages.dev/intro.html#films)也可以直接看。**宣傳片 2**是實際介面的導覽，還在製作中。
 
 ## 這是什麼
 
