@@ -190,7 +190,7 @@ h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,48px);lin
 .tag i{width:10px;height:10px;border-radius:50%}
 .zoo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;width:100%;max-width:500px;margin:0 auto;align-self:center}
 .zoo div{aspect-ratio:1;border-radius:26%;background:#fff;box-shadow:0 10px 24px -12px rgba(60,40,0,.35);overflow:hidden;position:relative}
-.zoo div img{position:absolute;max-width:none;width:520%}
+.zoo div img{position:absolute;left:10%;top:10%;width:80%;height:80%;object-fit:contain}
 .zoo .q{background:rgba(255,255,255,.4);box-shadow:none;border:2px dashed #c9a45a;display:grid;place-items:center;font-weight:700;font-size:clamp(20px,3vw,30px);color:#b8924a}
 .feat .zoowrap{display:flex;align-items:center;height:auto;padding:70px 0}
 @media(max-width:860px){
@@ -512,12 +512,10 @@ footer a{color:#cfc8b6}
 // 小動物：只露出前 8 隻，其餘用問號
 (function(){
   var z=document.getElementById("zoo");if(!z)return;
-  // 原圖 800px 寬：臉的中心 x=97+151k，y=第一排 78、第二排 250（略偏上，避開下方的等級文字）
+  // 每隻動物是一張裁好的小圖（docs/readme/screens/zoo/a1…a8.png），不含等級文字
   for(var i=0;i<15;i++){
     var d=document.createElement("div");
-    if(i<8){var k=i%5,r=i<5?0:1,cx=(97+151*k)/800,cy=(r?250:78)/800;
-      var im=document.createElement("img");im.src="docs/readme/screens/animals.png";im.alt="";im.loading="lazy";
-      im.style.left=(50-cx*520)+"%";im.style.top=(50-cy*520)+"%";d.appendChild(im)}
+    if(i<8){var im=document.createElement("img");im.src="docs/readme/screens/zoo/a"+(i+1)+".png";im.alt="";im.loading="lazy";d.appendChild(im)}
     else{d.className="q";d.textContent="?"}
     z.appendChild(d)}
 })();
