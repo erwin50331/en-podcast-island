@@ -7,9 +7,15 @@ Input: a folder of pack documents, one JSON file per episode named <episode id>.
 Only packs marked original=true are published. Each question is checked, unknown
 fields are dropped, and transcript links that are not the show's own source are removed.
 
+Each pack also gets "lv" (estimated difficulty, see scripts/difficulty.py; needs the
+wordfreq package, which is pip-installed automatically if missing).
+
 Usage:  python3 scripts/build_packs.py <export folder> [data/packs.json]
 """
 import json, sys, pathlib, datetime, re
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from difficulty import add_levels  # noqa: E402  程式估算的難度 lv (1 初級 / 2 中級 / 3 進階)
 
 BLOCKED_TX_HOSTS = ("happyscribe.com",)
 KINDS = {"usage", "story"}
@@ -109,6 +115,14 @@ def main():
         else:
             skipped.append((f.stem, why))
     packs.sort(key=lambda p: (p["date"], p["id"]), reverse=True)
+    previous = {}
+    try:
+        previous = {p["id"]: p["lv"] for p in json.loads(dst.read_text(encoding="utf-8"))["packs"] if "lv" in p}
+    except Exception:  # noqa: BLE001
+        pass
+    if add_levels(packs, previous):
+        c = [sum(1 for p in packs if p.get("lv") == k) for k in (1, 2, 3)]
+        print(f"DIFFICULTY: 初級 {c[0]}, 中級 {c[1]}, 進階 {c[2]}")
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
     out = {"version": now, "count": len(packs), "packs": packs}
     dst.parent.mkdir(parents=True, exist_ok=True)
