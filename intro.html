@@ -1284,7 +1284,7 @@ function sfx(kind){
   var cur=null,busy=false;
   box.addEventListener("click",function(e){var b=e.target.closest(".tag");if(!b)return;var a=b.dataset.a;cur=cur===a?null:a;
     [].forEach.call(box.children,function(x){x.classList.toggle("on",x.dataset.a===cur)});
-    note.textContent=cur?AC[cur][0]+"："+AC[cur][2]+"。再按一次取消。":"點口音，只從那種口音裡抽。";
+    note.textContent=cur?AC[cur][0]+"："+AC[cur][2]+"。":"點口音，只從那種口音裡抽。";
     btn.lastChild.textContent=cur?"隨機來一集"+AC[cur][0]+"的":"隨機來一集"});
   function fill(e){pk.style.setProperty("--ac",CL[e[3]]||"#c9a45a");pk.querySelector("small").textContent=e[2];pk.querySelector("b").textContent=e[1];pk.querySelector("span").textContent=(e[4]?e[4]+" 分鐘・":"")+({UK:"英式",US:"美式",AU:"澳洲",NZ:"紐西蘭",CA:"加拿大",INTL:"國際"}[e[3]]||"")+"口音";pk.href="./?ep="+encodeURIComponent(e[0])}
   btn.addEventListener("click",function(){if(busy)return;var L=POOL.filter(function(e){return !cur||e[3]===cur});if(!L.length)return;busy=true;
