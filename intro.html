@@ -513,6 +513,111 @@ footer a{color:#cfc8b6}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* 01 口音＋隨機 */
+.tags .tag{appearance:none;border:1px solid transparent;font:inherit;color:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:transform .15s,background .18s,color .18s}
+.tags .tag i{background:var(--ac)}
+.tags .tag:hover{transform:translateY(-2px)}
+.tags .tag.on{background:var(--ac);color:#fff}.tags .tag.on i{background:#fff}
+.accnote{margin:14px 0 0!important;font-size:14.5px!important;color:var(--mute)!important;min-height:1.6em}
+.dice{margin-top:14px}
+.rollb{display:inline-flex;align-items:center;gap:9px;border:0;cursor:pointer;background:var(--gold);color:#231a05;font:inherit;font-weight:700;font-size:16px;padding:12px 22px;border-radius:999px;box-shadow:0 10px 24px -12px rgba(120,90,20,.6)}
+.rollb svg{width:18px;height:18px}.rollb:active{transform:scale(.96)}
+.rollb.spin svg{animation:rot .5s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.pick{display:block;margin-top:16px;max-width:440px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--ac,#c9a45a);border-radius:18px;padding:16px 18px;text-decoration:none;color:inherit;transition:transform .18s}
+.pick:hover{transform:translateY(-2px)}
+.pick i{display:none}
+.pick small{display:block;font-size:13px;color:var(--mute)}
+.pick b{display:block;font-size:17px;line-height:1.45;margin-top:3px}
+.pick span{display:block;font-size:13.5px;color:var(--mute);margin-top:4px}
+.pick u{display:inline-block;text-decoration:none;margin-top:10px;font-size:14px;font-weight:700;color:var(--gold3)}
+.pick.rolling b{opacity:.55}.pick.rolling u{visibility:hidden}
+.pick.land{animation:land .4s cubic-bezier(.2,1.6,.4,1)}@keyframes land{from{transform:scale(.94)}to{transform:none}}
+@media(max-width:900px){.pick{margin-left:auto;margin-right:auto;text-align:left}.dice,.accnote{text-align:center}}
+/* 02 迷你播放器 */
+.mp{position:relative;width:min(360px,92vw);background:#1d1e24;border:1px solid #2f3038;border-radius:26px;padding:20px 20px 18px;box-shadow:0 30px 70px -26px #000;color:#f3efe6}
+.mptop{display:flex;justify-content:space-between;font-size:12.5px;color:#9a9486;letter-spacing:.04em}
+.mptop span:first-child{color:var(--gold1);font-weight:600}
+.mpbody{display:flex;gap:16px;align-items:center;margin-top:16px}
+.disc{flex:none;width:92px;height:92px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1f 2px 4px);display:grid;place-items:center;box-shadow:0 8px 20px -8px #000;animation:rot 3.2s linear infinite;animation-play-state:paused}
+.disc img{width:38px;height:38px;border-radius:50%;border:2px solid #c9a45a}
+.mp.on .disc{animation-play-state:running}
+.mpinfo b{display:block;font-size:15.5px;line-height:1.4}
+.mpinfo small{display:block;font-size:12.5px;color:#9a9486;margin-top:4px}
+.mpbar{margin-top:18px;height:6px;border-radius:9px;background:#2c2d35;overflow:hidden}
+.mpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a45a,#f0dca0)}
+.mptime{display:flex;justify-content:space-between;font-size:12px;color:#9a9486;margin-top:6px;font-variant-numeric:tabular-nums}
+.mpplay{display:grid;place-items:center;margin:8px auto 0;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;background:var(--gold);color:#231a05;box-shadow:0 10px 26px -10px rgba(201,164,90,.8);transition:transform .15s}
+.mpplay:hover{transform:scale(1.06)}.mpplay:active{transform:scale(.94)}
+.mpplay svg{width:26px;height:26px}.mpplay .pa{display:none}.mp.on .mpplay .pa{display:block}.mp.on .mpplay .pl{display:none}
+.mp:not(.on):not(.done) .mpplay{animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,70%,100%{transform:none}80%{transform:scale(1.1)}90%{transform:scale(.97)}}
+.stamp{white-space:nowrap;position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) rotate(-8deg) scale(.4);opacity:0;pointer-events:none;background:#f6ecd0;color:#5a4410;border:3px solid #c9a45a;border-radius:16px;padding:12px 20px;text-align:center;box-shadow:0 16px 40px -12px rgba(0,0,0,.7);transition:transform .45s cubic-bezier(.2,1.8,.4,1),opacity .2s}
+.stamp b{display:block;font-size:19px;letter-spacing:.06em}.stamp span{display:block;font-size:12.5px;margin-top:2px}
+.mp.done .stamp{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+.mpq{margin-top:14px;border-top:1px solid #2c2d35;padding-top:12px}
+.mpq small{font-size:12px;color:#9a9486;letter-spacing:.08em}
+.mpq ol{list-style:none;margin:8px 0 0;padding:0}
+.mpq li{font-size:13.5px;color:#cfc8b6;padding:7px 10px;border-radius:10px;transition:background .3s,transform .4s,opacity .4s}
+.mpq li:first-child{background:#26272e}
+.mpq li.out{opacity:0;transform:translateY(-14px)}
+/* 07 許願池打字 */
+.wishc{position:relative;width:min(360px,92vw);background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px 22px 24px;box-shadow:0 30px 70px -30px rgba(40,50,30,.45);overflow:hidden}
+.wh b{display:block;font-size:20px}.wh small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.wishc label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+.wf{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5;background:#fbfaf6;transition:border-color .2s,box-shadow .2s}
+.wf.tall{min-height:84px}
+.wf.on{border-color:#58a06a;box-shadow:0 0 0 3px rgba(88,160,106,.15)}
+.wf.on span::after{content:"";display:inline-block;width:2px;height:1.1em;background:#17181c;vertical-align:-3px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wbtn{margin-top:18px;text-align:center;background:#17181c;color:#fff;border-radius:999px;padding:12px;font-weight:700;transition:transform .12s,background .2s}
+.wbtn.press{transform:scale(.94);background:#58a06a}
+.wok{position:absolute;inset:0;background:rgba(255,255,255,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s}
+.wok.on{opacity:1;pointer-events:auto}
+.wstar{font-size:44px;color:#c9a45a;transform:scale(.3) rotate(-40deg);transition:transform .6s cubic-bezier(.2,1.8,.4,1)}
+.wok.on .wstar{transform:none}
+.wok b{font-size:20px}.wok span{font-size:14.5px;color:var(--mute)}
+.wok button{margin-top:12px;font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink2)}
+@media(prefers-reduced-motion:reduce){.disc{animation:none}.mp:not(.on):not(.done) .mpplay{animation:none}}
+
+/* 三格：可點開＋依序出現 */
+.chip{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;position:relative;transition:transform .18s,box-shadow .18s,border-color .18s}
+.chip:hover{transform:translateY(-3px);box-shadow:0 18px 34px -22px rgba(40,30,10,.45)}
+.chip{padding-bottom:38px}
+.chip em{position:absolute;right:18px;bottom:12px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--gold3);letter-spacing:.06em}
+.chip em::after{content:" ▾"}.chip.on em::after{content:" ▴"}
+.chip.on{border-color:#c9a45a;box-shadow:0 0 0 2px #c9a45a inset}
+.chip:focus-visible{outline:3px solid #c9a45a;outline-offset:3px}
+.chipmore{margin-top:16px;background:#fff;border:1px solid var(--line);border-top:4px solid #c9a45a;border-radius:22px;padding:26px 28px;animation:ipin .32s ease both}
+.chipmore h4{margin:0;font-size:22px;letter-spacing:.04em}
+.chipmore>p{margin:8px 0 0;color:var(--ink2);font-size:15.5px}
+.cm2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.cmbox{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fbfaf6}
+.cmbox b{display:block;font-size:16px}.cmbox small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.fakebtn{margin-top:14px;display:inline-flex;align-items:center;gap:9px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:999px;background:#17181c;color:#fff;transition:transform .12s}
+.fakebtn.g{background:var(--gold);color:#231a05}.fakebtn:active{transform:scale(.95)}
+.fakebtn svg{width:18px;height:18px}
+.fout{margin-top:12px;font-size:14px;min-height:1.6em;color:var(--ink2)}
+.fout .file{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;animation:land .45s cubic-bezier(.2,1.6,.4,1)}
+.fout .okk{color:#3f8a52;font-weight:700;animation:land .45s cubic-bezier(.2,1.6,.4,1)}
+.cmlink{display:inline-block;margin-top:16px;font-size:14.5px;font-weight:700;color:var(--gold3);text-decoration:none}
+.cmdev{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cmdev a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#231a05;background:var(--gold);font-weight:700;padding:11px 18px;border-radius:999px}
+.lvbig{font-size:26px!important}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:18px;max-width:560px}
+.week div{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:#f3efe4;color:#c9a45a;position:relative;opacity:0;transform:scale(.6)}
+.week div.in{opacity:1;transform:none;transition:opacity .25s,transform .4s cubic-bezier(.2,1.6,.4,1)}
+.week div svg{width:58%;height:58%}
+.week div.lv{background:#e7eef6;color:#5b84c4}
+.week div small{position:absolute;bottom:-20px;font-size:12px;color:var(--mute)}
+.streak{display:inline-flex;align-items:center;gap:10px;margin-top:34px;background:#17181c;color:#f0dca0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px}
+.streak span{color:#9fc0e6;font-weight:500;font-size:13.5px}
+.lvrules{margin:16px 0 0;padding-left:20px;color:var(--ink2);font-size:14.5px;line-height:1.9}
+@media(max-width:820px){.cm2{grid-template-columns:1fr}.chipmore{padding:22px 18px}}
+.stag>*{opacity:0;transform:translateY(22px) scale(.96)}
+.stag>*.in{opacity:1;transform:none;transition:opacity .4s ease,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.stag>.chip.in:hover{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){.chipmore{animation:none}.week div{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -652,13 +757,25 @@ footer a{color:#cfc8b6}
 
 <section class="feat f-cream"><div class="wrap">
   <div class="txt reveal"><div class="no">01　節目庫</div><h3><em>31</em> 個節目<br>各種口音都有</h3><p>英、美、澳、紐、加，700 多集有題組，每週六再加 7 集。依島或口音挑，也可以隨機來一集。</p>
-    <div class="tags"><span class="tag"><i style="background:#5b84c4"></i>英式</span><span class="tag"><i style="background:#c96f4a"></i>美式</span><span class="tag"><i style="background:#dba63c"></i>澳洲</span><span class="tag"><i style="background:#58a06a"></i>紐西蘭</span><span class="tag"><i style="background:#7d8796"></i>加拿大</span></div></div>
+    <div class="tags" id="acc"><button class="tag" type="button" data-a="UK" style="--ac:#5b84c4"><i></i>英式</button><button class="tag" type="button" data-a="US" style="--ac:#c96f4a"><i></i>美式</button><button class="tag" type="button" data-a="AU" style="--ac:#dba63c"><i></i>澳洲</button><button class="tag" type="button" data-a="NZ" style="--ac:#58a06a"><i></i>紐西蘭</button><button class="tag" type="button" data-a="CA" style="--ac:#7d8796"><i></i>加拿大</button></div>
+    <p class="accnote" id="accnote">點口音，只從那種口音裡抽。</p>
+    <div class="dice"><button class="btn rollb" id="roll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>隨機來一集</button></div>
+    <a class="pick" id="pick" hidden><i></i><small></small><b></b><span></span><u>在網站播這集 →</u></a>
+  </div>
   <div class="vis"><div class="ph a"><div class="sc"><img src="docs/readme/screens/shows.jpg" alt="節目庫" loading="lazy"></div></div></div>
 </div></section>
 
 <section class="feat f-dark rev"><div class="wrap">
-  <div class="txt reveal"><div class="no">02　播放</div><h3>在網站裡<br><em>直接聽</em></h3><p>用 Spotify 或 YouTube 的官方播放器播放，播完自動打卡。排好佇列，一集接一集播下去。</p></div>
-  <div class="vis"><div class="ph l"><div class="sc"><img src="docs/readme/screens/home.jpg" alt="首頁播放器" loading="lazy"></div></div><div class="ph r"><div class="sc"><img src="docs/readme/screens/queue.jpg" alt="播放佇列" loading="lazy" style="margin-top:-38%"></div></div></div>
+  <div class="txt reveal"><div class="no">02　播放</div><h3>在網站裡<br><em>直接聽</em></h3><p>用 Spotify 或 YouTube 的官方播放器播放，播完自動打卡。排好佇列，一集接一集播下去。</p><div class="tapme">按播放，看播完會怎樣</div></div>
+  <div class="vis play"><div class="mp" id="mp">
+    <div class="mptop"><span id="mpst">準備播放</span><span>示範・會快轉</span></div>
+    <div class="mpbody"><div class="disc" id="disc"><img src="icons/icon-192.png" alt=""></div>
+      <div class="mpinfo"><b id="mpt"></b><small id="mps"></small></div></div>
+    <div class="mpbar"><i id="mpbar"></i></div><div class="mptime"><span id="mpnow">0:00</span><span id="mplen"></span></div>
+    <button class="mpplay" id="mpplay" type="button" aria-label="播放"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+    <div class="stamp" id="stamp"><b>✓ 自動打卡</b><span>播完了，今天記上一筆</span></div>
+    <div class="mpq"><small>佇列</small><ol id="mpq"></ol></div>
+  </div></div>
 </div></section>
 
 <section class="feat f-gold"><div class="wrap">
@@ -706,17 +823,24 @@ footer a{color:#cfc8b6}
 </div></section>
 
 <section class="feat f-sage"><div class="wrap">
-  <div class="txt reveal"><div class="no">07　許願池</div><h3>想練哪個節目<br><em>告訴我</em></h3><p>把你想聽的英文 Podcast 丟進許願池，我會優先幫它準備題組。</p></div>
-  <div class="vis"><div class="ph a"><div class="sc"><img src="docs/readme/screens/wish.jpg" alt="許願池" loading="lazy"></div></div></div>
+  <div class="txt reveal"><div class="no">07　許願池</div><h3>想練哪個節目<br><em>告訴我</em></h3><p>把你想聽的英文 Podcast 丟進許願池，我會優先幫它準備題組。</p><div class="tapme">滑到這裡，看看怎麼許願</div></div>
+  <div class="vis play"><div class="wishc" id="wishc" aria-hidden="true">
+    <div class="wh"><b>許願池</b><small>想在闖關島上練哪個英文 Podcast？</small></div>
+    <label>想推薦的 Podcast 名稱</label><div class="wf" id="wf1"><span></span></div>
+    <label>想說的話</label><div class="wf tall" id="wf2"><span></span></div>
+    <div class="wbtn" id="wbtn">丟進許願池</div>
+    <div class="wok" id="wok"><div class="wstar">✦</div><b>願望收到了！</b><span>會優先幫它準備題組。</span><button type="button" id="wagain">再看一次</button></div>
+  </div></div>
 </div></section>
 </div>
 
 <section style="padding:70px 0">
-  <div class="wrap trio">
-    <div class="chip reveal"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><div><b>不用註冊</b><span>紀錄存在你自己的裝置，可以匯出備份。</span></div></div>
-    <div class="chip reveal"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></i><div><b>可以安裝成 App</b><span>手機電腦都能裝，離線也能答題。</span></div></div>
-    <div class="chip reveal"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/></svg></i><div><b>可以請假</b><span>先請假，連續天數就不會斷。</span></div></div>
+  <div class="wrap trio" id="chips">
+    <button class="chip" type="button" data-k="reg" aria-expanded="false" aria-controls="chipmore"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><div><b>不用註冊</b><span>紀錄存在你自己的裝置，可以匯出備份。</span></div><em>看更多</em></button>
+    <button class="chip" type="button" data-k="inst" aria-expanded="false" aria-controls="chipmore"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></i><div><b>可以安裝成 App</b><span>手機電腦都能裝，離線也能答題。</span></div><em>看更多</em></button>
+    <button class="chip" type="button" data-k="leave" aria-expanded="false" aria-controls="chipmore"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/></svg></i><div><b>可以請假</b><span>先請假，連續天數就不會斷。</span></div><em>看更多</em></button>
   </div>
+  <div class="wrap"><div class="chipmore" id="chipmore" hidden></div></div>
 </section>
 
 <section class="ai" id="ai">
@@ -728,9 +852,9 @@ footer a{color:#cfc8b6}
       <p><strong>只考英文單字、片語和用法，不照抄節目內容。</strong></p>
     </div>
     <div class="aigrid">
-      <div class="aic reveal"><b>會出錯</b><p>AI 偶爾會出錯或出得不夠精準。答題後可以按「這題有問題？回報」或「上訴」。</p></div>
-      <div class="aic reveal"><b>不即時呼叫 AI</b><p>題組是事先整理好放進網站的。你在玩的時候，網站不會把你的資料送去給 AI。</p></div>
-      <div class="aic reveal"><b>沒有魔法，只有腳印</b><p>我們不會讓你一覺醒來變成母語人士。但你每天聽的每一集，這裡都會留下腳印。</p></div>
+      <div class="aic"><b>會出錯</b><p>AI 偶爾會出錯或出得不夠精準。答題後可以按「這題有問題？回報」或「上訴」。</p></div>
+      <div class="aic"><b>不即時呼叫 AI</b><p>題組是事先整理好放進網站的。你在玩的時候，網站不會把你的資料送去給 AI。</p></div>
+      <div class="aic"><b>沒有魔法，只有腳印</b><p>我們不會讓你一覺醒來變成母語人士。但你每天聽的每一集，這裡都會留下腳印。</p></div>
     </div>
   </div>
 </section>
@@ -1148,6 +1272,97 @@ function sfx(kind){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);
     var now=performance.now(),at=Math.max(now,next);next=at+GAP;setTimeout(function(){e.target.classList.add("in")},at-now)})},{threshold:.3});
   st.forEach(function(x){io.observe(x)});
+})();
+</script>
+<script>
+// 01：口音＋隨機來一集（從網站真的集數裡抽，點了會在 App 的播放器打開這集）
+(function(){
+  var POOL=[["7cfqlVi7W8IPIMt1UtI0Pd","Is America’s creative class shrinking?","The Indicator from Planet Money","US",9],["Hg9oFsGwuxpKtgNlZpGnb3","The Plan to Demolish and Replace Australia's Gabba - #214","The World's Best Construction Podcast","UK",45],["EWfvsrFasY8ETRg6pB2pt0","The apex predators that call NZ home","The Detail","NZ",24],["0bmoicbG9J2htG4OCXRVKp","AI Street Cred in 4 Bits or Less — How to Talk Quantization at a Holiday Party","Practical AI","US",55],["25Nu8lSJajF6CFwV5jrs0s","Innovation Summit 2026: HCLTech’s C Vijayakumar on Pivoting for the AI Era","HBR IdeaCast","US",29],["32oaeZMBxyvUUS030fWwGt","Canada wants the old America back","The Indicator from Planet Money","US",10],["WskSeXMd2GjktFWoQLddvj","It's time for an energy action plan","The Detail","NZ",23],["0xvXFHxovWhxBknnFSVjS7","Are Tech Outages a Warning of an AI Pearl Harbor?","The President's Inbox","US",33],["3l1s84RiMitpnTa2uIWoFT","353. One Business Verb, More Confidence (To Settle)","Confident Business English","INTL",16],["uypM2JZOHOapEt3pcqWpCy","The horse-trading game with power as the prize","The Detail","NZ",23],["5AeYQNR8b6MBKGxNZouKCj","Hierarchies Aren’t Bad. Most Just Need Fixing.","HBR IdeaCast","US",30],["2YVPn0D4ITsIqcF6YeSuc5","Living Away from Home / Life in Bangkok 🇹🇭 (with Michael Lavers) [1010]","Luke's ENGLISH Podcast","UK",86],["4SmwPEqP7oXOv8rWDAx7lb","Data center backlash, GTA VI, and an econ teacher from Jersey","The Indicator from Planet Money","US",10],["jhvEeTTO8tCVMwj10X2sNz","Want to Be Happier? Spend Money on Someone Else","The Happiness Lab","US",45],["AwENY2Dndw88ShmQmEWXtY","Sausage sizzles to save Kiwi lives","The Detail","NZ",23],["7CXep7n9N5MihrFsnVIlCM","How Our Possessions Come to Possess Us","Hidden Brain","US",30],["5etLgA7JXidCXDyET0aWOn","English Listening - The Life of an Artist","Listening Time: English Practice","US",27],["4CJoK9yAaK5erolUq7ZnDr","What does a Total Fire Ban mean?","Australia Explained","AU",11],["44ejqNN3Zs8PJMdYBNp5tQ","BE 653: Wrap Your Head Around Business English Phrases","Business English from All Ears English","US",15],["5XR899kI0vwTq0ObTJbm5V","Whose Game Are You Playing?","Freakonomics Radio","US",60],["6GiogMJXJa4SXBg96hQ4ek","How a record El Niño is hitting your wallet","The Indicator from Planet Money","US",10],["zwk5NWtV9v714zcHGZCZ75","The Best Building of 2026 - #213","The World's Best Construction Podcast","UK",42],["2PG873CYOQkTDdwZYxj9xv","352. When the Meeting Ends but the Overthinking Begins (Coach in Your Pocket Series)","Confident Business English","INTL",12],["1pOpu8cYLigCajxiwIkoCE","#124 Asking about accessibility (Med)","SBS Learn English","AU",11],["0p4HaL2cab0VCl3NkfCta5","iFlation","Down to Business English","US",24],["7DUFywl5yyc72SvLvFEfjo","The Subtle Marketing Tactics That Shape What We Buy","HBR IdeaCast","US",27],["oyyDDGL3i0p7r5Sr43RkJy","Music and Your Mind","Hidden Brain","US",50],["4AFAv7osHfKGP8PHBaezIO","What Surviving a Shark Attack Taught Ali Truwit About Resilience","The Happiness Lab","US",45],["0M9FQQjxWR7XnvU9o9vK50","English Listening - What is My Favorite...?","Listening Time: English Practice","US",31],["6EB4FAwuOxFrPnGwxfDYCY","Business English News 63 – Elon Musk and SpaceX","Business English Pod","INTL",7],["5LQAoVBAlNksHDSQnHLyRE","BE 650: Bounce Back with Your Business English","Business English from All Ears English","US",12],["42eeUQ1EnDWDYkp8GDEt5k","AE 1445 - Ordering Coffee | Repeat After Me","Aussie English","AU",17],["o324qjEIiVatTKALyjNplX","Build, Baby, Build!","Freakonomics Radio","US",55],["0krkSG9HNNaMxEOvx9xNCy","Sick in France | How My Family Holiday Became a 3-Week Nightmare [1009]","Luke's ENGLISH Podcast","UK",174],["4BdBJPfYc7ZfCLWc6iq6PB","#644 | The Science of Memory","English Learning for Curious Minds","UK",29],["28YEHwzXhhwjvezNv6iHh3","Investigation Opens After Eight Killed in Brooklyn Building Collapse - #212","The World's Best Construction Podcast","UK",39],["0vLAclMNpWCUa1AJ7Vu3hu","1185 — I'm Game! | Daily Easy English Expression","Daily Easy English Expression","US",7],["O1P2vRzztRELzItxKaCXh4","Can the New Congress Shift Trump's Foreign Policy?","The President's Inbox","US",33],["6oEwyPJfnV2BLk1raJVk9i","351. When You Need Something from Senior Management","Confident Business English","INTL",15],["7uhDwhjxPJOSgeXFopKjKh","BE 648: Do Your English Emails Sound too AI?","Business English from All Ears English","US",20],["3eBj3BSzjgtsfrA8V3OE62","Just Watch Me!","Hidden Brain","US",45],["11qRspNLFsucmgeFEkQxIB","Who Will Make a Great Leader? There’s a Test for That.","HBR IdeaCast","US",30],["7zvC1RwFhiXz5MF1kw7C1w","How to Find Joy in an Imperfect Life with Dr. Kate Bowler","The Happiness Lab","US",45],["4d9PxDPBN3i6XpM0ujdgsU","I Don't Remember Getting Home | Learn English with a Short Story (B2+)","The British English Podcast","UK",15],["34pg1tI3hxRgjhF5t9aX0R","AE 1444: The Goss: What's Your Australian Weekend Routine?","Aussie English","AU",45],["bbcez-261113","Talking about the countryside","Learning Easy English","UK",15],["Gx0LIFJZwnTN1qhxAk6LZL","Can the U.S. Close Its Fertility Gap?","Freakonomics Radio","US",56],["0YJzvHaCdBgTzhtVUZWxqZ","Chatterbox #355 – Hobbyamory","Culips Everyday English Podcast","CA",41],["bbc6-261112","Learning from different generations","6 Minute English","UK",6],["SekeBJE817YSPBeXxz7Oqw","Saudi Arabia is Planting a Million Trees to Cool Riyadh - #211","The World's Best Construction Podcast","UK",61],["1EDx0W81an3VDhQDlpmfAO","224.2 - Route 66 Turns 100! The Story of the Most Famous Highway in the U.S.","American English Podcast","US",30],["wJEoyGJNVJxeikf8NJKNPN","Are You Taking Fun Seriously Enough?","The Happiness Lab","US",45],["muvzyE4Z3dVjNXrtF8q90j","Dropping the Mask","Hidden Brain","US",50],["59MZk7nAIXvZS8czgSkF6M","English Listening - Opposites Attract","Listening Time: English Practice","US",28],["4rPTiCz1nkoUKPfk7bqUOQ","Stop Saying “My English Is Terrible”. Here’s Why It’s Doing More Harm Than You Think.","The British English Podcast","UK",21],["vpDSWmBTtxz66Rr9m4psCm","Does Democracy Really Need Elections?","Freakonomics Radio","US",72],["bbcez-261106","Talking about weddings","Learning Easy English","UK",15],["bbc6-261105","Could vaccines cure cancer?","6 Minute English","UK",6],["4cc68aihPb2BPdpIWY8odx","#641 | Nelson and Lady Hamilton | Part 1: The Life of Horatio Nelson","English Learning for Curious Minds","UK",26],["sSISsAnmXoqqQTGUNLIJOI","Is 2026 the New 1914?","The President's Inbox","US",32],["7bQKsrirSLo92gqDqdncMi","Life, Death & Mario Kart [1008] A Rambling Challenge","Luke's ENGLISH Podcast","UK",73],["2OCRKKstE440jQ4oLG9XVf","AEE 2716: This is Us Breaking Down English Grammar","All Ears English Podcast","US",17],["0PtdPLdVeH8hecyX2iaKzv","349. Always Struggle Making Conversation at Work in English? This Could Help","Confident Business English","INTL",17],["7byFfZriFrHU80pUOcaISq","English Listening - Is English Beautiful?","Listening Time: English Practice","US",28],["ygac7CGsIUdEmyEQa8tVXU","Why even savvy people fall for scams, with Stacey Wood, PhD","Speaking of Psychology","US",33],["6DdemfV0b0J0C18a0Gb6Tr","AE 1442 - The Goss: How Do You Actually Make Friends as an Adult?","Aussie English","AU",47],["2s9ogvtpeQ1o3aYWHhtaqu","Is This Ghost Story Actually True? | British English Listening","The British English Podcast","UK",22],["3KiB0NZtlgU0rrxfS1zsQI","BE 639: Invest Some Time With Us Today!","Business English from All Ears English","US",13],["5WoUXX6CUjJBhnsjvwW5sK","AE 1441 - Interview: Indian Roots, British Childhood, Australian Life | Prithi Dey, Head of Podcasts at Spotify AU/NZ","Aussie English","AU",55],["3IpofMRkuYrFLWFlaWuNbu","Skills 360 – Emotional Intelligence (2)","Business English Pod","INTL",6],["731inh1Vkw1MSh5gSODdYD","Consumer Loyalty Programs","Down to Business English","US",18],["4L2GvwVhHWfF7oiToUfh9a","#639 | What's Wrong With Italy's Economy?","English Learning for Curious Minds","UK",26],["5znFurfexx3Z19EZ5ZE23Y","Where Construction’s Money Gets Stuck || Ep. 63","Construction Voices","INTL",13],["7BPLXjmgT50m9zclBF24iR","A Big Talk about Small Talk (with Ray Addam) [1007]","Luke's ENGLISH Podcast","UK",133],["6ikHOekSAEdEkPr0jJKQZh","#636 | Victor Lustig: The Man Who Sold the Eiffel Tower","English Learning for Curious Minds","UK",25],["dXhlZ2JRWIHU9R6VPsmIdp","Why we complain and how to do it better, with Robin Kowalski, PhD","Speaking of Psychology","US",31],["Fy3fC0JLrTFf9IG4D6EoVC","Beyond screen time: What makes educational technology effective, with Nicole Barnes, PhD","Speaking of Psychology","US",36],["VIljZNXdAFYRAzAfT5Z0bz","221 – Firsts with Elise","American English Podcast","US",30],["4y91uPRNNS830rGk0wUOPI","AEE 2690: 3 Strange Things Americans Do with Pronunciation with Michael from Happy English","All Ears English Podcast","US",19],["3c70CDANsIs6nAQCHza0lD","AEE 2684: Intimidated by Classic Literature? 3 Tips to Overcome It With Rebecca Schinsky","All Ears English Podcast","US",21],["KmbmdORxoT2uUZWDwInsOU","Can envy be good for you? With Jens Lange, PhD, and Sara Protasi, PhD","Speaking of Psychology","US",41],["63m7oHnXM1Q116VFnFJS64","218.2 - English Story: Irregular Verbs with Dance Marathons","American English Podcast","US",27],["6It3xBYCZzP1c7qYPIsLg3","The Yen Carry Trade","Down to Business English","US",26],["6fOyoOTfvg7DHfgztOjZBn","AEE 2670: Spill It! 4 Ways to Share Secrets in English","All Ears English Podcast","US",18],["jDnDx78IKTKtRxpYhzdEiN","218 – Expression: To Keep Someone On Their Toes","American English Podcast","US",30],["6Kx6iCvirbL1WNs3lPEgK2","The Fall and Resurgence of Intel … Maybe","Down to Business English","US",23],["66B9ASWTz9kG6HZzQ4Nnqu","Ep 55: Don't Neglect Your Payroll & Back-Office Infrastructure w/ Victor Sella from United Contractors (UCON)","Bred To Build","US",59],["738QlfpkwCWzU6wH3ynEL4","Defending Positions in Tough Negotiations • BEP 159","The Business English Podcast","INTL",15],["2QeQcSebTFZLv1bPC6kva6","Core Business Vocabulary for Global Teams • BEP 158","The Business English Podcast","INTL",15],["7lXhQLgmYr68FiJTXLyzSl","Ep 51: Cash Fringe Mistakes, and Prevailing Wage w/ Jason Sperfslage from Beneco","Bred To Build","US",56],["2eGsVELDuhZp6uSFEkRm88","Building Confidence in High-Stakes Meetings • BEP 157","The Business English Podcast","INTL",14],["3h12aBEK0V5x2BATAVPmya","Avoiding Corporate Speak to Sound Authentic • BEP 156","The Business English Podcast","INTL",15],["oOVSCqN4q8HRVGkrHKJ7Du","Listener Mailbag: 2025 in Review, With Carla Anne Robbins and Matthias Matthijs","The President's Inbox","US",45],["tJc6O7zcjfRbGS2h155dxQ","Ep 50: BuildWitt - From Dirt Pics to Software w/ Aaron Witt","Bred To Build","US",66],["hTLSjAfsq8AO7WFaGeXGpH","Ep: 49 - Humble and Hungry, Brick by Brick w/ Benjamin Holmgren","Bred To Build","US",75],["0Dx1csYtsxlcYvtQCHGc37","1: How to Study English If You Have No Free Time (+ Meet Evie!)","The English Podcast","UK",16]];
+  var AC={UK:["英式","#5b84c4","Luke's ENGLISH Podcast、English Learning for Curious Minds 等 7 個節目"],US:["美式","#c96f4a","All Ears English Podcast、Hidden Brain 等 15 個節目"],AU:["澳洲","#dba63c","Aussie English 等 3 個節目"],NZ:["紐西蘭","#58a06a","RNZ 的 The Detail"],CA:["加拿大","#7d8796","Culips Everyday English Podcast"]};
+  var CL={UK:"#5b84c4",US:"#c96f4a",AU:"#dba63c",NZ:"#58a06a",CA:"#7d8796",INTL:"#9a7731"};
+  var box=document.getElementById("acc"),note=document.getElementById("accnote"),btn=document.getElementById("roll"),pk=document.getElementById("pick");if(!box)return;
+  var cur=null,busy=false;
+  box.addEventListener("click",function(e){var b=e.target.closest(".tag");if(!b)return;var a=b.dataset.a;cur=cur===a?null:a;
+    [].forEach.call(box.children,function(x){x.classList.toggle("on",x.dataset.a===cur)});
+    note.textContent=cur?AC[cur][0]+"："+AC[cur][2]+"。再按一次取消。":"點口音，只從那種口音裡抽。";
+    btn.lastChild.textContent=cur?"隨機來一集"+AC[cur][0]+"的":"隨機來一集"});
+  function fill(e){pk.style.setProperty("--ac",CL[e[3]]||"#c9a45a");pk.querySelector("small").textContent=e[2];pk.querySelector("b").textContent=e[1];pk.querySelector("span").textContent=(e[4]?e[4]+" 分鐘・":"")+({UK:"英式",US:"美式",AU:"澳洲",NZ:"紐西蘭",CA:"加拿大",INTL:"國際"}[e[3]]||"")+"口音";pk.href="./?ep="+encodeURIComponent(e[0])}
+  btn.addEventListener("click",function(){if(busy)return;var L=POOL.filter(function(e){return !cur||e[3]===cur});if(!L.length)return;busy=true;
+    var calm=matchMedia("(prefers-reduced-motion: reduce)").matches,n=calm?1:9,k=0,last=null;pk.hidden=false;pk.classList.remove("land");pk.classList.add("rolling");btn.classList.add("spin");
+    (function step(){var e;do{e=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&e===last);last=e;fill(e);k++;
+      if(k<n){if(window.sfx)sfx("click");setTimeout(step,55+k*14)}
+      else{pk.classList.remove("rolling");void pk.offsetWidth;pk.classList.add("land");btn.classList.remove("spin");if(window.sfx)sfx("toggle");busy=false}})()});
+})();
+// 02：迷你播放器（示範，快轉播放，播完自動打卡、佇列接下一集）
+(function(){
+  var Q=[["BE 653: Wrap Your Head Around Business English Phrases","Business English from All Ears English",15],["#644 | The Science of Memory","English Learning for Curious Minds",29],["AE 1445 - Ordering Coffee | Repeat After Me","Aussie English",17],["The apex predators that call NZ home","The Detail",24]];
+  var mp=document.getElementById("mp");if(!mp)return;var $=function(i){return document.getElementById(i)};
+  var idx=0,t=0,run=false,last=0,DUR=4200;
+  function mm(x){x=Math.round(x);return Math.floor(x/60)+":"+("0"+x%60).slice(-2)}
+  function load(){var e=Q[idx%Q.length];$("mpt").textContent=e[0];$("mps").textContent=e[1]+"・"+e[2]+" 分鐘";$("mplen").textContent=mm(e[2]*60);t=0;paint();
+    $("mpq").innerHTML=[1,2].map(function(k){var q=Q[(idx+k)%Q.length];return "<li>"+q[0]+"</li>"}).join("")}
+  function paint(){var e=Q[idx%Q.length];$("mpbar").style.width=(t*100)+"%";$("mpnow").textContent=mm(t*e[2]*60)}
+  function tick(now){if(!run)return;t=Math.min(1,t+(now-last)/DUR);last=now;paint();if(t>=1)return finish();requestAnimationFrame(tick)}
+  function finish(){run=false;mp.classList.remove("on");mp.classList.add("done");$("mpst").textContent="播完了";if(window.sfx)sfx("correct");
+    setTimeout(function(){var li=$("mpq").firstChild;if(li)li.classList.add("out");$("mpst").textContent="佇列接下一集"},1500);
+    setTimeout(function(){mp.classList.remove("done");idx++;load();$("mpst").textContent="準備播放"},2100)}
+  $("mpplay").addEventListener("click",function(){if(mp.classList.contains("done"))return;run=!run;mp.classList.toggle("on",run);$("mpst").textContent=run?"播放中":"暫停";$("mpplay").setAttribute("aria-label",run?"暫停":"播放");if(run){last=performance.now();requestAnimationFrame(tick)}});
+  load();
+})();
+// 07：許願池自己打字
+(function(){
+  var c=document.getElementById("wishc");if(!c)return;var f1=document.getElementById("wf1"),f2=document.getElementById("wf2"),bt=document.getElementById("wbtn"),ok=document.getElementById("wok");
+  var A="Stuff You Should Know",B="好棒！希望可以收錄這個節目，主持人聊天好自然，想跟著練美式口音 🙏";
+  var timers=[],calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function later(fn,ms){timers.push(setTimeout(fn,ms))}
+  function reset(){timers.forEach(clearTimeout);timers=[];f1.firstChild.textContent="";f2.firstChild.textContent="";f1.classList.remove("on");f2.classList.remove("on");bt.classList.remove("press");ok.classList.remove("on")}
+  function type(el,txt,at,speed){var ch=Array.from(txt);later(function(){el.classList.add("on")},at);ch.forEach(function(x,i){later(function(){el.firstChild.textContent+=x;if(i%3===0&&window.sfx)sfx("click")},at+120+i*speed)});return at+120+ch.length*speed}
+  function play(){reset();if(calm){f1.firstChild.textContent=A;f2.firstChild.textContent=B;ok.classList.add("on");return}
+    var t=type(f1,A,200,55);later(function(){f1.classList.remove("on")},t+250);t=type(f2,B,t+350,70);
+    later(function(){f2.classList.remove("on");bt.classList.add("press")},t+400);later(function(){bt.classList.remove("press")},t+560);
+    later(function(){ok.classList.add("on");if(window.sfx)sfx("correct")},t+700)}
+  document.getElementById("wagain").addEventListener("click",play);
+  if(!("IntersectionObserver" in window)){play();return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();play()}})},{threshold:.5});io.observe(c);
+})();
+</script>
+<script>
+// 兩組三格：滑到才依序出現（每格隔 0.18 秒）
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
+  [].forEach.call(document.querySelectorAll(".trio,.aigrid"),function(row){row.classList.add("stag");var next=0;
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var now=performance.now(),at=Math.max(now,next);next=at+180;setTimeout(function(){e.target.classList.add("in")},at-now)})},{threshold:.3});
+    [].forEach.call(row.children,function(x){io.observe(x)})});
+})();
+// 不用註冊／安裝／請假：點開看更多
+(function(){
+  var box=document.getElementById("chips"),pn=document.getElementById("chipmore"),cur=null;if(!box||!pn)return;
+  var DOG='<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 21.5c-4.4 0-8.4 5-8.4 9.3 0 3.2 2.7 4.7 5.4 3.9 1.1-.3 2-.7 3-.7s1.9.4 3 .7c2.7.8 5.4-.7 5.4-3.9 0-4.3-4-9.3-8.4-9.3Z"/><ellipse cx="8" cy="20.2" rx="3.1" ry="4.8" transform="rotate(-28 8 20.2)"/><ellipse cx="15.1" cy="13.3" rx="3.1" ry="5.1" transform="rotate(-8 15.1 13.3)"/><ellipse cx="24.9" cy="13.3" rx="3.1" ry="5.1" transform="rotate(8 24.9 13.3)"/><ellipse cx="32" cy="20.2" rx="3.1" ry="4.8" transform="rotate(28 32 20.2)"/></svg>';
+  var SUIT='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="13" width="26" height="19" rx="4" fill="currentColor" fill-opacity=".18"/><path d="M15 13v-3a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3M7 21h26M13 32v2M27 32v2"/></svg>';
+  var DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>';
+  var UL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9m0 0l-4 4m4-4l4 4M5 3h14"/></svg>';
+  var H={
+    reg:'<h4>打開就能玩，不用帳號密碼</h4><p>紀錄存在你自己的裝置上。要換手機或換瀏覽器時，用這兩顆按鈕把進度帶走（點點看）：</p>'+
+      '<div class="cm2"><div class="cmbox"><b>匯出紀錄</b><small>把這台裝置的進度存成一個檔案</small><button class="fakebtn" type="button" data-f="ex">'+DL+'下載備份檔</button><div class="fout" id="fo1"></div></div>'+
+      '<div class="cmbox"><b>匯入紀錄</b><small>在新裝置上，把進度搬回來</small><button class="fakebtn g" type="button" data-f="im">'+UL+'選擇備份檔（.json）</button><div class="fout" id="fo2"></div></div></div>'+
+      '<a class="cmlink" href="./#history">在 App 裡：回味 → 備份紀錄 →</a>',
+    inst:'<h4>可以安裝成 App</h4><p>手機和電腦都能裝，裝好之後從主畫面一點就開，沒網路也能答題。照你的裝置選一個，跟著圖解裝：</p>'+
+      '<div class="cmdev"><a href="./?tut=ios#install">iPhone</a><a href="./?tut=android#install">Android</a><a href="./?tut=desktop#install">電腦 Chrome／Edge</a><a href="./?tut=mac#install">Mac Safari</a></div>',
+    leave:'<h4 class="lvbig">沒錯！可以請假！</h4><p>要出門旅行、生病或忙到沒空聽？事先請假，連續天數幫你凍結著，回來再繼續。</p>'+
+      '<div class="week" id="week"></div><div class="streak">連續 30 天<span>請假中，天數凍結</span></div>'+
+      '<ul class="lvrules"><li>要事先請，不能補請已經過去的日子</li><li>一次最多 14 天，每 6 個月可以請一次</li><li>連續打卡滿 30 天才能請</li></ul>'
+  };
+  function week(){var w=document.getElementById("week");if(!w)return;var d=["一","二","三","四","五","六","日"],h="";
+    for(var i=0;i<7;i++){var lv=i>=4;h+='<div class="'+(lv?"lv":"")+'">'+(lv?SUIT:DOG)+'<small>週'+d[i]+'</small></div>'}w.innerHTML=h;
+    [].forEach.call(w.children,function(x,i){setTimeout(function(){x.classList.add("in")},120+i*110)})}
+  box.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;var k=b.dataset.k;
+    [].forEach.call(box.children,function(x){var on=x===b&&cur!==k;x.classList.toggle("on",on);x.setAttribute("aria-expanded",String(on))});
+    if(cur===k){cur=null;pn.hidden=true;return}cur=k;pn.innerHTML=H[k];pn.hidden=false;pn.style.animation="none";void pn.offsetWidth;pn.style.animation="";
+    if(k==="leave")week();
+    if(pn.getBoundingClientRect().bottom>innerHeight)pn.scrollIntoView({block:"nearest",behavior:"smooth"})});
+  pn.addEventListener("click",function(e){var b=e.target.closest(".fakebtn");if(!b)return;
+    if(b.dataset.f==="ex"){document.getElementById("fo1").innerHTML='<span class="file">📄 podcast-island-備份.json</span> 存好了';if(window.sfx)sfx("toggle")}
+    else{document.getElementById("fo2").innerHTML='<span class="okk">✓ 進度搬回來了：Lv.5、聽過 16 集</span>';if(window.sfx)sfx("correct")}});
 })();
 </script>
 </body>

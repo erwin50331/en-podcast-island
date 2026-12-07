@@ -3287,7 +3287,7 @@ async function loadPacks(){
   let known=null;try{known=JSON.parse(localStorage.getItem(PK_KEY)||"null")}catch(e){}
   const fresh=Array.isArray(known)?ids.filter(id=>!known.includes(id)):[];
   try{localStorage.setItem(PK_KEY,JSON.stringify(ids))}catch(e){}
-  DBP=m;if(TEST&&["mid","sky","max"].includes(TEST_MODE)&&!testSeedDone){testApplySeed();return}render();
+  DBP=m;if(TEST&&["mid","sky","max"].includes(TEST_MODE)&&!testSeedDone){testApplySeed();return}render();wantEpGo();
   if(fresh.length)setTimeout(()=>{toast(`新題組到貨：${fresh.length} 集，到節目庫看看`);sfx("sparkle")},1200);
 }
 
@@ -4013,6 +4013,10 @@ function tourBoot(){
 render();
 testBar();
 setSfx(sfxOn,true);
+/* 介紹頁「隨機來一集」連到 ./?ep=<id>：題組載入後把那一集放進首頁播放器 */
+let wantEp=null;try{wantEp=new URLSearchParams(location.search).get("ep")}catch(e){}
+function wantEpGo(){if(!wantEp)return;const id=wantEp;if(!allEps().some(e=>e.id===id))return;wantEp=null;try{history.replaceState(null,"",location.pathname+"#home")}catch(e){}if(route!=="home"){route="home"}P.ep=null;setEp(id);setTimeout(()=>toast("已放進播放器，按播放就能聽"),700)}
+setTimeout(wantEpGo,0);
 (function tutBoot(){try{const k=new URLSearchParams(location.search).get("tut");if(!k||!TUT[k])return;history.replaceState(null,"",location.pathname+"#install");route="install";render();setTimeout(()=>tutSheet(k),1000)}catch(e){}})(); // 介紹頁安裝卡片：直接打開該裝置的圖解
 tourBoot();
 try{if(!sessionStorage.getItem("pq-nudged")&&(L=>L.need-L.into<=nearOf(L))(lvl())){sessionStorage.setItem("pq-nudged","1");setTimeout(()=>nudge(true),2500)}}catch(e){}
