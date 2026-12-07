@@ -538,6 +538,11 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 
 .pod{display:flex;flex-direction:column;gap:9px}
 .pod .q{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel2)}
+.wishsplit{align-items:stretch}.wishsplit>.card:last-child{display:flex;flex-direction:column;min-width:0}
+.showscroll{flex:1 1 0;min-height:340px;height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px;scrollbar-width:thin}
+.showlink{text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}.showlink:hover{border-color:var(--gold-ink)}.showlink:active{transform:scale(.99)}
+.showlink>div{flex:1;min-width:0}.showlink b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.showlink .ext{flex:none;font-size:12px;color:var(--mute);white-space:nowrap}
+@media (max-width:1180px){.showscroll{flex:none;height:auto;min-height:0;max-height:min(60vh,520px)}}
 .pod .q img{width:44px;height:44px;border-radius:10px;flex:none}
 .pod .q div{flex:1;min-width:0}
 .pod .q b{display:block;font-size:13.5px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
@@ -3300,6 +3305,7 @@ function recentLog(){
   return ls.length?`<div class="mute" style="font-size:13px;margin:16px 0 6px">最近打卡</div><div class="pod">${ls.map(l=>`<div class="q">${img(l.show)}<div><b>${esc(l.title)}</b><small>${l.date}・${l.min||"?"} 分</small></div></div>`).join("")}</div>`:"";
 }
 function syncLogForm(){const o=document.getElementById("mEp");const other=!o||o.value==="__other";["mTitleL","mMinL"].forEach(k=>{const el=document.getElementById(k);if(el)el.hidden=!other})}
+function showLink(s){return s.uri?SPS(s.uri):s.ytList?"https://www.youtube.com/playlist?list="+s.ytList:""}
 function vWish(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   const L=lvl(),locked=L.n<WISH_LV,goalXP=xpTo(WISH_LV),have=Math.min(S.xp||0,goalXP);
@@ -3321,10 +3327,10 @@ function vWish(){
       <div id="wishErr" role="status"></div>
     </form>`;
   return `<div class="top rise" ${I()}><div><h1>許願池</h1><p>想在闖關島上練哪個英文 Podcast？告訴我，我會優先幫它準備題組。${locked?`升到 Lv.${WISH_LV} 開放許願。`:""}</p></div></div>
-  <div class="split2">
+  <div class="split2 wishsplit">
     <section class="card rise" ${I()}>${form}</section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>目前收錄</h2><div class="sub">${liveShows().length} 個節目・${allEps().length} 集有題組</div></div></div>
-      <div class="pod">${liveShows().map(s=>`<div class="q">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div></div>`).join("")}</div></section>
+      <div class="pod showscroll">${liveShows().map(s=>{const u=showLink(s),yt=!s.uri;return u?`<a class="q showlink" href="${u}" target="_blank" rel="noopener" title="在 ${yt?"YouTube":"Spotify"} 開啟">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div><span class="ext">${yt?"YouTube":"Spotify"} ↗</span></a>`:`<div class="q">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div></div>`}).join("")}</div></section>
   </div>`;
 }
 async function sendWish(f){
