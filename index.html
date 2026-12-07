@@ -1020,7 +1020,10 @@ if(TEST&&TEST_MODE!=="keep"){try{Object.keys(localStorage).forEach(k=>{if(k!=="p
 /* BBC episode pages follow the episode date: 6 Minute English → features/6-minute-english_20YY/ep-YYMMDD, Easy English → features/real-easy-english/YYMMDD */
 const bbcUrl = id => {let m=/^bbc6-(\d{2})(\d{4})$/.exec(id);if(m)return `https://www.bbc.co.uk/learningenglish/english/features/6-minute-english_20${m[1]}/ep-${m[1]}${m[2]}`;
   m=/^bbcez-(\d{6})$/.exec(id);if(m)return `https://www.bbc.co.uk/learningenglish/english/features/real-easy-english/${m[1]}`;return null};
-const SP = id => {const b=bbcUrl(id);if(b)return b;const e=typeof EP==="function"?EP(id):null;return e&&e.url?e.url:"https://open.spotify.com/episode/" + id};
+const SP = id => {const b=bbcUrl(id);if(b)return b;const e=typeof EP==="function"?EP(id):null;if(e&&e.url)return e.url;const sp=spOf(id);if(sp)return "https://open.spotify.com/episode/" + sp;const sh=e&&SHOW[e.show];return sh&&sh.page?sh.page:"https://open.spotify.com/search/"+encodeURIComponent(e?e.title:id)};
+/* Real Spotify episode id for an episode. Question packs made from official notes/RSS have their own doc id, so data/packs.json carries
+   the matching Spotify id in "sp" (checked weekly); "noSp" marks a pack with no playable Spotify episode. */
+const spOf = id => {const d=typeof DBP==="object"&&DBP?DBP[id]:null;if(d&&typeof d.sp==="string"&&/^[A-Za-z0-9]{22}$/.test(d.sp))return d.sp;if(d&&d.noSp)return null;return /^[A-Za-z0-9]{22}$/.test(String(id||""))?String(id):null};
 const SPS = id => "https://open.spotify.com/show/" + id;
 const YT = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
 
@@ -1451,7 +1454,8 @@ const txScore=e=>DBP[e.id]?3:txOf(e)?2:PACKS[e.id]?1:0;
 /* Rule (Erwin 2026-12-07): an episode without a question set is never shown anywhere (library, picks, queue, 補登記, search).
    knownEps() still has them, so old check-ins, favourites and the player keep working. */
 const hasPack=id=>{const d=DBP[id];return !!(PACKS[id]||(d&&Array.isArray(d.questions)&&d.questions.length>=2))};
-function allEps(){return knownEps().filter(e=>hasPack(e.id))}
+/* Episodes Spotify doesn't have (noSp in packs.json, found by the weekly link check) are hidden too, until their link is fixed. */
+function allEps(){return knownEps().filter(e=>hasPack(e.id)&&!(DBP[e.id]&&DBP[e.id].noSp))}
 const liveShows=()=>{const on=new Set(allEps().map(e=>e.show));return SHOWS.filter(s=>on.has(s.id))};
 const showN=sid=>allEps().filter(e=>e.show===sid).length;
 function knownEps(){
@@ -1489,7 +1493,7 @@ function toggleFav(id,now){ // now: 首頁大卡／下方播放器的愛心，�
 function pickToday(){
   const core=SHOWS.filter(s=>s.cat==="core");
   const di=Math.floor(new Date(today()).getTime()/864e5);
-  const fresh=allEps().filter(e=>!listened(e.id));
+  const all=allEps().filter(e=>!listened(e.id)),ok=all.filter(e=>playOk(e.id)),fresh=ok.length?ok:all; // never recommend an episode the in-site player can't open
   // 1) core show with a transcript question set, rotating daily  2) any show with one  3) core with transcript link  4) anything with a transcript  5) anything
   for(const min of [3,2]){
     for(let i=0;i<core.length;i++){const s=core[(di+i)%core.length];const ep=fresh.find(e=>e.show===s.id&&txScore(e)>=min);if(ep)return ep}
@@ -1871,11 +1875,13 @@ async function loadCovers(){
   if(changed){try{localStorage.setItem(COV_KEY,JSON.stringify(COV))}catch(e){}render()}
 }
 document.addEventListener("error",ev=>{const t=ev.target;if(t&&t.tagName==="IMG"&&t.dataset.show&&!t.dataset.fb){t.dataset.fb="1";t.src=ph(t.dataset.show)}},true);
-const isSpot=id=>/^[A-Za-z0-9]{22}$/.test(String(id||""))&&!bbcUrl(id);
+const isSpot=id=>!!spOf(id)&&!bbcUrl(id);
 /* ---------- in-site player: official Spotify / YouTube embeds docked above the player bar.
    The timer follows the embed's real play / pause when the official iFrame APIs load; otherwise it falls back to counting from the tap. */
 const ytOf=e=>{if(!e)return null;if(e.yt)return {v:e.yt};const sh=SHOW[e.show];return sh&&sh.ytList?{list:sh.ytList}:null};
 const canDock=id=>isSpot(id)||!!ytOf(EP(id));
+/* Can this episode actually be played (in-site player, or the show's own page for BBC / url episodes)? */
+const playOk=id=>canDock(id)||!!bbcUrl(id)||!!((EP(id)||{}).url);
 let DK={id:null,kind:null,ctl:null,live:false,min:false,done:false};
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const t=document.createElement("script");t.src=src;t.async=true;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
 let spApi=null,spWait=null;
@@ -1893,7 +1899,7 @@ function dockEnded(){pausePlay();
 function dockSwap(nx){ // keep the same embed when we can, so the next episode can start without another tap
   const e=EP(nx),box=document.getElementById("dock");
   try{
-    if(DK.live&&DK.ctl&&DK.kind==="sp"&&isSpot(nx)){DK.id=nx;DK.done=true;DK.ctl.loadUri(`spotify:episode:${nx}`);setTimeout(()=>{try{DK.ctl&&DK.ctl.play()}catch(err){}},600);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
+    if(DK.live&&DK.ctl&&DK.kind==="sp"&&isSpot(nx)){DK.id=nx;DK.done=true;DK.ctl.loadUri(`spotify:episode:${spOf(nx)}`);setTimeout(()=>{try{DK.ctl&&DK.ctl.play()}catch(err){}},600);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
     const y=ytOf(e);
     if(DK.live&&DK.ctl&&DK.kind==="yt"&&!isSpot(nx)&&y&&y.v){DK.id=nx;DK.ctl.loadVideoById(y.v);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
   }catch(err){console.warn("dock swap",err)}
@@ -1910,14 +1916,14 @@ async function dockPlay(id){
   if(P.ep!==id){P={ep:id,acc:0,since:null};savePlayer()}
   box.hidden=false;box.classList.remove("min");box.innerHTML=dockHead(e)+`<div class="dockbody ${DK.kind}"><div id="dockEl"></div></div>`;
   const fallback=()=>{if(DK.id!==id||DK.live)return;const y=ytOf(e);
-    const src=DK.kind==="sp"?`https://open.spotify.com/embed/episode/${id}`:y.v?`https://www.youtube-nocookie.com/embed/${y.v}`:`https://www.youtube-nocookie.com/embed/videoseries?list=${y.list}`;
+    const src=DK.kind==="sp"?`https://open.spotify.com/embed/episode/${spOf(id)}`:y.v?`https://www.youtube-nocookie.com/embed/${y.v}`:`https://www.youtube-nocookie.com/embed/videoseries?list=${y.list}`;
     const el=document.getElementById("dockEl");if(el)el.outerHTML=`<iframe src="${src}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="播放器：${esc(e.title)}"></iframe>`;
     startPlay();renderPlayer()}; // no API: count from the tap, as before
   try{
     if(DK.kind==="sp"){const api=await spotifyApi();if(DK.id!==id)return true;
-      api.createController(document.getElementById("dockEl"),{uri:`spotify:episode:${id}`,width:"100%",height:152},c=>{if(DK.id!==id)return;DK.ctl=c;DK.live=true;DK.done=false;
+      api.createController(document.getElementById("dockEl"),{uri:`spotify:episode:${spOf(id)}`,width:"100%",height:152},c=>{if(DK.id!==id)return;DK.ctl=c;DK.live=true;DK.done=false;
         c.addListener("playback_update",ev=>{const d=ev&&ev.data||{};if(DK.ctl!==c)return;
-          if(d.playingURI&&d.playingURI!==`spotify:episode:${DK.id}`)return; // still reporting the previous episode
+          if(d.playingURI&&d.playingURI!==`spotify:episode:${spOf(DK.id)}`)return; // still reporting the previous episode
           dockState(!d.isPaused);
           if(DK.done){if(d.duration>0&&d.position<Math.min(15000,d.duration-5000))DK.done=false;return} // re-arm once the new episode is really playing
           if(d.duration>0&&d.position>=d.duration-1500){DK.done=true;dockEnded()}});
@@ -2011,7 +2017,7 @@ function elapsed(){const e=curEp();
   const cap=((e&&e.min)||30)*60;return Math.min(cap,P.acc+(P.since?(Date.now()-P.since)/1000:0))}
 function total(){const e=curEp();return synced()&&SPN.dur?SPN.dur/1000:((e&&e.min)||30)*60}
 const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+pad(m):m)+":"+pad(x)};
-function queue(){return allEps().filter(e=>!listened(e.id)).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""))}
+function queue(){return allEps().filter(e=>!listened(e.id)&&playOk(e.id)).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""))}
 function setEp(id){if(P.ep===id)return;P={ep:id,acc:0,since:null};savePlayer();render()}
 function startPlay(){if(!P.since){P.since=Date.now();savePlayer();syncPlaying()}}
 function pausePlay(){if(P.since){P.acc+= (Date.now()-P.since)/1000;P.since=null;savePlayer();syncPlaying()}}
