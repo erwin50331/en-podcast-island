@@ -207,6 +207,12 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .txbtn.sm{font-size:12px;padding:4px 10px;gap:4px;border-width:1px}.txbtn.sm svg{width:13px;height:13px}
 .txrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:12px 0 2px}.txrow small{color:var(--mute);font-size:12px}
 .tbl .show-m{display:none}
+.lvp{cursor:pointer;gap:5px}
+.lvseg button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.lvb{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px}.lvb b{width:2.5px;border-radius:1px;background:currentColor;opacity:.2}.lvb b:nth-child(1){height:4px}.lvb b:nth-child(2){height:6.5px}.lvb b:nth-child(3){height:9px}
+.lvb.l1 b:nth-child(1),.lvb.l2 b:nth-child(-n+2),.lvb.l3 b{opacity:1}
+.lvsheet .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.lvsheet .sh-hd h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}.lvsheet .sh-hd h2 .lvb{transform:scale(1.5);margin:0 4px}
+.lvsheet .lvrow{display:flex;align-items:center;gap:12px;padding:9px 0}.lvsheet .lvrow .pill{flex:none;font-size:12.5px;padding:3px 10px;width:72px;justify-content:center}.lvsheet .lvrow span.d{font-size:14px;color:var(--ink2)}
 .pill.soft{background:var(--panel2);border-color:transparent;color:var(--mute)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--panel);cursor:pointer;font-size:13px;color:var(--ink2);display:inline-flex;gap:6px;align-items:center;transition:all .2s}
@@ -1943,7 +1949,7 @@ const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","�
 const TABBAR=["home","shows","play","history"];
 const MORE=["words","stats","wish","install","support"];
 let route="home",entering=true;
-let filt={len:"all",acc:"all",tx:false};
+let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:""};
 let hist={tab:"fav"};
 let stat={tab:"ov"};
@@ -2066,8 +2072,16 @@ function queueSheet(){
 const TXHINT="會開啟節目官方頁面，本站不放逐字稿內容";
 const txLabel=t=>t.k==="逐字稿"?"官方逐字稿":"官方"+t.k;
 function txBtn(e,cls,lab){const t=txOf(e);if(!t)return "";return `<a class="txbtn${cls?" "+cls:""}" href="${esc(t.url)}" target="_blank" rel="noopener" title="${TXHINT}" aria-label="看${txLabel(t)}（${TXHINT}）">${ic("doc",1.8)}${lab||"看"+txLabel(t)} ↗</a>`}
+const LVN=["","初級","中級","進階"];
+const lvBars=l=>`<i class="lvb l${l}" aria-hidden="true"><b></b><b></b><b></b></i>`;
+function lvPill(e,cls){const p=DBP[e.id],l=p&&p.lv;if(!(l>=1&&l<=3))return "";return `<span class="pill lvp${cls?" "+cls:""}" data-act="lvinfo" role="button" tabindex="0" title="程式估算的難度，僅供參考（點一下看說明）" aria-label="難度${LVN[l]}，程式估算，點一下看說明">${lvBars(l)}${LVN[l]}</span>`}
+function lvSheet(){openSheet(`<div class="lvsheet"><div class="sh-hd"><h2>${lvBars(2)} 難度標籤</h2><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+  <div class="lvrow"><span class="pill">${lvBars(1)}初級</span><span class="d">慢速、常用字多</span></div>
+  <div class="lvrow"><span class="pill">${lvBars(2)}中級</span><span class="d">給學習者的節目</span></div>
+  <div class="lvrow"><span class="pill">${lvBars(3)}進階</span><span class="d">給母語者的節目</span></div>
+  <p class="tournote">程式估算，不是老師評的：主要看節目是做給誰聽的，再用字頻表比對這集教的單字有多常見，最多調一級。僅供參考。</p></div>`)}
 function badgesFor(e,noTx){
-  const out=[];
+  const out=[lvPill(e)];
   if(!noTx){const t=txOf(e);if(t)out.push(txBtn(e,"sm",txLabel(t)))}
   return out.join("");
 }
@@ -2162,6 +2176,7 @@ function vHome(){
   let list=allEps().filter(x=>{
     if(filt.len==="s"&&x.min>15)return false;if(filt.len==="m"&&(x.min<=15||x.min>30))return false;if(filt.len==="l"&&x.min<=30)return false;
     if(filt.acc!=="all"&&SHOW[x.show].accent!==filt.acc)return false;
+    if(filt.lv!=="all"&&String((DBP[x.id]||{}).lv)!==filt.lv)return false;
     if(filt.tx&&!txScore(x))return false;return true;
   }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,10);
   let i=0;const I=()=>`style="--i:${i++}"`;
@@ -2214,6 +2229,7 @@ function vHome(){
     <div class="chips" style="margin-bottom:16px">
       <div class="seg" style="--n:4;--i:${Object.keys(lens).indexOf(filt.len)}">${Object.entries(lens).map(([k,v])=>`<button class="${filt.len===k?"on":""}" data-act="flen" data-v="${k}" type="button">${v}</button>`).join("")}</div>
       <div class="seg" style="--n:4;--i:${["all","UK","US","AU"].indexOf(filt.acc)}">${[["all","全部"],["UK","英"],["US","美"],["AU","澳"]].map(([k,v])=>`<button class="${filt.acc===k?"on":""}" data-act="facc" data-v="${k}" type="button">${v}</button>`).join("")}</div>
+      <div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(filt.lv)}" aria-label="難度（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${filt.lv===k?"on":""}" data-act="flv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}</button>`).join("")}</div>
     </div>
     ${list.length?`<div class="covers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
   </section>`;
@@ -2225,7 +2241,7 @@ function coverCard(e,hist){
     ${done?`<span class="done-mark" title="聽過了">${ic("check",2.4)}</span>`:""}
     <div class="ov">${hist===true?heartBtn(e.id,"hb"):""}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
     <b class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</b>
-    <small><span class="pill">${sh.accent}</span>${esc(sh.name)}・<span class="num">${e.min} 分</span></small>
+    <small><span class="pill">${sh.accent}</span>${lvPill(e)}${esc(sh.name)}・<span class="num">${e.min} 分</span></small>
     <div class="row">${hist===true?`${listened(e.id)||S.listens.some(l=>l.ep===e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}<button class="btn sm ${listened(e.id)||S.listens.some(l=>l.ep===e.id)?"ghost":""}" data-act="cue" data-id="${e.id}" type="button">放進播放器</button>`:`<a class="btn sm" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}">${ic("play",2)}立即播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>`}</div>
   </article>`;
 }
@@ -2327,7 +2343,7 @@ function vShows(){
         <div class="inames">${pk.map(([s,c])=>`<span>${esc(s.name)}<i>${c}</i></span>`).join("")}</div></button>`}).join("");
     const tot=allEps().length;
     const list=liveShows().filter(s=>!lib.isle||showIsle(s)===lib.isle);
-    return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>五座島的節目</h2><div class="sub">每集題組都是 AI 依官方逐字稿或節目說明出的 5 題。目前共 ${tot} 集、${tot*5} 題。點一座島，下面只列那座島的節目。</div></div>${lib.isle?`<button class="btn sm ghost" data-act="libisle" data-v="" type="button">看全部</button>`:""}</div>
+    return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>五座島的節目</h2><div class="sub">每集題組都是 AI 依官方逐字稿或節目說明出的 5 題；集數旁的初級／中級／進階是程式估算的難度。目前共 ${tot} 集、${tot*5} 題。點一座島，下面只列那座島的節目。</div></div>${lib.isle?`<button class="btn sm ghost" data-act="libisle" data-v="" type="button">看全部</button>`:""}</div>
       <div class="isums">${isl}</div></section>
       <div class="shows">${list.map(s=>{
       const heard=S.listens.filter(l=>l.show===s.id).length;const packs=showN(s.id);
@@ -2350,7 +2366,7 @@ function vShows(){
   }
   return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th><th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
-      <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
+      <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
       <td class="hide-m mute">${esc(sh.name)}</td><td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
       <td><div class="acts">${queueBtn(e.id)}<a class="btn sm icon" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="播放">${ic("play",2)}</a>${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:""}</div></td></tr>`}).join("")}
   </tbody></table></section>`;
@@ -3690,6 +3706,7 @@ document.addEventListener("click",ev=>{
     if(canDock(eid)){ev.preventDefault();if(a==="play-ep"&&P.ep!==eid){P={ep:eid,acc:0,since:null};savePlayer();nudged=false;render()}dockPlay(eid);return}}
   if(a==="q-add"){qToggle(id);return}
   if(a==="q-open"){queueSheet();return}
+  if(a==="lvinfo"){lvSheet();return}
   if(a==="q-mv"){const i=S.queue.indexOf(id),j=i+Number(v);if(i>=0&&j>=0&&j<S.queue.length){[S.queue[i],S.queue[j]]=[S.queue[j],S.queue[i]];save();queueSheet()}return}
   if(a==="q-clear"){S.queue=[];save();renderPlayer();render();queueSheet();toast("佇列清空了");return}
   if(a==="q-play"){S.queue=S.queue.filter(x=>x!==id);save();closeSheet();P={ep:id,acc:0,since:null};savePlayer();render();if(canDock(id))dockPlay(id);else{renderPlayer();window.open(SP(id),"_blank","noopener")}return}
@@ -3773,6 +3790,7 @@ document.addEventListener("click",ev=>{
   if(a==="ftx"){filt.tx=!filt.tx;render();return}
   if(a==="flen"){filt.len=v;render();return}
   if(a==="facc"){filt.acc=v;render();return}
+  if(a==="flv"){filt.lv=v;render();return}
   if(a==="chart"){chartMode=v;render();return}
   if(a==="libtab"){lib.tab=v;entering=true;render();return}
   if(a==="libcat"){lib.cat=v;render();return}
