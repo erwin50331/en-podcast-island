@@ -52,6 +52,8 @@ Podcast 闖關島想處理的就是這件事。它不另外做教材，用的是
 
 <div align="center">
 <img src="docs/readme/islands.jpg" alt="挑戰頁的五座島：英倫小鎮、美國公路、紐澳海岸、職場英文、知識森林" width="820">
+
+<img src="docs/readme/grow.jpg" alt="你的島會這樣長大：第 1 天是空地，第 6 週變小鎮，第 10 週變城市，第 14 週成為地標島（以每天聽一集、答 3 題、答對八成估算）" width="820">
 </div>
 
 一共有五座島等你登島，每座島對應一類節目：
