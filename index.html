@@ -3440,7 +3440,7 @@ function vSupport(){
 /* ---------- INSTALL: PWA guide ---------- */
 let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(route==="install")render()});
-addEventListener("appinstalled",()=>{deferredPrompt=null;toast("安裝好了！主畫面沒看到的話，到應用程式列表搜尋「闖關」");if(route==="install")render()});
+addEventListener("appinstalled",()=>{deferredPrompt=null;toast("安裝好了！圖示可能要等一分鐘才出現。主畫面沒看到的話，到應用程式列表搜尋「闖關」");if(route==="install")render()});
 const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true}catch(e){return false}};
 async function installNow(){
   if(!deferredPrompt){toast("這個瀏覽器要用選單安裝，照下面的步驟做就可以");return}
@@ -3499,7 +3499,7 @@ const TUT=(()=>{
       [phone(chromeTop()+page(16,72,188)+andPick),"跳出選項時選<b>「安裝」</b>，不要選「建立捷徑」（捷徑只是書籤，不會全螢幕）。"],
       [phone(chromeTop()+page(16,72,188)+andDlg),"再按一次<b>「安裝」</b>。"],
       [phone(home()),"完成！在主畫面或應用程式列表找到<b>Podcast 闖關島</b>，點開就能用。之後如果看到畫面下方跳出「安裝」提示，那是同一件事，按不按都可以。"],
-      [phone(findApp("應用程式列表")),"<b>找不到圖示？</b>很多手機（像三星、小米）只把新 App 放進<b>應用程式列表</b>：從主畫面往上滑，在搜尋框打<b>「闖關」</b>或<b>「Podcast」</b>。名字太長時會顯示成「Podcast 闖…」。找到後長按圖示，就能拖到主畫面。"]]},
+      [phone(findApp("應用程式列表")),"<b>找不到圖示？</b>剛裝好時，圖示可能要等一分鐘才出現。另外，很多手機（像三星、小米）只把新 App 放進<b>應用程式列表</b>：從主畫面往上滑，在搜尋框打<b>「闖關」</b>或<b>「Podcast」</b>。名字太長時會顯示成「Podcast 闖…」。找到後長按圖示，就能拖到主畫面。"]]},
     desktop:{t:"電腦（Chrome／Edge）",steps:[
       [win(deskPage,deskBar("url")),"用 <b>Chrome</b> 或 <b>Edge</b> 打開 podcast-island.pages.dev。"],
       [win(deskPage,deskBar("inst")),"點網址列右邊的<b>安裝圖示</b>（螢幕加向下箭頭）。"],
