@@ -3844,7 +3844,7 @@ document.addEventListener("click",ev=>{
   if(a==="pause"){if(DK.ctl&&DK.live){try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(err){}}pausePlay();return}
   if(a==="prev"){step(-1);return}
   if(a==="next-ep"){step(1);return}
-  if(a==="pshuffle"){const q=queue().filter(e=>e.id!==P.ep);const best=q.filter(e=>txScore(e)>=2);const pool=best.length?best:q;if(pool.length)setEp(pick(pool).id);return}
+  if(a==="pshuffle"){let q=queue().filter(e=>e.id!==P.ep);if(!S.listens.length){const lv=e=>(DBP[e.id]||{}).lv,n=q.filter(e=>e.min>=15&&e.min<=30&&lv(e)<=2);if(n.length)q=n}const best=q.filter(e=>txScore(e)>=2);const pool=best.length?best:q;if(pool.length)setEp(pick(pool).id);return}
   if(a==="done"){const wasCur=P.ep===id;markListened(id);if(wasCur){P={ep:null,acc:0,since:null};savePlayer();nudged=false;renderPlayer()}return}
   if(a==="quiz-ep"&&!listened(id)&&!S.listens.some(l=>l.ep===id)){toast("先聽完這集再來挑戰（在別處聽完的，到節目庫「補登記」）");return}
   if(a==="quiz-ep"){const e=EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})();if(e)prepQuiz(e);return}
