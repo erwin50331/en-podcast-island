@@ -43,7 +43,7 @@ a{color:inherit}
 .top nav a:hover{color:#fff}
 .top .go{color:#231a05;background:var(--gold);padding:8px 18px;border-radius:999px;font-weight:600}
 .top .go:hover{color:#231a05;filter:brightness(1.05)}
-@media(max-width:720px){.top nav a:not(.go){display:none}}
+@media(max-width:720px){.top nav a:not(.go){display:none}.top nav{gap:12px}}
 
 /* 主視覺 */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:110px 24px 70px;overflow:hidden;
@@ -164,6 +164,34 @@ h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,48px);lin
 .isle b{display:block;font-family:var(--serif);font-size:20px;letter-spacing:.06em}
 .isle span{display:block;color:var(--mute);font-size:14.5px;margin-top:6px;line-height:1.6}
 @media(max-width:860px){.isles{grid-template-columns:repeat(2,1fr)}.isle:last-child{grid-column:1/-1}}
+.isle{font:inherit;color:inherit;cursor:pointer;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.isle em{margin-top:auto!important}.isle span{margin-bottom:12px}
+.isle i{background:var(--ic)}
+.isle em{display:inline-block;margin-top:12px;font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 12px;transition:background .18s,color .18s,border-color .18s}
+.isle em::after{content:" ▾"}
+.isle:hover em,.isle.on em{background:var(--ic);border-color:var(--ic);color:#fff}
+.isle.on{border-color:var(--ic);box-shadow:0 0 0 2px var(--ic) inset,0 18px 34px -20px rgba(40,30,10,.4);transform:translateY(-4px)}
+.isle.on em::after{content:" ▴"}
+.isle:focus-visible{outline:3px solid var(--ic);outline-offset:3px}
+.islepanel{margin-top:16px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ic,#c9a45a);border-radius:20px;padding:24px 26px;text-align:left;animation:ipin .32s ease both}
+@keyframes ipin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.islepanel h4{margin:0 0 4px;font-size:18px;letter-spacing:.05em}
+.islepanel h4 small{font-weight:400;font-size:14px;color:var(--mute);margin-left:10px;letter-spacing:0}
+.islepanel ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.islepanel li a{display:block;height:100%;padding:16px 18px;border-radius:16px;border:1px solid var(--line);text-decoration:none;color:inherit;transition:transform .18s,border-color .18s}
+.islepanel li a:hover{transform:translateY(-3px);border-color:var(--ic)}
+.islepanel li b{display:block;font-size:16px;line-height:1.4}
+.islepanel li span{display:block;font-size:13.5px;color:var(--mute);margin-top:4px}
+.islepanel li u{display:block;text-decoration:none;font-size:13px;color:var(--ic);margin-top:10px;filter:brightness(.82)}
+.islepanel .more{margin:16px 0 0;font-size:14.5px;color:var(--mute)}
+.islepanel .more a{color:inherit;font-weight:600}
+@media(max-width:860px){.islepanel ul{grid-template-columns:1fr}.islepanel{padding:20px 18px}}
+@media(prefers-reduced-motion:reduce){.islepanel{animation:none}}
+.sndbtn{appearance:none;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfc8b6;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
+.sndbtn:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.sndbtn svg{width:19px;height:19px}
+.sndbtn .offi{display:none}.sndbtn.off .offi{display:block}.sndbtn.off .on{display:none}.sndbtn.off{opacity:.6}
+
 
 /* 特色（整幅交錯） */
 .feat{padding:0;overflow:hidden}
@@ -488,6 +516,7 @@ footer a{color:#cfc8b6}
     <a href="#features">特色</a>
     <a href="#install">安裝</a>
     <a href="#faq">常見問題</a>
+    <button class="sndbtn" id="sndBtn" type="button" aria-label="關閉音效" aria-pressed="true" title="音效開關"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="offi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
     <a class="go" href="./">開始蓋島</a>
   </nav>
 </header>
@@ -579,13 +608,14 @@ footer a{color:#cfc8b6}
       <p>之後會長成什麼樣子，留給你自己發現。</p>
     </div>
     <img class="isleshot reveal" src="docs/readme/islands.jpg" alt="挑戰頁的五座島" loading="lazy">
-    <div class="isles">
-      <div class="isle reveal"><i style="background:#5b84c4"></i><b>英倫小鎮</b><span>英式口音的節目</span></div>
-      <div class="isle reveal"><i style="background:#c96f4a"></i><b>美國公路</b><span>美式口音的節目</span></div>
-      <div class="isle reveal"><i style="background:#dba63c"></i><b>紐澳海岸</b><span>澳洲與紐西蘭的節目</span></div>
-      <div class="isle reveal"><i style="background:#7d8796"></i><b>職場英文</b><span>開會、Email、職場用語</span></div>
-      <div class="isle reveal"><i style="background:#58a06a"></i><b>知識森林</b><span>科學、心理、工程等知識型節目</span></div>
+    <div class="isles" id="isles">
+      <button class="isle reveal" type="button" data-k="uk" aria-expanded="false" aria-controls="islepanel" style="--ic:#5b84c4"><i></i><b>英倫小鎮</b><span>英式口音的節目</span><em>看節目</em></button>
+      <button class="isle reveal" type="button" data-k="us" aria-expanded="false" aria-controls="islepanel" style="--ic:#c96f4a"><i></i><b>美國公路</b><span>美式口音的節目</span><em>看節目</em></button>
+      <button class="isle reveal" type="button" data-k="au" aria-expanded="false" aria-controls="islepanel" style="--ic:#dba63c"><i></i><b>紐澳海岸</b><span>澳洲與紐西蘭的節目</span><em>看節目</em></button>
+      <button class="isle reveal" type="button" data-k="work" aria-expanded="false" aria-controls="islepanel" style="--ic:#7d8796"><i></i><b>職場英文</b><span>開會、Email、職場用語</span><em>看節目</em></button>
+      <button class="isle reveal" type="button" data-k="know" aria-expanded="false" aria-controls="islepanel" style="--ic:#58a06a"><i></i><b>知識森林</b><span>科學、心理、工程等知識型節目</span><em>看節目</em></button>
     </div>
+    <div class="islepanel" id="islepanel" hidden></div>
     <p class="hint reveal">先聽一集那座島的節目，那座島就會解鎖。</p>
   </div>
 </section>
@@ -964,7 +994,7 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   function show(){var it=Q[qi];qq.innerHTML=it.q;qe.className="explain";qn.className="btn dark qnext";
     qo.innerHTML=it.o.map(function(t,i){return '<button class="opt" type="button" data-i="'+i+'"><i>'+"ABCD"[i]+'</i>'+t+'</button>'}).join("")}
   qo.addEventListener("click",function(e){var b=e.target.closest(".opt");if(!b||b.disabled)return;var it=Q[qi],i=+b.dataset.i,ok=i===it.a;
-    [].forEach.call(qo.children,function(x,k){x.disabled=true;if(k===it.a)x.classList.add("ok")});if(!ok)b.classList.add("no");
+    [].forEach.call(qo.children,function(x,k){x.disabled=true;if(k===it.a)x.classList.add("ok")});if(!ok)b.classList.add("no");if(window.sfx)sfx(ok?"correct":"wrong");
     qe.innerHTML=(ok?"答對了！":"差一點。")+"<b>"+it.w+"</b>："+it.z+"。"+it.e;qe.className="explain show";
     dots[qi].className="on";
     if(ok){right++;if(n<pos.length){n++;draw(true,false);document.getElementById("tiles").textContent=n;var p=document.getElementById("plus");p.classList.remove("go");void p.offsetWidth;p.classList.add("go")}}
@@ -1057,6 +1087,47 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   var W=[["a piece of cake","“The quiz was a piece of cake.”","輕而易舉","小菜一碟，形容事情很簡單"],["hit the road","“It’s late. Let’s hit the road.”","出發、上路","該走了、動身離開"],["on the fence","“I’m still on the fence about it.”","還沒決定","坐在籬笆上：兩邊都還沒選"]];
   box.innerHTML=W.map(function(w){return '<button type="button" class="fc" aria-label="'+w[0]+'，點一下看中文"><div class="in"><div class="fa"><b>'+w[0]+'</b><span>'+w[1]+'</span><i>點我翻面</i></div><div class="bk"><b>'+w[2]+'</b><span>'+w[3]+'</span></div></div></button>'}).join("");
   box.addEventListener("click",function(e){var c=e.target.closest(".fc");if(!c)return;c.classList.toggle("flip")});
+})();
+</script>
+<script>
+// 音效：和 App 同一組（Web Audio 合成，沒有音檔），開關也和 App 共用同一個設定
+var AC=null,sfxOn=true;try{sfxOn=localStorage.getItem("podcast-quest-sfx")!=="off"}catch(e){}
+function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==="suspended")AC.resume().catch(function(){});return AC}
+function tone(f,t0,dur,o){o=o||{};var a=ac();if(!a)return;var os=a.createOscillator(),g=a.createGain(),vol=o.vol==null?.12:o.vol,T=a.currentTime+t0;os.type=o.type||"sine";os.frequency.setValueAtTime(f,T);
+  if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,T+dur);
+  g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(vol,T+.005);g.gain.exponentialRampToValueAtTime(.0001,T+dur);
+  os.connect(g);g.connect(a.destination);os.start(T);os.stop(T+dur+.05)}
+function sfx(kind){
+  if(!sfxOn)return;
+  try{
+  if(kind==="click")tone(1150,0,.045,{vol:.05,to:900});
+  else if(kind==="correct"){tone(659,0,.14,{type:"triangle",vol:.13});tone(988,.09,.28,{type:"triangle",vol:.12});tone(1319,.18,.35,{vol:.05})}
+  else if(kind==="wrong"){tone(240,0,.22,{type:"triangle",vol:.12,to:150});tone(180,.12,.28,{type:"sine",vol:.08,to:120})}
+  else if(kind==="toggle")tone(880,0,.08,{vol:.06,to:1320});
+  }catch(e){}
+}
+(function(){
+  var b=document.getElementById("sndBtn");
+  function paint(){b.classList.toggle("off",!sfxOn);b.setAttribute("aria-pressed",String(sfxOn));b.setAttribute("aria-label",sfxOn?"關閉音效":"開啟音效")}
+  paint();
+  b.addEventListener("click",function(){sfxOn=!sfxOn;try{localStorage.setItem("podcast-quest-sfx",sfxOn?"on":"off")}catch(e){}paint();if(sfxOn)sfx("toggle")});
+  document.addEventListener("pointerdown",function(ev){var t=ev.target;if(!t.closest)return;
+    if(t.closest("#sndBtn")||t.closest(".opt:not(:disabled)"))return; // 答題選項改播答對／答錯聲
+    if(t.closest("button:not(:disabled),a,summary,[role=button],.screen"))sfx("click")});
+})();
+// 五座島：點一張卡，下面出現那座島的三個節目
+(function(){
+  var ISLE={"uk":{"n":"英倫小鎮","c":"#5b84c4","s":[["Luke's ENGLISH Podcast","Luke Thompson","https://open.spotify.com/show/4X48gpjrctXNJWtOnUgwq8"],["The British English Podcast","Charlie Baxter","https://open.spotify.com/show/24VJZTZKP8ONYKCTTeVxQK"],["6 Minute English","BBC Learning English","https://www.youtube.com/playlist?list=PLcetZ6gSk96-FECmH9l7Vlx5VDigvgZpt"]],"t":5},"us":{"n":"美國公路","c":"#c96f4a","s":[["All Ears English Podcast","Lindsay McMahon","https://open.spotify.com/show/6qXldSz1Ulq1Nvj2JK5kSR"],["American English Podcast","Shana Thompson","https://open.spotify.com/show/4hlKt74aPrqA03YQNVgpdX"],["Listening Time: English Practice","Conner Pe","https://open.spotify.com/show/3GRJb6bwpKEbOOG7QFjRqS"]],"t":5},"au":{"n":"紐澳海岸","c":"#dba63c","s":[["Aussie English","Pete Smissen","https://open.spotify.com/show/7opN1kdcVOO9zCyS59Iz6j"],["The Detail","RNZ（紐西蘭公共廣播）","https://open.spotify.com/show/3cd97Zh9oRlNtOPqxxjErz"],["SBS Learn English","SBS（澳洲公共廣播）","https://open.spotify.com/show/0QtPd28CD0aiDiV4XABQnr"]],"t":4},"work":{"n":"職場英文","c":"#7d8796","s":[["Business English from All Ears English","Lindsay McMahon","https://open.spotify.com/show/5HFUjaqFFXUiHC5SA6uVEz"],["Confident Business English","Anna Connelly","https://open.spotify.com/show/2V4pJBTEPXON7xf4pHnnD1"],["HBR IdeaCast","Harvard Business Review","https://open.spotify.com/show/4gtSBBxIAE142ApX6LqsvN"]],"t":7},"know":{"n":"知識森林","c":"#58a06a","s":[["English Learning for Curious Minds","Leonardo English","https://open.spotify.com/show/0Hqh7seQDFP0K41GMa40aL"],["Hidden Brain","Shankar Vedantam","https://open.spotify.com/show/20Gf4IAauFrfj7RBkjcWxh"],["The Happiness Lab","Dr. Laurie Santos","https://open.spotify.com/show/3i5TCKhc6GY42pOWkpWveG"]],"t":10}};
+  var box=document.getElementById("isles"),pn=document.getElementById("islepanel"),cur=null;if(!box||!pn)return;
+  function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  box.addEventListener("click",function(e){var b=e.target.closest(".isle");if(!b)return;var k=b.dataset.k,d=ISLE[k];
+    [].forEach.call(box.children,function(x){var on=x===b&&cur!==k;x.classList.toggle("on",on);x.setAttribute("aria-expanded",String(on))});
+    if(cur===k){cur=null;pn.hidden=true;return}
+    cur=k;pn.style.setProperty("--ic",d.c);
+    pn.innerHTML='<h4>'+d.n+'<small>這座島目前有 '+d.t+' 個節目，先看三個</small></h4><ul>'+d.s.map(function(s){var yt=s[2].indexOf("youtube")>0;
+      return '<li><a href="'+s[2]+'" target="_blank" rel="noopener"><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span><u>'+(yt?"YouTube":"Spotify")+' ↗</u></a></li>'}).join("")+'</ul><p class="more">聽完其中一集，這座島就解鎖。<a href="./#shows">到節目庫看全部 →</a></p>';
+    pn.hidden=false;pn.style.animation="none";void pn.offsetWidth;pn.style.animation="";
+    if(pn.getBoundingClientRect().bottom>innerHeight)pn.scrollIntoView({block:"nearest",behavior:"smooth"})});
 })();
 </script>
 </body>
