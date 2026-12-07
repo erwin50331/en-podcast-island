@@ -1,0 +1,50 @@
+# Recomputes data/similar.json ("接下來你可能會有興趣") whenever the question bank changes.
+# The weekly question-pack job only pushes data/packs.json; this fills in the new episodes.
+name: Similar episodes
+on:
+  push:
+    branches: [main]
+    paths: [data/packs.json, scripts/similar.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: similar
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Skip if already up to date
+        id: check
+        run: |
+          if python scripts/similar.py --check; then echo "stale=false" >> "$GITHUB_OUTPUT"; else echo "stale=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/cache@v4
+        if: steps.check.outputs.stale == 'true'
+        with:
+          path: ~/.cache/huggingface
+          key: hf-bge-m3
+      - name: Compute
+        if: steps.check.outputs.stale == 'true'
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q sentence-transformers
+          python scripts/similar.py
+      - name: Commit
+        if: steps.check.outputs.stale == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/similar.json
+          git diff --cached --quiet && exit 0
+          git commit -m "相似集數推薦：題庫更新後自動重算"
+          git push origin HEAD:main
+          # keep the preview branch identical to the live site when it can fast-forward
+          git push origin HEAD:public-pwa || echo "public-pwa has other commits; left as is"
