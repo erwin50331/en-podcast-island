@@ -3,7 +3,7 @@
      (data/packs.json) and new versions of the site as soon as they are online.
    - Icons and other static files are cache-first.
    - Offline, everything falls back to the last copy in the cache. */
-const VERSION = "2026-12-07-21";
+const VERSION = "2026-12-07-22";
 const STATIC = "pq-static-" + VERSION;
 const DATA = "pq-data";
 const SHELL = [
@@ -23,7 +23,7 @@ self.addEventListener("install", (event) => {
     caches.open(STATIC)
       .then((c) => c.addAll(SHELL))
       .then(() => caches.open(DATA))
-      .then((c) => c.add("data/packs.json").catch(() => {}))
+      .then((c) => Promise.all(["data/packs.json", "data/similar.json"].map((u) => c.add(u).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
