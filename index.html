@@ -1004,7 +1004,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 /* ---------- 測試模式：只在 Claude 預覽（嵌在 claude.ai 裡）啟用，正式網站完全不受影響 ----------
    pq-testmode：mid＝每次打開都回到「玩到一半」，blank＝每次打開都是空機新玩家，keep＝保留上次玩的進度 */
 const TEST=(()=>{try{const h=location.hostname||"";if(/github\.io$/i.test(h)||/\.pages\.dev$/i.test(h))return false;return /claude/i.test(h)||[...(location.ancestorOrigins||[])].some(o=>/claude\.ai/i.test(o))||window.self!==window.top}catch(e){return true}})();
-const TEST_MODE=(()=>{if(!TEST)return "";let m="mid";try{m=localStorage.getItem("pq-testmode")||"mid"}catch(e){}return ["mid","sky","blank","keep"].includes(m)?m:"mid"})();
+const TEST_MODE=(()=>{if(!TEST)return "";let m="mid";try{m=localStorage.getItem("pq-testmode")||"mid"}catch(e){}return ["mid","sky","max","blank","keep"].includes(m)?m:"mid"})();
 if(TEST&&TEST_MODE!=="keep"){try{Object.keys(localStorage).forEach(k=>{if(k!=="pq-testmode")localStorage.removeItem(k)});sessionStorage.clear();if(TEST_MODE!=="blank")localStorage.setItem("podcast-quest-tour","test")}catch(e){}} // 玩到一半／天空城：當作看過新手導覽
 /* =========================================================
    Data
@@ -2501,16 +2501,16 @@ function demoEnd(){if(!DEMO)return;S=normalize(JSON.parse(DEMO));DEMO=null;const
 /* ---------- 測試用「玩到一半」狀態（只在 TEST 預覽用，玩家介面沒有入口） ---------- */
 let testSeedDone=false;
 function testSeed(kind){
-  const sky=kind==="sky";
+  const top=kind==="max",sky=kind==="sky"||top;
   const ago=k=>{const x=new Date();x.setDate(x.getDate()-k);return dkey(x)},tsOf=(k,h)=>{const x=new Date();x.setDate(x.getDate()-k);x.setHours(h,12,0,0);return x.getTime()};
   const eps=Object.keys(DBP).map(dbpEp).filter(e=>e&&(DBP[e.id].questions||[]).length>=4).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||a.id.localeCompare(b.id));
   const of=(isle,skip,n)=>eps.filter(e=>showIsle(SHOW[e.show])===isle).slice(skip,skip+n);
-  const heard=sky?[...of("uk",3,40),...of("us",3,36),...of("au",2,26),...of("work",2,30),...of("know",2,22)]:[...of("uk",3,7),...of("us",3,5),...of("work",2,4)];
+  const heard=top?[...of("uk",3,60),...of("us",3,60),...of("au",2,42),...of("work",2,42),...of("know",2,34)]:sky?[...of("uk",3,40),...of("us",3,36),...of("au",2,26),...of("work",2,30),...of("know",2,22)]:[...of("uk",3,7),...of("us",3,5),...of("work",2,4)];
   if(heard.length<6)return null;
   const d=blank();
   /* 玩到一半：昨天往前連續 12 天＋更早 4 天。天空城：昨天往前連續 45 天，之前約 5 個月斷斷續續。今天都留白，可以測今天的打卡 */
   let actDays=[1,2,3,4,5,6,7,8,9,10,11,12,15,17,18,20];
-  if(sky){actDays=[];for(let k=1;k<=45;k++)actDays.push(k);for(let k=47;actDays.length<heard.length;k++)if(k%7!==3&&k%11!==5)actDays.push(k)}
+  if(sky){actDays=[];for(let k=1;k<=(top?210:45);k++)actDays.push(k);for(let k=47;actDays.length<heard.length;k++)if(k%7!==3&&k%11!==5)actDays.push(k)}
   let order;
   if(sky){const lists=["uk","us","au","work","know"].map(id=>heard.filter(e=>showIsle(SHOW[e.show])===id));order=[];for(let r=0;order.length<heard.length;r++)lists.forEach(L=>{if(L[r])order.push(L[r])})}
   else order=[0,7,12,1,8,2,13,3,9,4,14,5,10,15,6,11].map(i=>heard[i%heard.length]);
@@ -2533,10 +2533,11 @@ function testSeed(kind){
   if(d.qlog.length>80)d.qlog.slice(0,-80).forEach(x=>{delete x.items});
   if(sky){
     /* 天空城：五座島各 180 格（6 棟）全部蓋滿，天空城 3 天前開啟。經驗值照真實規則累加 */
-    const per=ISLE_FULL();d.dig={};REG.forEach(r=>d.dig[r.id]=per);
+    /* 全破：每座島 6 棟＋10 個島主獎勵（16×30＝480 格），共 2400 格 */
+    const per=top?ISLE_FULL()+GIFTS.length*DN:ISLE_FULL();d.dig={};REG.forEach(r=>d.dig[r.id]=per);
     const dug=per*REG.length;d.stats.correct=dug;d.stats.answered=Math.round(dug/0.83);d.stats.perfect=Math.max(d.stats.perfect,Math.round(d.stats.answered/3*.42));
-    d.xp+=dug*8+REG.length*6*(GEMS.length*10+40)+d.stats.perfect*15+300;
-    d.skyOpen=ago(3);d.best=45;
+    d.xp+=dug*8+REG.length*(per/DN)*(GEMS.length*10+40)+d.stats.perfect*15+300;
+    d.skyOpen=ago(top?75:3);d.best=top?210:45;
   }else{
     /* 三座島已解鎖（英倫、美國、職場），紐澳、知識森林還鎖著；英倫島挖到一半（3 棟多） */
     d.dig={uk:95,us:50,work:24,au:0,know:0};
@@ -2547,21 +2548,22 @@ function testSeed(kind){
   }
   if(sky)d.queue=[...of("uk",0,1),...of("us",0,1),...of("au",0,1)].map(e=>e.id);
   d.digSeen={...d.dig};d.digMigrated=true;d.name="Erwin";
-  heard.slice(0,sky?12:3).forEach((e,i)=>{d.fav[e.id]={title:e.title,show:e.show,min:e.min||0,ts:tsOf(4+i,20)}});
+  heard.slice(0,top?20:sky?12:3).forEach((e,i)=>{d.fav[e.id]={title:e.title,show:e.show,min:e.min||0,ts:tsOf(4+i,20)}});
   d.bgV2=1;d.bg={};
   const keep=S;S=normalize(d);const got=badgeList().filter(b=>b[2]),L=lvl().n;S=keep;
   d.lvSeen=L;d.nearShown=L;
-  got.forEach((b,i)=>d.bg[b[0]]=ago(Math.max(1,(sky?60:12)-i)));
+  got.forEach((b,i)=>d.bg[b[0]]=ago(Math.max(1,(top?200:sky?60:12)-i*(top?6:1))));
   return normalize(d);
 }
-function testApplySeed(){if(!TEST||!["mid","sky"].includes(TEST_MODE)||testSeedDone)return;const d=testSeed(TEST_MODE);if(!d)return;testSeedDone=true;S=d;save();applyLook();render()}
-function testBar(){if(!TEST)return;const lab={mid:"玩到一半",sky:"天空城已開",blank:"空機新玩家",keep:"保留進度"}[TEST_MODE];
+function testApplySeed(){if(!TEST||!["mid","sky","max"].includes(TEST_MODE)||testSeedDone)return;const d=testSeed(TEST_MODE);if(!d)return;testSeedDone=true;S=d;save();applyLook();render()}
+function testBar(){if(!TEST)return;const lab={mid:"玩到一半",sky:"天空城已開",max:"全部破完",blank:"空機新玩家",keep:"保留進度"}[TEST_MODE];
   const b=document.createElement("button");b.type="button";b.className="testpill";b.id="testPill";b.innerHTML=`<i></i>測試：${lab}`;b.onclick=testSheet;document.body.appendChild(b)}
 function testSheet(){
   const opt=(v,t,d)=>`<button class="testopt ${TEST_MODE===v?"on":""}" data-tm="${v}" type="button"><b>${t}${TEST_MODE===v?"・目前":""}</b><small>${d}</small></button>`;
   openSheet(`<div class="qhead"><div><b style="font-size:19px;font-weight:600">測試狀態</b><div class="mute" style="font-size:13px">只有預覽看得到，正式網站的玩家看不到這個按鈕</div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="testopts">${opt("mid","玩到一半","Lv5、連續 12 天、聽過 16 集、單字本約 60 字、三座島已解鎖、英倫島蓋了 3 棟、佇列 4 集。每次打開預覽都會回到這個狀態。")}
    ${opt("sky","天空城已開","五座島 30 棟全部蓋滿（每座 180 格，共答對 900 題）、天空城 3 天前開啟。照正常規則算下來是 Lv18、約 1.7 萬 XP、聽過 154 集、連續 45 天、25 個徽章。每次打開都回到這個狀態。")}
+   ${opt("max","全部破完","每座島 6 棟加 10 個島主獎勵全部拿到（每座 480 格，共答對 2400 題）、天空城已開、Lv20 滿級、32 個徽章全拿、連續 210 天。每次打開都回到這個狀態。")}
    ${opt("blank","空機新玩家","什麼都沒有，像第一次下載。每次打開都重來，適合測新手導覽。")}
    ${opt("keep","保留進度","從現在的樣子繼續玩，關掉再打開也不會重設。")}</div>`);
   document.querySelectorAll("#sheet [data-tm]").forEach(x=>x.onclick=()=>{try{localStorage.setItem("pq-testmode",x.dataset.tm)}catch(e){}location.reload()});
@@ -3240,7 +3242,7 @@ async function loadPacks(){
   let known=null;try{known=JSON.parse(localStorage.getItem(PK_KEY)||"null")}catch(e){}
   const fresh=Array.isArray(known)?ids.filter(id=>!known.includes(id)):[];
   try{localStorage.setItem(PK_KEY,JSON.stringify(ids))}catch(e){}
-  DBP=m;if(TEST&&(TEST_MODE==="mid"||TEST_MODE==="sky")&&!testSeedDone){testApplySeed();return}render();
+  DBP=m;if(TEST&&["mid","sky","max"].includes(TEST_MODE)&&!testSeedDone){testApplySeed();return}render();
   if(fresh.length)setTimeout(()=>{toast(`新題組到貨：${fresh.length} 集，到節目庫看看`);sfx("sparkle")},1200);
 }
 
