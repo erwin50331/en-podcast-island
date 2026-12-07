@@ -665,7 +665,7 @@ html[data-mode="dark"] .sky .st{opacity:.8;animation:twinkle 4s ease-in-out infi
 .isle .ilock{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#FBF3E1;border:1.5px solid #D8C49A;color:#8A6F35;display:grid;place-items:center;box-shadow:0 6px 16px rgba(120,90,30,.18)}
 .isle .ilock svg{width:20px;height:20px}
 html[data-mode="dark"] .isle.locked .isvg{filter:grayscale(1) sepia(.4) saturate(1.1) brightness(.95) contrast(.75)}
-.mode.locked{background:color-mix(in srgb,#F6ECD6 55%,var(--panel))}.mode.locked .mi{position:relative}.mode.locked .mi>svg{filter:grayscale(1) sepia(.35);opacity:.7}
+.mode.locked{background:color-mix(in srgb,#F6ECD6 55%,var(--panel))}.mode.boss.locked{color:var(--ink);border-color:var(--line)}.mode.boss.locked span{opacity:1}.mode.locked .mi{position:relative}.mode.locked .mi>svg{filter:grayscale(1) sepia(.35);opacity:.7}
 .mode .mlock{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#FBF3E1;border:1px solid #D8C49A;color:#8A6F35;display:grid;place-items:center}.mode .mlock svg{width:12px;height:12px}
 html[data-mode="dark"] .mode.locked{background:color-mix(in srgb,#5A4A2A 25%,var(--panel))}
 .isle:hover{transform:translateY(-4px)}
@@ -1807,6 +1807,7 @@ function lockedToast(id){toast(`${REG.find(r=>r.id===id).t}還沒解鎖：先聽
 function quickQuiz(){const open=isleOpen();if(!open.length){toast("先聽完一集（網站播放器會自動打卡，在別處聽的到節目庫「補登記」），就能開始挑戰");return}
   const qs=[];for(let k=0;k<3;k++){const id=open[Math.floor(Math.random()*open.length)];const have=new Set(qs.map(qKey));const q=isleQs(id,4).find(x=>!have.has(qKey(x)));if(q)qs.push(q)}
   startQuiz("隨機三題",qs)}
+function reviewQs(){const miss=new Set(Object.entries(S.words||{}).filter(([,w])=>w.x>w.r).map(([k])=>k));if(!miss.size)return[];const out=[],seen=new Set();[...["uk","us","au","work","know"].flatMap(heardQs),...BANK].forEach(q=>{const k=String(q.word||"").trim();if(miss.has(k)&&!seen.has(qKey(q))){seen.add(qKey(q));out.push(q)}});return out}
 function modeQuiz(m){
   const MI={UK:"uk",US:"us",AU:"au",work:"work",know:"know"};
   if(MI[m]){const id=MI[m];if(!heardIsle(id)){lockedToast(id);return}
@@ -1820,9 +1821,8 @@ function modeQuiz(m){
     boss:["Boss 五題混合",null,()=>true,5]
   };
   if(m==="review"){
-    const miss=Object.entries(S.words).filter(([,w])=>w.x>w.r).map(([k])=>k);
-    const qs=shuffle(BANK.filter(q=>miss.includes(q.word))).slice(0,5);
-    if(!qs.length){toast("目前沒有錯題，太強了！");return}
+    const qs=shuffle(reviewQs()).slice(0,5);
+    if(!qs.length){toast(S.listens.length?"目前沒有錯題，太強了！答錯過題目，這關就會打開":"先聽完一集、去答題；答錯過的題目會收在這裡");return}
     startQuiz("錯題複習",qs);return;
   }
   if(m==="work"){const pool=stagePool(WORLDS.find(w=>w.id==="work"));const fresh=pool.filter(q=>!S.seen[qKey(q)]);startQuiz("職場英文關",shuffle(fresh.length>=3?fresh:pool).slice(0,3));return}
@@ -3116,8 +3116,8 @@ function vPlay(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `<div class="top rise" ${I()}><div><h1>挑戰場</h1><p>題目都從你聽完的集數出。每座島要先聽一集那座島的節目才會解鎖；每答對一題，就在那座島挖開一格。</p></div><a class="btn gold" href="#wish">${ic("spark",1.8)}許願想聽的節目</a></div>
 
-  <section class="modes">${modes.map(m=>{const iid={UK:"uk",US:"us",AU:"au",work:"work",know:"know"}[m[0]];const lk=iid?!heardIsle(iid):(m[0]==="quick"||m[0]==="boss")&&!isleOpen().length;
-    return `<button class="mode rise ${m[0]==="boss"?"boss":""} ${lk?"locked":""}" ${I()} data-act="mode" data-v="${m[0]}" type="button"><span class="mi">${animal(m[3])}${lk?`<i class="mlock">${ic("lock",2)}</i>`:""}</span><b>${m[1]}</b><span>${lk?(iid?`聽一集${ISLE_HINT[iid]}的節目就解鎖`:"聽完第一集就解鎖"):m[2]}</span></button>`}).join("")}</section>
+  <section class="modes">${modes.filter(m=>m[0]!=="boss"||isleOpen().length).map(m=>{const iid={UK:"uk",US:"us",AU:"au",work:"work",know:"know"}[m[0]];const lk=iid?!heardIsle(iid):m[0]==="review"?!reviewQs().length:m[0]==="quick"&&!isleOpen().length;
+    return `<button class="mode rise ${m[0]==="boss"?"boss":""} ${lk?"locked":""}" ${I()} data-act="mode" data-v="${m[0]}" type="button"><span class="mi">${animal(m[3])}${lk?`<i class="mlock">${ic("lock",2)}</i>`:""}</span><b>${m[1]}</b><span>${lk?(iid?`聽一集${ISLE_HINT[iid]}的節目就解鎖`:m[0]==="review"?"答錯過題目就解鎖":"聽完第一集就解鎖"):m[2]}</span></button>`}).join("")}</section>
   ${islesCard()}
   ${digCard()}
   <div class="split2">
