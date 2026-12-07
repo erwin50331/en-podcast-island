@@ -7,9 +7,21 @@ Input: a folder of pack documents, one JSON file per episode named <episode id>.
 Only packs marked original=true are published. Each question is checked, unknown
 fields are dropped, and transcript links that are not the show's own source are removed.
 
+Spotify ids: a pack's doc id is used as its Spotify episode id unless data/spotify-ids.json maps it
+({"<pack id>": "<Spotify episode id>" or null}). null means no playable Spotify episode ("noSp").
+Packs made from official notes/RSS get a fresh doc id, so add their real Spotify id there
+(scripts/check_play.py lists packs whose id is not a live Spotify episode).
+
+Each pack also gets "lv" (estimated difficulty, see scripts/difficulty.py; needs the
+wordfreq package, which is pip-installed automatically if missing).
+
 Usage:  python3 scripts/build_packs.py <export folder> [data/packs.json]
+        python3 scripts/build_packs.py --ids-only [data/packs.json]   (only re-apply spotify-ids.json)
 """
 import json, sys, pathlib, datetime, re
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from difficulty import add_levels  # noqa: E402  程式估算的難度 lv (1 初級 / 2 中級 / 3 進階)
 
 BLOCKED_TX_HOSTS = ("happyscribe.com",)
 KINDS = {"usage", "story"}
@@ -93,7 +105,31 @@ def clean_pack(pid, d):
     return p, None
 
 
+def apply_spotify_ids(packs, idmap_path):
+    """Set "sp" (real Spotify episode id) or "noSp" on packs listed in data/spotify-ids.json."""
+    idmap = json.loads(idmap_path.read_text(encoding="utf-8")) if idmap_path.exists() else {}
+    for p in packs:
+        p.pop("sp", None)
+        p.pop("noSp", None)
+        if p["id"] in idmap:
+            sp = idmap[p["id"]]
+            if isinstance(sp, str) and re.fullmatch(r"[A-Za-z0-9]{22}", sp):
+                if sp != p["id"]:
+                    p["sp"] = sp
+            else:
+                p["noSp"] = True
+
+
 def main():
+    if sys.argv[1:2] == ["--ids-only"]:
+        # Re-apply data/spotify-ids.json to an existing packs.json (no export needed).
+        dst = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "data/packs.json")
+        data = json.loads(dst.read_text(encoding="utf-8"))
+        apply_spotify_ids(data["packs"], dst.parent / "spotify-ids.json")
+        dst.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        n = sum(1 for p in data["packs"] if "sp" in p)
+        print(f"applied Spotify ids: {n} packs with sp, {sum(1 for p in data['packs'] if p.get('noSp'))} noSp")
+        return
     src = pathlib.Path(sys.argv[1])
     dst = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "data/packs.json")
     packs, skipped = [], []
@@ -108,7 +144,16 @@ def main():
             packs.append(p)
         else:
             skipped.append((f.stem, why))
+    apply_spotify_ids(packs, dst.parent / "spotify-ids.json")
     packs.sort(key=lambda p: (p["date"], p["id"]), reverse=True)
+    previous = {}
+    try:
+        previous = {p["id"]: p["lv"] for p in json.loads(dst.read_text(encoding="utf-8"))["packs"] if "lv" in p}
+    except Exception:  # noqa: BLE001
+        pass
+    if add_levels(packs, previous):
+        c = [sum(1 for p in packs if p.get("lv") == k) for k in (1, 2, 3)]
+        print(f"DIFFICULTY: 初級 {c[0]}, 中級 {c[1]}, 進階 {c[2]}")
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
     out = {"version": now, "count": len(packs), "packs": packs}
     dst.parent.mkdir(parents=True, exist_ok=True)
