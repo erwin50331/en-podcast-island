@@ -171,6 +171,17 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 
 不是。闖關島和這些節目沒有合作或隸屬關係，節目的著作權都屬於各自的製作方。網站用 Spotify 和 YouTube 提供的官方播放器播放，封面圖也是從官方來源載入。如果你是節目方，希望調整或移除，請用[介紹頁最下面的「聯絡我」表單](https://podcast-island.pages.dev/intro.html#contact)告訴我，或到 [GitHub 開 issue](https://github.com/erwin50331/en-podcast-island/issues)，我會處理。
 
+### 為什麼播放器是 Spotify，不是 Apple Podcasts？
+
+不是偏心，是 Apple 的播放器有兩個限制：
+
+1. 它不會告訴網站「播完了」，所以沒辦法幫你自動打卡。
+2. Apple 每個節目只開放查最新的 200 集，闖關島的題庫大約只有六成接得上。
+
+Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接在網站裡聽，不用裝 Spotify App，也不用帳號。
+
+習慣用 Apple Podcasts 的話，照樣在那邊聽就好。聽完到節目庫的「補登記」踩一腳，腳印一個都不會少。
+
 ### 題目出錯了怎麼辦？
 
 題目是 AI 產生的，難免有錯。答題後按「這題有問題？回報」或「上訴」就可以。
