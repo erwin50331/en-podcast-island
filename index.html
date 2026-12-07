@@ -3330,7 +3330,7 @@ function vWish(){
   <div class="split2 wishsplit">
     <section class="card rise" ${I()}>${form}</section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>目前收錄</h2><div class="sub">${liveShows().length} 個節目・${allEps().length} 集有題組</div></div></div>
-      <div class="pod showscroll">${liveShows().map(s=>{const u=showLink(s),yt=!s.uri;return u?`<a class="q showlink" href="${u}" target="_blank" rel="noopener" title="在 ${yt?"YouTube":"Spotify"} 開啟">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div><span class="ext">${yt?"YouTube":"Spotify"} ↗</span></a>`:`<div class="q">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div></div>`}).join("")}</div></section>
+      <div class="pod showscroll">${liveShows().slice().sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})).map(s=>{const u=showLink(s),yt=!s.uri;return u?`<a class="q showlink" href="${u}" target="_blank" rel="noopener" title="在 ${yt?"YouTube":"Spotify"} 開啟">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div><span class="ext">${yt?"YouTube":"Spotify"} ↗</span></a>`:`<div class="q">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div></div>`}).join("")}</div></section>
   </div>`;
 }
 async function sendWish(f){
