@@ -1501,7 +1501,20 @@ function toggleFav(id,now){ // now: 首頁大卡／下方播放器的愛心，�
     S.fav[id]={title:e.title,show:e.show,min:e.min||0,ts:Date.now()};toast("收進最愛了")}
   save();render();
 }
+/* First episode for a brand-new player (Erwin 2026-12-07): about 22 minutes, 中級, playable here, has a question set.
+   Not one fixed show: the day picks a show in turn from the ones that qualify, then the episode closest to 22 min. */
+function firstPick(di){
+  const ok=allEps().filter(e=>playOk(e.id)&&!listened(e.id)),lv=e=>(DBP[e.id]||{}).lv;
+  for(const [lo,hi,lvs] of [[18,26,[2]],[15,30,[2]],[15,30,[1,2]]]){
+    const c=ok.filter(e=>e.min>=lo&&e.min<=hi&&(!Object.keys(DBP).length||lvs.includes(lv(e))));if(!c.length)continue;
+    const shows=[...new Set(c.map(e=>e.show))].sort(),sid=shows[di%shows.length];
+    return c.filter(e=>e.show===sid).sort((a,b)=>Math.abs(a.min-22)-Math.abs(b.min-22)||(b.date||"").localeCompare(a.date||""))[0];
+  }
+  return null;
+}
 function pickToday(){
+  const di0=Math.floor(new Date(today()).getTime()/864e5);
+  if(!S.listens.length){const f=firstPick(di0);if(f)return f}
   const core=SHOWS.filter(s=>s.cat==="core");
   const di=Math.floor(new Date(today()).getTime()/864e5);
   const all=allEps().filter(e=>!listened(e.id)),ok=all.filter(e=>playOk(e.id)),fresh=ok.length?ok:all; // never recommend an episode the in-site player can't open
@@ -1966,6 +1979,8 @@ let wordFilt={q:"",miss:false,hide:false};
 const PL_KEY="podcast-quest-player";
 let P={ep:null,acc:0,since:null};
 try{const r=localStorage.getItem(PL_KEY);if(r)P=Object.assign(P,JSON.parse(r))}catch(e){}
+/* one-time fix: older builds saved the automatic pick without marking it; an unplayed pick from then is treated as automatic */
+if(P.ep&&!P.since&&!(P.acc>0)&&!("auto" in P)&&!S.listens.length)P.auto=1;
 const savePlayer=()=>{try{localStorage.setItem(PL_KEY,JSON.stringify(P))}catch(e){}};
 /* ---------- live sync with the user's Spotify (connector: get_currently_playing) ---------- */
 let SPN={state:"off",id:null,title:"",show:null,prog:0,dur:0,playing:false,at:0};
@@ -2020,7 +2035,10 @@ function syncPill(){return "";
 }
 function curEp(){
   let e=P.ep&&EP(P.ep);
-  if(!e||listened(e.id)){e=pickToday();if(e&&P.ep!==e.id){P={ep:e.id,acc:0,since:null};savePlayer()}}
+  /* An automatic pick the player hasn't started is re-chosen: before packs.json arrives only the few built-in episodes exist,
+     and saving a pick from those used to lock a new player onto whatever came up (e.g. a 174-minute episode). */
+  const untouched=P.auto&&!P.since&&!(P.acc>0);
+  if(!e||listened(e.id)||untouched){const n=pickToday();if(n&&(!e||P.ep!==n.id||!P.auto)){e=n;if(Object.keys(DBP).length){P={ep:n.id,acc:0,since:null,auto:1};savePlayer()}}}
   return e;
 }
 const playing=()=>synced()?SPN.playing:!!P.since;
