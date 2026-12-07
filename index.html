@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -10,6 +9,12 @@
 <meta name="description" content="聽英文 Podcast、答 AI 出的小題目、收集單字的闖關遊戲。可以安裝到手機和電腦，離線也能練。">
 <meta name="theme-color" content="#F2F2F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)">
+<script>
+/* 深淺色：沒手動選過就跟隨裝置系統；選過就用自己的選擇（越早套用越不會閃一下） */
+(function(){var m=null;try{m=localStorage.getItem("podcast-quest-mode-pick");if(!m&&localStorage.getItem("podcast-quest-mode")==="dark")m="dark"}catch(e){}
+if(m!=="dark"&&m!=="light")m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.dataset.mode=m})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -139,14 +144,17 @@ h1,h2,h3{font-weight:500;margin:0;text-wrap:balance;letter-spacing:-.2px}
 
 .col{min-width:0;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:16px 28px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
-.crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex:1;min-width:0}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex:none;white-space:nowrap;margin-right:auto}
 .crumb b{color:var(--ink);font-weight:500}
+.topbar>.ib,.topbar>.avatar{flex:none}
 .crumb svg{width:13px;height:13px}
-.search{position:relative;width:min(340px,40vw)}
+.search{position:relative;flex:0 1 340px;min-width:150px;container-type:inline-size}
+@media (max-width:960px){.topbar{gap:8px;padding-left:20px;padding-right:16px}.search{min-width:110px}}
+@container (max-width:280px){.search kbd{display:none}.search input{padding-right:14px}.sres{min-width:min(320px,80vw)}}
 .search input{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:9px 70px 9px 38px;outline:none;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
 .search input:focus{border-color:var(--gold-ink);box-shadow:0 0 0 4px var(--gold-soft)}
 .search>svg{position:absolute;left:13px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--mute)}
-.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:500 11px var(--font);color:var(--mute);border:1px solid var(--line);border-radius:7px;padding:1px 6px;background:var(--panel2)}
+.search kbd{position:absolute;right:10px;top:50%;pointer-events:none;transform:translateY(-50%);font:500 11px var(--font);color:var(--mute);border:1px solid var(--line);border-radius:7px;padding:1px 6px;background:var(--panel2)}
 .sres{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-up);padding:6px;display:none;max-height:60vh;overflow:auto;z-index:40}
 .sres.on{display:block;animation:pop .2s var(--ease)}
 .sres button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:none;background:none;padding:8px;border-radius:10px;cursor:pointer}
@@ -199,6 +207,12 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .txbtn.sm{font-size:12px;padding:4px 10px;gap:4px;border-width:1px}.txbtn.sm svg{width:13px;height:13px}
 .txrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:12px 0 2px}.txrow small{color:var(--mute);font-size:12px}
 .tbl .show-m{display:none}
+.lvp{cursor:pointer;gap:5px}
+.lvseg button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.lvb{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px}.lvb b{width:2.5px;border-radius:1px;background:currentColor;opacity:.2}.lvb b:nth-child(1){height:4px}.lvb b:nth-child(2){height:6.5px}.lvb b:nth-child(3){height:9px}
+.lvb.l1 b:nth-child(1),.lvb.l2 b:nth-child(-n+2),.lvb.l3 b{opacity:1}
+.lvsheet .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.lvsheet .sh-hd h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}.lvsheet .sh-hd h2 .lvb{transform:scale(1.5);margin:0 4px}
+.lvsheet .lvrow{display:flex;align-items:center;gap:12px;padding:9px 0}.lvsheet .lvrow .pill{flex:none;font-size:12.5px;padding:3px 10px;width:72px;justify-content:center}.lvsheet .lvrow span.d{font-size:14px;color:var(--ink2)}
 .pill.soft{background:var(--panel2);border-color:transparent;color:var(--mute)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--panel);cursor:pointer;font-size:13px;color:var(--ink2);display:inline-flex;gap:6px;align-items:center;transition:all .2s}
@@ -861,7 +875,7 @@ details summary::-webkit-details-marker{display:none}
   .side{display:none}
   .topbar{padding:12px 16px 8px;gap:8px}
   .crumb{display:none}
-  .search{flex:1;width:auto}
+  .search{flex:1;width:auto;min-width:0}
   .search kbd{display:none}
   .search input{padding-right:14px}
   main{padding:6px 16px calc(190px + env(safe-area-inset-bottom));gap:18px}
@@ -1012,7 +1026,10 @@ if(TEST&&TEST_MODE!=="keep"){try{Object.keys(localStorage).forEach(k=>{if(k!=="p
 /* BBC episode pages follow the episode date: 6 Minute English → features/6-minute-english_20YY/ep-YYMMDD, Easy English → features/real-easy-english/YYMMDD */
 const bbcUrl = id => {let m=/^bbc6-(\d{2})(\d{4})$/.exec(id);if(m)return `https://www.bbc.co.uk/learningenglish/english/features/6-minute-english_20${m[1]}/ep-${m[1]}${m[2]}`;
   m=/^bbcez-(\d{6})$/.exec(id);if(m)return `https://www.bbc.co.uk/learningenglish/english/features/real-easy-english/${m[1]}`;return null};
-const SP = id => {const b=bbcUrl(id);if(b)return b;const e=typeof EP==="function"?EP(id):null;return e&&e.url?e.url:"https://open.spotify.com/episode/" + id};
+const SP = id => {const b=bbcUrl(id);if(b)return b;const e=typeof EP==="function"?EP(id):null;if(e&&e.url)return e.url;const sp=spOf(id);if(sp)return "https://open.spotify.com/episode/" + sp;const sh=e&&SHOW[e.show];return sh&&sh.page?sh.page:"https://open.spotify.com/search/"+encodeURIComponent(e?e.title:id)};
+/* Real Spotify episode id for an episode. Question packs made from official notes/RSS have their own doc id, so data/packs.json carries
+   the matching Spotify id in "sp" (checked weekly); "noSp" marks a pack with no playable Spotify episode. */
+const spOf = id => {const d=typeof DBP==="object"&&DBP?DBP[id]:null;if(d&&typeof d.sp==="string"&&/^[A-Za-z0-9]{22}$/.test(d.sp))return d.sp;if(d&&d.noSp)return null;return /^[A-Za-z0-9]{22}$/.test(String(id||""))?String(id):null};
 const SPS = id => "https://open.spotify.com/show/" + id;
 const YT = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
 
@@ -1440,12 +1457,20 @@ function packFor(id){
   return null;
 }
 const txScore=e=>DBP[e.id]?3:txOf(e)?2:PACKS[e.id]?1:0;
-function allEps(){
+/* Rule (Erwin 2026-12-07): an episode without a question set is never shown anywhere (library, picks, queue, 補登記, search).
+   knownEps() still has them, so old check-ins, favourites and the player keep working. */
+const hasPack=id=>{const d=DBP[id];return !!(PACKS[id]||(d&&Array.isArray(d.questions)&&d.questions.length>=2))};
+/* Episodes Spotify doesn't have (noSp in packs.json, found by the weekly link check) are hidden too, until their link is fixed. */
+function allEps(){return knownEps().filter(e=>hasPack(e.id)&&!(DBP[e.id]&&DBP[e.id].noSp))}
+const liveShows=()=>{const on=new Set(allEps().map(e=>e.show));return SHOWS.filter(s=>on.has(s.id))};
+const showN=sid=>allEps().filter(e=>e.show===sid).length;
+function knownEps(){
   const m=new Map();
   [...Object.keys(DBP).map(dbpEp).filter(Boolean),...S.extraEps,...SEED_EPS].forEach(e=>{if(!m.has(e.id))m.set(e.id,e)});
   return [...m.values()].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
 }
-const EP=id=>allEps().find(e=>e.id===id);
+const EP=id=>knownEps().find(e=>e.id===id);
+const epOn=id=>hasPack(id)&&!!EP(id);
 const listened=id=>S.listens.some(l=>l.ep===id);
 /* transcript / worksheet link: known on seeds, detected in descriptions of newly fetched episodes */
 /* Only show a transcript button where the official page lets anyone read it straight away (checked 2026-12-06).
@@ -1474,7 +1499,7 @@ function toggleFav(id,now){ // now: 首頁大卡／下方播放器的愛心，�
 function pickToday(){
   const core=SHOWS.filter(s=>s.cat==="core");
   const di=Math.floor(new Date(today()).getTime()/864e5);
-  const fresh=allEps().filter(e=>!listened(e.id));
+  const all=allEps().filter(e=>!listened(e.id)),ok=all.filter(e=>playOk(e.id)),fresh=ok.length?ok:all; // never recommend an episode the in-site player can't open
   // 1) core show with a transcript question set, rotating daily  2) any show with one  3) core with transcript link  4) anything with a transcript  5) anything
   for(const min of [3,2]){
     for(let i=0;i<core.length;i++){const s=core[(di+i)%core.length];const ep=fresh.find(e=>e.show===s.id&&txScore(e)>=min);if(ep)return ep}
@@ -1856,11 +1881,13 @@ async function loadCovers(){
   if(changed){try{localStorage.setItem(COV_KEY,JSON.stringify(COV))}catch(e){}render()}
 }
 document.addEventListener("error",ev=>{const t=ev.target;if(t&&t.tagName==="IMG"&&t.dataset.show&&!t.dataset.fb){t.dataset.fb="1";t.src=ph(t.dataset.show)}},true);
-const isSpot=id=>/^[A-Za-z0-9]{22}$/.test(String(id||""))&&!bbcUrl(id);
+const isSpot=id=>!!spOf(id)&&!bbcUrl(id);
 /* ---------- in-site player: official Spotify / YouTube embeds docked above the player bar.
    The timer follows the embed's real play / pause when the official iFrame APIs load; otherwise it falls back to counting from the tap. */
 const ytOf=e=>{if(!e)return null;if(e.yt)return {v:e.yt};const sh=SHOW[e.show];return sh&&sh.ytList?{list:sh.ytList}:null};
 const canDock=id=>isSpot(id)||!!ytOf(EP(id));
+/* Can this episode actually be played (in-site player, or the show's own page for BBC / url episodes)? */
+const playOk=id=>canDock(id)||!!bbcUrl(id)||!!((EP(id)||{}).url);
 let DK={id:null,kind:null,ctl:null,live:false,min:false,done:false};
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const t=document.createElement("script");t.src=src;t.async=true;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
 let spApi=null,spWait=null;
@@ -1878,7 +1905,7 @@ function dockEnded(){pausePlay();
 function dockSwap(nx){ // keep the same embed when we can, so the next episode can start without another tap
   const e=EP(nx),box=document.getElementById("dock");
   try{
-    if(DK.live&&DK.ctl&&DK.kind==="sp"&&isSpot(nx)){DK.id=nx;DK.done=true;DK.ctl.loadUri(`spotify:episode:${nx}`);setTimeout(()=>{try{DK.ctl&&DK.ctl.play()}catch(err){}},600);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
+    if(DK.live&&DK.ctl&&DK.kind==="sp"&&isSpot(nx)){DK.id=nx;DK.done=true;DK.ctl.loadUri(`spotify:episode:${spOf(nx)}`);setTimeout(()=>{try{DK.ctl&&DK.ctl.play()}catch(err){}},600);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
     const y=ytOf(e);
     if(DK.live&&DK.ctl&&DK.kind==="yt"&&!isSpot(nx)&&y&&y.v){DK.id=nx;DK.ctl.loadVideoById(y.v);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
   }catch(err){console.warn("dock swap",err)}
@@ -1895,14 +1922,14 @@ async function dockPlay(id){
   if(P.ep!==id){P={ep:id,acc:0,since:null};savePlayer()}
   box.hidden=false;box.classList.remove("min");box.innerHTML=dockHead(e)+`<div class="dockbody ${DK.kind}"><div id="dockEl"></div></div>`;
   const fallback=()=>{if(DK.id!==id||DK.live)return;const y=ytOf(e);
-    const src=DK.kind==="sp"?`https://open.spotify.com/embed/episode/${id}`:y.v?`https://www.youtube-nocookie.com/embed/${y.v}`:`https://www.youtube-nocookie.com/embed/videoseries?list=${y.list}`;
+    const src=DK.kind==="sp"?`https://open.spotify.com/embed/episode/${spOf(id)}`:y.v?`https://www.youtube-nocookie.com/embed/${y.v}`:`https://www.youtube-nocookie.com/embed/videoseries?list=${y.list}`;
     const el=document.getElementById("dockEl");if(el)el.outerHTML=`<iframe src="${src}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="播放器：${esc(e.title)}"></iframe>`;
     startPlay();renderPlayer()}; // no API: count from the tap, as before
   try{
     if(DK.kind==="sp"){const api=await spotifyApi();if(DK.id!==id)return true;
-      api.createController(document.getElementById("dockEl"),{uri:`spotify:episode:${id}`,width:"100%",height:152},c=>{if(DK.id!==id)return;DK.ctl=c;DK.live=true;DK.done=false;
+      api.createController(document.getElementById("dockEl"),{uri:`spotify:episode:${spOf(id)}`,width:"100%",height:152},c=>{if(DK.id!==id)return;DK.ctl=c;DK.live=true;DK.done=false;
         c.addListener("playback_update",ev=>{const d=ev&&ev.data||{};if(DK.ctl!==c)return;
-          if(d.playingURI&&d.playingURI!==`spotify:episode:${DK.id}`)return; // still reporting the previous episode
+          if(d.playingURI&&d.playingURI!==`spotify:episode:${spOf(DK.id)}`)return; // still reporting the previous episode
           dockState(!d.isPaused);
           if(DK.done){if(d.duration>0&&d.position<Math.min(15000,d.duration-5000))DK.done=false;return} // re-arm once the new episode is really playing
           if(d.duration>0&&d.position>=d.duration-1500){DK.done=true;dockEnded()}});
@@ -1922,7 +1949,7 @@ const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","�
 const TABBAR=["home","shows","play","history"];
 const MORE=["words","stats","wish","install","support"];
 let route="home",entering=true;
-let filt={len:"all",acc:"all",tx:false};
+let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:""};
 let hist={tab:"fav"};
 let stat={tab:"ov"};
@@ -1996,7 +2023,7 @@ function elapsed(){const e=curEp();
   const cap=((e&&e.min)||30)*60;return Math.min(cap,P.acc+(P.since?(Date.now()-P.since)/1000:0))}
 function total(){const e=curEp();return synced()&&SPN.dur?SPN.dur/1000:((e&&e.min)||30)*60}
 const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+pad(m):m)+":"+pad(x)};
-function queue(){return allEps().filter(e=>!listened(e.id)).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""))}
+function queue(){return allEps().filter(e=>!listened(e.id)&&playOk(e.id)).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""))}
 function setEp(id){if(P.ep===id)return;P={ep:id,acc:0,since:null};savePlayer();render()}
 function startPlay(){if(!P.since){P.since=Date.now();savePlayer();syncPlaying()}}
 function pausePlay(){if(P.since){P.acc+= (Date.now()-P.since)/1000;P.since=null;savePlayer();syncPlaying()}}
@@ -2032,10 +2059,10 @@ const nowHeart=e=>`<button class="hfav ${isFav(e.id)?"on":""}" data-act="fav" da
 const heartBtn=(id,cls="heart")=>`<button class="${cls} ${isFav(id)?"on":""}" data-act="fav" data-id="${id}" type="button" aria-label="${isFav(id)?"取消收藏":"收藏"}" aria-pressed="${isFav(id)}">${ic("heart",1.8)}</button>`;
 const inQ=id=>(S.queue||[]).includes(id);
 const queueBtn=(id,cls="heart qb")=>`<button class="${cls} ${inQ(id)?"on":""}" data-act="q-add" data-id="${id}" type="button" aria-label="${inQ(id)?"從佇列移除":"加入佇列"}" title="${inQ(id)?"已在佇列（再按一下移除）":"加入佇列"}" aria-pressed="${inQ(id)}">${ic(inQ(id)?"qon":"qadd",1.8)}</button>`;
-function qToggle(id){if(!EP(id))return;if(inQ(id)){S.queue=S.queue.filter(x=>x!==id);toast("已從佇列移除")}else{S.queue.push(id);toast(`已加入佇列・第 ${S.queue.length} 集`)}save();render();renderPlayer();if(document.getElementById("qSheet"))queueSheet()}
-function qNext(){while(S.queue.length){const nx=S.queue.shift();if(EP(nx)){save();return nx}}save();return null}
+function qToggle(id){if(!epOn(id))return;if(inQ(id)){S.queue=S.queue.filter(x=>x!==id);toast("已從佇列移除")}else{S.queue.push(id);toast(`已加入佇列・第 ${S.queue.length} 集`)}save();render();renderPlayer();if(document.getElementById("qSheet"))queueSheet()}
+function qNext(){while(S.queue.length){const nx=S.queue.shift();if(epOn(nx)){save();return nx}}save();return null}
 function queueSheet(){
-  const ids=S.queue.filter(id=>EP(id));const ce=curEp();
+  const ids=S.queue.filter(id=>epOn(id));const ce=curEp();
   openSheet(`<div id="qSheet"><div class="sh-hd"><h2>${ic("qadd",1.8)} 播放佇列</h2><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
   ${ce?`<p class="qnow"><span class="mute">正在播</span> <b>${esc(ce.title)}</b></p>`:""}
   <p class="mute qhint">在網站裡的播放器聽，這集播完會自動打卡，接著播佇列的下一集。按播放器的「下一集」也會先從佇列拿。</p>
@@ -2045,9 +2072,16 @@ function queueSheet(){
 const TXHINT="會開啟節目官方頁面，本站不放逐字稿內容";
 const txLabel=t=>t.k==="逐字稿"?"官方逐字稿":"官方"+t.k;
 function txBtn(e,cls,lab){const t=txOf(e);if(!t)return "";return `<a class="txbtn${cls?" "+cls:""}" href="${esc(t.url)}" target="_blank" rel="noopener" title="${TXHINT}" aria-label="看${txLabel(t)}（${TXHINT}）">${ic("doc",1.8)}${lab||"看"+txLabel(t)} ↗</a>`}
+const LVN=["","初級","中級","進階"];
+const lvBars=l=>`<i class="lvb l${l}" aria-hidden="true"><b></b><b></b><b></b></i>`;
+function lvPill(e,cls){const p=DBP[e.id],l=p&&p.lv;if(!(l>=1&&l<=3))return "";return `<span class="pill lvp${cls?" "+cls:""}" data-act="lvinfo" role="button" tabindex="0" title="程式估算的難度，僅供參考（點一下看說明）" aria-label="難度${LVN[l]}，程式估算，點一下看說明">${lvBars(l)}${LVN[l]}</span>`}
+function lvSheet(){openSheet(`<div class="lvsheet"><div class="sh-hd"><h2>${lvBars(2)} 難度標籤</h2><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+  <div class="lvrow"><span class="pill">${lvBars(1)}初級</span><span class="d">慢速、常用字多</span></div>
+  <div class="lvrow"><span class="pill">${lvBars(2)}中級</span><span class="d">給學習者的節目</span></div>
+  <div class="lvrow"><span class="pill">${lvBars(3)}進階</span><span class="d">給母語者的節目</span></div>
+  <p class="tournote">程式估算，不是老師評的：主要看節目是做給誰聽的，再用字頻表比對這集教的單字有多常見，最多調一級。僅供參考。</p></div>`)}
 function badgesFor(e,noTx){
-  const out=[];
-  if(!DBP[e.id]&&!PACKS[e.id])out.push(`<span class="pill soft" title="這集的 AI 題組還沒做好">題組準備中</span>`);
+  const out=[lvPill(e)];
   if(!noTx){const t=txOf(e);if(t)out.push(txBtn(e,"sm",txLabel(t)))}
   return out.join("");
 }
@@ -2142,6 +2176,7 @@ function vHome(){
   let list=allEps().filter(x=>{
     if(filt.len==="s"&&x.min>15)return false;if(filt.len==="m"&&(x.min<=15||x.min>30))return false;if(filt.len==="l"&&x.min<=30)return false;
     if(filt.acc!=="all"&&SHOW[x.show].accent!==filt.acc)return false;
+    if(filt.lv!=="all"&&String((DBP[x.id]||{}).lv)!==filt.lv)return false;
     if(filt.tx&&!txScore(x))return false;return true;
   }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,10);
   let i=0;const I=()=>`style="--i:${i++}"`;
@@ -2194,6 +2229,7 @@ function vHome(){
     <div class="chips" style="margin-bottom:16px">
       <div class="seg" style="--n:4;--i:${Object.keys(lens).indexOf(filt.len)}">${Object.entries(lens).map(([k,v])=>`<button class="${filt.len===k?"on":""}" data-act="flen" data-v="${k}" type="button">${v}</button>`).join("")}</div>
       <div class="seg" style="--n:4;--i:${["all","UK","US","AU"].indexOf(filt.acc)}">${[["all","全部"],["UK","英"],["US","美"],["AU","澳"]].map(([k,v])=>`<button class="${filt.acc===k?"on":""}" data-act="facc" data-v="${k}" type="button">${v}</button>`).join("")}</div>
+      <div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(filt.lv)}" aria-label="難度（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${filt.lv===k?"on":""}" data-act="flv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}</button>`).join("")}</div>
     </div>
     ${list.length?`<div class="covers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
   </section>`;
@@ -2201,11 +2237,11 @@ function vHome(){
 function coverCard(e,hist){
   const sh=SHOW[e.show];const done=listened(e.id);
   return `<article class="cv"><div class="art">${img(e.show)}
-    <div class="tag">${!DBP[e.id]&&!PACKS[e.id]?`<span class="pill">題組準備中</span>`:""}</div>
+    <div class="tag"></div>
     ${done?`<span class="done-mark" title="聽過了">${ic("check",2.4)}</span>`:""}
     <div class="ov">${hist===true?heartBtn(e.id,"hb"):""}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
     <b class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</b>
-    <small><span class="pill">${sh.accent}</span>${esc(sh.name)}・<span class="num">${e.min} 分</span></small>
+    <small><span class="pill">${sh.accent}</span>${lvPill(e)}${esc(sh.name)}・<span class="num">${e.min} 分</span></small>
     <div class="row">${hist===true?`${listened(e.id)||S.listens.some(l=>l.ep===e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}<button class="btn sm ${listened(e.id)||S.listens.some(l=>l.ep===e.id)?"ghost":""}" data-act="cue" data-id="${e.id}" type="button">放進播放器</button>`:`<a class="btn sm" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}">${ic("play",2)}立即播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>`}</div>
   </article>`;
 }
@@ -2295,32 +2331,32 @@ function vShows(){
   const sorted=[...eps].sort(lib.sort==="short"?(a,b)=>(a.min||0)-(b.min||0)||(b.date||"").localeCompare(a.date||""):(a,b)=>(b.date||"").localeCompare(a.date||""));
   const ce=curEp();
   let i=0;const I=()=>`style="--i:${i++}"`;
-  const head=`<div class="top rise" ${I()}><div><h1>節目庫</h1><p>${SHOWS.length} 個節目・${allEps().length} 集・${Object.keys(DBP).length} 集有專屬題組</p></div>
+  const head=`<div class="top rise" ${I()}><div><h1>節目庫</h1><p>${liveShows().length} 個節目・${allEps().length} 集，每集都有題組</p></div>
     <button class="btn gold" data-act="pshuffle" type="button">${ic("shuffle",1.8)}隨機一集</button></div>
     <div class="tabs rise" ${I()}><a class="${lib.tab==="eps"?"on":""}" data-act="libtab" data-v="eps">集數</a><a class="${lib.tab==="shows"?"on":""}" data-act="libtab" data-v="shows">節目</a><a class="${lib.tab==="log"?"on":""}" data-act="libtab" data-v="log">補登記</a></div>
     ${lib.tab==="eps"?`<div class="chips rise" ${I()} style="justify-content:space-between"><div class="chips">${[["all","全部"],...REG.map(r=>[r.id,r.t])].map(([k,v])=>`<button class="chip ${lib.cat===k?"on":""}" data-act="libcat" data-v="${k}" type="button" ${k==="all"?"":`style="--c:${ISLE_BAR[k]}"`}>${k==="all"?"":`<span class="cdot"></span>`}${v}<i>${isleN(k)}</i></button>`).join("")}</div>
      ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新在前"],["short","最短在前"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>`:""}`;
   if(lib.tab==="shows"){
-    const isl=REG.map(r=>{const ss=SHOWS.filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,Object.values(DBP).filter(d=>d.show===s.id).length]),n=pk.reduce((a,x)=>a+x[1],0);
+    const isl=REG.map(r=>{const ss=liveShows().filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,showN(s.id)]),n=pk.reduce((a,x)=>a+x[1],0);
       return `<button class="isum ${lib.isle===r.id?"on":""}" data-act="libisle" data-v="${r.id}" type="button" style="--c:${ISLE_LOOK[r.id][0]}" aria-pressed="${lib.isle===r.id}"><div class="ih"><span class="dot"></span><b>${r.t}</b><small>${r.s}</small></div>
         <div class="inum"><span><b class="num">${ss.length}</b> 個節目</span><span><b class="num">${n}</b> 集有題組</span><span><b class="num">${n*5}</b> 題</span></div>
-        <div class="inames">${pk.map(([s,c])=>`<span class="${c?"":"wait"}">${esc(s.name)}<i>${c||"準備中"}</i></span>`).join("")}</div></button>`}).join("");
-    const tot=Object.keys(DBP).length;
-    const list=SHOWS.filter(s=>!lib.isle||showIsle(s)===lib.isle);
-    return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>五座島的節目</h2><div class="sub">每集題組都是 AI 依官方逐字稿或節目說明出的 5 題。目前共 ${tot} 集、${tot*5} 題。點一座島，下面只列那座島的節目。</div></div>${lib.isle?`<button class="btn sm ghost" data-act="libisle" data-v="" type="button">看全部</button>`:""}</div>
+        <div class="inames">${pk.map(([s,c])=>`<span>${esc(s.name)}<i>${c}</i></span>`).join("")}</div></button>`}).join("");
+    const tot=allEps().length;
+    const list=liveShows().filter(s=>!lib.isle||showIsle(s)===lib.isle);
+    return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>五座島的節目</h2><div class="sub">每集題組都是 AI 依官方逐字稿或節目說明出的 5 題；集數旁的初級／中級／進階是程式估算的難度。目前共 ${tot} 集、${tot*5} 題。點一座島，下面只列那座島的節目。</div></div>${lib.isle?`<button class="btn sm ghost" data-act="libisle" data-v="" type="button">看全部</button>`:""}</div>
       <div class="isums">${isl}</div></section>
       <div class="shows">${list.map(s=>{
-      const heard=S.listens.filter(l=>l.show===s.id).length;const packs=Object.values(DBP).filter(d=>d.show===s.id).length;
+      const heard=S.listens.filter(l=>l.show===s.id).length;const packs=showN(s.id);
       return `<article class="card showcard lift rise" ${I()}><div class="art">${img(s.id)}</div><div style="min-width:0">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span>${packs?`<span class="pill gold">${packs} 集題組</span>`:`<span class="pill soft">題組準備中</span>`}${heard?`<span class="pill soft">聽過 ${heard}</span>`:""}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span><span class="pill gold">${packs} 集題組</span>${heard?`<span class="pill soft">聽過 ${heard}</span>`:""}</div>
         <h3>${esc(s.name)}</h3><div class="host">${esc(s.host)}</div><p class="why">${esc(s.why)}</p>
         <div class="acts"><a class="btn sm dark" href="${s.page||SPS(s.uri)}" target="_blank" rel="noopener">${ic(s.page?"arrow":"spot",1.8)}${s.page?(/bbc/.test(s.page)?"BBC 官網":"官網"):"開節目"}</a>${mcpApi&&s.uri?`<button class="btn sm ghost" data-act="refresh" data-id="${s.id}" type="button" ${refreshing.has(s.id)?"disabled":""}>${ic("refresh",1.8)}${refreshing.has(s.id)?"更新中…":"抓最新"}</button>`:""}</div></div></article>`}).join("")}</div>`;
   }
   if(lib.tab==="log"){
-    const sid=lib.logShow&&SHOW[lib.logShow]?lib.logShow:SHOWS[0].id;
+    const LS=liveShows(),sid=lib.logShow&&LS.some(s=>s.id===lib.logShow)?lib.logShow:LS[0].id;
     return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>在別的地方聽完了？</h2><div class="sub">在網站下方的播放器聽完會自動打卡。如果是在 Spotify App、YouTube 或官網聽的，就在這裡補登記，一樣算打卡，也能用這集出題。</div></div></div>
     <form class="manual" data-form="manual">
-      <label for="mShow">節目<select id="mShow">${SHOWS.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
+      <label for="mShow">節目<select id="mShow">${LS.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
       <label for="mEp" class="wide">集數<select id="mEp">${logEpOpts(sid)}</select></label>
       <label for="mTitle" class="wide" id="mTitleL" hidden>集數標題<input id="mTitle" placeholder="貼上或打幾個字就好"></label>
       <label for="mMin" id="mMinL" hidden>分鐘<input id="mMin" type="number" min="1" max="300" value="20"></label>
@@ -2330,7 +2366,7 @@ function vShows(){
   }
   return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th><th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
-      <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
+      <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
       <td class="hide-m mute">${esc(sh.name)}</td><td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
       <td><div class="acts">${queueBtn(e.id)}<a class="btn sm icon" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="播放">${ic("play",2)}</a>${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:""}</div></td></tr>`}).join("")}
   </tbody></table></section>`;
@@ -3287,8 +3323,8 @@ function vWish(){
   return `<div class="top rise" ${I()}><div><h1>許願池</h1><p>想在闖關島上練哪個英文 Podcast？告訴我，我會優先幫它準備題組。${locked?`升到 Lv.${WISH_LV} 開放許願。`:""}</p></div></div>
   <div class="split2">
     <section class="card rise" ${I()}>${form}</section>
-    <section class="card rise" ${I()}><div class="hd"><div><h2>目前收錄</h2><div class="sub">${SHOWS.length} 個節目・${Object.keys(DBP).length} 集有專屬題組</div></div></div>
-      <div class="pod">${SHOWS.map(s=>`<div class="q">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div></div>`).join("")}</div></section>
+    <section class="card rise" ${I()}><div class="hd"><div><h2>目前收錄</h2><div class="sub">${liveShows().length} 個節目・${allEps().length} 集有題組</div></div></div>
+      <div class="pod">${liveShows().map(s=>`<div class="q">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div></div>`).join("")}</div></section>
   </div>`;
 }
 async function sendWish(f){
@@ -3566,16 +3602,24 @@ function wordCard(k){const w=S.words[k];if(!w)return;
    <div><button class="btn sm ghost" data-act="wdel" data-k="${esc(k)}" type="button">${ic("trash",1.8)}刪除這張字卡</button></div>`)}
 
 /* ---------- theme (one-tap light / dark with a circular reveal) ---------- */
-function applyMode(m){document.documentElement.dataset.mode=m;try{localStorage.setItem("podcast-quest-mode",m)}catch(e){}}
+/* 預設跟隨裝置的系統深淺色；按過切換鈕才記住自己的選擇（MODE_PICK），之後不再被系統設定蓋掉 */
+const MODE_PICK="podcast-quest-mode-pick";
+const sysDark=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+function pickedMode(){let m=null;try{m=localStorage.getItem(MODE_PICK);if(!m&&localStorage.getItem("podcast-quest-mode")==="dark")m="dark"}catch(e){}return m==="dark"||m==="light"?m:null}
+function applyMode(m,pick){document.documentElement.dataset.mode=m;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.setAttribute("content",m==="dark"?"#0F1012":"#F2F2F0"));
+  if(pick){try{localStorage.setItem(MODE_PICK,m);localStorage.setItem("podcast-quest-mode",m)}catch(e){}}}
 function toggleMode(ev){
   const next=document.documentElement.dataset.mode==="dark"?"light":"dark";
-  if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){applyMode(next);return}
+  if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){applyMode(next,1);return}
   const b=ev.target.closest("button").getBoundingClientRect();const x=b.left+b.width/2,y=b.top+b.height/2;
   const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-  const vt=document.startViewTransition(()=>applyMode(next));
+  const vt=document.startViewTransition(()=>applyMode(next,1));
   vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:700,easing:"cubic-bezier(.2,.75,.2,1)",pseudoElement:"::view-transition-new(root)"})).catch(()=>{});
 }
-try{applyMode(localStorage.getItem("podcast-quest-mode")||"light")}catch(e){applyMode("light")}
+applyMode(pickedMode()||(sysDark&&sysDark.matches?"dark":"light"));
+/* 系統在使用中切換深淺色時，沒手動選過的人跟著變 */
+if(sysDark){const f=()=>{if(!pickedMode())applyMode(sysDark.matches?"dark":"light")};sysDark.addEventListener?sysDark.addEventListener("change",f):sysDark.addListener&&sysDark.addListener(f)}
 
 /* =========================================================
    Sheet, toast, confetti
@@ -3662,6 +3706,7 @@ document.addEventListener("click",ev=>{
     if(canDock(eid)){ev.preventDefault();if(a==="play-ep"&&P.ep!==eid){P={ep:eid,acc:0,since:null};savePlayer();nudged=false;render()}dockPlay(eid);return}}
   if(a==="q-add"){qToggle(id);return}
   if(a==="q-open"){queueSheet();return}
+  if(a==="lvinfo"){lvSheet();return}
   if(a==="q-mv"){const i=S.queue.indexOf(id),j=i+Number(v);if(i>=0&&j>=0&&j<S.queue.length){[S.queue[i],S.queue[j]]=[S.queue[j],S.queue[i]];save();queueSheet()}return}
   if(a==="q-clear"){S.queue=[];save();renderPlayer();render();queueSheet();toast("佇列清空了");return}
   if(a==="q-play"){S.queue=S.queue.filter(x=>x!==id);save();closeSheet();P={ep:id,acc:0,since:null};savePlayer();render();if(canDock(id))dockPlay(id);else{renderPlayer();window.open(SP(id),"_blank","noopener")}return}
@@ -3745,6 +3790,7 @@ document.addEventListener("click",ev=>{
   if(a==="ftx"){filt.tx=!filt.tx;render();return}
   if(a==="flen"){filt.len=v;render();return}
   if(a==="facc"){filt.acc=v;render();return}
+  if(a==="flv"){filt.lv=v;render();return}
   if(a==="chart"){chartMode=v;render();return}
   if(a==="libtab"){lib.tab=v;entering=true;render();return}
   if(a==="libcat"){lib.cat=v;render();return}
@@ -3983,5 +4029,3 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){
 </script>
 </body>
 </html>
-
-</body></html>

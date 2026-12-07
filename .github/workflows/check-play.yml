@@ -1,0 +1,27 @@
+name: Check episode play links
+# Weekly, a few hours before the Saturday question-pack update (10:45 NZ = Fri 21:45 UTC),
+# check every episode's Spotify link and commit data/play-check.json for the update task to fix.
+on:
+  schedule:
+    - cron: "30 15 * * 5"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: public-pwa
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/check_play.py data/packs.json data/play-check.json
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/play-check.json
+          git diff --cached --quiet || (git commit -m "Weekly play-link check" && git push origin HEAD:public-pwa)
