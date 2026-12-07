@@ -300,6 +300,11 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:600}
 .goal b{display:block;font-size:14px;font-weight:500}
 .goal small{color:var(--mute);font-size:12px}
+button.goal{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:6px 12px 6px 6px;margin-left:-6px;border-radius:16px;cursor:pointer;transition:background .2s}
+button.goal:hover{background:color-mix(in srgb,var(--gold-ink) 8%,transparent)}
+button.goal:focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
+.goal .ged{display:inline-grid;width:13px;height:13px;margin-left:4px;vertical-align:-2px;color:var(--gold-ink);opacity:.75}.goal .ged svg{width:13px;height:13px}
+.gsheet .goalset .chip{font-size:15px;padding:9px 16px}
 .vinyl{position:relative;width:236px;height:236px;justify-self:center}
 .disc{position:absolute;inset:8px;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,255,255,.16),transparent 12%,rgba(255,255,255,.1) 26%,transparent 42%,rgba(255,255,255,.14) 58%,transparent 72%,rgba(255,255,255,.08) 86%,rgba(255,255,255,.16)),repeating-radial-gradient(circle,#101012 0 2px,#1C1D20 2px 3px);display:grid;place-items:center;box-shadow:0 24px 40px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.4);animation:spin 7s linear infinite;animation-play-state:paused}
 .playing .disc{animation-play-state:running}
@@ -1355,6 +1360,7 @@ function paw(kind){kind=kind||(S.paw==="cat"?"cat":"dog");
   return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 21.5c-4.4 0-8.4 5-8.4 9.3 0 3.2 2.7 4.7 5.4 3.9 1.1-.3 2-.7 3-.7s1.9.4 3 .7c2.7.8 5.4-.7 5.4-3.9 0-4.3-4-9.3-8.4-9.3Z"/><ellipse cx="8" cy="20.2" rx="3.1" ry="4.8" transform="rotate(-28 8 20.2)"/><ellipse cx="15.1" cy="13.3" rx="3.1" ry="5.1" transform="rotate(-8 15.1 13.3)"/><ellipse cx="24.9" cy="13.3" rx="3.1" ry="5.1" transform="rotate(8 24.9 13.3)"/><ellipse cx="32" cy="20.2" rx="3.1" ry="4.8" transform="rotate(28 32 20.2)"/></svg>`}
 function pawToggle(){const c=S.paw==="cat";return `<div class="chips pawsw" role="group" aria-label="打卡腳印樣式"><button class="chip ${c?"":"on"}" data-act="paw" data-v="dog" type="button"><span class="pawi">${paw("dog")}</span>狗狗腳印</button><button class="chip ${c?"on":""}" data-act="paw" data-v="cat" type="button"><span class="pawi">${paw("cat")}</span>貓貓腳印</button></div>`}
 const IC={
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   doc:'<path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 15.5h6M9 19h3.5"/>',
   coffee:'<path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5c-.8 1 .8 2 0 3M12 2.5c-.8 1 .8 2 0 3"/>',
   home:'<path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-6h6v6"/>',
@@ -1586,6 +1592,10 @@ const STREAK_GOALS=[3,7,14,30,60,100,180,365];
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dkey(d)};
 const tHead=t=>`<div class="qhead"><b style="font-size:20px;font-weight:600">${t}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
 const tSum=a=>`<div class="tsum">${a.map(([n,l])=>`<div><b class="num">${n}</b><small>${l}</small></div>`).join("")}</div>`;
+function goalSheet(){
+  openSheet(`<div class="gsheet">${tHead("每日目標")}<p class="mute" style="margin:4px 0 14px">每天想聽幾分鐘？</p>
+   <div class="goalset">${[15,20,30,45,60].map(g=>`<button class="chip ${goal()===g?"on":""}" data-act="setgoal" data-v="${g}" type="button">${g} 分鐘</button>`).join("")}</div></div>`);
+}
 function streakSheet(){
   const st=streak(),best=Math.max(S.best||0,st),done=active(today()),rest=onLeave(today());
   const goal=STREAK_GOALS.find(g=>g>st)||st+100;const prev=[0,...STREAK_GOALS].filter(g=>g<=st).pop()||0;
@@ -2220,7 +2230,7 @@ function vHome(){
           <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
         </div>
         <div class="txrow">${nowHeart(e)}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
-        <div class="goal">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?"・達成！":""}</small></div></div>
+        <button class="goal" data-act="goal-open" type="button" aria-label="每日目標 ${goal()} 分鐘，點一下修改" title="點一下改每日目標">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?"・達成！":""}<span class="ged">${ic("edit",2)}</span></small></div></button>
       </div>
       <div class="vinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
         <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armG)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armG)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></div>
@@ -3861,7 +3871,8 @@ document.addEventListener("click",ev=>{
   if(a==="libsort"){lib.sort=v;render();return}
   if(a==="histtab"){hist.tab=v;entering=true;render();return}
   if(a==="stattab"){stat.tab=v;entering=true;render();return}
-  if(a==="setgoal"){S.goal=Number(v)||30;save();render();return}
+  if(a==="goal-open"){goalSheet();return}
+  if(a==="setgoal"){S.goal=Number(v)||30;save();if(t.closest("#sheet")){closeSheet();toast(`每日目標改成 ${S.goal} 分鐘`)}render();return}
   if(a==="ans"){answer(t.dataset.k);return}
   if(a==="hint"){if(!Q||Q.answered)return;const q=Q.qs[Q.i];const b=document.getElementById("hintBox");if(b&&q)b.innerHTML=`提示：第一個字母是 <b style="color:var(--gold-ink);font-size:16px;letter-spacing:2px">${esc(hintText(q.a))}</b>`;const f=document.getElementById("fillIn");if(f)f.focus();return}
   if(a==="next"){nextQ();return}
