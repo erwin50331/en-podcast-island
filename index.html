@@ -208,6 +208,7 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .txrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:12px 0 2px}.txrow small{color:var(--mute);font-size:12px}
 .tbl .show-m{display:none}
 .lvp{cursor:pointer;gap:5px}
+.lvseg button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .lvb{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px}.lvb b{width:2.5px;border-radius:1px;background:currentColor;opacity:.2}.lvb b:nth-child(1){height:4px}.lvb b:nth-child(2){height:6.5px}.lvb b:nth-child(3){height:9px}
 .lvb.l1 b:nth-child(1),.lvb.l2 b:nth-child(-n+2),.lvb.l3 b{opacity:1}
 .lvsheet .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.lvsheet .sh-hd h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}.lvsheet .sh-hd h2 .lvb{transform:scale(1.5);margin:0 4px}
@@ -1942,7 +1943,7 @@ const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","�
 const TABBAR=["home","shows","play","history"];
 const MORE=["words","stats","wish","install","support"];
 let route="home",entering=true;
-let filt={len:"all",acc:"all",tx:false};
+let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:""};
 let hist={tab:"fav"};
 let stat={tab:"ov"};
@@ -2169,6 +2170,7 @@ function vHome(){
   let list=allEps().filter(x=>{
     if(filt.len==="s"&&x.min>15)return false;if(filt.len==="m"&&(x.min<=15||x.min>30))return false;if(filt.len==="l"&&x.min<=30)return false;
     if(filt.acc!=="all"&&SHOW[x.show].accent!==filt.acc)return false;
+    if(filt.lv!=="all"&&String((DBP[x.id]||{}).lv)!==filt.lv)return false;
     if(filt.tx&&!txScore(x))return false;return true;
   }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,10);
   let i=0;const I=()=>`style="--i:${i++}"`;
@@ -2221,6 +2223,7 @@ function vHome(){
     <div class="chips" style="margin-bottom:16px">
       <div class="seg" style="--n:4;--i:${Object.keys(lens).indexOf(filt.len)}">${Object.entries(lens).map(([k,v])=>`<button class="${filt.len===k?"on":""}" data-act="flen" data-v="${k}" type="button">${v}</button>`).join("")}</div>
       <div class="seg" style="--n:4;--i:${["all","UK","US","AU"].indexOf(filt.acc)}">${[["all","全部"],["UK","英"],["US","美"],["AU","澳"]].map(([k,v])=>`<button class="${filt.acc===k?"on":""}" data-act="facc" data-v="${k}" type="button">${v}</button>`).join("")}</div>
+      <div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(filt.lv)}" aria-label="難度（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${filt.lv===k?"on":""}" data-act="flv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}</button>`).join("")}</div>
     </div>
     ${list.length?`<div class="covers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
   </section>`;
@@ -3781,6 +3784,7 @@ document.addEventListener("click",ev=>{
   if(a==="ftx"){filt.tx=!filt.tx;render();return}
   if(a==="flen"){filt.len=v;render();return}
   if(a==="facc"){filt.acc=v;render();return}
+  if(a==="flv"){filt.lv=v;render();return}
   if(a==="chart"){chartMode=v;render();return}
   if(a==="libtab"){lib.tab=v;entering=true;render();return}
   if(a==="libcat"){lib.cat=v;render();return}
