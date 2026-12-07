@@ -4,7 +4,8 @@
 This is a program estimate, not a teacher's rating. It uses two things only:
   1. Who the show is made for: slow English for learners, natural English for learners,
      or a show made for native listeners (SHOW_BASE below).
-  2. How common the episode's English is: the words each question teaches ("word")
+  2. How common the episode's English is (counts less than the show: learner shows
+     stay 初級–中級, shows for native listeners stay 中級–進階): the words each question teaches ("word")
      and the English wording of the questions, looked up in the wordfreq word-frequency
      list (https://github.com/rspeer/wordfreq). Rarer words push the level up one step,
      very common words push it down one step.
@@ -34,6 +35,8 @@ SHOW_BASE = {
 WORD_MEAN, WORD_SD = 0.92, 0.45   # mean rarity of the taught words (5 - Zipf, clipped 0..4)
 TEXT_MEAN, TEXT_SD = 0.038, 0.024  # share of rare words (Zipf < 3.5) in the question text
 STEP = 0.85                        # |combined z-score| above this moves the level one step
+# The show counts more than the words (Erwin 2026-12-07: "BE 本身就不太進階"):
+# shows made for learners stay 初級–中級, shows for native listeners stay 中級–進階.
 
 
 def _wordfreq():
@@ -75,7 +78,9 @@ def scores(pack, wf):
 def level(pack, wf):
     word, rare = scores(pack, wf)
     v = (2 * (word - WORD_MEAN) / WORD_SD + (rare - TEXT_MEAN) / TEXT_SD) / 3
-    lv = SHOW_BASE.get(pack.get("show"), 2) + (1 if v > STEP else -1 if v < -STEP else 0)
+    base = SHOW_BASE.get(pack.get("show"), 2)
+    lv = base + (1 if v > STEP else -1 if v < -STEP else 0)
+    lv = min(lv, 2) if base < 3 else max(lv, 2)
     return min(3, max(1, lv)), v
 
 

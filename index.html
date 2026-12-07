@@ -2071,9 +2071,9 @@ const lvBars=l=>`<i class="lvb l${l}" aria-hidden="true"><b></b><b></b><b></b></
 function lvPill(e,cls){const p=DBP[e.id],l=p&&p.lv;if(!(l>=1&&l<=3))return "";return `<span class="pill lvp${cls?" "+cls:""}" data-act="lvinfo" role="button" tabindex="0" title="程式估算的難度，僅供參考（點一下看說明）" aria-label="難度${LVN[l]}，程式估算，點一下看說明">${lvBars(l)}${LVN[l]}</span>`}
 function lvSheet(){openSheet(`<div class="lvsheet"><div class="sh-hd"><h2>${lvBars(2)} 難度標籤</h2><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
   <div class="lvrow"><span class="pill">${lvBars(1)}初級</span><span class="d">慢速、常用字多</span></div>
-  <div class="lvrow"><span class="pill">${lvBars(2)}中級</span><span class="d">給學習者的節目，正常語速</span></div>
-  <div class="lvrow"><span class="pill">${lvBars(3)}進階</span><span class="d">給母語者的節目，或少見的字多</span></div>
-  <p class="tournote">程式估算，不是老師評的：看節目是做給誰聽的，再用字頻表比對這集題目教的單字有多常見。僅供參考。</p></div>`)}
+  <div class="lvrow"><span class="pill">${lvBars(2)}中級</span><span class="d">給學習者的節目</span></div>
+  <div class="lvrow"><span class="pill">${lvBars(3)}進階</span><span class="d">給母語者的節目</span></div>
+  <p class="tournote">程式估算，不是老師評的：主要看節目是做給誰聽的，再用字頻表比對這集教的單字有多常見，最多調一級。僅供參考。</p></div>`)}
 function badgesFor(e,noTx){
   const out=[lvPill(e)];
   if(!noTx){const t=txOf(e);if(t)out.push(txBtn(e,"sm",txLabel(t)))}
