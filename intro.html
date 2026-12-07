@@ -144,6 +144,15 @@ h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,48px);lin
 .step h3{font-family:var(--serif);font-size:25px;margin:0;letter-spacing:.06em}
 .step p{margin:8px auto 0;color:var(--ink2);max-width:260px;font-size:16px}
 @media(max-width:820px){.steps{grid-template-columns:1fr;gap:60px}}
+.steps.anim .step .ph{opacity:0;transform:translateY(60px) rotate(-4deg) scale(.92)}
+.steps.anim .step:nth-child(2) .ph{transform:translateY(60px) rotate(3deg) scale(.92)}
+.steps.anim .step .n{opacity:0;transform:scale(0)}
+.steps.anim .step h3,.steps.anim .step p{opacity:0;transform:translateY(12px)}
+.steps.anim .step.in .ph{opacity:1;transform:none;transition:opacity .35s ease,transform .6s cubic-bezier(.2,1.5,.4,1)}
+.steps.anim .step.in .n{opacity:1;transform:none;transition:opacity .2s ease .28s,transform .45s cubic-bezier(.2,2,.4,1) .28s}
+.steps.anim .step.in h3{opacity:1;transform:none;transition:opacity .35s ease .38s,transform .35s ease .38s}
+.steps.anim .step.in p{opacity:1;transform:none;transition:opacity .35s ease .46s,transform .35s ease .46s}
+
 
 /* 宣傳片 */
 .films{background:var(--paper2)}
@@ -567,9 +576,9 @@ footer a{color:#cfc8b6}
       <p><strong>闖關島讓每一集都留下一點什麼。</strong></p>
     </div>
     <div class="steps">
-      <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/home.jpg" alt="首頁：挑一集來聽" loading="lazy"></div></div><div class="n">1</div><h3>聽一集</h3><p>挑一集想聽的真實節目，在網站裡直接播放。</p></div>
-      <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/quiz.jpg" alt="答題畫面：選擇題與中文解釋" loading="lazy"></div></div><div class="n">2</div><h3>答幾題</h3><p>考那一集出現的單字、片語和用法，答完有中文解釋。</p></div>
-      <div class="step reveal"><div class="ph"><div class="sc"><img src="docs/readme/screens/isles.jpg" alt="挑戰頁上的小島" loading="lazy"></div></div><div class="n">3</div><h3>蓋你的島</h3><p>每答對一題，島上就挖開一格，慢慢蓋出新的建築。</p></div>
+      <div class="step"><div class="ph"><div class="sc"><img src="docs/readme/screens/home.jpg" alt="首頁：挑一集來聽" loading="lazy"></div></div><div class="n">1</div><h3>聽一集</h3><p>挑一集想聽的真實節目，在網站裡直接播放。</p></div>
+      <div class="step"><div class="ph"><div class="sc"><img src="docs/readme/screens/quiz.jpg" alt="答題畫面：選擇題與中文解釋" loading="lazy"></div></div><div class="n">2</div><h3>答幾題</h3><p>考那一集出現的單字、片語和用法，答完有中文解釋。</p></div>
+      <div class="step"><div class="ph"><div class="sc"><img src="docs/readme/screens/isles.jpg" alt="挑戰頁上的小島" loading="lazy"></div></div><div class="n">3</div><h3>蓋你的島</h3><p>每答對一題，島上就挖開一格，慢慢蓋出新的建築。</p></div>
     </div>
   </div>
 </section>
@@ -1128,6 +1137,17 @@ function sfx(kind){
       return '<li><a href="'+s[2]+'" target="_blank" rel="noopener"><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span><u>'+(yt?"YouTube":"Spotify")+' ↗</u></a></li>'}).join("")+'</ul><p class="more">聽完其中一集，這座島就解鎖。<a href="./#shows">到節目庫看全部 →</a></p>';
     pn.hidden=false;pn.style.animation="none";void pn.offsetWidth;pn.style.animation="";
     if(pn.getBoundingClientRect().bottom>innerHeight)pn.scrollIntoView({block:"nearest",behavior:"smooth"})});
+})();
+</script>
+<script>
+// 三步驟：滑到才出現，照 1、2、3 的順序一個接一個（間隔很短）
+(function(){
+  var box=document.querySelector(".steps");if(!box)return;var st=[].slice.call(box.children);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
+  box.classList.add("anim");var next=0,GAP=180;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);
+    var now=performance.now(),at=Math.max(now,next);next=at+GAP;setTimeout(function(){e.target.classList.add("in")},at-now)})},{threshold:.3});
+  st.forEach(function(x){io.observe(x)});
 })();
 </script>
 </body>
