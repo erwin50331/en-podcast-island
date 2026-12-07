@@ -964,6 +964,8 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   box.addEventListener("click",function(e){var b=e.target.closest("button");if(b)set(+b.dataset.i)});
   var modes=document.getElementById("modes"),mock=document.getElementById("mock");
   modes.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(modes.children,function(x){x.classList.toggle("on",x===b)});mock.classList.toggle("dark",b.dataset.m==="dark")});
+  /* 示意手機一開始就跟你的裝置一樣是淺色或深色（和遊戲本身的預設相同） */
+  if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches){[].forEach.call(modes.children,function(x){x.classList.toggle("on",x.dataset.m==="dark")});mock.classList.add("dark")}
   set(0);
 })();
 
