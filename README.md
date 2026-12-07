@@ -103,6 +103,21 @@ Podcast 闖關島想處理的就是這件事。它不另外做教材，用的是
 <img src="docs/readme/feat-7-more.jpg" alt="不用註冊、可以安裝成 App、可以請假" width="900">
 </div>
 
+## 接下來你可能會有興趣
+
+答完一集的題目，闖關島會在成績下面列出 3 集主題相近的集數，喜歡就按「加入佇列」。這份推薦是程式算出來的，不是人工一集一集挑的。
+
+下面這張圖把 718 集全部放在一起看：每個點是一集，談的東西越像，點就靠得越近。
+
+<div align="center">
+<img src="docs/readme/topic-map.png" alt="718 集的主題地圖：每個點是一集，主題越像的集數靠得越近，顏色代表五座島" width="900">
+</div>
+
+- 只用每一集的標題、節目說明、題目與單字來算。沒有用逐字稿，也沒有下載或轉錄任何音檔。
+- 你在玩的時候，網站不會即時呼叫 AI。結果是事先算好的一個小檔案，網站只是查表。
+- 相近度太低的不會硬推薦，所以少數集數下面不會出現這一區。
+- 想看怎麼算的，可以打開這本筆記本：[notebooks/similar_episodes.ipynb](notebooks/similar_episodes.ipynb)，裡面有程式、執行結果和推薦範例。
+
 ## 安裝成 App（文字版教學）
 
 Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在主畫面或桌面，點開是全螢幕，就像一般 App；不用經過 App Store，也不會出現「未知來源」之類的警告。網站裡的「安裝 App」頁有同樣的教學，還附圖解。
@@ -233,6 +248,10 @@ Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接�
 | `sw.js` | Service worker：頁面和題組走 network-first（上線就拿新版），其他檔案 cache-first，離線時用快取 |
 | `data/packs.json` | 題組資料 |
 | `scripts/build_packs.py` | 把匯出的題組轉成 `data/packs.json` |
+| `data/similar.json` | 每一集最相近的 5 集（事先算好，約 50 KB） |
+| `scripts/similar.py` | 用開源模型 [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) 把每集轉成語意向量，算出 `data/similar.json` |
+| `notebooks/similar_episodes.ipynb` | 第一次完整計算的筆記本（在 Google Colab 的 GPU 上執行），含推薦範例與主題地圖 |
+| `.github/workflows/similar.yml` | 題組更新後，自動重算 `data/similar.json` |
 
 ### 更新題組
 
