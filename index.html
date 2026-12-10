@@ -3649,7 +3649,7 @@ function vSupport(){
   <section class="card rise suphero" ${I()}>${supCafe()}<div class="suptext"><h2>島上的小咖啡館開張了</h2>
     <p>Podcast 闖關島完全免費、沒有廣告。題目是用 AI 產生的，挑節目、整理題組和維護網站則是島主自己來。如果它陪你把英文練得更順，歡迎進來坐坐，請島主喝杯咖啡。</p>
     <div class="supwhy">${why.map(([a,m,b],n)=>`<div><b>${mini.repeat(n+1)}</b><span><strong>${a}<em>${m}</em></strong>${b}</span></div>`).join("")}</div>
-    <p class="supnote">金額也可以自己填，多少都是心意。贊助不會換到任何功能，大家玩到的闖關島都一樣。想推薦節目的話，到<a href="#wish">許願池</a>許願就好，不用花錢。</p></div></section>
+    <p class="supnote">金額也可以自己填，多少都是心意。想推薦節目的話，到<a href="#wish">許願池</a>許願就好，不用花錢。</p></div></section>
   <div class="supgrid">
     ${opt(SUPPORT.ecpay,"綠界贊助","台灣的朋友用這個最方便",["信用卡","超商代碼","ATM 轉帳"],"用綠界贊助",cup())}
     ${opt(SUPPORT.kofi,"Ko-fi／PayPal","人在海外，或習慣用 PayPal",["信用卡","PayPal","Apple Pay"],"用 Ko-fi 贊助",globe)}
