@@ -218,7 +218,7 @@ Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接�
 
 完全免費，也不用註冊，打開就能玩，紀錄會存在你的裝置上。
 
-想在手機和電腦之間同步，可以按右上角的「登入」，用 Google 帳號登入（選擇性的）。兩邊的進度會自動合併，不會互相蓋掉。登入後只會存遊戲進度，詳見[隱私說明](https://podcast-island.pages.dev/privacy.html)。不想登入的話，也可以到「備份檔」頁下載備份檔，換裝置時再匯入。
+想在手機和電腦之間同步，可以按右上角的「登入」，用 Google 帳號登入（選擇性的）。兩邊的進度會自動合併，不會互相蓋掉。登入後只會存遊戲進度，詳見[隱私權政策](https://podcast-island.pages.dev/privacy.html)。不想登入的話，也可以到「備份檔」頁下載備份檔，換裝置時再匯入。
 
 ### Windows 的 Firefox 顏色看起來偏亮、偏鮮豔？
 
@@ -252,7 +252,7 @@ Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接�
 | `sw.js` | Service worker：頁面和題組走 network-first（上線就拿新版），其他檔案 cache-first，離線時用快取 |
 | `data/packs.json` | 題組資料 |
 | `sync/` | Google 登入同步：`merge.js`（多裝置合併）、`firebase.js`（Firebase 打包，原始碼 `fb-entry.js`） |
-| `privacy.html` | 隱私說明 |
+| `privacy.html` | 隱私權政策 |
 | `scripts/build_packs.py` | 把匯出的題組轉成 `data/packs.json` |
 | `data/similar.json` | 每一集最相近的 5 集（事先算好，約 50 KB） |
 | `scripts/similar.py` | 用開源模型 [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) 把每集轉成語意向量，算出 `data/similar.json` |
