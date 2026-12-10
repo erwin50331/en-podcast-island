@@ -1653,7 +1653,8 @@ function cloudBoot(){
   if(SY.on||back)fbLoad().catch(()=>{});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&CL.user&&Date.now()-cloudLastVis>20000){cloudLastVis=Date.now();cloudSync()}});
   window.addEventListener("online",()=>{if(CL.user)cloudSync()});
-  window.addEventListener("pagehide",()=>{if(playing()&&DK.live){LIVE.leaving=true;livePut()}});
+  window.addEventListener("pagehide",()=>{if(playing()&&DK.id){LIVE.leaving=true;livePut()}});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&LIVE.rem)liveSeen(LIVE.rem)});
 }
 
 /* ---------- 島友：邀請朋友、班級小組，彼此只看得到名字、等級動物、昨天有沒有打卡 ----------
@@ -1821,13 +1822,14 @@ const liveName=()=>{const u=navigator.userAgent||"";return /iPhone/.test(u)?"iPh
 const zhPad=n=>(/^[A-Za-z]/.test(n)?" ":"")+n+(/[A-Za-z]$/.test(n)?" ":""); // 中英之間留空格：「在 iPhone 播放」「在 Android 手機播放」
 const LIVE={rem:null,unsub:null,claim:0,lastPut:0,was:false,ep:null,leaving:false};
 function dockPos(){
-  if(!DK.live||!DK.ctl)return null;
+  if(!DK.id)return null;
+  if(!DK.live||!DK.ctl){if(P.ep!==DK.id)return null;const e=EP(DK.id);return {pos:elapsed(),dur:((e&&e.min)||0)*60}} // 沒有播放器 API：用點播放後的計時估算
   if(DK.kind==="yt"){try{return {pos:DK.ctl.getCurrentTime()||0,dur:DK.ctl.getDuration()||0}}catch(e){return null}}
   if(DK.pos==null)return null;
   return {pos:DK.pos+(playing()&&DK.posAt?(Date.now()-DK.posAt)/1000:0),dur:DK.dur||0}}
 function livePut(){
   const u=CL.user;if(!u||!FB||!FB.putLive||!DK.id)return;
-  const on=playing()&&DK.live&&!LIVE.leaving,r=LIVE.rem;
+  const on=playing()&&!LIVE.leaving,r=LIVE.rem;
   if(r&&r.dev!==DEVID&&!(on&&LIVE.claim>(r.claim||0)))return; // 別台是主控：不要蓋掉它
   const p=dockPos();if(!p)return;
   LIVE.lastPut=Date.now();LIVE.ep=DK.id;
@@ -1845,10 +1847,11 @@ function liveOn(u){
   try{LIVE.unsub=FB.watchLive(u.uid,d=>{LIVE.rem=d;LIVE.err="";liveSeen(d)},e=>{LIVE.unsub=null;LIVE.err=(e&&e.code)||"error";console.warn("live watch",e);setTimeout(()=>{if(CL.user)liveOn(CL.user)},30000)})}catch(e){LIVE.unsub=null}}
 function liveOff(){try{LIVE.unsub&&LIVE.unsub()}catch(e){}LIVE.unsub=null;LIVE.rem=null;liveBarUI()}
 function liveSeen(d){
-  if(d&&d.dev!==DEVID&&playing()&&DK.live){
+  if(d&&d.dev!==DEVID&&DK.id&&(playing()||LIVE.was)){
     if(d.playing&&(d.claim||0)>LIVE.claim){ // 別台按了播放 → 這台讓出
-      try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(e){}
-      pausePlay();LIVE.was=false;toast(`已經在${zhPad(d.name||"另一台裝置")}接著聽，這台先暫停`)}
+      let ok=false;if(DK.live&&DK.ctl){try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo();ok=true}catch(e){}}
+      if(!ok)dockClose(true); // 沒有 API 可以暫停：直接關掉播放器，聲音一定會停
+      pausePlay();LIVE.was=false;const nm=zhPad(d.name||"另一台裝置");toast(d.ep===LIVE.ep?`已經在${nm}接著聽，這台先暫停`:`${nm.trim()}開始播放別的集數，這台先暫停`)}
     else if((d.claim||0)<LIVE.claim)livePut(); // 舊的那台晚一步寫進來：這台才是主控，馬上寫回
   }
   liveBarUI()}
@@ -1871,7 +1874,7 @@ function liveBarHtml(){
     <button class="btn sm dark" data-act="live-go" type="button">${ic("play",2)}${v.fresh?"在這台接著聽":"接著聽"}</button></div>`}
 function liveBarUI(){const el=document.getElementById("liveBar");if(el)el.innerHTML=liveBarHtml()}
 setInterval(()=>{
-  if(playing()&&DK.live&&CL.user){if(DK.id!==LIVE.ep||Date.now()-LIVE.lastPut>15000)livePut()}
+  if(playing()&&DK.id&&CL.user){if(DK.id!==LIVE.ep||Date.now()-LIVE.lastPut>15000)livePut()}
   const box=document.getElementById("liveBar");if(!box)return;
   const lv=liveView(),bar=box.querySelector(".livebar");
   if(!!lv!==!!bar||(lv&&bar&&lv.fresh!==bar.classList.contains("on")))liveBarUI();
@@ -2407,7 +2410,7 @@ async function dockPlay(id,at){
   const fallback=()=>{if(DK.id!==id||DK.live)return;const y=ytOf(e);
     const src=DK.kind==="sp"?`https://open.spotify.com/embed/episode/${spOf(id)}`:y.v?`https://www.youtube-nocookie.com/embed/${y.v}`:`https://www.youtube-nocookie.com/embed/videoseries?list=${y.list}`;
     const el=document.getElementById("dockEl");if(el)el.outerHTML=`<iframe src="${src}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="播放器：${esc(e.title)}"></iframe>`;
-    startPlay();renderPlayer()}; // no API: count from the tap, as before
+    startPlay();renderPlayer();liveState(true)}; // no API: count from the tap, as before
   try{
     if(DK.kind==="sp"){const api=await spotifyApi();if(DK.id!==id)return true;
       api.createController(document.getElementById("dockEl"),{uri:`spotify:episode:${spOf(id)}`,width:"100%",height:152},c=>{if(DK.id!==id)return;DK.ctl=c;DK.live=true;DK.done=false;
@@ -2644,7 +2647,7 @@ function render(){
   document.getElementById("tabBar").innerHTML=ROUTES.filter(r=>TABBAR.includes(r[0])).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}</a>`).join("")+`<a role="button" tabindex="0" data-act="more" class="${MORE.includes(route)?"on":""}" style="cursor:pointer">${ic("spark",1.8)}更多</a>`;
   const R=ROUTES.find(r=>r[0]===route);
   document.getElementById("crumb").innerHTML=`<span>Podcast 闖關島</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><b>${R[1]}</b>`;
-  document.getElementById("bellN").textContent=pend||"";
+  document.getElementById("bellN").textContent=(pend+(window.pqNewVer?1:0))||"";
   const L=lvl();
   document.getElementById("avatarTxt").textContent="Lv"+L.n;{const ab=document.getElementById("avatarBtn");if(ab){ab.title=lvTip(L);ab.setAttribute("aria-label",lvTip(L))}}
   {const p=L.into/L.need;const av=document.getElementById("avatarBtn");av.style.setProperty("--p",(p*100).toFixed(1)+"%");
@@ -4397,9 +4400,10 @@ document.addEventListener("click",ev=>{
     const pend=S.pending.map(x=>EP(x)||(()=>{const l=S.listens.find(y=>y.ep===x);return l?{id:x,show:l.show,title:l.title}:null})()).filter(Boolean).reverse();
     const ready=allEps().filter(e=>DBP[e.id]&&!listened(e.id)).slice(0,5);
     openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">通知</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-      <div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>聽完了，還沒挑戰</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}
+      <div class="pod">${window.pqNewVer?`<div class="q"><span class="lvav" style="color:var(--ink)">${ic("download",1.8)}</span><div><b>闖關島有新版本</b><small>${playing()?"等你暫停播放後會自動更新，也可以現在更新":"點一下換成新版"}</small></div><button class="btn sm dark" data-act="app-update" type="button">立即更新</button></div>`:""}${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>聽完了，還沒挑戰</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}
       ${ready.map(e=>`<div class="q">${img(e.show)}<div><b>${esc(e.title)}</b><small>專屬題組已備好</small></div><button class="btn sm" data-act="cue" data-id="${e.id}" type="button">放進播放器</button></div>`).join("")}</div>
-      ${!pend.length&&!ready.length?`<p class="empty">目前沒有新通知。</p>`:""}`);return}
+      ${!pend.length&&!ready.length&&!window.pqNewVer?`<p class="empty">目前沒有新通知。</p>`:""}`);return}
+  if(a==="app-update"){try{sessionStorage.setItem("pq-updated","1")}catch(e){}if(playing()&&DK.id)dockClose();location.reload();return}
   if(a==="go-pack"){const e=allEps().find(x=>DBP[x.id]&&!listened(x.id));if(e){setEp(e.id);location.hash="#home"}return}
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
@@ -4706,7 +4710,13 @@ loadCovers();
 if("serviceWorker" in navigator&&location.protocol!=="file:"){
   addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
   let reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;if(navigator.serviceWorker.controller&&hadSW)toast("闖關島更新到新版本了")});
+  // 新版本接手後自動換成新版：沒在播放就馬上重新載入；正在播放就等暫停或下次回到畫面時再換（舊版留在背景會造成「接著聽」等新功能失效）
+  window.pqNewVer=false;
+  window.pqTryReload=()=>{if(!window.pqNewVer||reloaded)return;let busy=false;try{const v=document.getElementById("veil");busy=playing()||(v&&v.classList.contains("on"))||document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)}catch(e){}if(busy)return;reloaded=true;try{sessionStorage.setItem("pq-updated","1")}catch(e){}location.reload()};
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadSW||reloaded)return;window.pqNewVer=true;try{const b=document.getElementById("bellN");b.textContent=(Number(b.textContent)||0)+1}catch(e){}window.pqTryReload()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});window.pqTryReload()});
+  setInterval(()=>{if(document.visibilityState==="visible")window.pqTryReload()},5000);
+  try{if(sessionStorage.getItem("pq-updated")){sessionStorage.removeItem("pq-updated");setTimeout(()=>toast("闖關島更新到新版本了"),1200)}}catch(e){}
   var hadSW=!!navigator.serviceWorker.controller;
 }
 
