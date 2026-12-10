@@ -989,6 +989,15 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 #sheet:has(.tourbox){max-width:820px;width:min(820px,calc(100vw - 32px))}
 @media (max-width:700px){.tourbox .tutpic{min-height:0}.tourbox .tutart{max-width:176px}.tourh{font-size:19px}.tourbox .tutcap p{font-size:14.5px}.tourhello{padding:14px 10px}.tourhello img{width:104px;height:104px}#sheet:has(.tourbox){width:auto}.tourask img{width:56px;height:56px}}
 .helpib{font-weight:600;font-size:16px;color:var(--ink)}
+.acct{flex:none;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:flex;align-items:center;gap:7px;padding:0 14px 0 6px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:var(--shadow);position:relative;transition:transform .2s var(--ease),border-color .2s}
+.acct:hover{transform:translateY(-1px);border-color:var(--gold)}
+.acct[hidden]{display:none}
+.acct .g{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.acct.in{padding:0;width:40px;justify-content:center;border:2px solid var(--gold)}
+.acct.in img,.acct.in .ini{width:34px;height:34px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:15px;background:var(--gold);color:#2A2210}
+.acct .dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#3BB273;border:2px solid var(--bg)}
+.acct .dot.busy{background:#E0A93B}.acct .dot.err{background:#D9534F}
+@media (max-width:820px){.acct:not(.in){padding:0;width:40px;justify-content:center}.acct:not(.in) .t{display:none}}
 @media (max-width:820px){.helpib{display:none}}
 .coach{position:fixed;inset:0;z-index:90;animation:fadein .25s both;}.coach-dim{position:fixed;inset:0;background:rgba(15,16,18,.6)}
 .coach-hole,.coach-hole2{position:fixed;box-shadow:0 0 0 2px #D2B06A,0 0 0 7px rgba(210,176,106,.32);transition:opacity .22s ease}.coach-hole2{pointer-events:none}.coach.moving .coach-hole2{opacity:0}.coach-hole{cursor:pointer;transition:opacity .22s ease}.coach.moving .coach-hole{opacity:0;pointer-events:none}
@@ -1023,6 +1032,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
       <button class="ib helpib" id="helpBtn" data-act="tour" type="button" aria-label="新手導覽" title="新手導覽">?</button>
       <button class="ib" data-act="bell" type="button" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><span class="badge" id="bellN"></span></button>
       <button class="avatar" id="avatarBtn" data-act="level" type="button" aria-label="等級與升級獎勵"><span id="avatarTxt">Lv1</span></button>
+      <button class="acct" id="acctBtn" data-act="acct" type="button" hidden></button>
     </header>
     <main id="main" tabindex="-1"></main>
   </div>
@@ -1526,7 +1536,7 @@ function cloudDirty(){if(!CL.user||DEMO)return;clearTimeout(cloudT);cloudT=setTi
 async function cloudSync(mode){
   const u=CL.user;if(!u||!FB)return;
   if(CL.busy&&!mode){cloudDirty();return}
-  clearTimeout(cloudT);CL.busy=true;CL.err="";
+  clearTimeout(cloudT);CL.busy=true;CL.err="";cloudUI();
   const L0=JSON.stringify(S);
   if(mode&&mode!=="local"||CL.need){try{localStorage.setItem(SYNC_PRE,JSON.stringify({app:"podcast-island",v:1,exportedAt:new Date().toISOString(),state:S}))}catch(e){}}
   let base=null;if(SY.uid===u.uid&&!mode){try{base=JSON.parse(localStorage.getItem(SYNC_BASE)||"null")}catch(e){}}
@@ -1546,7 +1556,7 @@ async function cloudSync(mode){
     if(changed){render();renderPlayer()}
     if(mode==="merge")toast("合併好了！兩邊的進度加在一起");else if(mode==="cloud")toast("已換成雲端的紀錄");
   }catch(e){CL.err=(e&&e.code==="permission-denied")?"雲端拒絕存取，請重新登入":"同步失敗，稍後會再試";}
-  CL.busy=false;if(route==="history")render();
+  CL.busy=false;cloudUI();if(route==="history")render();
 }
 async function cloudDelete(){
   const u=CL.user;if(!u)return;
@@ -1554,14 +1564,28 @@ async function cloudDelete(){
   catch(e){toast("刪除失敗，請稍後再試")}
 }
 const agoTxt=t=>{if(!t)return "還沒同步";const s=(Date.now()-t)/1000;return s<60?"剛剛同步":s<3600?`${Math.floor(s/60)} 分鐘前同步`:s<86400?`${Math.floor(s/3600)} 小時前同步`:new Date(t).toLocaleString("zh-TW")+" 同步"};
-function vCloud(I){
+function renderAcct(){
+  const b=document.getElementById("acctBtn");if(!b)return;
+  if(!cloudOk()){b.hidden=true;return}
+  b.hidden=false;const u=CL.user;
+  if(!u){b.className="acct";b.innerHTML=`<span class="g">${GLOGO.replace('style="background:#fff;border-radius:50%;padding:2px"',"")}</span><span class="t">${CL.busy?"連線中…":"登入"}</span>`;b.title="用 Google 登入，同步手機和電腦的進度";b.setAttribute("aria-label","用 Google 登入同步進度");return}
+  const ini=esc(((u.displayName||u.email||"?").trim()[0]||"?").toUpperCase());
+  b.className="acct in";b.innerHTML=(u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=ini>${ini}</span>'">`:`<span class="ini">${ini}</span>`)+`<span class="dot ${CL.err?"err":CL.busy?"busy":""}"></span>`;
+  const t=CL.err?CL.err:CL.busy?"同步中…":agoTxt(CL.at||SY.at);b.title=`${u.email||"Google 帳號"}・${t}`;b.setAttribute("aria-label","雲端同步："+t);
+}
+function cloudUI(){renderAcct();const sh=document.getElementById("acctSheet");if(sh)sh.innerHTML=acctInner()}
+const acctInner=()=>`<div class="qhead"><b style="font-size:19px;font-weight:600">雲端同步</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>${vCloud(()=>"",true)}`;
+function acctSheet(){
+  openSheet(`<div id="acctSheet">${acctInner()}</div>`);
+}
+function vCloud(I,bare){
   if(!cloudOk())return "";
   const u=CL.user;
-  if(!u)return `<section class="card rise cloudcard" ${I()}><div class="hd"><div><h2>雲端同步</h2><div class="sub">用 Google 帳號登入，手機、電腦、網頁的進度會自動合併</div></div></div>
+  if(!u)return `<section class="${bare?"":"card rise "}cloudcard" ${I()}>${bare?`<p class="mute" style="margin:0 0 14px">用 Google 帳號登入，手機、電腦、網頁的進度會自動合併。</p>`:`<div class="hd"><div><h2>雲端同步</h2><div class="sub">用 Google 帳號登入，手機、電腦、網頁的進度會自動合併</div></div></div>`}
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn dark" data-act="cloud-in" type="button">${GLOGO}用 Google 登入</button>${CL.busy?`<span class="mute">連線中…</span>`:""}</div>
     ${CL.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(CL.err)}</p>`:""}
     <p class="note-s">不登入也能照常玩。登入後只會存遊戲進度，不會發文、不會看你的信件。詳見<a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>。</p></section>`;
-  return `<section class="card rise cloudcard" ${I()}><div class="hd"><div><h2>雲端同步</h2><div class="sub">已連結 ${esc(u.email||"Google 帳號")}</div></div></div>
+  return `<section class="${bare?"":"card rise "}cloudcard" ${I()}>${bare?`<p class="mute" style="margin:0 0 12px">已連結 ${esc(u.email||"Google 帳號")}</p>`:`<div class="hd"><div><h2>雲端同步</h2><div class="sub">已連結 ${esc(u.email||"Google 帳號")}</div></div></div>`}
     <div class="pod"><div class="q"><span class="lvav" style="color:var(--ink)">${ic(CL.busy?"refresh":"check",1.8)}</span><div><b>${CL.busy?"同步中…":esc(agoTxt(CL.at||SY.at))}</b><small>在這台裝置玩，幾秒後就會自動存到雲端；打開其他裝置時會自動合併</small></div></div></div>
     ${CL.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(CL.err)}</p>`:""}
     ${CL.need?`<div class="bubble" style="margin-top:12px">雲端和這台裝置都有紀錄，選好怎麼處理之後才會開始同步。<button class="btn sm dark" data-act="link-again" type="button" style="margin-left:8px">選擇</button></div>`:""}
@@ -2262,6 +2286,7 @@ const minsOn=k=>{const d=S.days[k];if(d&&d.s!=null)return Math.floor(d.s/60);ret
 const goal=()=>S.goal||30;
 
 function render(){
+  try{cloudUI()}catch(e){}
   route=(location.hash||"#home").slice(1);if(!ROUTES.some(r=>r[0]===route))route="home";
   const pend=S.pending.length;
   document.getElementById("sideNav").innerHTML=ROUTES.map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}${r[0]==="play"&&pend?`<span class="cnt">${pend}</span>`:`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`}</a>`).join("");
@@ -3715,14 +3740,14 @@ function vInstall(){
 /* ---------- BACKUP: export / import progress ---------- */
 function vBackup(I){
   const L=lvl();
-  return vCloud(I)+`<div class="split2">
+  return `<div class="split2">
     <section class="card rise" ${I()}><div class="hd"><div><h2>匯出紀錄</h2><div class="sub">把這台裝置的進度存成一個檔案</div></div></div>
       <div class="pod"><div class="q"><span class="lvav">${animal(L.animal)}</span><div><b>Lv.${L.n} ${esc(L.name)}・${S.xp} XP</b><small>聽過 ${S.listens.length} 集・答過 ${S.stats.answered} 題・單字 ${Object.keys(S.words).length} 個</small></div></div></div>
       <div style="margin-top:14px"><button class="btn dark" data-act="export" type="button">${ic("download",1.8)}下載備份檔</button></div>
       <p class="note-s">換手機、換瀏覽器或清除瀏覽資料之前，先下載一份。檔案只會存到你的裝置。</p></section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>匯入紀錄</h2><div class="sub">從備份檔把進度搬回來</div></div></div>
       <label class="dropzone" for="impFile"><span class="dz-ic" style="width:44px;height:44px;border-radius:14px;background:var(--gold);color:#2A2210;display:grid;place-items:center;flex:none">${ic("upload",1.8)}</span><span><b>選擇備份檔（.json）</b><br><small class="mute">匯入前會先讓你確認</small></span><input id="impFile" type="file" accept=".json,application/json" class="sr"></label>
-      <p class="note-s">匯入會取代這台裝置目前的紀錄。${cloudOk()?"想在多台裝置一起玩，用上面的 Google 登入比較方便，進度會自動合併。":""}</p>${(()=>{try{return localStorage.getItem(SYNC_PRE)?`<p class="note-s"><a href="#" data-act="pre-sync">下載第一次同步前的舊紀錄</a></p>`:""}catch(e){return ""}})()}</section>
+      <p class="note-s">匯入會取代這台裝置目前的紀錄。${cloudOk()?"想在多台裝置一起玩，按右上角的「登入」用 Google 帳號同步比較方便，進度會自動合併。":""}</p>${(()=>{try{return localStorage.getItem(SYNC_PRE)?`<p class="note-s"><a href="#" data-act="pre-sync">下載第一次同步前的舊紀錄</a></p>`:""}catch(e){return ""}})()}</section>
   </div>`;
 }
 function exportData(){
@@ -3965,6 +3990,7 @@ document.addEventListener("click",ev=>{
     <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",support:"請島主喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
   if(a==="install-now"){installNow();return}
   if(a==="export"){exportData();return}
+  if(a==="acct"){acctSheet();return}
   if(a==="cloud-in"){ev.preventDefault();cloudSignIn();return}
   if(a==="cloud-out"){cloudSignOut();return}
   if(a==="cloud-now"){cloudSync();return}
