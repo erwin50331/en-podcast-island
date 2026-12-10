@@ -3,7 +3,7 @@
      (data/packs.json) and new versions of the site as soon as they are online.
    - Icons and other static files are cache-first.
    - Offline, everything falls back to the last copy in the cache. */
-const VERSION = "2026-12-11-01";
+const VERSION = "2026-12-11-03";
 const STATIC = "pq-static-" + VERSION;
 const DATA = "pq-data";
 const SHELL = [
@@ -67,6 +67,10 @@ self.addEventListener("fetch", (event) => {
     // Cloudflare 會把 intro.html 轉成 /intro：兩種都要認，不然介紹頁會被當成 App 首頁存起來（離線時打開 App 會變介紹頁）
     // 介紹頁是另一頁：自己存一份，不能蓋掉 App 的 index.html 離線版
     event.respondWith(networkFirst(req, STATIC, "intro.html"));
+  } else if (/\/stats(\.html)?$/.test(url.pathname)) {
+    return; // 管理者的儀表板：不快取，直接走網路
+  } else if (/\/privacy(\.html)?$/.test(url.pathname)) {
+    event.respondWith(networkFirst(req, STATIC, "privacy.html")); // 另一頁：自己存一份，不能蓋掉 App 的 index.html 離線版
   } else if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
     event.respondWith(networkFirst(req, STATIC, "index.html"));
   } else if (url.pathname.includes("/sync/")) {

@@ -1467,5 +1467,17 @@ function sfx(kind){
   again.addEventListener("click",function(){reset();inp.focus();inp.select()});
 })();
 </script>
+<script>
+/* 匿名使用統計：一天最多回報一次「有一台裝置看過介紹頁」，只帶隨機代碼和平台大類（說明見隱私權政策）；瀏覽器開了「不要追蹤」就不送 */
+(function(){try{
+  if(!/^https?:$/.test(location.protocol)||!/(^|\.)podcast-island\.pages\.dev$/.test(location.hostname)||navigator.doNotTrack==="1"||navigator.globalPrivacyControl===true)return;
+  var K="podcast-quest-stat",s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
+  var d=new Date(),t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(s.iday===t||s.day===t)return;
+  if(!/^[a-f0-9]{32}$/.test(s.id||"")){var a=new Uint8Array(16);crypto.getRandomValues(a);s.id=Array.prototype.map.call(a,function(b){return b.toString(16).padStart(2,"0")}).join("")}
+  var u=navigator.userAgent||"",plat=/Android/i.test(u)?"android":/iphone|ipad|ipod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"ios":/Windows/i.test(u)?"windows":/Macintosh|Mac OS X/i.test(u)?"mac":/Linux|CrOS/i.test(u)?"linux":"other";
+  fetch("api/stat/ping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,pg:"intro",plat:plat}),keepalive:true}).then(function(r){if(r.ok){s.iday=t;try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}}}).catch(function(){});
+}catch(e){}})();
+</script>
 </body>
 </html>

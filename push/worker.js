@@ -171,7 +171,7 @@ async function runCron(env, now = new Date()) {
 const ORIGIN_OK = /^https:\/\/([a-z0-9-]+\.)?podcast-island\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const cors = (req) => {
   const o = req.headers.get("Origin") || "";
-  return { "Access-Control-Allow-Origin": ORIGIN_OK.test(o) ? o : "https://podcast-island.pages.dev", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", Vary: "Origin" };
+  return { "Access-Control-Allow-Origin": ORIGIN_OK.test(o) ? o : "https://podcast-island.pages.dev", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "86400", Vary: "Origin" };
 };
 const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...cors(req) } });
 const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
@@ -236,12 +236,139 @@ async function api(req, env, path) {
   return json(req, { error: "path" }, 404);
 }
 
+/* ---------- 匿名使用統計（/api/stat/*）：算有多少裝置來過、安裝、每天有在用，給網站管理者的儀表板看 ----------
+   每台裝置一組隨機代碼（存在瀏覽器裡），一天最多記一筆；不存 IP、不存瀏覽器字串、不存任何收聽或答題內容。
+   儀表板 /api/stat/dash 只有管理者能看：要帶 Firebase 登入憑證，而且信箱要等於 Worker 密鑰 ADMIN_EMAIL（在 Cloudflare 後台設定，不放進 repo）。 */
+const PROD = "https://podcast-island.pages.dev";
+const FB_PROJECT = "podcast-island";
+const KEEP_DAYS = 400; // 每日紀錄保留天數
+let ST_READY = false;
+async function statTables(env) {
+  if (ST_READY) return;
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS st_dev (id TEXT PRIMARY KEY, first TEXT NOT NULL, last TEXT NOT NULL, plat TEXT NOT NULL DEFAULT '', game INTEGER NOT NULL DEFAULT 0, app INTEGER NOT NULL DEFAULT 0, app_first TEXT NOT NULL DEFAULT '', inst TEXT NOT NULL DEFAULT '', g TEXT NOT NULL DEFAULT '', q INTEGER NOT NULL DEFAULT 0, c INTEGER NOT NULL DEFAULT 0)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS st_day (day TEXT NOT NULL, id TEXT NOT NULL, game INTEGER NOT NULL DEFAULT 0, app INTEGER NOT NULL DEFAULT 0, q INTEGER NOT NULL DEFAULT 0, c INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, id))"),
+  ]);
+  ST_READY = true;
+}
+const PLATS = ["android", "ios", "windows", "mac", "linux", "other"];
+const cnt = (v) => (Number.isInteger(v) && v > 0 ? Math.min(v, 50) : 0);
+const taipeiDay = (now = new Date()) => localNow("Asia/Taipei", now).date;
+const dayAdd = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+async function statPing(req, env) {
+  const o = req.headers.get("Origin") || "";
+  if (!ORIGIN_OK.test(o)) return json(req, { error: "origin" }, 403);
+  let b; try { b = await req.json(); } catch (e) { return json(req, { error: "json" }, 400); }
+  const id = str(b.id, 40);
+  if (!/^[a-f0-9]{32}$/.test(id)) return json(req, { error: "id" }, 400);
+  if (o !== PROD) return json(req, { ok: true, skip: true }); // 預覽網址和本機測試不計入
+  await statTables(env);
+  const d = taipeiDay();
+  const game = b.pg === "intro" ? 0 : 1, app = game && b.app ? 1 : 0, inst = game && b.inst ? 1 : 0;
+  const plat = PLATS.includes(b.plat) ? b.plat : "other";
+  const g = /^[a-f0-9]{32}$/.test(b.g || "") ? b.g : "";
+  const q = game ? cnt(b.q) : 0, c = game ? cnt(b.c) : 0;
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO st_dev (id, first, last, plat, game, app, app_first, inst, g, q, c)
+       VALUES (?1, ?2, ?2, ?3, ?4, ?5, CASE WHEN ?5=1 THEN ?2 ELSE '' END, CASE WHEN ?6=1 THEN ?2 ELSE '' END, ?7, ?8, ?9)
+       ON CONFLICT(id) DO UPDATE SET last=?2, plat=?3, game=MAX(game,?4), app=MAX(app,?5),
+         app_first=CASE WHEN app_first='' AND ?5=1 THEN ?2 ELSE app_first END,
+         inst=CASE WHEN inst='' AND ?6=1 THEN ?2 ELSE inst END,
+         g=CASE WHEN ?7!='' THEN ?7 ELSE g END, q=q+?8, c=c+?9`
+    ).bind(id, d, plat, game, app, inst, g, q, c),
+    env.DB.prepare(
+      `INSERT INTO st_day (day, id, game, app, q, c) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+       ON CONFLICT(day, id) DO UPDATE SET game=MAX(game,?3), app=MAX(app,?4), q=q+?5, c=c+?6`
+    ).bind(d, id, game, app, q, c),
+  ]);
+  return json(req, { ok: true });
+}
+
+/* Firebase 登入憑證（ID token）驗證：RS256，公鑰來自 Google；只用 WebCrypto */
+let JWKS = null, JWKS_AT = 0;
+async function fbKeys() {
+  if (JWKS && Date.now() - JWKS_AT < 3600e3) return JWKS;
+  const r = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
+  if (!r.ok) throw new Error("jwks");
+  JWKS = (await r.json()).keys || []; JWKS_AT = Date.now();
+  return JWKS;
+}
+export async function verifyIdToken(token, keys, now = Date.now(), project = FB_PROJECT) {
+  const p = String(token || "").split(".");
+  if (p.length !== 3) return null;
+  let head, body;
+  try { head = JSON.parse(new TextDecoder().decode(unb64u(p[0]))); body = JSON.parse(new TextDecoder().decode(unb64u(p[1]))); } catch (e) { return null; }
+  if (head.alg !== "RS256") return null;
+  const jwk = keys.find((k) => k.kid === head.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey("jwk", { kty: "RSA", n: jwk.n, e: jwk.e, alg: "RS256", ext: true }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, unb64u(p[2]), enc.encode(p[0] + "." + p[1]));
+  if (!ok) return null;
+  const t = Math.floor(now / 1000);
+  if (body.aud !== project || body.iss !== "https://securetoken.google.com/" + project) return null;
+  if (!(body.exp > t) || !(body.iat <= t + 300) || !body.sub) return null;
+  return body;
+}
+async function isAdmin(req, env) {
+  const admins = String(env.ADMIN_EMAIL || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+  if (!admins.length) return "noadmin";
+  const m = /^Bearer (.+)$/.exec(req.headers.get("Authorization") || "");
+  if (!m) return "auth";
+  let c = null; try { c = await verifyIdToken(m[1], await fbKeys()); } catch (e) { return "auth"; }
+  if (!c || c.email_verified !== true || !admins.includes(String(c.email || "").toLowerCase())) return "auth";
+  return "";
+}
+
+export async function statDash(env, me, today = taipeiDay()) {
+  await statTables(env);
+  const ex = /^[a-f0-9]{32}$/.test(me || "") ? me : "";
+  // 排除管理者自己：同一個 Google 帳號（雜湊代碼）登入過的裝置都不算
+  const DEV = ex ? "st_dev WHERE g != ?1" : "st_dev WHERE ?1 = ?1";
+  const DAY = ex ? "st_day WHERE id NOT IN (SELECT id FROM st_dev WHERE g = ?1)" : "st_day WHERE ?1 = ?1";
+  const one = (sql, ...a) => env.DB.prepare(sql).bind(ex, ...a).first();
+  const all = async (sql, ...a) => (await env.DB.prepare(sql).bind(ex, ...a).all()).results;
+  const d7 = dayAdd(today, -6), d30 = dayAdd(today, -29), p7 = dayAdd(today, -13);
+  const tot = await one(`SELECT COUNT(*) visitors, COALESCE(SUM(game),0) players, COALESCE(SUM(CASE WHEN app=1 OR inst!='' THEN 1 ELSE 0 END),0) installs,
+    COALESCE(SUM(CASE WHEN g!='' THEN 1 ELSE 0 END),0) linked, COUNT(DISTINCT CASE WHEN g!='' THEN g END) accounts, COALESCE(SUM(q),0) quizzes, COALESCE(SUM(c),0) checkins FROM ${DEV}`);
+  const act = await one(`SELECT COUNT(DISTINCT CASE WHEN day=?2 THEN id END) d1, COUNT(DISTINCT CASE WHEN day>=?3 THEN id END) d7, COUNT(DISTINCT id) d30,
+    COUNT(DISTINCT CASE WHEN day>=?3 AND app=1 THEN id END) app7, COUNT(DISTINCT CASE WHEN day<?3 AND day>=?5 THEN id END) prev7 FROM ${DAY} AND game=1 AND day>=?4`, today, d7, d30, p7);
+  const back = await one(`SELECT COUNT(*) n FROM (SELECT id FROM ${DAY} AND game=1 GROUP BY id HAVING COUNT(*)>=2)`);
+  const series = await all(`SELECT day, COUNT(*) visitors, SUM(game) active, SUM(app) app, SUM(q) q, SUM(c) c FROM ${DAY} AND day>=?2 GROUP BY day ORDER BY day`, d30);
+  const fresh = await all(`SELECT first day, COUNT(*) n FROM ${DEV} AND first>=?2 GROUP BY first`, d30);
+  const inst = await all(`SELECT CASE WHEN app_first!='' AND (inst='' OR app_first<inst) THEN app_first ELSE inst END day, COUNT(*) n FROM ${DEV} AND (app=1 OR inst!='') GROUP BY 1 HAVING day>=?2`, d30);
+  const plats = await all(`SELECT plat, COUNT(*) n, SUM(CASE WHEN app=1 OR inst!='' THEN 1 ELSE 0 END) installs FROM ${DEV} AND game=1 GROUP BY plat ORDER BY n DESC`);
+  const subs = ex ? await env.DB.prepare("SELECT COUNT(*) n FROM subs WHERE grp IS NULL OR grp != ?").bind(ex).first() : await env.DB.prepare("SELECT COUNT(*) n FROM subs").first();
+  const since = await env.DB.prepare("SELECT MIN(first) d FROM st_dev").first();
+  return { today, since: (since && since.d) || today, excluded: !!ex, tot, act, back: back.n, subs: subs.n, series, fresh, inst, plats };
+}
+
+async function statApi(req, env, path) {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+  if (req.method !== "POST") return json(req, { error: "method" }, 405);
+  if (path === "/ping") return statPing(req, env);
+  if (path === "/dash") {
+    const why = await isAdmin(req, env);
+    if (why) return json(req, { error: why }, why === "noadmin" ? 503 : 401);
+    let b = {}; try { b = await req.json(); } catch (e) {}
+    const out = await statDash(env, b.ex ? str(b.me, 40) : "");
+    return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(req) } });
+  }
+  return json(req, { error: "path" }, 404);
+}
+
 export default {
   async fetch(req, env) {
-    const path = new URL(req.url).pathname.replace(/^\/api\/push/, "").replace(/\/+$/, "") || "/";
+    const p = new URL(req.url).pathname;
+    if (p.startsWith("/api/stat")) return statApi(req, env, p.replace(/^\/api\/stat/, "").replace(/\/+$/, "") || "/");
+    const path = p.replace(/^\/api\/push/, "").replace(/\/+$/, "") || "/";
     return api(req, env, path);
   },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runCron(env, new Date(event.scheduledTime)).then((n) => console.log("sent", n)));
+    // 每天一次：刪掉超過 400 天的每日使用紀錄
+    const t = new Date(event.scheduledTime);
+    if (t.getUTCHours() === 19 && t.getUTCMinutes() < 15) ctx.waitUntil(statTables(env).then(() => env.DB.prepare("DELETE FROM st_day WHERE day < ?").bind(dayAdd(taipeiDay(t), -KEEP_DAYS)).run()).catch((e) => console.log("stat purge", e)));
   },
 };
