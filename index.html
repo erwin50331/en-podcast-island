@@ -1143,6 +1143,15 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 .dmep .btn svg{width:14px;height:14px}
 .dmtray{flex:none;border:1px solid var(--line);border-radius:18px;padding:10px;background:var(--panel)}
 .dmstks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dmstks button{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;border:1px solid transparent;border-radius:14px;background:none;cursor:pointer;color:var(--ink);font:inherit;min-width:0}.dmstks button:hover,.dmstks button:focus-visible{border-color:var(--gold);background:var(--panel2)}.dmstks svg{width:50px;height:50px}.dmstks b{font-size:11.5px;font-weight:600;line-height:1.25;text-align:center}.dmstks small{font-size:10.5px;color:var(--mute)}
+.dmstks{max-height:min(46vh,330px);overflow-y:auto}.stkh{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:12px;padding:8px 4px 2px;border-top:1px dashed var(--line);margin-top:4px}.stkh b{font-weight:600}.stkh span{color:var(--mute)}.dmstks .stkh svg{width:13px;height:13px;color:var(--mute)}.dmstks button.lock .stka>svg,.dmstks button.lock .stka u{animation-play-state:paused}.dmstks button.lock.peek{opacity:.85;filter:none}.dmstks button.lock.peek .stka>svg,.dmstks button.lock.peek .stka u{animation-play-state:running}.dmstks button.lock{opacity:.38;filter:grayscale(1)}.dmstks button.lock:hover{border-color:transparent;background:none}
+.stka{position:relative;display:inline-flex;font-style:normal;transform-origin:50% 90%}.stka u{position:absolute;width:7px;height:7px;background:var(--gold-ink,#9A7731);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);text-decoration:none;animation:stkSp 1.8s ease-in-out infinite}.stka u:nth-of-type(1){left:2%;top:8%}.stka u:nth-of-type(2){right:0;top:0;animation-delay:.5s;width:9px;height:9px}.stka u:nth-of-type(3){right:6%;bottom:14%;animation-delay:1s;width:5px;height:5px}
+.stka.a-hop>svg{animation:stkHop 1.5s cubic-bezier(.3,.6,.4,1) infinite;transform-origin:50% 100%}.stka.a-wig>svg{animation:stkWig 1.6s ease-in-out infinite;transform-origin:50% 95%}.stka.a-beat>svg{animation:stkBeat 1.3s ease-in-out infinite}.stka.a-tada>svg{animation:stkTada 2s ease-in-out infinite}
+@keyframes stkSp{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+@keyframes stkHop{0%,60%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.08,.9)}30%{transform:translateY(-16%) scale(.96,1.05)}50%{transform:translateY(0) scale(1.05,.94)}}
+@keyframes stkWig{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(-11deg)}20%,40%{transform:rotate(11deg)}}
+@keyframes stkBeat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(.98)}32%{transform:scale(1.09)}}
+@keyframes stkTada{0%,55%,100%{transform:scale(1) rotate(0)}8%{transform:scale(.9) rotate(-4deg)}18%,34%{transform:scale(1.12) rotate(5deg)}26%,42%{transform:scale(1.12) rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.stka>svg,.stka u{animation:none!important}.stka u{opacity:.9}}
 .dmtray .input{width:100%;min-width:0;margin-bottom:8px;font-size:16px}.dmepl{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .dmpick{display:flex;align-items:center;gap:10px;padding:6px;border:0;border-radius:12px;background:none;cursor:pointer;color:var(--ink);font:inherit;text-align:left;min-width:0}.dmpick:hover,.dmpick:focus-visible{background:var(--panel2)}.dmpick img{width:38px;height:38px;border-radius:8px;flex:none;object-fit:cover}.dmpick span{flex:1;min-width:0}.dmpick b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpick small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpick>svg{width:17px;height:17px;flex:none;color:var(--mute)}
 .dmbar{display:flex;align-items:center;gap:6px;flex:none}.dmbar .input{flex:1;min-width:0;font-size:16px;padding:9px 15px}.dmbar .ib{width:38px;height:38px;flex:none;box-shadow:none}.dmbar .ib svg{width:19px;height:19px}.dmbar .ib.on{border-color:var(--gold);color:var(--gold-ink)}.dmgo{width:40px;height:40px;flex:none}.dmgo svg{width:18px;height:18px}
@@ -2012,7 +2021,15 @@ async function socRqAccept(id){const u=CL.user,t=Date.now();
    Firestore（規則見 firestore.rules）：dm/{cid}＝對話摘要 {u:[兩人 uid],from,k,pv,at}，cid＝兩人 uid 依字母順序用底線接起來
    dm/{cid}/msg/{id}＝訊息 {from,k,x,at}；k：t 文字、s 貼圖（x＝貼圖代號）、e 推薦集數（x＝集數 id）；at 是伺服器時間
    users/{uid}/dmrd/{cid}＝我讀到哪、users/{uid}/blk/{對方}＝我封鎖的人 */
-const DM_STK=[["go","dog","You got this!","加油！"],["today","rabbit","Listened today?","今天聽了嗎？"],["nice","cat","Nice one!","太強了"],["five","bear","High five!","擊掌"],["thx","koala","Thank you!","謝謝你"],["haha","monkey","Ha ha ha!","哈哈哈"],["tog","penguin","Let's check in!","一起打卡吧"],["night","owl","Good night!","晚安"]];
+const DM_STK=[["go","dog","You got this!","加油！"],["today","rabbit","Listened today?","今天聽了嗎？"],["nice","cat","Nice one!","太強了"],["five","bear","High five!","擊掌"],["thx","koala","Thank you!","謝謝你"],["haha","monkey","Ha ha ha!","哈哈哈"],["tog","penguin","Let's check in!","一起打卡吧"],["night","owl","Good night!","晚安"],
+  /* 第 5 格＝解鎖等級，第 6 格＝動態貼圖的動作（CSS 動畫 .stka.a-*）。等級存在本機，只在前端擋 */
+  ["steady","turtle","Slow and steady!","慢慢來",3],["well","fox","Well done!","做得好",3],["metoo","parrot","Me too!","我也是",3],["nw","hedgehog","No worries!","沒關係",3],
+  ["rest","panda","Take a break!","休息一下",6],["tmr","otter","See you tomorrow!","明天見",6],["proud","hippo","So proud of you!","為你驕傲",6],["dont","elephant","Don't forget!","別忘了打卡",6],
+  ["woo","giraffe","Woohoo!","太棒啦",10,"hop"],["hi","deer","Hello!","嗨",10,"wig"],["fire","tiger","You're on fire!","你超猛",10,"beat"],["congrats","lion","Congrats!","恭喜",10,"tada"]];
+const STK_LV=[0,3,6,10];
+const stkArt=k=>`<i class="stka${k[5]?" a-"+k[5]:""}">${animal(k[1])}${k[5]?'<u></u><u></u><u></u>':""}</i>`;
+const stkTray=()=>{const n=lvl().n;return STK_LV.map(L=>{const ks=DM_STK.filter(k=>(k[4]||0)===L),lock=L>n;
+  return (L?`<div class="stkh${lock?" lock":""}">${lock?ic("lock",1.8):""}<b>${L===10?"動態貼圖":"Lv."+L+" 貼圖"}</b>${lock?`<span>升到 Lv.${L} 解鎖</span>`:""}</div>`:"")+ks.map(k=>`<button class="${lock?"lock":""}" data-act="dm-stk" data-v="${k[0]}" type="button" aria-label="貼圖：${k[2]} ${k[3]}${lock?"（Lv."+L+" 解鎖）":""}">${stkArt(k)}<b>${k[2]}</b><small>${k[3]}</small></button>`).join("")}).join("")};
 const DM={convs:{},rd:{},blk:{},unsub:null,ready:false,who:null,msgs:null,munsub:null,tray:"",menu:"",last:0,q:"",n:0,pa:["dm-ep",""]};
 const dmOk=()=>socOk()&&!!FB.watchList;
 const dmCid=o=>{const m=CL.user.uid;return m<o?m+"_"+o:o+"_"+m};
@@ -2067,7 +2084,7 @@ function dmUI(){
   else if(m==="rep")body=`<form class="dmpanel" data-form="dm-report"><b>檢舉 ${n}</b><p>收到騷擾、不舒服或不當的訊息，請告訴站長。送出時會附上這段對話最近 20 則訊息，以及你和對方的暱稱。</p><textarea id="dmRep" class="input" maxlength="500" rows="3" placeholder="發生了什麼事？（選填）" aria-label="檢舉說明"></textarea><label class="dmchk"><input type="checkbox" id="dmRepBlk" checked> 同時封鎖對方的訊息</label><div class="dmrow"><button class="btn sm dark" type="submit">送出檢舉</button>${cancel}</div></form>`;
   else{
     const menu=m==="m"?`<div class="dmrow dmmenu">${blocked?`<button class="btn sm" data-act="dm-unblk" type="button">解除封鎖</button>`:`<button class="btn sm" data-act="dm-menu" data-v="blk" type="button">封鎖訊息</button>`}<button class="btn sm" data-act="dm-menu" data-v="rep" type="button">檢舉</button><button class="btn sm" data-act="dm-menu" data-v="del" type="button">刪除對話</button></div>`:"";
-    const tray=DM.tray==="s"?`<div class="dmtray dmstks">${DM_STK.map(k=>`<button data-act="dm-stk" data-v="${k[0]}" type="button" aria-label="貼圖：${k[2]} ${k[3]}">${animal(k[1])}<b>${k[2]}</b><small>${k[3]}</small></button>`).join("")}</div>`
+    const tray=DM.tray==="s"?`<div class="dmtray dmstks">${stkTray()}</div>`
       :DM.tray==="e"?`<div class="dmtray"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl">${dmPickRows("")}</div></div>`:"";
     const bar=blocked?`<p class="note-s dmblk">你已封鎖 ${n} 的訊息。<a href="#" data-act="dm-unblk">解除封鎖</a></p>`
       :`<form class="dmbar" data-form="dm-send"><button class="ib ${DM.tray==="s"?"on":""}" data-act="dm-tray" data-v="s" type="button" aria-label="打氣貼圖" title="打氣貼圖">${ic("smile",1.8)}</button><button class="ib ${DM.tray==="e"?"on":""}" data-act="dm-tray" data-v="e" type="button" aria-label="推薦集數" title="推薦集數">${ic("head",1.8)}</button><input id="dmIn" class="input" maxlength="300" placeholder="傳訊息給 ${n}" aria-label="訊息" autocomplete="off" enterkeyhint="send"><button class="btn dark icon dmgo" type="submit" aria-label="送出">${ic("send",1.8)}</button></form>`;
@@ -2079,7 +2096,7 @@ function dmUI(){
 const dmDay=t=>{const d=new Date(t),k=dkey(d);return k===daysAgo(0)?"今天":k===daysAgo(1)?"昨天":`${d.getMonth()+1} 月 ${d.getDate()} 日`};
 const dmTime=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
 function dmMsg(m,mine){
-  if(m.k==="s"){const k=dmStk(m.x);return k?`<div class="dmstk">${animal(k[1])}<b>${k[2]}</b><small>${k[3]}</small></div>`:`<div class="dmb">（這張貼圖要更新闖關島才看得到）</div>`}
+  if(m.k==="s"){const k=dmStk(m.x);return k?`<div class="dmstk">${stkArt(k)}<b>${k[2]}</b><small>${k[3]}</small></div>`:`<div class="dmb">（這張貼圖要更新闖關島才看得到）</div>`}
   if(m.k==="e"){const e=EP(m.x);if(!e||!epOn(m.x))return `<div class="dmb mute">推薦了一集，但這一集目前不在節目庫裡</div>`;const sh=SHOW[e.show];
     return `<div class="dmep"><small class="dmept">${mine?"你推薦了這一集":"推薦你聽這一集"}</small><div class="dmepi">${img(e.show)}<div><b>${esc(e.title)}</b><small>${esc(sh.name)}・<span class="num">${e.min} 分</span>${listened(e.id)?"・你聽過了":""}</small></div></div><div class="dmrow"><a class="btn sm dark" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="dm-play" data-id="${e.id}">${ic("play",2)}播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="dm-q" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button></div></div>`}
   return `<div class="dmb">${esc(m.x)}</div>`;
@@ -4152,7 +4169,7 @@ function checkLevelUp(){
   if(n===S.lvSeen&&(L=>L.need-L.into<=nearOf(L))(lvl())&&S.nearShown!==n)setTimeout(()=>nudge(),900);
   if(n>S.lvSeen){const from=S.lvSeen;S.lvSeen=n;const rw=REWARDS[n];if(n<MAXLV&&n%5===0)queueCard({k:"lv",n});if(n>=MAXLV&&from<MAXLV)setTimeout(()=>{fireworks(8);finishCard()},3600);
     const nd=document.getElementById("nudge");if(nd)nd.classList.remove("on");
-    setTimeout(()=>{sfx("fanfare");burst();toast(`升到 Lv.${n} ${lvl().name}！${rw?"解鎖："+rw.t+"・":""}點右上角的等級看看`);const a=document.querySelector(".avatar");if(a){a.classList.add("lvup");setTimeout(()=>a.classList.remove("lvup"),3000)}},700);
+    setTimeout(()=>{sfx("fanfare");burst();toast(`升到 Lv.${n} ${lvl().name}！${rw?"解鎖："+rw.t+"・":""}${cloudOk()&&STK_LV.some(x=>x&&from<x&&n>=x)?(n>=10&&from<10?"解鎖動態貼圖・":"解鎖新的打氣貼圖・"):""}點右上角的等級看看`);const a=document.querySelector(".avatar");if(a){a.classList.add("lvup");setTimeout(()=>a.classList.remove("lvup"),3000)}},700);
   }
 }
 
@@ -5048,7 +5065,7 @@ document.addEventListener("click",ev=>{
   if(a==="dm-open"){dmOpen(v);return}
   if(a==="dm-menu"){DM.menu=DM.menu===v?"":v;DM.tray="";dmUI();return}
   if(a==="dm-tray"){DM.pa=["dm-ep",""];DM.tray=DM.tray===v?"":v;DM.menu="";DM.q="";dmUI();if(DM.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
-  if(a==="dm-stk"){DM.tray="";dmUI();dmSend("s",v);return}
+  if(a==="dm-stk"){const k=dmStk(v);if(k&&(k[4]||0)>lvl().n){toast(`升到 Lv.${k[4]} 就能用這張貼圖`);if(k[5]){t.classList.add("peek");setTimeout(()=>t.classList.remove("peek"),3200)}return}DM.tray="";dmUI();dmSend("s",v);return}
   if(a==="dm-ep"){DM.tray="";dmUI();dmSend("e",id);return}
   if(a==="dm-q"){qToggle(id);dmList(true);return}
   if(a==="dm-play"){if(inQ(id)){S.queue=S.queue.filter(x=>x!==id);save()}
