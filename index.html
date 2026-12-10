@@ -359,7 +359,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .split2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
 .suphero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;overflow:hidden}
 .supcafe{width:100%;height:auto;display:block}html[data-mode="dark"] .supcafe.lite{background:#F5F2EA;border-radius:26px}.suptext h2{font-size:22px;margin:0 0 8px}.suptext p{color:var(--mute);line-height:1.75;margin:0 0 14px}
-.supwhy{display:grid;gap:8px}.supwhy>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(210,176,106,.10)}.supwhy b{min-width:62px;display:flex;gap:1px}.supwhy b svg{width:20px;height:20px}.supwhy span{font-size:13.5px;color:var(--mute)}.supwhy strong{color:var(--ink);margin-right:8px}
+.supwhy{display:grid;gap:8px}.supwhy>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(210,176,106,.10)}.supwhy b{min-width:62px;display:flex;gap:1px}.supwhy b svg{width:20px;height:20px}.supwhy span{font-size:13.5px;color:var(--mute)}.supwhy strong{color:var(--ink)}.supwhy span{display:flex;flex-direction:column;gap:2px}.supwhy strong em{font-style:normal;font-weight:700;color:var(--gold-ink);margin-left:6px}.supnote{margin-top:12px;font-size:13px;color:var(--mute);line-height:1.7}.supnote a{color:var(--gold-ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .suphd{display:flex;gap:12px;align-items:center}.supic{width:56px;height:56px;flex:none;padding:6px;border-radius:16px;background:rgba(210,176,106,.12)}
 .supbob{animation:supbob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes supbob{50%{transform:translateY(-4px) rotate(-1.5deg)}}
 .supsteam{animation:supsteam 2.4s ease-in-out infinite;opacity:0}.supsteam.s2{animation-delay:1.2s}@keyframes supsteam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-14px)}}
@@ -3644,11 +3644,12 @@ function vSupport(){
   const mini=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="var(--panel)" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 17 C6.5 14 8.5 10.5 10.5 12.8 C12.5 10.5 14.5 14 10.5 17Z" fill="#D2B06A"/></svg>`;
   const opt=(url,t,d,tags,btn,pic)=>`<section class="card rise supopt" ${I()}><div class="suphd">${pic}<div><h2>${t}</h2><div class="sub">${d}</div></div></div><div class="suptags">${tags.map(x=>`<span>${x}</span>`).join("")}</div>
     ${url?`<a class="btn dark" href="${esc(url)}" target="_blank" rel="noopener">${ic("coffee",1.8)}${btn}</a>`:`<button class="btn" type="button" disabled>${ic("coffee",1.8)}即將開放</button>`}</section>`;
-  const why=[["一杯咖啡","島主多整理一集題組"],["兩杯咖啡","島上多一個新節目"],["一整壺","新的小島和建築"]];
-  return `<div class="top rise" ${I()}><div><h1>贊助</h1><p>請島主喝杯咖啡，讓新題組繼續上架。</p></div></div>
+  const why=[["一杯咖啡","NT$60","謝謝你來小咖啡館坐坐"],["兩杯咖啡","NT$120","謝謝你陪島主多聊一會兒"],["一整壺","NT$300","謝謝你陪闖關島一起長大"]];
+  return `<div class="top rise" ${I()}><div><h1>贊助</h1><p>喜歡闖關島的話，歡迎請島主喝杯咖啡。</p></div></div>
   <section class="card rise suphero" ${I()}>${supCafe()}<div class="suptext"><h2>島上的小咖啡館開張了</h2>
-    <p>Podcast 闖關島完全免費、沒有廣告。題目是用 AI 產生的，挑節目、整理題組和維護網站則是島主自己來。如果它陪你把英文練得更順，歡迎進來坐坐，請島主喝杯咖啡，金額隨意，心意最重要。</p>
-    <div class="supwhy">${why.map(([a,b],n)=>`<div><b>${mini.repeat(n+1)}</b><span><strong>${a}</strong>${b}</span></div>`).join("")}</div></div></section>
+    <p>Podcast 闖關島完全免費、沒有廣告。題目是用 AI 產生的，挑節目、整理題組和維護網站則是島主自己來。如果它陪你把英文練得更順，歡迎進來坐坐，請島主喝杯咖啡。</p>
+    <div class="supwhy">${why.map(([a,m,b],n)=>`<div><b>${mini.repeat(n+1)}</b><span><strong>${a}<em>${m}</em></strong>${b}</span></div>`).join("")}</div>
+    <p class="supnote">金額也可以自己填，多少都是心意。贊助不會換到任何功能，大家玩到的闖關島都一樣。想推薦節目的話，到<a href="#wish">許願池</a>許願就好，不用花錢。</p></div></section>
   <div class="supgrid">
     ${opt(SUPPORT.ecpay,"綠界贊助","台灣的朋友用這個最方便",["信用卡","超商代碼","ATM 轉帳"],"用綠界贊助",cup())}
     ${opt(SUPPORT.kofi,"Ko-fi／PayPal","人在海外，或習慣用 PayPal",["信用卡","PayPal","Apple Pay"],"用 Ko-fi 贊助",globe)}
