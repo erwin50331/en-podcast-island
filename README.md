@@ -89,12 +89,12 @@ Podcast 闖關島想處理的就是這件事。它不另外做教材，用的是
 
 - 題組是事先整理好放進網站的，你在玩的時候，網站不會即時呼叫 AI。
 - AI 偶爾會出錯，或出得不夠精準。遇到怪怪的題目，答題後可以按「這題有問題？回報」或「上訴」。
-- 目前收錄 33 個節目、700 多集有題組，每週六會再加 7 集新的。
+- 目前收錄 40 個節目、1000 多集有題組，每週六會再加 7 集新的。
 
 ## 特色一覽
 
 <div align="center">
-<img src="docs/readme/feat-1-shows.jpg" alt="33 個節目，各種口音都有：英、美、澳、紐、加，700 多集有題組，可以依島或口音挑" width="900">
+<img src="docs/readme/feat-1-shows.jpg" alt="40 個節目，各種口音都有：英、美、澳、紐、加，1000 多集有題組，可以依島或口音挑" width="900">
 <img src="docs/readme/feat-2-listen.jpg" alt="在網站裡直接聽：播完自動打卡，排好佇列一集接一集播" width="900">
 <img src="docs/readme/feat-3-animals.jpg" alt="20 隻小動物陪你升級：從愛睏的小烏龜開始，每升一級換一隻" width="900">
 <img src="docs/readme/feat-4-words.jpg" alt="學過的字自動收好：答題遇到的單字和片語都會進單字本，可以遮住中文考自己" width="900">
