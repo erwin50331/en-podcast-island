@@ -5409,7 +5409,7 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){
   let reloaded=false;
   // 新版本接手後自動換成新版：沒在播放就馬上重新載入；正在播放就等暫停或下次回到畫面時再換（舊版留在背景會造成「接著聽」等新功能失效）
   window.pqNewVer=false;
-  window.pqTryReload=()=>{if(!window.pqNewVer||reloaded)return;let busy=false;try{const v=document.getElementById("veil");busy=playing()||(v&&v.classList.contains("on"))||document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)}catch(e){}if(busy)return;reloaded=true;try{sessionStorage.setItem("pq-updated","1")}catch(e){}location.reload()};
+  window.pqTryReload=()=>{if(!window.pqNewVer||reloaded)return;let busy=false;try{const v=document.getElementById("veil");const dk=document.getElementById("dock");busy=playing()||(DK.id&&dk&&!dk.hidden)||(v&&v.classList.contains("on"))||document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)}catch(e){}if(busy)return;reloaded=true;try{sessionStorage.setItem("pq-updated","1")}catch(e){}location.reload()};
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadSW||reloaded)return;window.pqNewVer=true;try{const b=document.getElementById("bellN");b.textContent=(Number(b.textContent)||0)+1}catch(e){}window.pqTryReload()});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});window.pqTryReload()});
   setInterval(()=>{if(document.visibilityState==="visible")window.pqTryReload()},5000);
