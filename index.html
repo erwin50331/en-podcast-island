@@ -492,7 +492,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .ibtrack{height:14px;border-radius:99px;background:var(--panel2)}
 .ibbar{display:flex;gap:2px;height:100%;border-radius:99px;overflow:hidden;min-width:6px}.ibbar i{display:block;height:100%;background:var(--c);min-width:3px}
 .iblg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2)}
-.iblg span{display:inline-flex;align-items:center;gap:5px}.iblg em{width:8px;height:8px;border-radius:2px;background:var(--c);display:inline-block}.iblg b{color:var(--ink);font-weight:600}.iblg small{color:var(--mute)}
+.iblg span,.iblg button{display:inline-flex;align-items:center;gap:5px}.iblg button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:99px;padding:3px 9px 3px 7px;margin:-3px -4px;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}.iblg button:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}.iblg button:hover .ibnm{text-decoration:underline;text-underline-offset:3px}.iblg button.on{background:color-mix(in srgb,var(--c) 16%,transparent);border-color:color-mix(in srgb,var(--c) 55%,transparent);color:var(--ink);font-weight:600}.iblg button.dim{opacity:.45}.iblg button .x{font-size:13px;line-height:1;margin-left:2px;color:var(--mute)}.ibbar i[data-act]{cursor:pointer}.ibbar i.dim{opacity:.25!important}.ibbar i.on{opacity:1!important}.shf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 6px 10px;border-bottom:1px solid var(--line);font-size:13.5px}.shf b{font-weight:600}.shf .num{color:var(--mute)}.shf .btn{margin-left:auto}.iblg em{width:8px;height:8px;border-radius:2px;background:var(--c);display:inline-block}.iblg b{color:var(--ink);font-weight:600}.iblg small{color:var(--mute)}
 .isum{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);transition:border-color .2s,transform .2s}
 .isum:hover{transform:translateY(-2px)}.isum:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .isum.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
@@ -500,7 +500,11 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .isum .dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;align-self:center;border:1px solid var(--line2)}
 .isum .inum{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}.isum .inum b{font-size:18px;color:var(--ink);margin-right:2px}
 .isum .inames{display:flex;flex-wrap:wrap;gap:5px}
-.isum .inames span{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--ink2);display:inline-flex;gap:5px;align-items:center}
+.isum .inames button{font:inherit;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--ink2);display:inline-flex;gap:5px;align-items:center;border:1px solid transparent;cursor:pointer;transition:border-color .15s,background .15s}.isum .inames button:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel2));color:var(--ink)}.isum .inames button i{font-style:normal;font-weight:600;color:var(--ink)}
+.showcard .art,.showcard h3 button{cursor:pointer}.showcard h3 button{all:unset;cursor:pointer}.showcard h3 button:hover{text-decoration:underline;text-underline-offset:3px}.showcard .pill.gold{cursor:pointer;border:0;font-family:inherit}
+.shst{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:-2px 0 8px}.shst b{color:var(--ink);font-weight:600}
+.shprog{height:5px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:0 0 10px;max-width:260px}.shprog i{display:block;height:100%;background:var(--gold,#c9a54a);border-radius:99px}
+.shnew{display:flex;align-items:center;gap:4px;box-sizing:border-box;text-decoration:none;width:100%;text-align:left;font:inherit;font-size:12.5px;color:var(--ink2);background:var(--panel2);border:1px solid transparent;border-radius:12px;padding:8px 10px;margin:0 0 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shnew:hover{border-color:var(--line2);color:var(--ink)}.shnew small{color:var(--mute);margin-right:4px;flex:none}.shnew svg{width:14px;height:14px;flex:none}
 .isum .inames span i{font-style:normal;font-weight:600;color:var(--ink)}.isum .inames span.wait i{font-weight:400;color:var(--mute)}
 .shows{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
 
@@ -2476,7 +2480,7 @@ const TABBAR=["home","shows","play","history"];
 const MORE=["words","stats","wish","install","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
-let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all"};
+let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all",show:""};
 let hist={tab:"log"};
 let stat={tab:"ov"};
 let chartMode="7d";
@@ -2863,16 +2867,17 @@ function isleBoard(ALL,I){ // simple board: episodes per island, and each show's
   const rows=REG.map(r=>{const ss=SHOWS.filter(s=>showIsle(s)===r.id).map(s=>[s,ALL.filter(e=>e.show===s.id).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);return {r,ss,n:ss.reduce((a,x)=>a+x[1],0)}});
   const max=Math.max(1,...rows.map(x=>x.n));const op=k=>Math.max(.3,1-k*.14).toFixed(2);
   const shown=rows.filter(x=>lib.cat==="all"||x.r.id===lib.cat);
-  return `<section class="card rise iboard" ${I()}><div class="hd"><div><h2>五座島的集數</h2><div class="sub">共 <b class="num">${ALL.length}</b> 集。長條越長集數越多，裡面一格是一個節目。${lib.cat==="all"?"點上面的島只看那座島。":""}</div></div></div>
+  return `<section class="card rise iboard" ${I()}><div class="hd"><div><h2>五座島的集數</h2><div class="sub">共 <b class="num">${ALL.length}</b> 集。長條越長集數越多，裡面一格是一個節目。${lib.cat==="all"?"點上面的島只看那座島，":""}點節目名只看那個節目${lib.show?"，再點一次取消":""}。</div></div></div>
    ${shown.map(({r,ss,n})=>`<div class="ibrow" style="--c:${ISLE_BAR[r.id]}"><div class="ibh"><span class="cdot"></span><b>${r.t}</b><span class="num ibn">${n} 集</span><small class="num">占 ${Math.round(n/tot*100)}%</small></div>
-     <div class="ibtrack"><div class="ibbar" style="width:${(n/max*100).toFixed(1)}%">${ss.map(([s,c],k)=>`<i style="flex:${c};opacity:${op(k)}" title="${esc(s.name)}：${c} 集"></i>`).join("")}</div></div>
-     <div class="iblg">${ss.map(([s,c],k)=>`<span><em style="opacity:${op(k)}"></em>${esc(s.name)}<b class="num">${c}</b><small class="num">${Math.round(c/n*100)}%</small></span>`).join("")}</div></div>`).join("")}</section>`}
+     <div class="ibtrack"><div class="ibbar" style="width:${(n/max*100).toFixed(1)}%">${ss.map(([s,c],k)=>`<i style="flex:${c};opacity:${op(k)}" class="${lib.show?(lib.show===s.id?"on":"dim"):""}" data-act="libshow" data-v="${s.id}" title="${esc(s.name)}：${c} 集（點一下只看這個節目）"></i>`).join("")}</div></div>
+     <div class="iblg">${ss.map(([s,c],k)=>{const on=lib.show===s.id;return `<button type="button" class="${lib.show?(on?"on":"dim"):""}" data-act="libshow" data-v="${on?"":s.id}" aria-pressed="${on}" title="${on?"再點一次看全部節目":"只看這個節目"}"><em style="opacity:${op(k)}"></em><span class="ibnm">${esc(s.name)}</span><b class="num">${c}</b><small class="num">${Math.round(c/n*100)}%</small>${on?`<span class="x" aria-hidden="true">✕</span>`:""}</button>`}).join("")}</div></div>`).join("")}</section>`}
 function vShows(){
   if(lib.cat!=="all"&&!REG.some(r=>r.id===lib.cat))lib.cat="all";
+  if(lib.show&&(!liveShows().some(s=>s.id===lib.show)||(lib.cat!=="all"&&showIsle(SHOW[lib.show])!==lib.cat)))lib.show="";
   const isleOf=e=>showIsle(SHOW[e.show]),lvOf=e=>String((DBP[e.id]||{}).lv||""),ALL0=allEps(),ALL=lib.lv==="all"?ALL0:ALL0.filter(e=>lvOf(e)===lib.lv);
-  const lvN=k=>ALL0.filter(e=>(lib.cat==="all"||isleOf(e)===lib.cat)&&(k==="all"||lvOf(e)===k)).length;
+  const lvN=k=>ALL0.filter(e=>(lib.cat==="all"||isleOf(e)===lib.cat)&&(!lib.show||e.show===lib.show)&&(k==="all"||lvOf(e)===k)).length;
   const isleN=id=>id==="all"?ALL.length:ALL.filter(e=>isleOf(e)===id).length;
-  const eps=ALL.filter(e=>lib.cat==="all"||isleOf(e)===lib.cat);
+  const eps=ALL.filter(e=>(lib.cat==="all"||isleOf(e)===lib.cat)&&(!lib.show||e.show===lib.show));
   const sorted=[...eps].sort(lib.sort==="short"?(a,b)=>(a.min||0)-(b.min||0)||(b.date||"").localeCompare(a.date||""):(a,b)=>(b.date||"").localeCompare(a.date||""));
   const ce=curEp();
   let i=0;const I=()=>`style="--i:${i++}"`;
@@ -2884,19 +2889,24 @@ function vShows(){
      <div class="liblv rise" ${I()}><span class="lvlab">難度<button class="lvq" data-act="lvinfo" type="button" aria-label="難度怎麼算">?</button></span><div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(lib.lv)}" aria-label="依難度篩選（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${lib.lv===k?"on":""}" data-act="liblv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}<i class="num">${lvN(k)}</i></button>`).join("")}</div></div>`:""}`;
   if(lib.tab==="shows"){
     const isl=REG.map(r=>{const ss=liveShows().filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,showN(s.id)]),n=pk.reduce((a,x)=>a+x[1],0);
-      return `<button class="isum ${lib.isle===r.id?"on":""}" data-act="libisle" data-v="${r.id}" type="button" style="--c:${ISLE_LOOK[r.id][0]}" aria-pressed="${lib.isle===r.id}"><div class="ih"><span class="dot"></span><b>${r.t}</b><small>${r.s}</small></div>
+      return `<div class="isum ${lib.isle===r.id?"on":""}" data-act="libisle" data-v="${r.id}" role="button" tabindex="0" style="--c:${ISLE_LOOK[r.id][0]}" aria-pressed="${lib.isle===r.id}"><div class="ih"><span class="dot"></span><b>${r.t}</b><small>${r.s}</small></div>
         <div class="inum"><span><b class="num">${ss.length}</b> 個節目</span><span><b class="num">${n}</b> 集有題組</span><span><b class="num">${n*5}</b> 題</span></div>
-        <div class="inames">${pk.map(([s,c])=>`<span>${esc(s.name)}<i>${c}</i></span>`).join("")}</div></button>`}).join("");
+        <div class="inames">${pk.map(([s,c])=>`<button type="button" data-act="goshow" data-id="${s.id}" title="看 ${esc(s.name)} 的 ${c} 集">${esc(s.name)}<i>${c}</i></button>`).join("")}</div></div>`}).join("");
     const tot=allEps().length;
     const list=liveShows().filter(s=>!lib.isle||showIsle(s)===lib.isle);
     return head+`<section class="card rise" ${I()}><div class="hd"><div><h2>五座島的節目</h2><div class="sub">每集題組都是 AI 依官方逐字稿或節目說明出的 5 題；集數旁的初級／中級／進階是程式估算的難度。目前共 ${tot} 集、${tot*5} 題。點一座島，下面只列那座島的節目。</div></div>${lib.isle?`<button class="btn sm ghost" data-act="libisle" data-v="" type="button">看全部</button>`:""}</div>
       <div class="isums">${isl}</div></section>
       <div class="shows">${list.map(s=>{
-      const heard=S.listens.filter(l=>l.show===s.id).length;const packs=showN(s.id);
-      return `<article class="card showcard lift rise" ${I()}><div class="art">${img(s.id)}</div><div style="min-width:0">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span><span class="pill gold">${packs} 集題組</span>${heard?`<span class="pill soft">聽過 ${heard}</span>`:""}</div>
-        <h3>${esc(s.name)}</h3><div class="host">${esc(s.host)}</div><p class="why">${esc(s.why)}</p>
-        <div class="acts"><a class="btn sm dark" href="${s.page||SPS(s.uri)}" target="_blank" rel="noopener">${ic(s.page?"arrow":"spot",1.8)}${s.page?(/bbc/.test(s.page)?"BBC 官網":"官網"):"開節目"}</a>${mcpApi&&s.uri?`<button class="btn sm ghost" data-act="refresh" data-id="${s.id}" type="button" ${refreshing.has(s.id)?"disabled":""}>${ic("refresh",1.8)}${refreshing.has(s.id)?"更新中…":"抓最新"}</button>`:""}</div></div></article>`}).join("")}</div>`;
+      const se=allEps().filter(e=>e.show===s.id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const packs=se.length;
+      const heardN=se.filter(e=>listened(e.id)).length,avg=packs?Math.round(se.reduce((a,e)=>a+(e.min||0),0)/packs):0;
+      const lvc=[1,2,3].map(k=>se.filter(e=>(DBP[e.id]||{}).lv===k).length);const nx=se.find(e=>!listened(e.id))||se[0];
+      return `<article class="card showcard lift rise" ${I()}><div class="art" data-act="goshow" data-id="${s.id}" role="button" tabindex="0" aria-label="看 ${esc(s.name)} 的集數">${img(s.id)}</div><div style="min-width:0">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span><button class="pill gold" data-act="goshow" data-id="${s.id}" type="button">${packs} 集題組 ›</button></div>
+        <h3><button type="button" data-act="goshow" data-id="${s.id}">${esc(s.name)}</button></h3><div class="host">${esc(s.host)}</div><p class="why">${esc(s.why)}</p>
+        <div class="shst"><span>聽過 <b class="num">${heardN}</b>／${packs} 集</span>${avg?`<span>平均 <b class="num">${avg}</b> 分</span>`:""}${lvc.some(x=>x)?`<span>${lvc.map((c,k)=>c?`${LVN[k+1]} <b class="num">${c}</b>`:"").filter(Boolean).join("・")}</span>`:""}</div>
+        <div class="shprog" title="聽過 ${heardN}／${packs} 集"><i style="width:${packs?(heardN/packs*100).toFixed(1):0}%"></i></div>
+        ${nx?`<a class="shnew" href="${SP(nx.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${nx.id}" title="播放：${esc(nx.title)}">${ic("play",2)}<small>${listened(nx.id)?"最新一集":"還沒聽"}</small><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(nx.title)}</span></a>`:""}
+        <div class="acts"><button class="btn sm dark" data-act="goshow" data-id="${s.id}" type="button">${ic("shows",1.8)}看 ${packs} 集</button><a class="btn sm ghost" href="${s.page||SPS(s.uri)}" target="_blank" rel="noopener" title="在新分頁開啟，會離開闖關島">${s.page?(/bbc/.test(s.page)?"BBC 官網":"官網"):"Spotify"} ↗</a>${mcpApi&&s.uri?`<button class="btn sm ghost" data-act="refresh" data-id="${s.id}" type="button" ${refreshing.has(s.id)?"disabled":""}>${ic("refresh",1.8)}${refreshing.has(s.id)?"更新中…":"抓最新"}</button>`:""}</div></div></article>`}).join("")}</div>`;
   }
   if(lib.tab==="log"){
     const LS=liveShows(),sid=lib.logShow&&LS.some(s=>s.id===lib.logShow)?lib.logShow:LS[0].id;
@@ -2910,8 +2920,9 @@ function vShows(){
     </form>
     ${recentLog()}</section>`;
   }
-  if(!sorted.length)return head+`<section class="card rise" ${I()}><p class="mute" style="margin:6px 0">這座島目前沒有${LVN[+lib.lv]||""}的集數，換個難度或島看看。</p></section>`;
-  return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th>${lib.cat==="all"?`<th class="hide-m">島</th>`:""}<th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
+  const shBar=lib.show?`<div class="shf" style="--c:${ISLE_BAR[showIsle(SHOW[lib.show])]}"><span>只看 <b>${esc(SHOW[lib.show].name)}</b></span><span class="num">${sorted.length} 集</span><button class="btn sm ghost" data-act="libshow" data-v="" type="button">✕ 看全部節目</button></div>`:"";
+  if(!sorted.length)return head+(lib.show?isleBoard(ALL,I):"")+`<section class="card rise" ${I()}>${shBar}<p class="mute" style="margin:6px 0">${lib.show?`這個節目目前沒有${LVN[+lib.lv]||""}的集數，換個難度或節目看看。`:`這座島目前沒有${LVN[+lib.lv]||""}的集數，換個難度或島看看。`}</p></section>`;
+  return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px">${shBar}<table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th>${lib.cat==="all"?`<th class="hide-m">島</th>`:""}<th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
       <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${lib.cat==="all"?isleTag(e.show,"show-m"):""}${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
       <td class="hide-m mute">${esc(sh.name)}</td>${lib.cat==="all"?`<td class="hide-m">${isleTag(e.show)}</td>`:""}<td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
@@ -4445,6 +4456,8 @@ document.addEventListener("click",ev=>{
   if(a==="chart"){chartMode=v;render();return}
   if(a==="libtab"){lib.tab=v;entering=true;render();return}
   if(a==="libcat"){lib.cat=v;render();return}
+  if(a==="goshow"){const sh=SHOW[id];lib.tab="eps";lib.show=id;lib.lv="all";lib.cat=sh?showIsle(sh):"all";entering=true;render();window.scrollTo({top:0,behavior:"smooth"});return}
+  if(a==="libshow"){lib.show=lib.show===v?"":v;render();return}
   if(a==="liblv"){lib.lv=v;render();return}
   if(a==="libisle"){lib.isle=lib.isle===v?"":v;render();return}
   if(a==="libsort"){lib.sort=v;render();return}
@@ -4501,7 +4514,7 @@ document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"&&document.getElementById("veil").classList.contains("on")){closeSheet();return}
   if(Q&&!Q.answered&&Q.qs[Q.i].type==="mc"&&/^[1-5]$/.test(ev.key)){const k=Number(ev.key)-1;if(k<Q.qs[Q.i].opts.length)answer(k)}
   if(ev.key==="Enter"&&ev.target.classList&&ev.target.classList.contains("word")){ev.target.click()}
-  if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches('a[role="button"][data-act]')){ev.target.click()}
+  if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches('a[role="button"][data-act],div[role="button"][data-act]')){ev.target.click()}
   if((ev.key==="Enter"||ev.key===" ")&&ev.target.closest&&ev.target.closest('.node[data-act="stage"]')){ev.preventDefault();startStage(Number(ev.target.closest(".node").dataset.v))}
 });
 document.getElementById("veil").addEventListener("click",ev=>{if(ev.target.id==="veil")closeSheet()});
