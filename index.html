@@ -244,21 +244,17 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 @keyframes grow-x{from{transform:scaleX(0)}}
 
 /* ---------- cards ---------- */
-/* 每日提醒 */
-.rmsw{flex:none;width:52px;height:30px;border-radius:99px;border:1px solid var(--line2);background:var(--tint-a,rgba(0,0,0,.08));position:relative;cursor:pointer;padding:0;transition:background .2s}
-.rmsw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.rmsw.on{background:var(--gold);border-color:transparent}.rmsw.on i{transform:translateX(22px);background:#fff}
+/* 每日提醒（首頁最下面一行） */
+.rmrow{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.rmic{width:34px;height:34px;border-radius:11px;background:var(--tint-a);display:grid;place-items:center;flex:none}.rmic svg{width:18px;height:18px}
+.rmtx{flex:1;min-width:0}.rmtx b{display:block;font-size:14.5px}.rmtx small{display:block;color:var(--ink2);font-size:12px;line-height:1.5}.rmtx a{color:inherit;text-decoration:underline}
+.rmsel{display:flex;align-items:center;gap:3px;flex:none}.rmsel b{font-weight:600}
+.rmsel select{font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--line2);border-radius:9px;padding:4px 6px;background:var(--panel);color:var(--ink)}
+.rmsw{flex:none;width:46px;height:27px;border-radius:99px;border:1px solid var(--line2);background:var(--tint-a);position:relative;cursor:pointer;padding:0;transition:background .2s}
+.rmsw i{position:absolute;top:2.5px;left:2.5px;width:20px;height:20px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.rmsw.on{background:var(--gold);border-color:transparent}.rmsw.on i{transform:translateX(19px);background:#fff}
 .rmsw:disabled{opacity:.45;cursor:not-allowed}
-.rmtime{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
-.rmtime label{font-weight:600}
-.rmsel{display:flex;align-items:center;gap:6px}.rmsel b{font-size:18px}
-.rmsel select{font:inherit;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--panel);color:var(--ink)}
-.rmnote{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--tint-a,rgba(0,0,0,.05));margin-top:6px}
-.rmnote>svg{width:22px;height:22px;flex:none;margin-top:2px}.rmnote b{display:block}.rmnote small{display:block;color:var(--ink2);line-height:1.6;margin-top:2px}
-.rmbubs{display:grid;gap:10px;margin-top:4px}
-.rmbub{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.06);opacity:calc(1 - var(--k)*.22)}
-.rmbub img{border-radius:9px;flex:none}.rmbub>div{flex:1;min-width:0}.rmbub b{display:flex;justify-content:space-between;gap:8px;font-size:13px}.rmbub b small{font-weight:400;color:var(--ink2)}.rmbub span{display:block;font-size:14px;margin-top:2px}
-.rmrules{margin:14px 0 0;padding-left:1.2em;line-height:1.9;color:var(--ink2);font-size:13.5px}
+@media (max-width:420px){.rmrow{flex-wrap:wrap}.rmtx{flex-basis:calc(100% - 100px)}.rmsel{margin-left:46px}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px;box-shadow:var(--shadow);position:relative}
 .card h2{font-size:17px;font-weight:500;display:flex;align-items:center;gap:8px}
 .card .sub{color:var(--mute);font-size:12.5px;margin-top:2px}
@@ -2488,9 +2484,9 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("nexttrack",()=>{if(!DK.id||!S.queue||!S.queue.length)return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
   h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
-const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["remind","每日提醒","bell"],["backup","備份檔","upload"],["support","贊助","coffee"]];
+const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 const TABBAR=["home","shows","play","history"];
-const MORE=["words","stats","wish","install","remind","backup","support"];
+const MORE=["words","stats","wish","install","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all"};
@@ -2669,7 +2665,7 @@ function render(){
   document.getElementById("meCard").title=lvTip(L);document.getElementById("meCard").innerHTML=`<div class="av">${animal(L.animal)}</div><div style="flex:1;min-width:0"><b>Lv.${L.n} ${L.name} <span class="azh">${AZH[L.animal]||""}</span></b><div class="bar" style="margin:6px 0 3px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="melv num">${L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・還差 <b>${L.need-L.into}</b> 升 Lv.${L.n+1}`}</div><small class="${cloud==="ok"?"ok":""}">${cloud==="ok"?"雲端同步中":"存在這台裝置"}</small></div>`;
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
-  m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():route==="remind"?vRemind():vHome();
+  m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():vHome();
   try{watchRec()}catch(e){}
   renderPlayer();
   if(entering){
@@ -2784,7 +2780,7 @@ function vHome(){
       <div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(filt.lv)}" aria-label="難度（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${filt.lv===k?"on":""}" data-act="flv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}</button>`).join("")}</div>
     </div>
     ${list.length?`<div class="covers" id="recCovers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
-  </section>`;
+  </section>${rmRow(I)}`;
 }
 /* 推薦集數：依當下欄數決定顯示幾集，每排排滿（至少約 10 集，取欄數的倍數） */
 const REC_MAX=40;let recRO=null;
@@ -4099,35 +4095,18 @@ async function rmTest(){
   try{await rmSync(true);await rmPost("/test",{id:RM.id});toast("送出了，幾秒內會收到一則通知")}
   catch(e){toast(e.status===429?"剛剛才送過，等 20 秒再試":"沒送成功，等一下再試試")}
 }
-function vRemind(){
-  let i=0;const I=()=>`style="--i:${i++}"`;
+/* 首頁最下面的一行：開關＋時間，其他說明都收在一行小字裡 */
+function rmRow(I){
   const st=rmState(),on=RM.on&&st==="ok";
+  if(st==="soon")return "";
   const hrs=Array.from({length:24},(_,h)=>`<option value="${h}" ${h===RM.hh?"selected":""}>${pad(h)}</option>`).join("");
   const mins=[0,15,30,45].map(m=>`<option value="${m}" ${m===RM.mm?"selected":""}>${pad(m)}</option>`).join("");
-  const sw=`<button class="rmsw ${on?"on":""}" data-act="${on?"remind-off":"remind-on"}" type="button" role="switch" aria-checked="${on}" aria-label="每日提醒" ${st==="ok"?"":"disabled"}><i></i></button>`;
-  const msg={
-    soon:`<p class="note-s"><span class="pill soft">即將開放</span> 提醒功能還在準備中。</p>`,
-    ios:`<div class="rmnote">${ic("phone",1.8)}<div><b>iPhone／iPad 要先「加入主畫面」</b><small>Apple 只讓裝成 App 的網頁發通知（iOS 16.4 以上）。加入主畫面後，從主畫面的闖關島圖示打開，再回到這頁打開提醒。</small><button class="btn sm dark" data-act="remind-tut" type="button" style="margin-top:8px">${ic("download",1.8)}看 iPhone 安裝圖解</button></div></div>`,
-    nosupport:`<p class="note-s">這個瀏覽器不支援通知。可以換 Chrome、Edge 或 Firefox，或把闖關島裝成 App 再試試。</p>`,
-    denied:`<div class="rmnote">${ic("lock",1.8)}<div><b>通知被封鎖了</b><small>${rmIOS()?"到 iPhone 的「設定 → 通知 → Podcast 闖關島」打開「允許通知」。":"點網址列左邊的鎖頭或設定圖示，把「通知」改成「允許」，再重新整理這頁。裝成 App 的話，到手機的「設定 → 應用程式 → Podcast 闖關島 → 通知」打開。"}</small></div></div>`,
-    ok:""}[st];
-  const L=lvl(),zh=RM_ZH[L.animal];
-  const h=RM.hh;const tl=h>=5&&h<11?"早安！通勤路上來一集吧 🚌":h>=11&&h<14?"午休小空檔，聽個十分鐘也很好 🍱":h>=18||h<2?"晚上好～睡前來一集輕鬆的 🌛":"今天也來蓋一點點島吧，一集就好 🏝️";
-  const samples=["小島在等你喔，今天聽一集嗎？🐶",zh?`你的${zh}在碼頭等你回來 ⛵`:"泡杯茶，配一集 podcast 剛剛好 ☕",tl];
-  const bubble=(t,k)=>`<div class="rmbub" style="--k:${k}"><img src="icons/icon-192.png" alt="" width="34" height="34"><div><b>Podcast 闖關島 <small>${["現在","昨天","前天"][k]}</small></b><span>${esc(t)}</span></div></div>`;
-  return `<div class="top rise" ${I()}><div><h1>每日提醒</h1><p>每天一則輕鬆的小提醒。當天已經打卡，或是請假的日子，就不會打擾你。</p></div></div>
-  <div class="split2">
-    <section class="card rise" ${I()}><div class="hd"><div><h2>每天提醒我蓋島</h2><div class="sub">${on?`已開啟・每天 ${rmTime()}`:"預設關閉，隨時可以關掉"}</div></div>${sw}</div>
-      ${msg}
-      ${st==="ok"?`<div class="rmtime"><label for="rmH">提醒時間</label><span class="rmsel"><select id="rmH" aria-label="幾點">${hrs}</select><b>:</b><select id="rmM" aria-label="幾分">${mins}</select></span></div>
-      <p class="note-s">時間跟著這台裝置的時區（${esc(rmTz())}）。${on?"改了時間會自動儲存。":"打開開關後，瀏覽器會問你要不要允許通知，按「允許」就好。"}</p>
-      ${on?`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-act="remind-test" type="button">${ic("spark",1.8)}傳一則試試看</button></div>`:""}`:""}
-    </section>
-    <section class="card rise" ${I()}><div class="hd"><div><h2>通知長這樣</h2><div class="sub">21 句輪流出現，同一句至少隔一週才會再出現</div></div></div>
-      <div class="rmbubs">${samples.map(bubble).join("")}</div>
-      <ul class="rmrules"><li>一天最多一則，用 Google 登入的多台裝置也一樣</li><li>當天已經打卡，就不會發</li><li>請假的日子不會發</li><li>30 天沒打開闖關島，提醒會自動停止</li></ul>
-      <p class="note-s">提醒要用到的資料（通知位址、時間、暱稱、等級動物、最近聽的節目名稱、今天打卡了沒），會存在提醒服務裡，關掉提醒就刪除。詳見<a href="privacy.html#push">隱私權政策</a>。</p></section>
-  </div>`;
+  const sub={ios:`iPhone 要先<a href="#" data-act="remind-tut">加入主畫面</a>，從圖示打開才能收通知`,nosupport:"這個瀏覽器不支援通知",
+    denied:rmIOS()?"通知被關掉了，到 iPhone「設定 → 通知 → Podcast 闖關島」打開":"通知被封鎖了，到瀏覽器網址列左邊的設定改成「允許」",
+    ok:on?`已經打卡或請假的日子不會發・<a href="#" data-act="remind-test">試一則</a>`:"每天一則，已經打卡就不打擾"}[st];
+  return `<section class="card rise rmrow" ${I()}><span class="rmic">${ic("bell",1.8)}</span><div class="rmtx"><b>每日蓋島提醒</b><small>${sub}</small></div>
+    ${on?`<span class="rmsel"><select id="rmH" aria-label="幾點">${hrs}</select><b>:</b><select id="rmM" aria-label="幾分">${mins}</select></span>`:""}
+    <button class="rmsw ${on?"on":""}" data-act="${on?"remind-off":"remind-on"}" type="button" role="switch" aria-checked="${on}" aria-label="每日蓋島提醒" ${st==="ok"?"":"disabled"}><i></i></button></section>`;
 }
 /* ---------- INSTALL: PWA guide ---------- */
 let deferredPrompt=null;
@@ -4502,12 +4481,12 @@ document.addEventListener("click",ev=>{
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
   if(a==="more"){openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">更多</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",remind:"每天一則蓋島小提醒",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
+    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
   if(a==="install-now"){installNow();return}
   if(a==="remind-on"){rmTurnOn();return}
   if(a==="remind-off"){rmTurnOff();return}
-  if(a==="remind-test"){rmTest();return}
-  if(a==="remind-tut"){tutSheet("ios");return}
+  if(a==="remind-test"){ev.preventDefault();rmTest();return}
+  if(a==="remind-tut"){ev.preventDefault();tutSheet("ios");return}
   if(a==="export"){exportData();return}
   if(a==="acct"){acctSheet();return}
   if(a==="friends"){friendsSheet();return}
@@ -4599,7 +4578,7 @@ document.addEventListener("submit",ev=>{
     markListened(null,{id:"m"+Date.now().toString(36),show,title,min,date:today(),desc:""});
   }
 });
-document.addEventListener("change",ev=>{if(ev.target.id==="rmH"||ev.target.id==="rmM"){RM[ev.target.id==="rmH"?"hh":"mm"]=+ev.target.value;rmSave();if(RM.on){rmSync(true).then(()=>toast(`改好了，每天 ${rmTime()} 提醒你`));render()}return}if(ev.target.id==="mShow"){lib.logShow=ev.target.value;const o=document.getElementById("mEp");if(o)o.innerHTML=logEpOpts(ev.target.value);syncLogForm();return}if(ev.target.id==="mEp"){syncLogForm();return}if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
+document.addEventListener("change",ev=>{if(ev.target.id==="rmH"||ev.target.id==="rmM"){RM[ev.target.id==="rmH"?"hh":"mm"]=+ev.target.value;rmSave();if(RM.on){rmSync(true).then(()=>toast(`改好了，每天 ${rmTime()} 提醒你`))}return}if(ev.target.id==="mShow"){lib.logShow=ev.target.value;const o=document.getElementById("mEp");if(o)o.innerHTML=logEpOpts(ev.target.value);syncLogForm();return}if(ev.target.id==="mEp"){syncLogForm();return}if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
 document.addEventListener("input",ev=>{
   if(ev.target.id==="wq"){wordFilt.q=ev.target.value;const pos=ev.target.selectionStart;render();const n=document.getElementById("wq");if(n){n.focus();n.setSelectionRange(pos,pos)}}
   if(ev.target.id==="q")runSearch(ev.target.value);
