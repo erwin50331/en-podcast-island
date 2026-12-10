@@ -3644,10 +3644,10 @@ function vSupport(){
   const mini=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="var(--panel)" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 17 C6.5 14 8.5 10.5 10.5 12.8 C12.5 10.5 14.5 14 10.5 17Z" fill="#D2B06A"/></svg>`;
   const opt=(url,t,d,tags,btn,pic)=>`<section class="card rise supopt" ${I()}><div class="suphd">${pic}<div><h2>${t}</h2><div class="sub">${d}</div></div></div><div class="suptags">${tags.map(x=>`<span>${x}</span>`).join("")}</div>
     ${url?`<a class="btn dark" href="${esc(url)}" target="_blank" rel="noopener">${ic("coffee",1.8)}${btn}</a>`:`<button class="btn" type="button" disabled>${ic("coffee",1.8)}即將開放</button>`}</section>`;
-  const why=[["一杯咖啡","NT$60","謝謝你來小咖啡館坐坐"],["兩杯咖啡","NT$120","謝謝你陪島主多聊一會兒"],["一整壺","NT$300","謝謝你陪闖關島一起長大"]];
-  return `<div class="top rise" ${I()}><div><h1>贊助</h1><p>喜歡闖關島的話，歡迎請島主喝杯咖啡。</p></div></div>
+  const why=[["一杯咖啡","NT$60","謝謝你來小咖啡館坐坐"],["兩杯咖啡","NT$120","謝謝你陪站長多聊一會兒"],["一整壺","NT$300","謝謝你陪闖關島一起長大"]];
+  return `<div class="top rise" ${I()}><div><h1>贊助</h1><p>喜歡闖關島的話，歡迎請站長喝杯咖啡。</p></div></div>
   <section class="card rise suphero" ${I()}>${supCafe()}<div class="suptext"><h2>島上的小咖啡館開張了</h2>
-    <p>Podcast 闖關島完全免費、沒有廣告。題目是用 AI 產生的，挑節目、整理題組和維護網站則是島主自己來。如果它陪你把英文練得更順，歡迎進來坐坐，請島主喝杯咖啡。</p>
+    <p>Podcast 闖關島完全免費、沒有廣告。題目是用 AI 產生的，挑節目、整理題組和維護網站則是站長自己來。如果它陪你把英文練得更順，歡迎進來坐坐，請站長喝杯咖啡。</p>
     <div class="supwhy">${why.map(([a,m,b],n)=>`<div><b>${mini.repeat(n+1)}</b><span><strong>${a}<em>${m}</em></strong>${b}</span></div>`).join("")}</div>
     <p class="supnote">金額也可以自己填，多少都是心意。想推薦節目的話，到<a href="#wish">許願池</a>許願就好，不用花錢。</p></div></section>
   <div class="supgrid">
@@ -4027,7 +4027,7 @@ document.addEventListener("click",ev=>{
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
   if(a==="more"){openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">更多</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請島主喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
+    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
   if(a==="install-now"){installNow();return}
   if(a==="export"){exportData();return}
   if(a==="acct"){acctSheet();return}
