@@ -520,6 +520,10 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .word.miss{background:var(--gold-soft);border-color:transparent}
 .word.flip .zh{filter:blur(6px)}
 .word.flip:hover .zh{filter:none}
+.nmwrap{position:relative;flex:1;min-width:0;display:flex}.nmwrap .input{flex:1;min-width:0;width:100%}
+.nmph{position:absolute;left:16px;right:16px;top:0;bottom:0;display:flex;align-items:center;overflow:hidden;pointer-events:none;color:var(--mute,#8a8a8a);white-space:nowrap}.nmph.mq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 14px),transparent)}.nmph.off{display:none}
+.nmrun{display:flex}.nmrun span{padding-right:40px}.nmrun.go{animation:nmrun linear infinite;animation-delay:1s}@keyframes nmrun{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.nmrun.go{animation:none}}
 .input{border:1px solid var(--line);border-radius:99px;padding:8px 15px;background:var(--panel);min-width:220px;outline:none}
 .input:focus{border-color:var(--gold-ink)}
 
@@ -3387,11 +3391,17 @@ function pickCard(i){const list=showCards.list||[];if(!list[i])return;const C=mi
    <div class="chips" style="justify-content:center"><button class="btn dark" data-act="cardsave" type="button">${ic("download",1.8)}存成圖片</button>${navigator.share?`<button class="btn" data-act="cardshare" type="button">${ic("arrow",1.8)}分享</button>`:""}</div>`)}
 function showCards(){}
 const nameOf=()=>(S.name||"").trim()||"listener";
+const NAME_IDEAS=["Captain Koala","Sir Listens-a-Lot","Podcast Pirate","Professor Paws","Queen of Idioms"];
+let nameIdea=-1;
+function nextNameIdea(){let k;do{k=Math.floor(Math.random()*NAME_IDEAS.length)}while(k===nameIdea&&NAME_IDEAS.length>1);nameIdea=k;return NAME_IDEAS[k]}
 function nameSheet(){
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">修改名字</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-   <form data-form="name" style="display:flex;gap:10px"><label for="nameIn" class="sr">名字</label><input id="nameIn" class="input" style="flex:1" maxlength="24" value="${esc(S.name||"")}" placeholder="例如 Amy" autocomplete="off"><button class="btn dark" type="submit">儲存</button></form>
+   <form data-form="name" style="display:flex;gap:10px"><label for="nameIn" class="sr">名字</label><span class="nmwrap"><input id="nameIn" class="input" maxlength="24" value="${esc(S.name||"")}" autocomplete="off"><span class="nmph" aria-hidden="true"><span class="nmrun"><span>例如 ${nextNameIdea()} (...or just Emily)</span></span></span></span><button class="btn dark" type="submit">儲存</button></form>
    <div class="mute" style="font-size:13px">會顯示在側欄和首頁的問候語。</div>`);
-  setTimeout(()=>{const i=document.getElementById("nameIn");if(i){i.focus();i.select()}},50);
+  setTimeout(()=>{const i=document.getElementById("nameIn");if(!i)return;const ph=i.parentNode.querySelector(".nmph"),run=ph.firstChild;
+    const sync=()=>ph.classList.toggle("off",!!i.value);i.addEventListener("input",sync);sync();
+    const t=run.firstChild,w=t.offsetWidth;if(w>ph.clientWidth+1){run.insertAdjacentHTML("beforeend",`<span>${t.innerHTML}</span>`);run.classList.add("go");ph.classList.add("mq");run.style.animationDuration=Math.max(6,(w+40)/32)+"s"}
+    i.focus();i.select()},50);
 }
 /* ---------- STATS ---------- */
 function vStats(){
