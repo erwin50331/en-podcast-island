@@ -1655,7 +1655,7 @@ function cloudBoot(){
    Firestore（規則見 firestore.rules）：
    pub/{uid}＝公開小卡 {n,lv,an,d:{日期:1 打卡/2 請假},at}；pub/{uid}/f/{島友}＝誰可以看我的小卡（雙方各一筆）
    inv/{碼}＝個人邀請 {from,n,an,lv,at}；grp/{gid}＝小組 {name,owner,at}；grp/{gid}/m/{uid}＝成員小卡；users/{uid}/grps/{gid}＝我加入的小組 */
-const SOC_KEY="podcast-quest-soc",FR_MAX=30,GRP_MAX=30,GRPS_MAX=5;
+const SOC_KEY="podcast-quest-soc",FR_MAX=30,GRP_MAX=40,GRPS_MAX=5;
 let SOCL={};try{SOCL=JSON.parse(localStorage.getItem(SOC_KEY)||"{}")||{}}catch(e){SOCL={}}
 const socW=()=>{try{localStorage.setItem(SOC_KEY,JSON.stringify(SOCL))}catch(e){}};
 const SOC={loaded:false,busy:false,err:"",fr:[],grps:[],ask:"",at:0};
