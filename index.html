@@ -457,6 +457,15 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .cv small{color:var(--mute);font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .cv .row{display:flex;gap:6px;flex-wrap:wrap}
 .cv .row .btn{flex:1 1 auto;padding:6px 10px;gap:5px}
+.favrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;padding:2px 2px 6px;margin:0 -2px}
+.favit{flex:0 0 240px;width:240px;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s}
+.favit:hover{border-color:#C9A55C;transform:translateY(-1px)}
+.favit img{width:44px;height:44px;border-radius:9px;flex:none}
+.favit span{min-width:0;display:flex;flex-direction:column;gap:2px}
+.favit b{font-weight:500;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favit small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favit small.fn{color:#A07E3C}
+@media (max-width:640px){.favit{flex-basis:210px;width:210px}.favhome .hd .sub{display:none}}
 .fnote-add{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;background:none;border:none;padding:2px 0;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer}
 .fnote-add svg{width:13px;height:13px}.fnote-add:hover{color:#B8914A}
 .fnote{display:flex;gap:6px;align-items:flex-start;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--line);border-left:3px solid #C9A55C;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.5;color:var(--ink);cursor:pointer}
@@ -2723,11 +2732,11 @@ let ytWait=null;
 function youtubeApi(){if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);if(!ytWait)ytWait=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res(window.YT)};loadScript("https://www.youtube.com/iframe_api").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return ytWait}
 function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer();liveState(play);msSync(play)}
 function dockEnded(){pausePlay();
-  const fin=DK.id,nx=S.queue&&S.queue.length?qNext():null;
+  const fin=DK.id;SHUF_LAST=false;const nx=hasNext()?qNext():null;
   if(!nx){renderPlayer();toast("這集播完了！沒有自動打卡的話，到節目庫「補登記」");return}
   if(fin&&!listened(fin)){autoDone.add(fin);markListened(fin,null,true)}
   const e=EP(nx);P={ep:nx,acc:0,since:null};savePlayer();render();
-  toast(`${fin?"已自動打卡，":""}接著播佇列：${e.title.slice(0,22)}${e.title.length>22?"…":""}`);
+  toast(`${fin?"已自動打卡，":""}${SHUF_LAST?"接著隨機播最愛":"接著播佇列"}：${e.title.slice(0,22)}${e.title.length>22?"…":""}`);
   dockSwap(nx)}
 function dockSwap(nx){ // keep the same embed when we can, so the next episode can start without another tap
   const e=EP(nx),box=document.getElementById("dock");msMeta(e);
@@ -2821,7 +2830,7 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("seekbackward",d=>msSeek(-((d&&d.seekOffset)||15)));
   h("seekforward",d=>msSeek((d&&d.seekOffset)||15));
   h("seekto",d=>{if(!d||d.seekTime==null||!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.seek(d.seekTime):DK.ctl.seekTo(d.seekTime,true)}catch(err){}DK.pos=d.seekTime;DK.posAt=Date.now();msPos()});
-  h("nexttrack",()=>{if(!DK.id||!S.queue||!S.queue.length)return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
+  h("nexttrack",()=>{if(!DK.id||!hasNext())return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
   h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
@@ -2912,7 +2921,7 @@ function queue(){return allEps().filter(e=>!listened(e.id)&&playOk(e.id)).sort((
 function setEp(id){if(P.ep===id)return;P={ep:id,acc:0,since:null};savePlayer();render()}
 function startPlay(){if(!P.since){P.since=Date.now();savePlayer();syncPlaying()}}
 function pausePlay(){if(P.since){P.acc+= (Date.now()-P.since)/1000;P.since=null;savePlayer();syncPlaying()}}
-function step(d){if(d>0&&S.queue&&S.queue.length){const nx=qNext();if(nx){setEp(nx);if(DK.id)dockPlay(nx);return}}const q=queue();const e=curEp();let i=q.findIndex(x=>x.id===(e&&e.id));i=(i+d+q.length)%q.length;if(q[i])setEp(q[i].id)}
+function step(d){if(d>0&&hasNext()){const nx=qNext();if(nx){setEp(nx);if(DK.id)dockPlay(nx);return}}const q=queue();const e=curEp();let i=q.findIndex(x=>x.id===(e&&e.id));i=(i+d+q.length)%q.length;if(q[i])setEp(q[i].id)}
 function syncPlaying(){
   const on=playing();
   document.querySelectorAll("[data-playing]").forEach(el=>el.classList.toggle("playing",on));
@@ -2945,7 +2954,20 @@ const heartBtn=(id,cls="heart")=>`<button class="${cls} ${isFav(id)?"on":""}" da
 const inQ=id=>(S.queue||[]).includes(id);
 const queueBtn=(id,cls="heart qb")=>`<button class="${cls} ${inQ(id)?"on":""}" data-act="q-add" data-id="${id}" type="button" aria-label="${inQ(id)?"從佇列移除":"加入佇列"}" title="${inQ(id)?"已在佇列（再按一下移除）":"加入佇列"}" aria-pressed="${inQ(id)}">${ic(inQ(id)?"qon":"qadd",1.8)}</button>`;
 function qToggle(id){if(!epOn(id))return;if(inQ(id)){S.queue=S.queue.filter(x=>x!==id);toast("已從佇列移除")}else{S.queue.push(id);toast(`已加入佇列・第 ${S.queue.length} 集`)}save();render();renderPlayer();if(document.getElementById("qSheet"))queueSheet()}
-function qNext(){while(S.queue.length){const nx=S.queue.shift();if(epOn(nx)){save();return nx}}save();return null}
+function qNext(){while(S.queue.length){const nx=S.queue.shift();if(epOn(nx)){save();return nx}}save();
+  while(SHUF.length){const nx=SHUF.shift();if(epOn(nx)&&S.fav[nx]){SHUF_LAST=true;return nx}}return null}
+/* 隨機重播最愛（Erwin 2026-12-10）：把最愛洗牌，播完一集自動接下一集；只在這次開著網站時有效，不動佇列。佇列有東西時先播佇列 */
+let SHUF=[],SHUF_LAST=false;const hasNext=()=>!!((S.queue&&S.queue.length)||SHUF.length);
+function favShuffle(){const ids=Object.keys(S.fav).filter(id=>epOn(id));if(!ids.length){toast("最愛裡還沒有可以播的集數");return}
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+  if(ids.length>1&&ids[0]===P.ep)ids.push(ids.shift());
+  const first=ids.shift();SHUF=ids;P={ep:first,acc:0,since:null};savePlayer();nudged=false;render();
+  if(canDock(first))dockPlay(first);
+  const e=EP(first);toast(`隨機播最愛：${e.title.slice(0,22)}${e.title.length>22?"…":""}${SHUF.length?`（之後還有 ${SHUF.length} 集）`:""}`)}
+function vFavHome(I){const favs=Object.entries(S.fav).filter(([id])=>EP(id)).sort((a,b)=>b[1].ts-a[1].ts);if(!favs.length)return "";
+  return `<section class="card rise favhome" ${I()}><div class="hd"><div><h2>我的最愛</h2><div class="sub">收藏 ${favs.length} 集，想回味就按隨機播</div></div>
+    <div class="chips"><button class="btn sm gold" data-act="fav-shuffle" type="button">${ic("shuffle",1.8)}隨機播最愛</button><button class="link" data-act="go-fav" type="button" style="background:none;border:0;cursor:pointer">全部${ic("arrow",2)}</button></div></div>
+    <div class="favrow">${favs.slice(0,12).map(([id,f])=>{const e=EP(id);return `<button class="favit" data-act="fav-play" data-id="${esc(id)}" type="button" title="${esc(e.title)}">${img(e.show)}<span><b>${esc(e.title)}</b>${f.note?`<small class="fn">${esc(f.note)}</small>`:`<small>${esc(SHOW[e.show].name)}</small>`}</span></button>`}).join("")}</div></section>`}
 function queueSheet(){
   const ids=S.queue.filter(id=>epOn(id));const ce=curEp();
   openSheet(`<div id="qSheet"><div class="sh-hd"><h2>${ic("qadd",1.8)} 播放佇列</h2><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
@@ -3124,6 +3146,7 @@ function vHome(){
     </section>
   </div>
   ${vFriendsCard(I)}
+  ${vFavHome(I)}
 
   <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">每集都附 AI 出的 5 題題組。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
     <div class="chips">${mcpApi?`<button class="btn sm" data-act="refresh-core" type="button" ${refreshing.size?"disabled":""}>${ic("refresh",1.8)}${refreshing.size?"更新中…":"抓最新"}</button>`:""}<a class="link" href="#shows">全部${ic("arrow",2)}</a></div></div>
@@ -3139,7 +3162,8 @@ function vHome(){
 const REC_MAX=40;let recRO=null;
 function fitRec(){const g=document.getElementById("recCovers");if(!g)return;
   const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length);
-  const n=Math.ceil(10/cols)*cols;[...g.children].forEach((c,i)=>{c.style.display=i<n?"":"none"})}
+  let rows=Math.ceil(10/cols);if(rows>1&&Object.keys(S.fav).some(id=>EP(id)))rows--; // 有最愛的人：首頁推薦少一排（Erwin 2026-12-10）
+  const n=rows*cols;[...g.children].forEach((c,i)=>{c.style.display=i<n?"":"none"})}
 function watchRec(){const g=document.getElementById("recCovers");if(!g)return;fitRec();
   if(!window.ResizeObserver)return;if(!recRO)recRO=new ResizeObserver(()=>fitRec());recRO.disconnect();recRO.observe(g)}
 function coverCard(e,hist){
@@ -4975,6 +4999,9 @@ document.addEventListener("click",ev=>{
   if(a==="quiz-go"){epQuiz(id);return}
   if(a==="undo-fav"){const u=UNDO;if(!u||!u.fav)return;UNDO=null;clearTimeout(undoT);S.fav[u.fav]=u.f;save();document.getElementById("toast").classList.remove("on","act");render();return}
   if(a==="note-edit"){noteEd=id;render();requestAnimationFrame(()=>{const t=document.getElementById("fnote-"+id);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}});return}
+  if(a==="fav-shuffle"){favShuffle();return}
+  if(a==="go-fav"){hist.tab="fav";location.hash="#history";return}
+  if(a==="fav-play"){SHUF=[];P={ep:id,acc:0,since:null};savePlayer();nudged=false;render();if(canDock(id))dockPlay(id);return}
   if(a==="note-pop-save"){const t=document.getElementById("fnote-pop");const txt=t?t.value.trim():"";closeSheet();if(txt)noteSave(id,txt);return}
   if(a==="note-pop-off"){ev.preventDefault();S.notePop=false;save();closeSheet();toast("好的，之後收藏不會再跳出備註視窗");return}
   if(a==="note-cancel"){noteEd=null;render();return}
