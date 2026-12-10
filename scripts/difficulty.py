@@ -81,6 +81,8 @@ def level(pack, wf):
     base = SHOW_BASE.get(pack.get("show"), 2)
     lv = base + (1 if v > STEP else -1 if v < -STEP else 0)
     lv = min(lv, 2) if base < 3 else max(lv, 2)
+    if base == 1:  # slow-speech shows stay 初級 (Erwin 2026-12-10: Listening Time 語速極慢)
+        lv = 1
     return min(3, max(1, lv)), v
 
 
