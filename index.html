@@ -575,6 +575,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .frst{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1.5px solid var(--line)}.frst svg{width:13px;height:13px}
 .frst.s1{color:var(--gold-ink);border-color:var(--gold,#C9A35A);background:var(--panel2)}.frst.s2{color:var(--mute)}.frst.s0{border-style:dashed}
 .frrow{display:flex;gap:14px;flex-wrap:wrap}.frp{display:flex;flex-direction:column;align-items:center;gap:6px;width:62px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit}.frp>span:last-child{font-size:12px;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frqr{background:#fff;border-radius:18px;padding:10px;max-width:340px;margin:4px auto 0;border:1px solid var(--line)}.frqr svg{display:block;width:100%;height:auto}
 .frh{font-size:15px;font-weight:600;margin:18px 0 8px}.frlink{display:flex;gap:8px;align-items:center;margin:0 0 6px}.frlink .input{flex:1;min-width:0;font-size:13px}
 .frgrp{border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin-bottom:12px}.frgh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px;flex-wrap:wrap}
 .frentry{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel2);cursor:pointer;text-align:left;color:var(--ink);font:inherit}.frentry>span:nth-child(2){flex:1;min-width:0}.frentry b{display:block;font-size:14px;font-weight:500}.frentry small{color:var(--mute);font-size:12px}.frentry>svg{width:18px;height:18px;flex:none}
@@ -1723,16 +1724,27 @@ function socInner(){
   const ask=id=>SOC.ask===id;
   return head+(SOC.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(SOC.err)}</p>`:"")+`
   <h3 class="frh">邀請一位朋友</h3>
-  ${full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button></div><p class="note-s">用 LINE 或訊息傳給朋友，對方用 Google 登入後按「接受」就成為島友。同一個連結可以傳給好幾位。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button><p class="note-s">產生一個連結，用 LINE 傳給朋友。對方接受之前，什麼都看不到。</p>`}
+  ${full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(link)}" type="button">QR Code</button></div><p class="note-s">用 LINE 或訊息傳給朋友，對方用 Google 登入後按「接受」就成為島友。同一個連結可以傳給好幾位。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button><p class="note-s">產生一個連結，用 LINE 傳給朋友。對方接受之前，什麼都看不到。</p>`}
   <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length}/${FR_MAX}</span></h3>
   ${SOC.fr.length?`<div class="pod">${SOC.fr.map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`)).join("")}</div>`:`<p class="empty" style="margin:0">還沒有島友。產生邀請連結傳給朋友吧！</p>`}
   <h3 class="frh">小組 <span class="mute" style="font-weight:400">例如一個班、一個讀書會</span></h3>
   ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
-    <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button></div>
+    <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(gl)}" data-id="${esc(g.name)}" type="button">QR Code</button></div>
     <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,own?(ask("k"+g.id+c.id)?`<button class="btn sm dark" data-act="grp-kick" data-v="${g.id}" data-id="${c.id}" type="button">確定移除</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="k${g.id}${c.id}" type="button">移除</button>`):"")).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
     <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
   ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form><p class="note-s">建立後把小組連結貼到班群，點連結加入的人彼此都看得到昨天有沒有打卡。每組最多 ${GRP_MAX} 人。</p>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
   ${note}`;
+}
+/** QR Code：老師投影在教室，學生用手機相機掃描就能加入（sync/qrcode.js，MIT） */
+async function socQR(link,gname){
+  try{if(!window.qrcode)await loadScript("sync/qrcode.js")}catch(e){toast("QR Code 載入失敗，請檢查網路");return}
+  const q=window.qrcode(0,"M");q.addData(link);q.make();
+  const svg=q.createSvgTag({cellSize:8,margin:3,scalable:true});
+  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">${gname?"加入「"+esc(gname)+"」":"成為我的島友"}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+    <div class="frqr">${svg}</div>
+    <p style="text-align:center;margin:12px 0 4px;font-weight:500">用手機相機掃描，登入 Google 後按「${gname?"加入小組":"接受"}」</p>
+    <p class="note-s" style="text-align:center">${gname?"可以投影在教室，或截圖貼到班群。":"當面給朋友掃就好。"}</p>
+    <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn" data-act="friends" type="button">回到島友</button></div>`);
 }
 function socUI(){const sh=document.getElementById("frSheet");if(sh)sh.innerHTML=socInner()}
 function friendsSheet(){SOC.ask="";openSheet(`<div id="frSheet">${socInner()}</div>`);if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad()}
@@ -4383,6 +4395,7 @@ document.addEventListener("click",ev=>{
   if(a==="acct"){acctSheet();return}
   if(a==="friends"){friendsSheet();return}
   if(a==="fr-reload"){socLoad();return}
+  if(a==="fr-qr"){socQR(v,id||"");return}
   if(a==="fr-ask"){SOC.ask=v;socUI();return}
   if(a==="fr-inv"||a==="fr-newinv"){ev.preventDefault();socDo(socNewInvite,a==="fr-newinv"?"換好了，舊連結已失效":"");return}
   if(a==="fr-copy"){const link=t.dataset.v;if(navigator.share){navigator.share({title:"Podcast 闖關島",text:"來當我的島友，一起每天聽英文 podcast 打卡！",url:link}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("連結複製好了，貼到 LINE 傳給朋友吧"),()=>toast("請長按連結自己複製"))}return}
@@ -4538,6 +4551,13 @@ const TOURP=(()=>{
     ${card(24,96,172,74,16)}${tx(36,117,"手機和電腦一起玩",{s:11,w:600})}${tx(36,131,"按右上角登入 Google 帳號",{s:8,c:MUTE})}${tx(36,143,"兩邊的進度會自動合併",{s:8,c:MUTE})}${tx(36,159,"不想登入：更多 → 備份檔",{s:8,c:MUTE})}
     <rect x="16" y="196" width="188" height="172" rx="23" fill="rgba(20,20,24,.18)"/><rect x="22" y="204" width="176" height="158" rx="18" fill="#FFFFFF"/>${tx(36,224,"更多",{s:11.5,w:600})}
     ${["單字本","安裝 App","備份檔","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
+  const pals=phone(`${[30,56,82,108,134].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}<circle cx="178" cy="56" r="12" fill="url(#goldG)"/>${tx(178,60,"A",{s:10,w:600,c:"#2A2210",a:"middle"})}
+    ${card(24,80,172,128,16)}${tx(36,101,"島友昨天",{s:11.5,w:600})}${tx(36,115,"6 位島友，昨天有 4 位打卡",{s:7.5,c:MUTE})}
+    ${[1,1,0,1,2,1].map((st,k)=>{const x=40+(k%4)*39,y=138+Math.floor(k/4)*46;return `<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="9" fill="#FFFFFF" stroke="${LINE}"/><circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="${INK}" stroke-width="1.3"/><circle cx="${x-2.2}" cy="${y-.6}" r=".9" fill="${INK}"/><circle cx="${x+2.2}" cy="${y-.6}" r=".9" fill="${INK}"/><circle cx="${x+11}" cy="${y+11}" r="7" fill="#FFFFFF" stroke="${st===1?"#C9A35A":LINE}" ${st===0?'stroke-dasharray="2 2"':""}/>`+(st===1?`<g transform="translate(${x+11} ${y+11}) scale(.6) translate(${-(x+11)} ${-(y+11)})">${pawd(x+11,y+12,1)}</g>`:st===2?`<rect x="${x+7.5}" y="${y+8.5}" width="7" height="5" rx="1.4" fill="none" stroke="${MUTE}" stroke-width="1"/>`:"")}).join("")}
+    ${card(24,220,172,92,16)}${tx(36,240,"三年二班",{s:11,w:600})}${tx(186,240,"32/40 人",{s:7.5,c:MUTE,a:"end"})}
+    <rect x="36" y="250" width="78" height="22" rx="11" fill="#F7F7F5" stroke="${LINE}"/>${tx(75,265,"小組連結",{s:8.5,c:MUTE,a:"middle"})}${pill(120,250,64,"QR Code","dark")}
+    ${tx(36,296,"老師投影，全班掃一下就加入",{s:8,c:MUTE})}
+    ${tap(178,56,15)}`);
   const hello=`<div class="tourhello"><img src="icons/icon-512.png" alt="" width="132" height="132"><b>Podcast 闖關島</b><span>聽一集・答幾題・收單字</span></div>`;
   return [
     {art:hello,h:"歡迎來到 Podcast 闖關島",p:"這裡把聽英文 Podcast 變成每天一小關：<b>聽一集</b>，回答幾題和這集有關的英文用法，遇到的單字會自動收起來。<br><span class=\"tournote\">題目是 AI 依官方逐字稿或節目說明產生的，不是人工逐題出題，偶爾會有不夠好的題目。</span>"},
@@ -4545,7 +4565,8 @@ const TOURP=(()=>{
     {art:lib,h:"到節目庫挑想聽的",p:"看到有興趣的集數，按<b>「加入佇列」</b>排進清單，一集播完會自動接下一集。在 Spotify App、YouTube 或官網聽完的，到<b>「補登記」</b>記一筆就算數。"},
     {art:quiz,h:"聽完，再來答題",p:"聽過的集數會出現<b>「考我」</b>，每次 3 題，考的是這集出現的英文用法。「挑戰」裡的每座島，也要<b>先聽過島上的節目</b>才會開放。答對的題目會幫小島蓋東西，會長成什麼樣子，留給你自己發現。"},
     {art:cal,h:"每天踩一個腳印",p:"聽一集就踩下當天的腳印，再答滿 3 題，腳印會變成<b>金色</b>。首頁的「今日任務」會告訴你今天還差什麼。"},
-    {art:more,h:"手機和電腦一起玩",p:(cloudOk()?"不用註冊也能玩，進度會存在這台裝置。想在手機和電腦之間同步，按右上角的<b>「登入」</b>用 Google 帳號，兩邊的進度會自動合併。不想登入的話，也可以在<b>「更多 → 備份檔」</b>用檔案搬家。":"不用註冊帳號，進度只存在這台裝置。換手機或清除瀏覽器資料前，記得到<b>「更多 → 備份檔」</b>匯出。")+"這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。"}
+    {art:more,h:"手機和電腦一起玩",p:(cloudOk()?"不用註冊也能玩，進度會存在這台裝置。想在手機和電腦之間同步，按右上角的<b>「登入」</b>用 Google 帳號，兩邊的進度會自動合併。不想登入的話，也可以在<b>「更多 → 備份檔」</b>用檔案搬家。":"不用註冊帳號，進度只存在這台裝置。換手機或清除瀏覽器資料前，記得到<b>「更多 → 備份檔」</b>匯出。")+(cloudOk()?"":"這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。")},
+    ...(cloudOk()?[{art:pals,h:"和島友一起打卡",p:"登入後點右上角的頭像，選<b>「島友」</b>。傳邀請連結給朋友，對方按「接受」就成為島友；老師可以建立<b>班級小組</b>，用 QR Code 讓全班一起加入。每天都看得到彼此<b>昨天有沒有打卡</b>，其他紀錄都看不到。這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。"}]:[])
   ];
 })();
 let tourOn=false;
