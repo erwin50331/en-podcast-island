@@ -221,6 +221,7 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .tbl tr.unf b{opacity:.85}
 .lvp{cursor:pointer;gap:5px}
 .lvseg button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.liblv{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;flex-wrap:wrap}.liblv .lvseg{flex:1;max-width:520px;min-width:0;display:grid}.liblv .lvseg button{padding:5px 6px}@media(max-width:560px){.liblv{display:block}.lvlab{margin-bottom:6px}.liblv .lvseg{width:100%;max-width:none}.liblv .lvseg button{font-size:12px;padding:6px 2px;gap:3px}}.liblv .lvseg i{font-style:normal;font-size:11px;opacity:.6;margin-left:2px}.lvlab{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--mute,#888)}.lvq{width:18px;height:18px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font-size:11px;line-height:1;padding:0;cursor:pointer}
 .lvb{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px}.lvb b{width:2.5px;border-radius:1px;background:currentColor;opacity:.2}.lvb b:nth-child(1){height:4px}.lvb b:nth-child(2){height:6.5px}.lvb b:nth-child(3){height:9px}
 .lvb.l1 b:nth-child(1),.lvb.l2 b:nth-child(-n+2),.lvb.l3 b{opacity:1}
 .lvsheet .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.lvsheet .sh-hd h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}.lvsheet .sh-hd h2 .lvb{transform:scale(1.5);margin:0 4px}
@@ -2245,7 +2246,7 @@ const TABBAR=["home","shows","play","history"];
 const MORE=["words","stats","wish","install","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
-let lib={tab:"eps",cat:"all",sort:"new",isle:""};
+let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all"};
 let hist={tab:"fav"};
 let stat={tab:"ov"};
 let chartMode="7d";
@@ -2627,7 +2628,8 @@ function isleBoard(ALL,I){ // simple board: episodes per island, and each show's
      <div class="iblg">${ss.map(([s,c],k)=>`<span><em style="opacity:${op(k)}"></em>${esc(s.name)}<b class="num">${c}</b><small class="num">${Math.round(c/n*100)}%</small></span>`).join("")}</div></div>`).join("")}</section>`}
 function vShows(){
   if(lib.cat!=="all"&&!REG.some(r=>r.id===lib.cat))lib.cat="all";
-  const ALL=allEps(),isleOf=e=>showIsle(SHOW[e.show]);
+  const isleOf=e=>showIsle(SHOW[e.show]),lvOf=e=>String((DBP[e.id]||{}).lv||""),ALL0=allEps(),ALL=lib.lv==="all"?ALL0:ALL0.filter(e=>lvOf(e)===lib.lv);
+  const lvN=k=>ALL0.filter(e=>(lib.cat==="all"||isleOf(e)===lib.cat)&&(k==="all"||lvOf(e)===k)).length;
   const isleN=id=>id==="all"?ALL.length:ALL.filter(e=>isleOf(e)===id).length;
   const eps=ALL.filter(e=>lib.cat==="all"||isleOf(e)===lib.cat);
   const sorted=[...eps].sort(lib.sort==="short"?(a,b)=>(a.min||0)-(b.min||0)||(b.date||"").localeCompare(a.date||""):(a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -2637,7 +2639,8 @@ function vShows(){
     <button class="btn gold" data-act="pshuffle" type="button">${ic("shuffle",1.8)}隨機一集</button></div>
     <div class="tabs rise" ${I()}><a class="${lib.tab==="eps"?"on":""}" data-act="libtab" data-v="eps">集數</a><a class="${lib.tab==="shows"?"on":""}" data-act="libtab" data-v="shows">節目</a><a class="${lib.tab==="log"?"on":""}" data-act="libtab" data-v="log">補登記</a></div>
     ${lib.tab==="eps"?`<div class="chips rise" ${I()} style="justify-content:space-between"><div class="chips">${[["all","全部"],...REG.map(r=>[r.id,r.t])].map(([k,v])=>`<button class="chip ${lib.cat===k?"on":""}" data-act="libcat" data-v="${k}" type="button" ${k==="all"?"":`style="--c:${ISLE_BAR[k]}"`}>${k==="all"?"":`<span class="cdot"></span>`}${v}<i>${isleN(k)}</i></button>`).join("")}</div>
-     ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新在前"],["short","最短在前"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>`:""}`;
+     ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新在前"],["short","最短在前"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>
+     <div class="liblv rise" ${I()}><span class="lvlab">難度<button class="lvq" data-act="lvinfo" type="button" aria-label="難度怎麼算">?</button></span><div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(lib.lv)}" aria-label="依難度篩選（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${lib.lv===k?"on":""}" data-act="liblv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}<i class="num">${lvN(k)}</i></button>`).join("")}</div></div>`:""}`;
   if(lib.tab==="shows"){
     const isl=REG.map(r=>{const ss=liveShows().filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,showN(s.id)]),n=pk.reduce((a,x)=>a+x[1],0);
       return `<button class="isum ${lib.isle===r.id?"on":""}" data-act="libisle" data-v="${r.id}" type="button" style="--c:${ISLE_LOOK[r.id][0]}" aria-pressed="${lib.isle===r.id}"><div class="ih"><span class="dot"></span><b>${r.t}</b><small>${r.s}</small></div>
@@ -2666,6 +2669,7 @@ function vShows(){
     </form>
     ${recentLog()}</section>`;
   }
+  if(!sorted.length)return head+`<section class="card rise" ${I()}><p class="mute" style="margin:6px 0">這座島目前沒有${LVN[+lib.lv]||""}的集數，換個難度或島看看。</p></section>`;
   return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th><th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
       <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
@@ -4188,6 +4192,7 @@ document.addEventListener("click",ev=>{
   if(a==="chart"){chartMode=v;render();return}
   if(a==="libtab"){lib.tab=v;entering=true;render();return}
   if(a==="libcat"){lib.cat=v;render();return}
+  if(a==="liblv"){lib.lv=v;render();return}
   if(a==="libisle"){lib.isle=lib.isle===v?"":v;render();return}
   if(a==="libsort"){lib.sort=v;render();return}
   if(a==="histtab"){hist.tab=v;entering=true;render();return}
