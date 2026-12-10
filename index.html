@@ -989,13 +989,8 @@ details summary::-webkit-details-marker{display:none}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-decoration:none;padding:6px 0;border-radius:15px;color:var(--mute);transition:all .25s var(--ease)}
   .tabbar a svg{width:21px;height:21px}
   .tabbar a.on{background:var(--primary);color:var(--on-primary)}
-  .tabbar.six{grid-template-columns:repeat(6,1fr);padding:5px}
-  .tabbar.six a{font-size:10.5px;letter-spacing:-.02em;padding:6px 0 5px;border-radius:13px}
-  .tabbar.six a svg{width:19px;height:19px}
   .topbar>.moreib{display:grid}
-  .navb .topbar>.moreib{display:none}
-  .navc .topbar>.moreib{order:-1}
-  html:not(.navb) .topbar>.sfx,html:not(.navb) .topbar>.theme-ic{display:none}
+  .topbar>.sfx,.topbar>.theme-ic{display:none}
   .moreib.on{background:var(--primary);color:var(--on-primary);border-color:transparent}
   .sheet{padding:20px;border-radius:24px}
   .veil{align-items:flex-end;padding:10px}
@@ -2767,9 +2762,7 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
-/* 手機底部選單方案（預覽用，Erwin 選定後只留一種）：a＝更多搬到右上角、b＝底部六格、c＝更多放左上角 */
-const NAVV=(location.search.match(/[?&]nav=([abc])/)||[])[1]||"a";
-document.documentElement.classList.add("nav"+NAVV);
+/* 手機底部第五格是單字本；「更多」是右上角的 ☰（#moreBtn），深淺色和音效開關也收在「更多」裡（Erwin 2026-12-10 選 A） */
 const TABBAR=["home","shows","play","history","words"];
 const MORE=["stats","wish","install","backup","support"];
 let route="home",entering=true;
@@ -2932,8 +2925,7 @@ function render(){
   route=(location.hash||"#home").slice(1);if(!ROUTES.some(r=>r[0]===route))route="home";
   const pend=S.pending.length;
   document.getElementById("sideNav").innerHTML=ROUTES.map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}${r[0]==="play"&&pend?`<span class="cnt">${pend}</span>`:`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`}</a>`).join("");
-  document.getElementById("tabBar").innerHTML=ROUTES.filter(r=>TABBAR.includes(r[0])).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}</a>`).join("")+(NAVV==="b"?`<a role="button" tabindex="0" data-act="more" class="${MORE.includes(route)?"on":""}" style="cursor:pointer">${ic("dots",2.4)}更多</a>`:"");
-  document.getElementById("tabBar").classList.toggle("six",NAVV==="b");
+  document.getElementById("tabBar").innerHTML=ROUTES.filter(r=>TABBAR.includes(r[0])).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}</a>`).join("");
   {const mb=document.getElementById("moreBtn");if(mb)mb.classList.toggle("on",MORE.includes(route))}
   const R=ROUTES.find(r=>r[0]===route);
   document.getElementById("crumb").innerHTML=`<span>Podcast 闖關島</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><b>${R[1]}</b>`;
@@ -4842,7 +4834,7 @@ document.addEventListener("click",ev=>{
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
   if(a==="more"){openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">更多</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a>${NAVV==="b"?"":`<a class="q" role="button" tabindex="0" data-act="mode-row" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("moon",1.8)}</span><div><b>${document.documentElement.dataset.mode==="dark"?"深色模式：開":"深色模式：關"}</b><small>點一下切換淺色／深色</small></div></a><a class="q" role="button" tabindex="0" data-act="sfx-row" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic(sfxOn?"vol":"mute",1.8)}</span><div><b>音效：${sfxOn?"開":"關"}</b><small>答對、升級時的小聲音，點一下切換</small></div></a>`}</div>`);return}
+    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a>${`<a class="q" role="button" tabindex="0" data-act="mode-row" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("moon",1.8)}</span><div><b>${document.documentElement.dataset.mode==="dark"?"深色模式：開":"深色模式：關"}</b><small>點一下切換淺色／深色</small></div></a><a class="q" role="button" tabindex="0" data-act="sfx-row" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic(sfxOn?"vol":"mute",1.8)}</span><div><b>音效：${sfxOn?"開":"關"}</b><small>答對、升級時的小聲音，點一下切換</small></div></a>`}</div>`);return}
   if(a==="mode-row"){applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark",1);const b=t.querySelector("b");if(b)b.textContent=document.documentElement.dataset.mode==="dark"?"深色模式：開":"深色模式：關";return}
   if(a==="sfx-row"){setSfx(!sfxOn);const b=t.querySelector("b");if(b)b.textContent="音效："+(sfxOn?"開":"關");const sp=t.querySelector(".lvav");if(sp)sp.innerHTML=ic(sfxOn?"vol":"mute",1.8);return}
   if(a==="install-now"){installNow();return}
@@ -5011,7 +5003,7 @@ const TOURP=(()=>{
   const card=(x,y,w,h,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#FFFFFF" stroke="${LINE}"/>`;
   const cover=(x,y,s,k=0)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.24}" fill="${["#DDDFE3","#E9DFC4","#D5D8DE","#E6E2DA"][k%4]}"/><path d="M${x+s*.4} ${y+s*.32} v${s*.36} l${s*.3} -${s*.18}Z" fill="rgba(23,24,27,.55)"/>`;
   const bars=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="#C9CACF"/><rect x="${x}" y="${y+11}" width="${w*.6}" height="5" rx="2.5" fill="#E2E3E6"/>`;
-  const tabs=(on,hl)=>{const L=["首頁","節目庫","挑戰","回味","單字本"].concat(NAVV==="b"?["更多"]:[]),W=172/L.length;return `<rect x="24" y="322" width="172" height="38" rx="15" fill="#FFFFFF" stroke="${LINE}"/>`+L.map((t,k)=>{const cx=24+W/2+k*W;return `${k===on?`<rect x="${cx-15}" y="326" width="30" height="30" rx="11" fill="#16171A"/>`:""}<circle cx="${cx}" cy="337" r="3.6" fill="none" stroke="${k===on?"#F6F4EF":MUTE}" stroke-width="1.3"/>${tx(cx,351,t,{s:7,c:k===on?"#F6F4EF":MUTE,a:"middle"})}${k===hl?tap(cx,340,15):""}`}).join("")};
+  const tabs=(on,hl)=>{const L=["首頁","節目庫","挑戰","回味","單字本"],W=172/L.length;return `<rect x="24" y="322" width="172" height="38" rx="15" fill="#FFFFFF" stroke="${LINE}"/>`+L.map((t,k)=>{const cx=24+W/2+k*W;return `${k===on?`<rect x="${cx-15}" y="326" width="30" height="30" rx="11" fill="#16171A"/>`:""}<circle cx="${cx}" cy="337" r="3.6" fill="none" stroke="${k===on?"#F6F4EF":MUTE}" stroke-width="1.3"/>${tx(cx,351,t,{s:7,c:k===on?"#F6F4EF":MUTE,a:"middle"})}${k===hl?tap(cx,340,15):""}`}).join("")};
   const phone=inner=>`<svg viewBox="0 0 220 380" class="tutart" aria-hidden="true"><rect x="8" y="4" width="204" height="372" rx="30" fill="#1B1C1F"/><rect x="16" y="12" width="188" height="356" rx="23" fill="#F2F2F0"/><rect x="84" y="18" width="52" height="12" rx="6" fill="#1B1C1F"/>${inner}</svg>`;
   const pawd=(cx,cy,g)=>`<g fill="${g?"url(#goldG)":"#3A3B40"}"><ellipse cx="${cx}" cy="${cy+2}" rx="4" ry="3.2"/><ellipse cx="${cx-4.6}" cy="${cy-2}" rx="1.4" ry="2.1" transform="rotate(-28 ${cx-4.6} ${cy-2})"/><ellipse cx="${cx-1.7}" cy="${cy-4.6}" rx="1.4" ry="2.2" transform="rotate(-8 ${cx-1.7} ${cy-4.6})"/><ellipse cx="${cx+1.7}" cy="${cy-4.6}" rx="1.4" ry="2.2" transform="rotate(8 ${cx+1.7} ${cy-4.6})"/><ellipse cx="${cx+4.6}" cy="${cy-2}" rx="1.4" ry="2.1" transform="rotate(28 ${cx+4.6} ${cy-2})"/></g>`;
   const home=phone(`${tx(28,54,"Good morning",{s:14,w:600})}${tx(28,68,"連續 0 天・已聽 0 集",{s:8,c:MUTE})}
@@ -5087,7 +5079,7 @@ const COACH=[
   {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
   {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數和收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
   {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。喜歡的字按愛心收藏，可以搜尋，也可以遮住中文自己考自己。"},
-  {r:"home",when:coachPhone,sel:["#moreBtn",'#tabBar [data-act="more"]'],h:"更多",p:"統計、許願池、安裝 App、備份檔"+(NAVV==="b"?"":"，還有深色模式和音效開關，")+"都收在這裡。"},
+  {r:"home",when:coachPhone,sel:["#moreBtn",'#tabBar [data-act="more"]'],h:"更多",p:"統計、許願池、安裝 App、備份檔"+"，還有深色模式和音效開關，"+"都收在這裡。"},
   {r:"stats",sel:["main .top"],h:"統計",p:"收聽時間、連續天數和答對率都在這一頁，聽得越多，圖表越完整。"},
   {r:"home",when:()=>!coachPhone(),sel:["#helpBtn"],h:"想再看一次",p:"點這個問號，隨時重看這份導覽。"}
 ];
