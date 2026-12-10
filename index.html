@@ -909,7 +909,10 @@ html.halo .avatar,html.halo .me .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #D2
 .loading img{width:56px;height:56px;border-radius:14px;animation:bob 1.2s infinite ease-in-out}
 @keyframes bob{50%{transform:translateY(-5px) rotate(-4deg)}}
 .result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
-.simbox{align-self:stretch;text-align:left;margin-top:8px;border-top:1px solid var(--line)}.simbox .simcv{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}.simbox .btn{flex:none}.simbox .simnote{display:block;margin-top:6px;font-size:12px}
+.simbox{align-self:stretch;text-align:left;margin:4px 0 2px;padding:10px 14px 12px;border-radius:16px;background:linear-gradient(var(--gold-soft),var(--gold-soft)) padding-box,linear-gradient(var(--panel),var(--panel)) padding-box,var(--gold) border-box;border:1.5px solid transparent}.simbox .tsec,.simhome h2{display:flex;align-items:center;gap:6px}.simbox .tsec{color:var(--ink);font-size:14px;font-weight:600;margin:2px 0 4px}.simbox .tsec svg,.simhome h2 svg{width:18px;height:18px;color:var(--gold-ink)}.simbox .trow{border-color:color-mix(in srgb,var(--gold-ink) 18%,transparent)}.simplay{flex:none}.simsheet .trow{padding:8px 0}.simsheet .simcv{width:44px;height:44px;border-radius:8px;flex:none;object-fit:cover}.simsheet .btn{flex:none}.simbtn svg{color:var(--gold-ink)}.simsheet .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.simsheet .sh-hd h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}.simsheet .sh-hd h2 svg{width:22px;height:22px;color:var(--gold-ink)}
+@media(max-width:560px){.simbox,.simsheet{--x:0}.simbox .sbt,.simsheet .sbt{display:none}.simbox .trow .btn,.simsheet .trow .btn{padding:8px 10px}.simbox{padding:8px 12px 10px}}
+.simhome{background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--gold) border-box;border:1.5px solid transparent}.simcovers{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.simcovers{grid-template-columns:repeat(2,minmax(0,1fr))}}.simbox .simcv{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}.simbox .btn{flex:none}.simbox .simnote{display:block;margin-top:6px;font-size:12px}
 .result svg.hero{width:96px;height:96px;min-height:0;flex:none;border-radius:50%;background:var(--silver);border:1px solid var(--line);padding:5px}
 .result .score{font-size:56px;font-weight:600;line-height:1;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
@@ -1484,6 +1487,7 @@ const IC={
   down:'<path d="M6 9l6 6 6-6"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  sim:'<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
 };
 const ic=(n,w=1.4)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -2314,11 +2318,11 @@ function nextQ(){
     <div class="bubble" style="margin-left:10px">${line}</div>
     ${Q.dug&&Object.keys(Q.dug).length?`<div class="pill gold" style="font-size:12.5px;padding:3px 12px">挖掘地圖：${Object.entries(Q.dug).map(([id,k])=>`${REG.find(r=>r.id===id).t} +${k} 格`).join("・")}</div>`:""}
     <div style="color:var(--mute);font-size:14px">${bonus?`全對獎勵 +${bonus} XP・`:""}Lv.${L.n} ${L.name}・${xpTxt(L)}</div>
+    ${Q.meta.ep?simBlock(Q.meta.ep):""}
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
       <button class="btn dark" data-act="quick" type="button">${ic("bolt")}再來一關</button>
       <a class="btn" href="#play" data-act="close">看挖掘地圖</a>
-      <button class="btn" data-act="close" type="button">先休息</button></div>
-    ${Q.meta.ep?simBlock(Q.meta.ep):""}</div>`);
+      <button class="btn" data-act="close" type="button">先休息</button></div></div>`);
   if(c===n){sfx("fanfare");setTimeout(burst,350)}
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2748,7 +2752,7 @@ function renderPlayer(){
     <button class="tb" data-act="next-ep" type="button" aria-label="下一集">${ic("next",1.8)}</button>
   </div>
   <div class="prog"><span id="pNow" class="num">${mmss(el)}</span><div class="track"><i id="pTrack" style="width:${(el/tot*100).toFixed(2)}%"></i></div><span class="num">${mmss(tot)}</span></div></div>
-  <div class="rt">${badgesFor(e,1)}${txBtn(e,"sm")}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
+  <div class="rt">${badgesFor(e,1)}${txBtn(e,"sm")}${simFor(e.id,1).length?`<button class="btn sm ghost simbtn" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}相似集數</button>`:""}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
 }
 
 /* ---------- HOME ---------- */
@@ -2790,7 +2794,7 @@ function vHome(){
           <button class="btn ghost" data-act="pshuffle" type="button">${ic("shuffle",1.8)}換一集</button>
           <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
         </div>
-        <div class="txrow">${nowHeart(e)}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
+        <div class="txrow">${nowHeart(e)}${simFor(e.id,1).length?`<button class="hfav simhero" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}<span>相似集數</span></button>`:""}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
         <button class="goal" data-act="goal-open" type="button" aria-label="每日目標 ${goal()} 分鐘，點一下修改" title="點一下改每日目標">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?"・達成！":""}<span class="ged">${ic("edit",2)}</span></small></div></button>
       </div>
       <div class="vinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
@@ -2803,6 +2807,8 @@ function vHome(){
       <button class="tile lift rise tbtn" ${I()} data-act="t-words" type="button" aria-label="單字本，點開看最近收集的單字"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("words",2)}</div><div class="lab">單字本</div><div class="big">${cnt(Object.keys(S.words).length)}</div><div class="note"><b>+${td.w}</b> 今天</div></button>
     </div>
   </div>
+
+  ${vSimCard(I)}
 
   <div class="split2">
     <section class="card rise" ${I()}>${listenChart()}</section>
@@ -3931,12 +3937,26 @@ async function loadSim(){
     if(!Array.isArray(d.ids)||!Array.isArray(d.top))return;const m={};
     d.ids.forEach((id,i)=>{m[id]=(d.top[i]||[]).map(x=>[d.ids[x[0]],x[1]])});SIM=m}catch(e){}
 }
-function simFor(epId,n=3){return (SIM[epId]||[]).filter(([id,s])=>s>=SIM_MIN&&epOn(id)&&!(DBP[id]&&DBP[id].noSp)&&!listened(id)).map(([id])=>EP(id)).filter(Boolean).slice(0,n)}
-function simBtn(id){return `<button class="btn sm ${inQ(id)?"":"ghost"}" data-act="sim-add" data-id="${id}" type="button" aria-pressed="${inQ(id)}">${ic(inQ(id)?"qon":"qadd",1.8)}${inQ(id)?"已在佇列":"加入佇列"}</button>`}
+/* 先挑其他節目、每個節目各一集（分散節目），不夠才補同節目的 */
+function simFor(epId,n=3){const c=(SIM[epId]||[]).filter(([id,s])=>s>=SIM_MIN&&epOn(id)&&!(DBP[id]&&DBP[id].noSp)&&!listened(id)).map(([id])=>EP(id)).filter(Boolean);
+  const be=EP(epId),seen=new Set(be?[be.show]:[]),a=[],b=[];c.forEach(e=>{(seen.has(e.show)?b:a).push(e);seen.add(e.show)});return a.concat(b).slice(0,n)}
+const SIMNOTE="程式依主題相近度算的，不是人工推薦";
+/* 首頁「和這集相似」的基準：正在推薦的這集；它沒有相似集數時，改用最近聽完的一集 */
+function simBase(){const e=curEp();if(e&&simFor(e.id,1).length)return {e,how:"正在聽"};
+  for(let i=S.listens.length-1;i>=Math.max(0,S.listens.length-8);i--){const x=EP(S.listens[i].ep);if(x&&simFor(x.id,1).length)return {e:x,how:"剛聽完"}}return null}
+function vSimCard(I){const b=simBase();if(!b)return "";const eps=simFor(b.e.id,4);
+  return `<section class="card rise simhome" ${I()}><div class="hd"><div><h2>${ic("sim",1.8)} 和這集相似</h2><div class="sub">和你${b.how}的《${esc(b.e.title)}》主題相近，盡量挑不同節目・${SIMNOTE}</div></div></div>
+    <div class="covers simcovers">${eps.map(coverCard).join("")}</div></section>`}
+function simSheet(id){const e=EP(id);if(!e)return;const eps=simFor(id,6);
+  openSheet(`<div class="simsheet"><div class="sh-hd"><h2>${ic("sim",1.8)} 和這集相似</h2><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+  <p class="mute" style="margin:0 0 6px">和《${esc(e.title)}》主題相近的集數，盡量挑不同節目。${SIMNOTE}。</p>
+  ${eps.length?simRows(eps):`<p class="empty">這集暫時找不到夠相近、你還沒聽過的集數。</p>`}</div>`)}
+function simBtn(id){return `<button class="btn sm ${inQ(id)?"":"ghost"}" data-act="sim-add" data-id="${id}" type="button" aria-label="${inQ(id)?"已在佇列（再按一下移除）":"加入佇列"}" aria-pressed="${inQ(id)}">${ic(inQ(id)?"qon":"qadd",1.8)}<span class="sbt">${inQ(id)?"已在佇列":"加入佇列"}</span></button>`}
+function simRows(eps){return eps.map(e=>{const sh=SHOW[e.show];return `<div class="trow">${img(e.show,"simcv")}<div class="grow"><b title="${esc(e.title)}">${esc(e.title)}</b><small>${esc(sh.name)}・<span class="num">${e.min} 分</span></small></div><a class="ib simplay" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="立即播放" title="立即播放">${ic("play",2)}</a>${simBtn(e.id)}</div>`}).join("")}
 function simBlock(epId){const eps=simFor(epId);if(!eps.length)return "";
-  return `<div class="simbox"><div class="tsec">接下來你可能會有興趣</div>
-    ${eps.map(e=>{const sh=SHOW[e.show];return `<div class="trow">${img(e.show,"simcv")}<div class="grow"><b title="${esc(e.title)}">${esc(e.title)}</b><small>${esc(sh.name)}・<span class="num">${e.min} 分</span></small></div>${simBtn(e.id)}</div>`}).join("")}
-    <small class="mute simnote">程式依主題相近度挑的，不是人工推薦。</small></div>`}
+  return `<div class="simbox"><div class="tsec">${ic("sim",1.8)} 接下來你可能會有興趣</div>
+    ${simRows(eps)}
+    <small class="mute simnote">${SIMNOTE}，盡量挑不同節目。</small></div>`}
 async function loadPacks(){
   packsAt=Date.now();loadSim();
   let data=null;
@@ -4482,6 +4502,7 @@ document.addEventListener("click",ev=>{
   if(a==="q-add"){qToggle(id);return}
   if(a==="sim-add"){qToggle(id);t.outerHTML=simBtn(id);return}
   if(a==="q-open"){queueSheet();return}
+  if(a==="sim-open"){simSheet(id);return}
   if(a==="lvinfo"){lvSheet();return}
   if(a==="q-mv"){const i=S.queue.indexOf(id),j=i+Number(v);if(i>=0&&j>=0&&j<S.queue.length){[S.queue[i],S.queue[j]]=[S.queue[j],S.queue[i]];save();queueSheet()}return}
   if(a==="q-clear"){S.queue=[];save();renderPlayer();render();queueSheet();toast("佇列清空了");return}
