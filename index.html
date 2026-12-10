@@ -2524,7 +2524,7 @@ function askQuizAfter(ep,gain){const c=S.paw==="cat";prepQuiz(ep,`${autoDone.has
 function prepQuiz(ep,line,buddy){
   const sh=SHOW[ep.show];if(!sh)return;const pk=packFor(ep.id);const tx=txOf(ep);
   openSheet(`<div class="qhead"><div class="epbar">${img(sh.id)}<div><b style="font-weight:600">${esc(ep.title)}</b><div style="color:var(--mute);font-size:13px">${esc(sh.name)}・${ACC[sh.accent]}口音</div></div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-   ${buddy?`<div class="pbud"><span class="pbwho">${animal(S.paw==="cat"?"cat":"dog")}<i class="pbst">${paw()}</i></span>`:""}<div class="bubble">${line||(S.qlog.some(x=>x.ep===ep.id)?"這集考過了，這次換一組新題，只考英文用法，不考劇情":"準備好了嗎？這集出 3 題")}</div>${buddy?"</div>":""}
+   ${buddy?`<div class="pbud"><span class="pbwho">${animal(S.paw==="cat"?"cat":"dog")}<i class="pbst">${paw()}</i></span>`:""}<div class="bubble">${line||(S.qlog.some(x=>x.ep===ep.id)?(retestPick(ep,pk).fresh?"這集考過了，這次換一組沒考過的題目，考英文用法":"這集的題目都考過了，這次先出你答錯過的和最久沒考的，選項順序也會打亂"):"準備好了嗎？這集出 3 題")}</div>${buddy?"</div>":""}
    ${pk&&pk.ready?`<div class="fb"><b>Ready when you are.</b><div class="w">這集的專屬題組已經備好，直接開始就好。</div></div>`:`<div class="fb"><div class="w">${pk?"這集先用依官方節目說明寫的題目。":"這集還沒有專屬題組，先從題庫挑同節目、同口音的題目。"}新題組每週六更新 7 集，打開網頁就會自動下載。</div></div>`}
    ${tx?`<div class="txrow" style="margin:0">${txBtn(ep)}<small>想對照原文？${TXHINT}</small></div>`:""}
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="quiz-go" data-id="${ep.id}" type="button">${ic("bolt")}來吧，3 題！</button><button class="btn" data-act="close" type="button">等等再挑戰</button></div>`);
@@ -2557,15 +2557,34 @@ function meaningQs(list,seen,n){
     const opts=shuffle([p.zh,...wrong]);
     out.push({type:"mc",q,opts,a:opts.indexOf(p.zh),word:p.w,zh:p.zh,ex:p.ex,kind:"usage"})});
   return out}
+// English-phrase questions from the Chinese meaning (reverse of meaningQs)
+function reverseQs(list,seen,n){
+  const pool=[];Object.values(DBP).forEach(d=>(d.questions||[]).forEach(q=>{const w=String(q&&q.word||"").trim();if(w&&w.length<40)pool.push(w)}));
+  const own=new Set(list.map(x=>x.w.toLowerCase()));const out=[];
+  shuffle(list).forEach(p=>{if(out.length>=n||!p.zh)return;
+    const q=`Which English phrase means「${p.zh}」?`;if(seen.has(normA(q)))return;
+    const wrong=shuffle([...new Set(pool.filter(w=>!own.has(w.toLowerCase())))]).slice(0,3);if(wrong.length<3)return;
+    const opts=shuffle([p.w,...wrong]);
+    out.push({type:"mc",q,opts,a:opts.indexOf(p.w),word:p.w,zh:p.zh,ex:p.ex,kind:"usage"})});
+  return out}
+// how each question of this episode went before: last time seen, and whether it was answered wrong last time
+function epHist(epId){const m=new Map();S.qlog.filter(x=>x.ep===epId).forEach(x=>(x.items||[]).forEach(it=>{const k=normA(it.q);const o=m.get(k);if(!o||x.ts>=o.ts)m.set(k,{ts:x.ts||0,miss:!it.k})}));return m}
+// 再考：先出沒考過的；都考過後，先出上次答錯的，再出最久沒考的（同一次不重複同一個片語）
+function retestPick(ep,pk){
+  const list=phraseList(pk),H=epHist(ep.id),none=new Set();
+  const cands=[...(pk?pk.qs:[]).filter(q=>qKind(q)==="usage"&&okQ(q)),...meaningQs(list,none,99),...reverseQs(list,none,99)].filter(okQ);
+  const tag=q=>{const h=H.get(normA(q.q));return {q,r:h?(h.miss?1:2):0,ts:h?h.ts:0,z:Math.random()}};
+  const ranked=cands.map(tag).sort((a,b)=>a.r-b.r||(a.r===1?b.ts-a.ts:a.ts-b.ts)||a.z-b.z);
+  const out=[],used=new Set();
+  ranked.forEach(x=>{if(out.length>=3)return;const w=String(x.q.word||"").toLowerCase();if(w&&used.has(w))return;used.add(w);out.push(x)});
+  ranked.forEach(x=>{if(out.length<3&&!out.includes(x))out.push(x)});
+  return {qs:out.map(x=>x.q),fresh:out.some(x=>x.r===0)}}
 function retestQuiz(ep,pk){
   const sh=SHOW[ep.show],ac=sh.accent==="INTL"?"ALL":sh.accent;
-  const seen=seenFor(ep.id),list=phraseList(pk);
-  const fresh=(pk?pk.qs:[]).filter(q=>qKind(q)==="usage"&&okQ(q)&&!seen.has(normA(q.q)));
-  const meta={ep:ep.id,show:ep.show,src:"再考・新題"};
-  let qs=[...meaningQs(list,seen,2),...shuffle(fresh)].slice(0,3);
-  if(qs.length<3)qs=[...qs,...meaningQs(list,new Set(qs.map(q=>normA(q.q))),3-qs.length)];
-  if(qs.length<2){toast("這集的新題用完了，先用題庫題目");qs=bankPick(q=>q.show===ep.show||q.ac===sh.accent,3)}
-  startQuiz("再考一次・換新題",qs.map(q=>({...q,ac,show:sh.id})),meta);
+  const meta={ep:ep.id,show:ep.show,src:"再考"};
+  let {qs,fresh}=retestPick(ep,pk);
+  if(qs.length<2){qs=bankPick(q=>q.show===ep.show||q.ac===sh.accent,3);fresh=true}
+  startQuiz(fresh?"再考一次・換新題":"再考一次・複習這集",shuffle(qs).map(q=>({...q,ac,show:sh.id})),meta);
 }
 // fill-in hint: first letter of each word, with the length shown as blanks
 function hintText(a){return String(a).trim().split(/\s+/).map(w=>w[0]+" _".repeat(Math.max(0,w.replace(/[^A-Za-z']/g,"").length-1))).join("　")}
@@ -2578,6 +2597,7 @@ function bankPick(filter,n){
 }
 function startQuiz(title,qs,meta={}){
   if(!qs.length){toast("這個關卡暫時沒有題目，換一關試試");return}
+  qs=qs.map(q=>{if(q.type!=="mc"||!Array.isArray(q.opts))return q;const ix=shuffle(q.opts.map((_,k)=>k));return {...q,opts:ix.map(k=>q.opts[k]),a:ix.indexOf(q.a)}});
   Q={title,qs,i:0,res:[],mine:[],appeal:[],meta,answered:false};
   drawQ();
 }
