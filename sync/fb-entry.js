@@ -3,7 +3,7 @@
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver,
   GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut as fbSignOut } from "firebase/auth";
-import { getFirestore, doc, runTransaction, deleteDoc, serverTimestamp, setDoc, onSnapshot } from "firebase/firestore";
+import { getFirestore, doc, collection, getDoc, getDocs, writeBatch, runTransaction, deleteDoc, serverTimestamp, setDoc, onSnapshot } from "firebase/firestore";
 
 let auth = null, db = null;
 export function start(config) {
@@ -49,3 +49,14 @@ export const removeCloud = (uid) => deleteDoc(doc(db, "users", uid)).then(() => 
 export const putLive = (uid, data) => setDoc(doc(db, "users", uid, "live", "now"), Object.assign({}, data, { at: serverTimestamp() }));
 /** 即時訂閱別台裝置的播放狀態。回傳取消訂閱函式 */
 export const watchLive = (uid, cb, onErr) => onSnapshot(doc(db, "users", uid, "live", "now"), (s) => cb(s.exists() ? s.data() : null), onErr);
+/* 島友（v2）：通用的小工具，路徑規則見 firestore.rules。p 是像 "pub/abc" 這樣的路徑 */
+export const getP = (p) => getDoc(doc(db, p)).then((s) => (s.exists() ? s.data() : null));
+export const listP = (p) => getDocs(collection(db, p)).then((q) => q.docs.map((d) => Object.assign({ id: d.id }, d.data())));
+export const setP = (p, data, merge) => setDoc(doc(db, p), data, merge ? { merge: true } : undefined);
+export const delP = (p) => deleteDoc(doc(db, p));
+/** 一次寫多筆：ops = [["set", 路徑, 資料] 或 ["del", 路徑]] */
+export function batchP(ops) {
+  const b = writeBatch(db);
+  for (const o of ops) o[0] === "del" ? b.delete(doc(db, o[1])) : b.set(doc(db, o[1]), o[2]);
+  return b.commit();
+}

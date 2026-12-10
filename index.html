@@ -571,6 +571,13 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .empty svg{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.22em;margin:0 1px}
 
 .pod{display:flex;flex-direction:column;gap:9px}
+.frav{position:relative;width:42px;height:42px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;flex:none;font-size:12px;color:var(--mute)}.frav>svg{width:34px;height:34px}
+.frst{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1.5px solid var(--line)}.frst svg{width:13px;height:13px}
+.frst.s1{color:var(--gold-ink);border-color:var(--gold,#C9A35A);background:var(--panel2)}.frst.s2{color:var(--mute)}.frst.s0{border-style:dashed}
+.frrow{display:flex;gap:14px;flex-wrap:wrap}.frp{display:flex;flex-direction:column;align-items:center;gap:6px;width:62px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit}.frp>span:last-child{font-size:12px;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frh{font-size:15px;font-weight:600;margin:18px 0 8px}.frlink{display:flex;gap:8px;align-items:center;margin:0 0 6px}.frlink .input{flex:1;min-width:0;font-size:13px}
+.frgrp{border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin-bottom:12px}.frgh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px;flex-wrap:wrap}
+.frentry{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel2);cursor:pointer;text-align:left;color:var(--ink);font:inherit}.frentry>span:nth-child(2){flex:1;min-width:0}.frentry b{display:block;font-size:14px;font-weight:500}.frentry small{color:var(--mute);font-size:12px}.frentry>svg{width:18px;height:18px;flex:none}
 .pod .q{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel2)}
 .wishsplit{align-items:stretch}.wishsplit>.card:last-child{display:flex;flex-direction:column;min-width:0}
 .showscroll{flex:1 1 0;min-height:340px;height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px;scrollbar-width:thin}
@@ -1447,6 +1454,7 @@ const IC={
   up:'<path d="M6 15l6-6 6 6"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   down:'<path d="M6 9l6 6 6-6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
 };
 const ic=(n,w=1.4)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -1516,8 +1524,8 @@ function fbLoad(){
     m.start(cfg);FB=m;
     m.redirectResult().catch(e=>{CL.err=authMsg(e);render()});
     m.onUser(u=>{CL.user=u||null;cloud=u?"ok":"local";
-      if(u){SY.on=true;SY.email=u.email||"";syWrite();cloudFirst(u);liveOn(u)}
-      else{liveOff();if(SY.on)CL.err=SY.out?"":"登入過期了，請重新登入"}
+      if(u){SY.on=true;SY.email=u.email||"";syWrite();cloudFirst(u);liveOn(u);socOnUser(u)}
+      else{liveOff();socOnUser(null);if(SY.on)CL.err=SY.out?"":"登入過期了，請重新登入"}
       render()});
     return m})().catch(e=>{fbP=null;CL.err="雲端同步載入失敗，請檢查網路後再試";render();throw e});
   return fbP;
@@ -1581,6 +1589,7 @@ async function cloudSync(mode,manual){
     SY.uid=u.uid;SY.at=Date.now();syWrite();CL.at=SY.at;CL.need=null;
     if(JSON.stringify(S)!==JSON.stringify(merged))cloudDirty();
     if(changed){render();renderPlayer()}
+    socPublish();
     if(manual)toast(changed?"已把其他裝置的進度合併到這台":"已經是最新的，其他裝置沒有新的進度");
     if(mode==="merge")toast("合併好了！兩邊的進度加在一起");else if(mode==="cloud")toast("已換成雲端的紀錄");
   }catch(e){CL.err=(e&&e.code==="permission-denied")?"雲端拒絕存取，請重新登入":"同步失敗，稍後會再試";if(manual)toast(CL.err)}
@@ -1588,7 +1597,7 @@ async function cloudSync(mode,manual){
 }
 async function cloudDelete(){
   const u=CL.user;if(!u)return;
-  try{await FB.removeCloud(u.uid);try{localStorage.removeItem(SYNC_BASE)}catch(e){}SY.uid=null;await cloudSignOut();toast("雲端紀錄刪掉了，這台裝置的進度還在")}
+  try{await socWipe();await FB.removeCloud(u.uid);try{localStorage.removeItem(SYNC_BASE)}catch(e){}SY.uid=null;await cloudSignOut();toast("雲端紀錄刪掉了，這台裝置的進度還在")}
   catch(e){toast("刪除失敗，請稍後再試")}
 }
 const agoTxt=t=>{if(!t)return "還沒同步";const s=(Date.now()-t)/1000;return s<60?"剛剛同步":s<3600?`${Math.floor(s/60)} 分鐘前同步`:s<86400?`${Math.floor(s/3600)} 小時前同步`:new Date(t).toLocaleString("zh-TW")+" 同步"};
@@ -1621,6 +1630,7 @@ function vCloud(I,bare){
     ${CL.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(CL.err)}</p>`:""}
     ${LIVE.err?`<p class="note-s" style="color:var(--red,#C0392B)">「接著聽」連不上雲端（${esc(LIVE.err)}），請重新整理後再試</p>`:""}
     ${CL.need?`<div class="bubble" style="margin-top:12px">雲端和這台裝置都有紀錄，選好怎麼處理之後才會開始同步。<button class="btn sm dark" data-act="link-again" type="button" style="margin-left:8px">選擇</button></div>`:""}
+    <button class="frentry" data-act="friends" type="button"><span class="lvav">${ic("users",1.8)}</span><span><b>島友</b><small>${SOC.loaded&&socPeople().length?`${socPeople().length} 位島友・看看大家昨天有沒有打卡`:"邀請朋友或建立班級小組，互相看昨天有沒有打卡"}</small></span>${ic("arrow",2)}</button>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn dark" data-act="cloud-now" type="button">${ic("download",1.8)}合併其他裝置的進度</button><button class="btn" data-act="cloud-out" type="button">登出</button></div>
     <p class="note-s"><a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a>・<a href="#" data-act="cloud-del">刪除雲端紀錄</a></p></section>`;
 }
@@ -1632,6 +1642,151 @@ function cloudBoot(){
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&CL.user&&Date.now()-cloudLastVis>20000){cloudLastVis=Date.now();cloudSync()}});
   window.addEventListener("online",()=>{if(CL.user)cloudSync()});
   window.addEventListener("pagehide",()=>{if(playing()&&DK.live){LIVE.leaving=true;livePut()}});
+}
+
+/* ---------- 島友：邀請朋友、班級小組，彼此只看得到名字、等級動物、昨天有沒有打卡 ----------
+   Firestore（規則見 firestore.rules）：
+   pub/{uid}＝公開小卡 {n,lv,an,d:{日期:1 打卡/2 請假},at}；pub/{uid}/f/{島友}＝誰可以看我的小卡（雙方各一筆）
+   inv/{碼}＝個人邀請 {from,n,an,lv,at}；grp/{gid}＝小組 {name,owner,at}；grp/{gid}/m/{uid}＝成員小卡；users/{uid}/grps/{gid}＝我加入的小組 */
+const SOC_KEY="podcast-quest-soc",FR_MAX=30,GRP_MAX=30,GRPS_MAX=5;
+let SOCL={};try{SOCL=JSON.parse(localStorage.getItem(SOC_KEY)||"{}")||{}}catch(e){SOCL={}}
+const socW=()=>{try{localStorage.setItem(SOC_KEY,JSON.stringify(SOCL))}catch(e){}};
+const SOC={loaded:false,busy:false,err:"",fr:[],grps:[],ask:"",at:0};
+const socOk=()=>!!(CL.user&&FB&&FB.listP);
+const rid=n=>{const a="abcdefghjkmnpqrstuvwxyz23456789",r=new Uint8Array(n);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(r);return Array.from(r,x=>a[x%a.length]).join("")};
+const socBase=()=>location.origin+location.pathname.replace(/[^/]*$/,"");
+function myCard(){const L=lvl(),d={};for(let i=0;i<8;i++){const k=daysAgo(i);if(onLeave(k))d[k]=2;else if(active(k))d[k]=1}return {n:nameOf().slice(0,24),lv:L.n,an:L.animal,d,at:Date.now()}}
+/** 把自己的小卡寫到 pub 和每個小組。內容沒變而且 6 小時內寫過就跳過 */
+async function socPublish(force){
+  const u=CL.user;if(!socOk()||!SOCL.has)return;
+  const c=myCard(),sig=JSON.stringify(Object.assign({},c,{at:0}))+(SOCL.g||[]).join();
+  if(!force&&sig===SOCL.sig&&Date.now()-(SOCL.pubAt||0)<6*36e5)return;
+  const ops=[["set",`pub/${u.uid}`,c]].concat((SOCL.g||[]).map(g=>["set",`grp/${g}/m/${u.uid}`,c]));
+  try{await FB.batchP(ops)}catch(e){try{await FB.setP(`pub/${u.uid}`,c)}catch(e2){console.warn("soc pub",e2);return}}
+  SOCL.sig=sig;SOCL.pubAt=Date.now();socW();
+}
+/** 讀島友名單和小組成員 */
+async function socLoad(){
+  const u=CL.user;if(!socOk()||SOC.busy)return;
+  SOC.busy=true;SOC.err="";socUI();
+  try{
+    const [fl,gl]=await Promise.all([FB.listP(`pub/${u.uid}/f`),FB.listP(`users/${u.uid}/grps`)]);
+    const fr=(await Promise.all(fl.map(f=>FB.getP(`pub/${f.id}`).then(c=>c?Object.assign({id:f.id,since:f.at},c):null,()=>null)))).filter(Boolean);
+    const grps=[];
+    for(const g of gl){
+      const info=await FB.getP(`grp/${g.id}`).catch(()=>null);
+      if(!info){FB.delP(`users/${u.uid}/grps/${g.id}`).catch(()=>{});continue} // 組長刪掉了
+      let m=[];try{m=await FB.listP(`grp/${g.id}/m`)}catch(e){m=[]}
+      if(!m.some(x=>x.id===u.uid)){FB.delP(`users/${u.uid}/grps/${g.id}`).catch(()=>{});continue} // 被移出小組
+      grps.push({id:g.id,name:info.name,owner:info.owner,m:m.sort((a,b)=>(a.n||"").localeCompare(b.n||""))});
+    }
+    SOC.fr=fr.sort((a,b)=>(a.n||"").localeCompare(b.n||""));SOC.grps=grps;SOC.loaded=true;SOC.at=Date.now();
+    SOCL.g=grps.map(g=>g.id);SOCL.has=!!(fr.length||grps.length||SOCL.inv);SOCL.n=fr.length+grps.reduce((a,g)=>a+g.m.length-1,0);socW();
+    socPublish();
+  }catch(e){SOC.err=(e&&e.code==="permission-denied")?"島友資料還沒開放（雲端規則還沒更新）":"讀不到島友資料，請稍後再試";console.warn("soc load",e)}
+  SOC.busy=false;socUI();if(route==="home")render();
+}
+function socOnUser(u){
+  if(!u){SOC.loaded=false;SOC.fr=[];SOC.grps=[];return}
+  socLoad().then(()=>{if(SOCL.pend)socJoinSheet()}); // 每次登入讀一次（換新裝置也看得到島友）
+}
+/** 昨天的狀態：1 打卡、2 請假、0 沒打卡 */
+const socSt=c=>{const v=((c&&c.d)||{})[daysAgo(1)];return v===1||v===2?v:0};
+const SOC_TXT=["昨天沒打卡","昨天有打卡","昨天請假"];
+const socBadge=s=>`<i class="frst s${s}" aria-hidden="true">${s===1?paw():s===2?suitcase():""}</i>`;
+const socAv=c=>`<span class="frav">${animal(c.an||"turtle")}${socBadge(socSt(c))}</span>`;
+/** 首頁小卡用：所有島友和同組的人（不重複、不含自己） */
+function socPeople(){const me=CL.user&&CL.user.uid,seen=new Set([me]),out=[];
+  for(const c of SOC.fr)if(!seen.has(c.id)){seen.add(c.id);out.push(c)}
+  for(const g of SOC.grps)for(const c of g.m)if(!seen.has(c.id)){seen.add(c.id);out.push(c)}
+  return out}
+function vFriendsCard(I){
+  if(!cloudOk()||!CL.user||!SOC.loaded)return "";
+  const ppl=socPeople();if(!ppl.length)return "";
+  const y=ppl.filter(c=>socSt(c)===1).length,ord=ppl.slice().sort((a,b)=>(socSt(b)===1)-(socSt(a)===1));
+  return `<section class="card rise frcard" ${I()}><div class="hd"><div><h2>島友昨天</h2><div class="sub">${ppl.length} 位島友，昨天有 <b class="gold-t">${y}</b> 位打卡</div></div><button class="link" data-act="friends" type="button" style="background:none;border:0;cursor:pointer">全部${ic("arrow",2)}</button></div>
+    <div class="frrow">${ord.slice(0,14).map(c=>`<button class="frp" data-act="friends" type="button" title="${esc(c.n)}・${SOC_TXT[socSt(c)]}">${socAv(c)}<span>${esc(c.n||"島友")}</span></button>`).join("")}${ppl.length>14?`<button class="frp more" data-act="friends" type="button"><span class="frav">+${ppl.length-14}</span><span>更多</span></button>`:""}</div></section>`;
+}
+const socRow=(c,btn)=>`<div class="q">${socAv(c)}<div><b>${esc(c.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${c.lv||1}</span></b><small class="${socSt(c)===1?"gold-t":""}">${SOC_TXT[socSt(c)]}</small></div>${btn||""}</div>`;
+function socInner(){
+  const u=CL.user,head=`<div class="qhead"><b style="font-size:19px;font-weight:600">島友</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
+  const note=`<p class="note-s">島友只看得到彼此的名字、等級動物，和昨天有沒有打卡（打卡、沒打卡或請假）。看不到 Email、聽了哪些集數或答題紀錄。</p>`;
+  if(!u)return head+`<div class="bubble">邀請朋友或同學當島友，每天看看大家昨天有沒有打卡，一起把連續天數撐下去。</div><p class="mute">島友功能要先用 Google 登入（雙方都要）。</p><button class="btn dark" data-act="cloud-in" type="button">${GLOGO}用 Google 登入</button><p class="agree">登入即表示你同意<a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a>。</p>${note}`;
+  if(!SOC.loaded)return head+`<p class="mute">${SOC.busy?"讀取島友中…":esc(SOC.err||"")}</p>${SOC.err?`<button class="btn" data-act="fr-reload" type="button">${ic("refresh",1.8)}再試一次</button>`:""}`;
+  const link=SOCL.inv?socBase()+"?join="+SOCL.inv:"",full=SOC.fr.length>=FR_MAX;
+  const ask=id=>SOC.ask===id;
+  return head+(SOC.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(SOC.err)}</p>`:"")+`
+  <h3 class="frh">邀請一位朋友</h3>
+  ${full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button></div><p class="note-s">用 LINE 或訊息傳給朋友，對方用 Google 登入後按「接受」就成為島友。同一個連結可以傳給好幾位。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button><p class="note-s">產生一個連結，用 LINE 傳給朋友。對方接受之前，什麼都看不到。</p>`}
+  <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length}/${FR_MAX}</span></h3>
+  ${SOC.fr.length?`<div class="pod">${SOC.fr.map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`)).join("")}</div>`:`<p class="empty" style="margin:0">還沒有島友。產生邀請連結傳給朋友吧！</p>`}
+  <h3 class="frh">小組 <span class="mute" style="font-weight:400">例如一個班、一個讀書會</span></h3>
+  ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
+    <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button></div>
+    <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,own?(ask("k"+g.id+c.id)?`<button class="btn sm dark" data-act="grp-kick" data-v="${g.id}" data-id="${c.id}" type="button">確定移除</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="k${g.id}${c.id}" type="button">移除</button>`):"")).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
+    <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
+  ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form><p class="note-s">建立後把小組連結貼到班群，點連結加入的人彼此都看得到昨天有沒有打卡。每組最多 ${GRP_MAX} 人。</p>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
+  ${note}`;
+}
+function socUI(){const sh=document.getElementById("frSheet");if(sh)sh.innerHTML=socInner()}
+function friendsSheet(){SOC.ask="";openSheet(`<div id="frSheet">${socInner()}</div>`);if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad()}
+async function socDo(fn,okMsg){
+  if(!socOk())return;SOC.busy=true;
+  try{await fn();if(okMsg)toast(okMsg)}catch(e){console.warn("soc",e);toast(e&&e.msg?e.msg:(e&&e.code==="permission-denied")?"沒有權限，連結可能已經失效":"沒有成功，請稍後再試")}
+  SOC.busy=false;SOC.ask="";await socLoad();
+}
+const socErr=msg=>Object.assign(new Error(msg),{msg});
+async function socNewInvite(){const u=CL.user,old=SOCL.inv,code=rid(12),c=myCard();
+  await FB.setP(`inv/${code}`,{from:u.uid,n:c.n,an:c.an,lv:c.lv,at:Date.now()});
+  if(old)FB.delP(`inv/${old}`).catch(()=>{});
+  SOCL.inv=code;SOCL.has=true;socW();await socPublish(true)}
+async function socAccept(code){const u=CL.user;
+  const inv=await FB.getP(`inv/${code}`);if(!inv)throw socErr("這個邀請連結已經失效，請朋友重新傳一個");
+  if(inv.from===u.uid)throw socErr("這是你自己的邀請連結，傳給朋友吧");
+  if(SOC.fr.some(f=>f.id===inv.from))throw socErr(`你和 ${inv.n} 已經是島友了`);
+  if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
+  const t=Date.now();SOCL.has=true;socW();
+  await FB.batchP([["set",`pub/${inv.from}/f/${u.uid}`,{at:t,via:code}],["set",`pub/${u.uid}/f/${inv.from}`,{at:t,via:code}],["set",`pub/${u.uid}`,myCard()]]);
+  SOCL.sig="";socW()}
+async function socJoinGrp(gid){const u=CL.user;
+  const g=await FB.getP(`grp/${gid}`);if(!g)throw socErr("這個小組已經不存在了");
+  if(SOC.grps.some(x=>x.id===gid))throw socErr(`你已經在「${g.name}」裡了`);
+  if(SOC.grps.length>=GRPS_MAX)throw socErr(`最多加入 ${GRPS_MAX} 個小組`);
+  await FB.setP(`grp/${gid}/m/${u.uid}`,myCard());
+  const m=await FB.listP(`grp/${gid}/m`);
+  if(m.length>GRP_MAX){await FB.delP(`grp/${gid}/m/${u.uid}`);throw socErr(`「${g.name}」已經滿 ${GRP_MAX} 人了`)}
+  await FB.setP(`users/${u.uid}/grps/${gid}`,{at:Date.now()});SOCL.has=true;SOCL.sig="";socW()}
+async function socNewGrp(name){const u=CL.user,gid=rid(14);
+  await FB.setP(`grp/${gid}`,{name,owner:u.uid,at:Date.now()});
+  await FB.setP(`grp/${gid}/m/${u.uid}`,myCard());
+  await FB.setP(`users/${u.uid}/grps/${gid}`,{at:Date.now()});SOCL.has=true;SOCL.sig="";socW()}
+async function socDelGrp(gid){const u=CL.user,g=SOC.grps.find(x=>x.id===gid);
+  await FB.batchP((g?g.m:[]).map(c=>["del",`grp/${gid}/m/${c.id}`]).concat([["del",`grp/${gid}`],["del",`users/${u.uid}/grps/${gid}`]]))}
+/** 刪除雲端紀錄時一併清掉島友資料：解除所有島友、退出小組（自己建的小組整個刪掉）、刪邀請碼和公開小卡 */
+async function socWipe(){const u=CL.user;if(!socOk())return;
+  try{if(!SOC.loaded)await socLoad();
+    for(const g of SOC.grps){if(g.owner===u.uid)await socDelGrp(g.id).catch(()=>{});else await FB.batchP([["del",`grp/${g.id}/m/${u.uid}`],["del",`users/${u.uid}/grps/${g.id}`]]).catch(()=>{})}
+    const fl=await FB.listP(`pub/${u.uid}/f`).catch(()=>[]);
+    for(const f of fl)await FB.batchP([["del",`pub/${u.uid}/f/${f.id}`],["del",`pub/${f.id}/f/${u.uid}`]]).catch(()=>{});
+    if(SOCL.inv)await FB.delP(`inv/${SOCL.inv}`).catch(()=>{});
+    await FB.delP(`pub/${u.uid}`).catch(()=>{});
+  }catch(e){console.warn("soc wipe",e)}
+  SOCL={};socW();SOC.loaded=false;SOC.fr=[];SOC.grps=[]}
+/** 打開邀請連結：?join=碼（個人）或 ?grp=小組 */
+(function socBoot(){try{const q=new URLSearchParams(location.search),j=q.get("join"),g=q.get("grp");
+  if(!(j||g)||!/^[a-z0-9]{8,20}$/.test(j||g))return;
+  SOCL.pend={k:j?"p":"g",c:j||g};socW();history.replaceState(null,"",location.pathname+"#home")}catch(e){}})();
+async function socJoinSheet(){
+  const p=SOCL.pend;if(!p)return;
+  const head=`<div class="qhead"><b style="font-size:19px;font-weight:600">${p.k==="p"?"島友邀請":"加入小組"}</b><button class="btn sm icon ghost" data-act="fr-no" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
+  if(!cloudOk())return;
+  if(!CL.user){openSheet(head+`<div class="bubble">有人邀請你${p.k==="p"?"成為島友":"加入小組"}！先用 Google 登入，就能看到是誰邀請你。</div><button class="btn dark" data-act="cloud-in" type="button">${GLOGO}用 Google 登入</button><p class="agree">登入即表示你同意<a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a>。</p><p class="note-s">島友只看得到彼此的名字、等級動物，和昨天有沒有打卡。</p>`);return}
+  let info=null;try{info=await FB.getP(p.k==="p"?`inv/${p.c}`:`grp/${p.c}`)}catch(e){}
+  if(!info){delete SOCL.pend;socW();openSheet(head+`<p>這個${p.k==="p"?"邀請":"小組"}連結已經失效了，請對方重新傳一個。</p>`);return}
+  if(p.k==="p"&&info.from===CL.user.uid){delete SOCL.pend;socW();openSheet(head+`<p>這是你自己的邀請連結，傳給朋友吧！</p><button class="btn" data-act="friends" type="button">打開島友</button>`);return}
+  openSheet(head+(p.k==="p"?`<div class="pod"><div class="q"><span class="frav">${animal(info.an||"turtle")}</span><div><b>${esc(info.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${info.lv||1}</span></b><small>邀請你成為島友</small></div></div></div>`:`<div class="pod"><div class="q"><span class="frav">${ic("users",1.8)}</span><div><b>${esc(info.name)}</b><small>邀請你加入這個小組</small></div></div></div>`)+
+    `<p class="note-s">接受之後，${p.k==="p"?"你們兩個":"小組裡的每個人"}會互相看到名字、等級動物，和昨天有沒有打卡。隨時可以${p.k==="p"?"解除":"退出"}。</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="fr-yes" type="button">${ic("check",2)}${p.k==="p"?"接受":"加入小組"}</button><button class="btn" data-act="fr-no" type="button">不用了</button></div>`);
 }
 
 /* ---------- 跨裝置接著聽：只在闖關島網站播放器裡播放時有效。最後按播放的裝置是主控 ----------
@@ -2563,6 +2718,7 @@ function vHome(){
       ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集按「聽完了」，這裡就會出現待挑戰的集數。</p>`}
     </section>
   </div>
+  ${vFriendsCard(I)}
 
   <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">每集都附 AI 出的 5 題題組，少數還在準備的排在後面。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
     <div class="chips">${mcpApi?`<button class="btn sm" data-act="refresh-core" type="button" ${refreshing.size?"disabled":""}>${ic("refresh",1.8)}${refreshing.size?"更新中…":"抓最新"}</button>`:""}<a class="link" href="#shows">全部${ic("arrow",2)}</a></div></div>
@@ -4191,12 +4347,23 @@ document.addEventListener("click",ev=>{
   if(a==="install-now"){installNow();return}
   if(a==="export"){exportData();return}
   if(a==="acct"){acctSheet();return}
+  if(a==="friends"){friendsSheet();return}
+  if(a==="fr-reload"){socLoad();return}
+  if(a==="fr-ask"){SOC.ask=v;socUI();return}
+  if(a==="fr-inv"||a==="fr-newinv"){ev.preventDefault();socDo(socNewInvite,a==="fr-newinv"?"換好了，舊連結已失效":"");return}
+  if(a==="fr-copy"){const link=t.dataset.v;if(navigator.share){navigator.share({title:"Podcast 闖關島",text:"來當我的島友，一起每天聽英文 podcast 打卡！",url:link}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("連結複製好了，貼到 LINE 傳給朋友吧"),()=>toast("請長按連結自己複製"))}return}
+  if(a==="fr-del"){const id=v;socDo(()=>FB.batchP([["del",`pub/${CL.user.uid}/f/${id}`],["del",`pub/${id}/f/${CL.user.uid}`]]),"已解除島友");return}
+  if(a==="grp-leave"){const g=v;socDo(()=>FB.batchP([["del",`grp/${g}/m/${CL.user.uid}`],["del",`users/${CL.user.uid}/grps/${g}`]]),"已退出小組");return}
+  if(a==="grp-del"){socDo(()=>socDelGrp(v),"小組刪掉了");return}
+  if(a==="grp-kick"){const g=v,id=t.dataset.id;socDo(()=>FB.delP(`grp/${g}/m/${id}`),"已移出小組");return}
+  if(a==="fr-no"){delete SOCL.pend;socW();closeSheet();return}
+  if(a==="fr-yes"){const p=SOCL.pend;delete SOCL.pend;socW();if(!p)return;closeSheet();socDo(()=>p.k==="p"?socAccept(p.c):socJoinGrp(p.c),p.k==="p"?"成為島友了！明天起可以看到彼此有沒有打卡":"加入小組了！").then(()=>{if(route==="home")render()});return}
   if(a==="cloud-in"){ev.preventDefault();cloudSignIn();return}
   if(a==="cloud-out"){cloudSignOut();return}
   if(a==="cloud-now"){cloudSync(undefined,true);return}
   if(a==="link"){closeSheet();cloudSync(v);return}
   if(a==="link-again"){if(CL.need)linkSheet(CL.need.remote);return}
-  if(a==="cloud-del"){ev.preventDefault();openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">刪除雲端紀錄？</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div><div class="bubble">雲端那份進度會永久刪除，並且登出。這台裝置上的進度會留著；其他已登入的裝置也會留著自己的進度，但不會再同步。</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="cloud-del-yes" type="button">${ic("trash",1.8)}確定刪除</button><button class="btn" data-act="close" type="button">取消</button></div>`);return}
+  if(a==="cloud-del"){ev.preventDefault();openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">刪除雲端紀錄？</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div><div class="bubble">雲端那份進度會永久刪除，並且登出。這台裝置上的進度會留著；其他已登入的裝置也會留著自己的進度，但不會再同步。島友會全部解除、退出所有小組（你建立的小組會整個刪掉）。</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="cloud-del-yes" type="button">${ic("trash",1.8)}確定刪除</button><button class="btn" data-act="close" type="button">取消</button></div>`);return}
   if(a==="cloud-del-yes"){closeSheet();cloudDelete();return}
   if(a==="pre-sync"){ev.preventDefault();try{const t=localStorage.getItem(SYNC_PRE);const blob=new Blob([t],{type:"application/json"});const x=document.createElement("a");x.href=URL.createObjectURL(blob);x.download="podcast-island-before-sync.json";document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),1000)}catch(e){}return}
   if(a==="import-yes"){if(window.__imp){S=window.__imp;window.__imp=null;save();closeSheet();entering=true;render();toast("匯入完成，歡迎回來！")}return}
@@ -4257,6 +4424,7 @@ document.addEventListener("submit",ev=>{
   const f=ev.target.closest("form");if(!f)return;ev.preventDefault();
   if(f.dataset.form==="wish"){sendWish(f);return}
   if(f.dataset.form==="appeal"){const r=document.getElementById("apIn").value.trim();if(r){f.querySelector("button").disabled=true;submitAppeal(r)}return}
+  if(f.dataset.form==="grp-new"){const n=document.getElementById("grpName").value.trim().slice(0,30);if(n)socDo(()=>socNewGrp(n),"小組建好了，把連結貼到班群吧");return}
   if(f.dataset.form==="name"){S.name=document.getElementById("nameIn").value.trim().slice(0,24);save();closeSheet();render();toast(S.name?`Hi, ${S.name}!`:"已改回預設名字");return}
   if(f.dataset.form==="fill"){const i=document.getElementById("fillIn");if(i&&i.value.trim())answer(null,i.value)}
   if(f.dataset.form==="manual"){
@@ -4450,6 +4618,7 @@ let wantEp=null;try{wantEp=new URLSearchParams(location.search).get("ep")}catch(
 function wantEpGo(){if(!wantEp)return;const id=wantEp;if(!allEps().some(e=>e.id===id))return;wantEp=null;try{history.replaceState(null,"",location.pathname+"#home")}catch(e){}if(route!=="home"){route="home"}P.ep=null;setEp(id);setTimeout(()=>toast("已放進播放器，按播放就能聽"),700)}
 setTimeout(wantEpGo,0);
 cloudBoot();
+if(SOCL.pend&&cloudOk()&&!SY.on)setTimeout(socJoinSheet,900);
 (function tutBoot(){try{const k=new URLSearchParams(location.search).get("tut");if(!k||!TUT[k])return;history.replaceState(null,"",location.pathname+"#install");route="install";render();setTimeout(()=>tutSheet(k),1000)}catch(e){}})(); // 介紹頁安裝卡片：直接打開該裝置的圖解
 tourBoot();
 try{if(!sessionStorage.getItem("pq-nudged")&&(L=>L.need-L.into<=nearOf(L))(lvl())){sessionStorage.setItem("pq-nudged","1");setTimeout(()=>nudge(true),2500)}}catch(e){}

@@ -1,0 +1,67 @@
+rules_version = '2';
+// Podcast 闖關島的 Firestore 規則（貼到 Firebase 主控台 → Firestore → 規則）。
+// users/…：只有本人讀寫（完整進度、接著聽、自己加入的小組清單）。
+// pub/、inv/、grp/：島友功能。別人最多只看得到名字、等級動物、最近幾天有沒有打卡。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() { return request.auth != null ? request.auth.uid : null; }
+    function signedIn() { return request.auth != null; }
+    // 公開小卡只能有這幾個欄位：n 名字、lv 等級、an 動物、d 最近幾天 {日期: 1 打卡 / 2 請假}、at 更新時間
+    function okCard(x) {
+      return x.keys().hasOnly(['n', 'lv', 'an', 'd', 'at'])
+        && x.n is string && x.n.size() <= 24
+        && x.lv is int && x.lv >= 1 && x.lv <= 20
+        && x.an is string && x.an.size() <= 12
+        && x.d is map && x.d.size() <= 10
+        && x.at is int;
+    }
+
+    match /users/{uid} {
+      allow read, write: if me() == uid;
+      match /{sub=**} {
+        allow read, write: if me() == uid;
+      }
+    }
+
+    // 個人公開小卡：本人，或本人名單裡的島友才看得到
+    match /pub/{uid} {
+      allow read: if me() == uid || exists(/databases/$(database)/documents/pub/$(uid)/f/$(me()));
+      allow write: if me() == uid && okCard(request.resource.data);
+      allow delete: if me() == uid;
+      // 島友名單：pub/{uid}/f/{島友 uid}。存在＝這位島友可以看 uid 的小卡
+      match /f/{fid} {
+        allow read: if me() == uid || me() == fid;
+        // 自己的名單自己加；要加進別人的名單，必須拿著對方發出的邀請碼
+        allow create: if signedIn() && request.resource.data.keys().hasOnly(['at', 'via'])
+          && (me() == uid
+              || (me() == fid && request.resource.data.via is string
+                  && get(/databases/$(database)/documents/inv/$(request.resource.data.via)).data.from == uid));
+        allow delete: if me() == uid || me() == fid;
+      }
+    }
+
+    // 個人邀請碼：知道碼的人才讀得到（不能列出），只有發出的人能建立、刪除
+    match /inv/{code} {
+      allow get: if signedIn();
+      allow create: if request.resource.data.from == me() && request.resource.data.keys().hasOnly(['from', 'n', 'an', 'lv', 'at']);
+      allow delete: if resource.data.from == me();
+    }
+
+    // 小組（例如一個班）：拿到連結的人可以看組名並加入；只有成員看得到成員
+    match /grp/{gid} {
+      allow get: if signedIn();
+      allow create: if request.resource.data.owner == me() && request.resource.data.keys().hasOnly(['name', 'owner', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+      allow update: if resource.data.owner == me() && request.resource.data.owner == me()
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'at']) && request.resource.data.name.size() <= 30;
+      allow delete: if resource.data.owner == me();
+      match /m/{uid} {
+        allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
+        allow create, update: if me() == uid && okCard(request.resource.data)
+          && exists(/databases/$(database)/documents/grp/$(gid));
+        // 自己退出，或組長移除成員（組長刪除小組時也會用到）
+        allow delete: if me() == uid || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+      }
+    }
+  }
+}
