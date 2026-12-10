@@ -945,6 +945,7 @@ details summary::-webkit-details-marker{display:none}
 
 /* ---------- responsive ---------- */
 .tabbar{display:none}
+.moreib{display:none}
 @media (max-width:1180px){
   .grid-home,.split2{grid-template-columns:1fr}
   .split{grid-template-columns:1fr 1fr}
@@ -988,6 +989,14 @@ details summary::-webkit-details-marker{display:none}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-decoration:none;padding:6px 0;border-radius:15px;color:var(--mute);transition:all .25s var(--ease)}
   .tabbar a svg{width:21px;height:21px}
   .tabbar a.on{background:var(--primary);color:var(--on-primary)}
+  .tabbar.six{grid-template-columns:repeat(6,1fr);padding:5px}
+  .tabbar.six a{font-size:10.5px;letter-spacing:-.02em;padding:6px 0 5px;border-radius:13px}
+  .tabbar.six a svg{width:19px;height:19px}
+  .topbar>.moreib{display:grid}
+  .navb .topbar>.moreib{display:none}
+  .navc .topbar>.moreib{order:-1}
+  html:not(.navb) .topbar>.sfx,html:not(.navb) .topbar>.theme-ic{display:none}
+  .moreib.on{background:var(--primary);color:var(--on-primary);border-color:transparent}
   .sheet{padding:20px;border-radius:24px}
   .veil{align-items:flex-end;padding:10px}
   .qtext{font-size:19px}
@@ -1128,6 +1137,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
       <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" autocomplete="off" placeholder="搜尋集數、節目、單字…" aria-label="搜尋"><kbd>Ctrl K</kbd><div class="sres" id="sres" role="listbox"></div></div>
       <button class="ib theme-ic" data-act="theme" type="button" aria-label="切換淺色／深色"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="ib moreib" id="moreBtn" data-act="more" type="button" aria-label="更多：統計、許願池、安裝 App、備份檔、贊助、深色模式、音效" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       <button class="ib sfx" id="sfxBtn" data-act="sfx" type="button" aria-label="關閉音效" aria-pressed="true" title="音效開關"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="offi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
       <button class="ib helpib" id="helpBtn" data-act="tour" type="button" aria-label="新手導覽" title="新手導覽">?</button>
       <button class="ib" data-act="bell" type="button" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><span class="badge" id="bellN"></span></button>
@@ -1491,6 +1501,9 @@ const IC={
   send:'<path d="M4.5 12 20 4.5l-4.5 15-3.6-6z"/><path d="M11.9 13.5 20 4.5"/>',
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8.3 14.3c1 1.5 2.3 2.2 3.7 2.2s2.7-.7 3.7-2.2"/><path d="M9 9.6v.6M15 9.6v.6"/>',
   dots:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>',
+  vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
   back:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   doc:'<path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 15.5h6M9 19h3.5"/>',
@@ -2754,8 +2767,11 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
-const TABBAR=["home","shows","play","history"];
-const MORE=["words","stats","wish","install","backup","support"];
+/* 手機底部選單方案（預覽用，Erwin 選定後只留一種）：a＝更多搬到右上角、b＝底部六格、c＝更多放左上角 */
+const NAVV=(location.search.match(/[?&]nav=([abc])/)||[])[1]||"a";
+document.documentElement.classList.add("nav"+NAVV);
+const TABBAR=["home","shows","play","history","words"];
+const MORE=["stats","wish","install","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all",show:"",tx:false};
@@ -2916,7 +2932,9 @@ function render(){
   route=(location.hash||"#home").slice(1);if(!ROUTES.some(r=>r[0]===route))route="home";
   const pend=S.pending.length;
   document.getElementById("sideNav").innerHTML=ROUTES.map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}${r[0]==="play"&&pend?`<span class="cnt">${pend}</span>`:`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`}</a>`).join("");
-  document.getElementById("tabBar").innerHTML=ROUTES.filter(r=>TABBAR.includes(r[0])).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}</a>`).join("")+`<a role="button" tabindex="0" data-act="more" class="${MORE.includes(route)?"on":""}" style="cursor:pointer">${ic("spark",1.8)}更多</a>`;
+  document.getElementById("tabBar").innerHTML=ROUTES.filter(r=>TABBAR.includes(r[0])).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}</a>`).join("")+(NAVV==="b"?`<a role="button" tabindex="0" data-act="more" class="${MORE.includes(route)?"on":""}" style="cursor:pointer">${ic("dots",2.4)}更多</a>`:"");
+  document.getElementById("tabBar").classList.toggle("six",NAVV==="b");
+  {const mb=document.getElementById("moreBtn");if(mb)mb.classList.toggle("on",MORE.includes(route))}
   const R=ROUTES.find(r=>r[0]===route);
   document.getElementById("crumb").innerHTML=`<span>Podcast 闖關島</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><b>${R[1]}</b>`;
   bellCount();
@@ -4749,7 +4767,7 @@ function burst(){
    Events
    ========================================================= */
 document.addEventListener("pointerdown",ev=>{
-  if(ev.target.closest("button,a,.chip,.opt,[data-act],label.drop")&&!ev.target.closest('[data-act="sfx"]'))sfx("click");
+  if(ev.target.closest("button,a,.chip,.opt,[data-act],label.drop")&&!ev.target.closest('[data-act="sfx"],[data-act="sfx-row"]'))sfx("click");
   const b=ev.target.closest(".btn");if(!b||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height);
   const sp=document.createElement("span");sp.className="rip";sp.style.cssText=`width:${s}px;height:${s}px;left:${ev.clientX-r.left-s/2}px;top:${ev.clientY-r.top-s/2}px`;
@@ -4824,7 +4842,9 @@ document.addEventListener("click",ev=>{
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
   if(a==="more"){openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">更多</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
+    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a>${NAVV==="b"?"":`<a class="q" role="button" tabindex="0" data-act="mode-row" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("moon",1.8)}</span><div><b>${document.documentElement.dataset.mode==="dark"?"深色模式：開":"深色模式：關"}</b><small>點一下切換淺色／深色</small></div></a><a class="q" role="button" tabindex="0" data-act="sfx-row" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic(sfxOn?"vol":"mute",1.8)}</span><div><b>音效：${sfxOn?"開":"關"}</b><small>答對、升級時的小聲音，點一下切換</small></div></a>`}</div>`);return}
+  if(a==="mode-row"){applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark",1);const b=t.querySelector("b");if(b)b.textContent=document.documentElement.dataset.mode==="dark"?"深色模式：開":"深色模式：關";return}
+  if(a==="sfx-row"){setSfx(!sfxOn);const b=t.querySelector("b");if(b)b.textContent="音效："+(sfxOn?"開":"關");const sp=t.querySelector(".lvav");if(sp)sp.innerHTML=ic(sfxOn?"vol":"mute",1.8);return}
   if(a==="install-now"){installNow();return}
   if(a==="remind-on"){rmTurnOn();return}
   if(a==="remind-off"){rmTurnOff();return}
@@ -4991,7 +5011,7 @@ const TOURP=(()=>{
   const card=(x,y,w,h,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#FFFFFF" stroke="${LINE}"/>`;
   const cover=(x,y,s,k=0)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.24}" fill="${["#DDDFE3","#E9DFC4","#D5D8DE","#E6E2DA"][k%4]}"/><path d="M${x+s*.4} ${y+s*.32} v${s*.36} l${s*.3} -${s*.18}Z" fill="rgba(23,24,27,.55)"/>`;
   const bars=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="#C9CACF"/><rect x="${x}" y="${y+11}" width="${w*.6}" height="5" rx="2.5" fill="#E2E3E6"/>`;
-  const tabs=(on,hl)=>{const L=["首頁","節目庫","挑戰","回味","更多"];return `<rect x="24" y="322" width="172" height="38" rx="15" fill="#FFFFFF" stroke="${LINE}"/>`+L.map((t,k)=>{const cx=41.2+k*34.4;return `${k===on?`<rect x="${cx-15}" y="326" width="30" height="30" rx="11" fill="#16171A"/>`:""}<circle cx="${cx}" cy="337" r="3.6" fill="none" stroke="${k===on?"#F6F4EF":MUTE}" stroke-width="1.3"/>${tx(cx,351,t,{s:7,c:k===on?"#F6F4EF":MUTE,a:"middle"})}${k===hl?tap(cx,340,15):""}`}).join("")};
+  const tabs=(on,hl)=>{const L=["首頁","節目庫","挑戰","回味","單字本"].concat(NAVV==="b"?["更多"]:[]),W=172/L.length;return `<rect x="24" y="322" width="172" height="38" rx="15" fill="#FFFFFF" stroke="${LINE}"/>`+L.map((t,k)=>{const cx=24+W/2+k*W;return `${k===on?`<rect x="${cx-15}" y="326" width="30" height="30" rx="11" fill="#16171A"/>`:""}<circle cx="${cx}" cy="337" r="3.6" fill="none" stroke="${k===on?"#F6F4EF":MUTE}" stroke-width="1.3"/>${tx(cx,351,t,{s:7,c:k===on?"#F6F4EF":MUTE,a:"middle"})}${k===hl?tap(cx,340,15):""}`}).join("")};
   const phone=inner=>`<svg viewBox="0 0 220 380" class="tutart" aria-hidden="true"><rect x="8" y="4" width="204" height="372" rx="30" fill="#1B1C1F"/><rect x="16" y="12" width="188" height="356" rx="23" fill="#F2F2F0"/><rect x="84" y="18" width="52" height="12" rx="6" fill="#1B1C1F"/>${inner}</svg>`;
   const pawd=(cx,cy,g)=>`<g fill="${g?"url(#goldG)":"#3A3B40"}"><ellipse cx="${cx}" cy="${cy+2}" rx="4" ry="3.2"/><ellipse cx="${cx-4.6}" cy="${cy-2}" rx="1.4" ry="2.1" transform="rotate(-28 ${cx-4.6} ${cy-2})"/><ellipse cx="${cx-1.7}" cy="${cy-4.6}" rx="1.4" ry="2.2" transform="rotate(-8 ${cx-1.7} ${cy-4.6})"/><ellipse cx="${cx+1.7}" cy="${cy-4.6}" rx="1.4" ry="2.2" transform="rotate(8 ${cx+1.7} ${cy-4.6})"/><ellipse cx="${cx+4.6}" cy="${cy-2}" rx="1.4" ry="2.1" transform="rotate(28 ${cx+4.6} ${cy-2})"/></g>`;
   const home=phone(`${tx(28,54,"Good morning",{s:14,w:600})}${tx(28,68,"連續 0 天・已聽 0 集",{s:8,c:MUTE})}
@@ -5018,7 +5038,7 @@ const TOURP=(()=>{
   const more=phone(`${[30,56,82,108].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}${pill(130,45,64,"G 登入","gold")}<rect x="127" y="42" width="70" height="28" rx="14" fill="none" stroke="#C9A35A" stroke-width="1.4" stroke-dasharray="3 2.5"/>
     ${card(24,96,172,74,16)}${tx(36,117,"手機和電腦一起玩",{s:11,w:600})}${tx(36,131,"按右上角登入 Google 帳號",{s:8,c:MUTE})}${tx(36,143,"兩邊的進度會自動合併",{s:8,c:MUTE})}${tx(36,159,"不想登入：更多 → 備份檔",{s:8,c:MUTE})}
     <rect x="16" y="196" width="188" height="172" rx="23" fill="rgba(20,20,24,.18)"/><rect x="22" y="204" width="176" height="158" rx="18" fill="#FFFFFF"/>${tx(36,224,"更多",{s:11.5,w:600})}
-    ${["單字本","安裝 App","備份檔","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
+    ${["統計","安裝 App","備份檔","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
   const pals=phone(`${[30,56,82,108,134].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}<circle cx="178" cy="56" r="12" fill="url(#goldG)"/>${tx(178,60,"A",{s:10,w:600,c:"#2A2210",a:"middle"})}
     ${card(24,80,172,128,16)}${tx(36,101,"島友昨天",{s:11.5,w:600})}${tx(36,115,"6 位島友，昨天有 4 位打卡",{s:7.5,c:MUTE})}
     ${[1,1,0,1,2,1].map((st,k)=>{const x=40+(k%4)*39,y=138+Math.floor(k/4)*46;return `<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="9" fill="#FFFFFF" stroke="${LINE}"/><circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="${INK}" stroke-width="1.3"/><circle cx="${x-2.2}" cy="${y-.6}" r=".9" fill="${INK}"/><circle cx="${x+2.2}" cy="${y-.6}" r=".9" fill="${INK}"/><circle cx="${x+11}" cy="${y+11}" r="7" fill="#FFFFFF" stroke="${st===1?"#C9A35A":LINE}" ${st===0?'stroke-dasharray="2 2"':""}/>`+(st===1?`<g transform="translate(${x+11} ${y+11}) scale(.6) translate(${-(x+11)} ${-(y+11)})">${pawd(x+11,y+12,1)}</g>`:st===2?`<rect x="${x+7.5}" y="${y+8.5}" width="7" height="5" rx="1.4" fill="none" stroke="${MUTE}" stroke-width="1"/>`:"")}).join("")}
@@ -5066,8 +5086,8 @@ const COACH=[
   {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"這一頁是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。每次的分數記在這頁的「挑戰成績」。"},
   {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
   {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數和收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
-  {r:"home",when:coachPhone,sel:['#tabBar [data-act="more"]'],h:"更多",p:"單字本、統計、許願池、安裝 App 都收在這裡。接下來帶你看其中兩頁。"},
   {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。喜歡的字按愛心收藏，可以搜尋，也可以遮住中文自己考自己。"},
+  {r:"home",when:coachPhone,sel:["#moreBtn",'#tabBar [data-act="more"]'],h:"更多",p:"統計、許願池、安裝 App、備份檔"+(NAVV==="b"?"":"，還有深色模式和音效開關，")+"都收在這裡。"},
   {r:"stats",sel:["main .top"],h:"統計",p:"收聽時間、連續天數和答對率都在這一頁，聽得越多，圖表越完整。"},
   {r:"home",when:()=>!coachPhone(),sel:["#helpBtn"],h:"想再看一次",p:"點這個問號，隨時重看這份導覽。"}
 ];
