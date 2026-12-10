@@ -984,6 +984,13 @@ details summary::-webkit-details-marker{display:none}
 .dockbody{border-radius:14px;overflow:hidden;background:var(--panel2)}.dockbody.sp{height:152px}.dockbody.yt{aspect-ratio:16/9}.dockbody iframe{border:0;width:100%;height:100%;display:block}
 .dock.min .dockbody{height:1px;opacity:.01;pointer-events:none}.dock.min{width:300px}
 @media (max-width:760px){.dock{left:10px;right:10px;width:auto;bottom:calc(168px + env(safe-area-inset-bottom))}.dock.min{width:auto}}
+/* desktop: drag the header to move the dock; it snaps to the nearest corner (saved per device) */
+@media (min-width:761px){
+  .dockhd{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.dockhd .ib,.dockhd a,.dockhd button{cursor:pointer}
+  .dock.c-bl,.dock.c-tl{right:auto;left:292px}.dock.c-tl,.dock.c-tr{bottom:auto;top:84px}
+  .dock.drag{cursor:grabbing;box-shadow:0 26px 60px -20px rgba(20,20,25,.5)}.dock.drag .dockhd{cursor:grabbing}.dock.drag iframe{pointer-events:none}
+}
+@media (min-width:761px) and (max-width:820px){.dock.c-bl,.dock.c-tl{left:28px}}
 .steps{margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
 .steps b{color:var(--ink);font-weight:600}
 .inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
@@ -2367,7 +2374,7 @@ function dockSwap(nx){ // keep the same embed when we can, so the next episode c
   }catch(err){console.warn("dock swap",err)}
   if(!dockPlay(nx))renderPlayer()}
 function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
-  return `<div class="dockhd"><div class="dockt"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
+  return `<div class="dockhd"><div class="dockt" title="按住這裡拖曳，可移到四個角落"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
    ${txBtn(e,"sm",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
    <button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
@@ -2400,6 +2407,26 @@ async function dockPlay(id,at){
     setTimeout(()=>{if(DK.id===id&&!DK.live)fallback()},7000);
   }catch(err){console.warn("dock",err);fallback()}
   return true}
+/* drag the dock by its header (desktop only); on release it snaps to the nearest of the four corners */
+const DOCK_KEY="pq-dock-corner",DOCK_CORNERS=["br","bl","tr","tl"];
+function dockCorner(c){const box=document.getElementById("dock");if(!box)return;if(!DOCK_CORNERS.includes(c))c="br";DOCK_CORNERS.forEach(k=>box.classList.toggle("c-"+k,k===c&&k!=="br"))}
+try{dockCorner(localStorage.getItem(DOCK_KEY))}catch(e){}
+(function(){const box=document.getElementById("dock");if(!box)return;let d=null;
+  box.addEventListener("pointerdown",ev=>{const hd=ev.target.closest(".dockhd");if(!hd||ev.button!==0||ev.target.closest("button,a,input")||innerWidth<=760)return;
+    const r=box.getBoundingClientRect();d={x:ev.clientX,y:ev.clientY,l:r.left,t:r.top,w:r.width,h:r.height,moved:false,id:ev.pointerId};
+    try{box.setPointerCapture(ev.pointerId)}catch(e){}ev.preventDefault()});
+  box.addEventListener("pointermove",ev=>{if(!d||ev.pointerId!==d.id)return;const dx=ev.clientX-d.x,dy=ev.clientY-d.y;
+    if(!d.moved){if(Math.abs(dx)+Math.abs(dy)<5)return;d.moved=true;box.classList.add("drag");box.style.transition="none"}
+    const l=Math.min(Math.max(8,d.l+dx),innerWidth-d.w-8),t=Math.min(Math.max(8,d.t+dy),innerHeight-d.h-8);
+    Object.assign(box.style,{left:l+"px",top:t+"px",right:"auto",bottom:"auto"})});
+  const end=ev=>{if(!d||ev.pointerId!==d.id)return;const was=d;d=null;try{box.releasePointerCapture(ev.pointerId)}catch(e){}if(!was.moved)return;
+    const r=box.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const c=(cy<innerHeight/2?"t":"b")+(cx<innerWidth/2?"l":"r");
+    try{localStorage.setItem(DOCK_KEY,c)}catch(e){}
+    box.style.left=box.style.top=box.style.right=box.style.bottom="";dockCorner(c);box.classList.remove("drag");
+    const n=box.getBoundingClientRect();box.style.transform=`translate(${r.left-n.left}px,${r.top-n.top}px)`;void box.offsetWidth;
+    box.style.transition="transform .32s cubic-bezier(.2,.8,.2,1)";box.style.transform="";
+    setTimeout(()=>{box.style.transition=""},360)};
+  box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end)})();
 function dockMin(on){DK.min=on;const box=document.getElementById("dock");box.classList.toggle("min",on);const e=EP(DK.id);if(e){const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e)}}
 function dockClose(quiet){const box=document.getElementById("dock");if(DK.id&&LIVE.was){LIVE.was=false;livePut()}if(DK.id&&!quiet)pausePlay();try{DK.ctl&&(DK.kind==="sp"?DK.ctl.destroy():DK.ctl.destroy())}catch(err){}
   DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;msSync(false);if(!quiet)renderPlayer()}
@@ -2615,6 +2642,7 @@ function render(){
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
   m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():vHome();
+  try{watchRec()}catch(e){}
   renderPlayer();
   if(entering){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -2672,7 +2700,7 @@ function vHome(){
     if(filt.acc!=="all"&&SHOW[x.show].accent!==filt.acc)return false;
     if(filt.lv!=="all"&&String((DBP[x.id]||{}).lv)!==filt.lv)return false;
     if(filt.tx&&!txScore(x))return false;return true;
-  }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,10);
+  }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,REC_MAX);
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
@@ -2720,16 +2748,23 @@ function vHome(){
   </div>
   ${vFriendsCard(I)}
 
-  <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">每集都附 AI 出的 5 題題組，少數還在準備的排在後面。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
+  <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">每集都附 AI 出的 5 題題組。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
     <div class="chips">${mcpApi?`<button class="btn sm" data-act="refresh-core" type="button" ${refreshing.size?"disabled":""}>${ic("refresh",1.8)}${refreshing.size?"更新中…":"抓最新"}</button>`:""}<a class="link" href="#shows">全部${ic("arrow",2)}</a></div></div>
     <div class="chips" style="margin-bottom:16px">
       <div class="seg" style="--n:4;--i:${Object.keys(lens).indexOf(filt.len)}">${Object.entries(lens).map(([k,v])=>`<button class="${filt.len===k?"on":""}" data-act="flen" data-v="${k}" type="button">${v}</button>`).join("")}</div>
       <div class="seg" style="--n:4;--i:${["all","UK","US","AU"].indexOf(filt.acc)}">${[["all","全部"],["UK","英"],["US","美"],["AU","澳"]].map(([k,v])=>`<button class="${filt.acc===k?"on":""}" data-act="facc" data-v="${k}" type="button">${v}</button>`).join("")}</div>
       <div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(filt.lv)}" aria-label="難度（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${filt.lv===k?"on":""}" data-act="flv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}</button>`).join("")}</div>
     </div>
-    ${list.length?`<div class="covers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
+    ${list.length?`<div class="covers" id="recCovers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
   </section>`;
 }
+/* 推薦集數：依當下欄數決定顯示幾集，每排排滿（至少約 10 集，取欄數的倍數） */
+const REC_MAX=40;let recRO=null;
+function fitRec(){const g=document.getElementById("recCovers");if(!g)return;
+  const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length);
+  const n=Math.ceil(10/cols)*cols;[...g.children].forEach((c,i)=>{c.style.display=i<n?"":"none"})}
+function watchRec(){const g=document.getElementById("recCovers");if(!g)return;fitRec();
+  if(!window.ResizeObserver)return;if(!recRO)recRO=new ResizeObserver(()=>fitRec());recRO.disconnect();recRO.observe(g)}
 function coverCard(e,hist){
   const sh=SHOW[e.show];const done=listened(e.id);
   return `<article class="cv"><div class="art">${img(e.show)}
