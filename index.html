@@ -2166,7 +2166,7 @@ let spApi=null,spWait=null;
 function spotifyApi(){if(spApi)return Promise.resolve(spApi);if(!spWait)spWait=new Promise((res,rej)=>{window.onSpotifyIframeApiReady=a=>{spApi=a;res(a)};loadScript("https://open.spotify.com/embed/iframe-api/v1").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return spWait}
 let ytWait=null;
 function youtubeApi(){if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);if(!ytWait)ytWait=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res(window.YT)};loadScript("https://www.youtube.com/iframe_api").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return ytWait}
-function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer();liveState(play)}
+function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer();liveState(play);msSync(play)}
 function dockEnded(){pausePlay();
   const fin=DK.id,nx=S.queue&&S.queue.length?qNext():null;
   if(!nx){renderPlayer();toast("這集播完了！沒有自動打卡的話，到節目庫「補登記」");return}
@@ -2175,7 +2175,7 @@ function dockEnded(){pausePlay();
   toast(`${fin?"已自動打卡，":""}接著播佇列：${e.title.slice(0,22)}${e.title.length>22?"…":""}`);
   dockSwap(nx)}
 function dockSwap(nx){ // keep the same embed when we can, so the next episode can start without another tap
-  const e=EP(nx),box=document.getElementById("dock");
+  const e=EP(nx),box=document.getElementById("dock");msMeta(e);
   try{
     if(DK.live&&DK.ctl&&DK.kind==="sp"&&isSpot(nx)){DK.id=nx;DK.done=true;DK.ctl.loadUri(`spotify:episode:${spOf(nx)}`);setTimeout(()=>{try{DK.ctl&&DK.ctl.play()}catch(err){}},600);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
     const y=ytOf(e);
@@ -2218,7 +2218,36 @@ async function dockPlay(id,at){
   return true}
 function dockMin(on){DK.min=on;const box=document.getElementById("dock");box.classList.toggle("min",on);const e=EP(DK.id);if(e){const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e)}}
 function dockClose(quiet){const box=document.getElementById("dock");if(DK.id&&LIVE.was){LIVE.was=false;livePut()}if(DK.id&&!quiet)pausePlay();try{DK.ctl&&(DK.kind==="sp"?DK.ctl.destroy():DK.ctl.destroy())}catch(err){}
-  DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;if(!quiet)renderPlayer()}
+  DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;msSync(false);if(!quiet)renderPlayer()}
+/* ---------- lock screen / notification card (Media Session API).
+   The sound comes from the Spotify / YouTube frame, which sets no title, so Android showed only the site name.
+   Chrome lets the top page own the card only while the top page itself has a player, so a quiet silent loop
+   runs here while the dock plays; the card then shows this episode, its show and cover, and its buttons drive the dock. */
+const MS="mediaSession" in navigator;let msAud=null;
+function msAudio(){if(!msAud){msAud=new Audio("media/silence.mp3");msAud.loop=true;msAud.preload="auto";msAud.setAttribute("playsinline","")}return msAud}
+let msFor=null;
+function msMeta(e){if(!MS||!e||!window.MediaMetadata)return;const k=e.id+"|"+cover(e.show);if(msFor===k&&navigator.mediaSession.metadata)return;msFor=k;const sh=SHOW[e.show]||{},c=cover(e.show),art=[];
+  if(/^https:/.test(c))art.push({src:c,sizes:"640x640",type:"image/jpeg"});
+  art.push({src:new URL("icons/icon-512.png",location.href).href,sizes:"512x512",type:"image/png"});
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:e.title,artist:sh.name||"",album:"Podcast 闖關島",artwork:art})}catch(err){}}
+function msPos(){if(!MS||!navigator.mediaSession.setPositionState)return;try{
+  if(DK.dur>0&&DK.pos!=null){const run=navigator.mediaSession.playbackState==="playing"?(Date.now()-DK.posAt)/1000:0;
+    navigator.mediaSession.setPositionState({duration:DK.dur,position:Math.min(DK.dur,Math.max(0,DK.pos+run)),playbackRate:1})}}catch(err){}}
+function msSync(play){if(!MS)return;const a=msAudio();
+  if(!DK.id){a.pause();msFor=null;try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(err){}return}
+  msMeta(EP(DK.id));navigator.mediaSession.playbackState=play?"playing":"paused";
+  if(play){if(a.paused){const r=a.play();r&&r.catch(()=>{})}}else a.pause();
+  msPos()}
+function msSeek(by){if(!DK.ctl||!DK.live)return;const now=(DK.pos||0)+(navigator.mediaSession.playbackState==="playing"?(Date.now()-DK.posAt)/1000:0),to=Math.max(0,now+by);
+  try{DK.kind==="sp"?DK.ctl.seek(to):DK.ctl.seekTo(to,true)}catch(err){}DK.pos=to;DK.posAt=Date.now();msPos()}
+if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(err){}};
+  h("play",()=>{if(!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.resume():DK.ctl.playVideo()}catch(err){}msSync(true)});
+  h("pause",()=>{if(!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(err){}msSync(false)});
+  h("seekbackward",d=>msSeek(-((d&&d.seekOffset)||15)));
+  h("seekforward",d=>msSeek((d&&d.seekOffset)||15));
+  h("seekto",d=>{if(!d||d.seekTime==null||!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.seek(d.seekTime):DK.ctl.seekTo(d.seekTime,true)}catch(err){}DK.pos=d.seekTime;DK.posAt=Date.now();msPos()});
+  h("nexttrack",()=>{if(!DK.id||!S.queue||!S.queue.length)return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
+  h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 const TABBAR=["home","shows","play","history"];
