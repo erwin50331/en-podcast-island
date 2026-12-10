@@ -2725,6 +2725,13 @@ function render(){
     clearTimeout(render._t);render._t=setTimeout(()=>{entering=false;m.classList.remove("enter")},1400);
   }
 }
+/* 推薦集數：節目輪流排（每輪每個節目最多一集），同一節目不會擠在一起；排序先後照原本順序 */
+function spreadShows(list){
+  const g=new Map();list.forEach(e=>{if(!g.has(e.show))g.set(e.show,[]);g.get(e.show).push(e)});
+  const qs=[...g.values()],out=[];
+  for(let r=0;out.length<list.length;r++)qs.forEach(q=>{if(q[r])out.push(q[r])});
+  return out;
+}
 function countUp(){
   document.querySelectorAll("[data-count]").forEach(el=>{
     const to=Number(el.dataset.count)||0;if(!to){el.textContent="0";return}
@@ -2772,7 +2779,8 @@ function vHome(){
     if(filt.acc!=="all"&&SHOW[x.show].accent!==filt.acc)return false;
     if(filt.lv!=="all"&&String(epLv(x.id))!==filt.lv)return false;
     if(filt.tx&&!txScore(x))return false;return true;
-  }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,REC_MAX);
+  }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""));
+  list=spreadShows(list).slice(0,REC_MAX);
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
