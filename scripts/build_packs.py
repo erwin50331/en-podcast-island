@@ -12,6 +12,10 @@ Spotify ids: a pack's doc id is used as its Spotify episode id unless data/spoti
 Packs made from official notes/RSS get a fresh doc id, so add their real Spotify id there
 (scripts/check_play.py lists packs whose id is not a live Spotify episode).
 
+Hidden packs: ids listed in data/hidden-packs.json ({"<pack id>": {"title", "why"}}) are left out of
+packs.json (Erwin's choice to take an episode off the site; the pack stays in the database, so
+removing the id from that file brings it back).
+
 Each pack also gets "lv" (estimated difficulty, see scripts/difficulty.py; needs the
 wordfreq package, which is pip-installed automatically if missing).
 
@@ -145,6 +149,12 @@ def main():
         else:
             skipped.append((f.stem, why))
     apply_spotify_ids(packs, dst.parent / "spotify-ids.json")
+    hidden_path = dst.parent / "hidden-packs.json"
+    hidden = json.loads(hidden_path.read_text(encoding="utf-8")) if hidden_path.exists() else {}
+    if hidden:
+        before = len(packs)
+        packs = [p for p in packs if p["id"] not in hidden]
+        print(f"hidden-packs.json: left out {before - len(packs)} packs")
     packs.sort(key=lambda p: (p["date"], p["id"]), reverse=True)
     previous = {}
     try:
