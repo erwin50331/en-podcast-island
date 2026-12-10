@@ -28,7 +28,7 @@ SHOW_BASE = {
     "bbc6": 2, "aee": 2, "be": 2, "luke": 2, "lcm": 2, "aep": 2, "evie": 2, "bep": 2,
     "aussie": 2, "culips": 2, "bepod": 2, "cbe": 2, "dtbe": 2, "tbep": 2, "auexp": 2,
     "freak": 3, "hbrain": 3, "tal": 3, "tpi": 3, "sop": 3, "pai": 3, "happy": 3,
-    "b1m": 3, "b2b": 3, "cv": 3, "hbric": 3, "indic": 3, "tda": 3, "detail": 3, "gabby": 3,
+    "b1m": 3, "b2b": 3, "cv": 3, "hbric": 3, "indic": 3, "tda": 3, "detail": 3, "gabby": 3, "crime": 3, "nycnow": 3,
 }
 
 # Calibrated once on the 718 packs of 2026-12-07 and then frozen.
