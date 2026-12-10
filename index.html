@@ -482,6 +482,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .showcard .why{font-size:13px;color:var(--ink2);margin:8px 0 10px}
 .showcard .acts{display:flex;gap:8px;flex-wrap:wrap}
 .isums{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.isletag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:var(--ink2,inherit)}.isletag.show-m{font-size:12px;margin:3px 8px 0 0;color:var(--mute)}.isletag .cdot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
 .chip .cdot,.ibrow .cdot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;display:inline-block}.chip .cdot{margin-right:6px}
 .iboard{display:flex;flex-direction:column;gap:14px}.iboard .hd{margin-bottom:0}
 .ibrow{display:flex;flex-direction:column;gap:6px}
@@ -2620,6 +2621,8 @@ function calendar(nDays){
 
 /* ---------- LIBRARY ---------- */
 const ISLE_BAR={uk:"#5E86B8",us:"#C9714A",au:"#D9A441",work:"#7D8794",know:"#5F9E6E"};
+/* 節目庫「全部」：每集標出所屬的島 */
+const isleTag=(sid,cls="")=>{const k=showIsle(SHOW[sid]),r=REG.find(x=>x.id===k);return r?`<span class="isletag ${cls}" style="--c:${ISLE_BAR[k]}"><span class="cdot"></span>${r.t}</span>`:""};
 function isleBoard(ALL,I){ // simple board: episodes per island, and each show's share inside the island
   const tot=ALL.length||1;
   const rows=REG.map(r=>{const ss=SHOWS.filter(s=>showIsle(s)===r.id).map(s=>[s,ALL.filter(e=>e.show===s.id).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);return {r,ss,n:ss.reduce((a,x)=>a+x[1],0)}});
@@ -2670,10 +2673,10 @@ function vShows(){
     </form>
     ${recentLog()}</section>`;
   }
-  return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th><th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
+  return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th>${lib.cat==="all"?`<th class="hide-m">島</th>`:""}<th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
-      <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
-      <td class="hide-m mute">${esc(sh.name)}</td><td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
+      <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${lib.cat==="all"?isleTag(e.show,"show-m"):""}${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
+      <td class="hide-m mute">${esc(sh.name)}</td>${lib.cat==="all"?`<td class="hide-m">${isleTag(e.show)}</td>`:""}<td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
       <td><div class="acts">${queueBtn(e.id)}<a class="btn sm icon" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="播放">${ic("play",2)}</a>${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:""}</div></td></tr>`}).join("")}
   </tbody></table></section>`;
 }
