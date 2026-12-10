@@ -1,0 +1,27 @@
+# Temporary: compares text recipes for the similar-episode vectors. Delete before merging.
+name: Similar experiment
+on:
+  push:
+    branches: [claude/project-thread-ix3mfd]
+    paths: [scripts/similar_exp.py]
+jobs:
+  exp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-bge-m3
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q sentence-transformers
+          python scripts/similar_exp.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exp
+          path: exp/
