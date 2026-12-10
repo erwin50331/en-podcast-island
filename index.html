@@ -545,7 +545,16 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .word{border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:6px;cursor:pointer;min-height:120px;box-shadow:var(--shadow);transition:transform .3s var(--ease),box-shadow .3s}
 .word:hover{transform:translateY(-3px);box-shadow:var(--shadow-up)}
 .word{position:relative}
-.word b{font-weight:600;font-size:17px;line-height:1.25;padding-right:30px}
+.word b{font-weight:600;font-size:17px;line-height:1.25;padding-right:62px}
+.wfav{position:absolute;top:10px;right:42px;width:30px;height:30px;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;opacity:.6;transition:all .2s var(--ease)}
+.wfav svg{width:16px;height:16px;transition:fill .2s}
+.word:hover .wfav,.wfav:focus-visible{opacity:1}
+.wfav:hover{background:var(--panel2);border-color:var(--line);color:#B8914A;transform:scale(1.08)}
+.wfav.on{opacity:1;color:#C9A35A}.wfav.on svg{fill:currentColor}
+.wfav.pop svg{animation:heartpop .5s var(--ease)}
+.word.fav{border-color:rgba(201,163,90,.55)}
+.chip .hc{display:inline-flex;width:13px;height:13px;margin-right:5px;vertical-align:-1px;color:#C9A35A}.chip .hc svg{width:13px;height:13px;fill:currentColor}
+.wsheet-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .wdel{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;opacity:.55;transition:all .2s var(--ease)}
 .wdel svg{width:15px;height:15px}
 .word:hover .wdel,.wdel:focus-visible{opacity:1}
@@ -2551,7 +2560,7 @@ let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all",show:"",tx:false};
 let hist={tab:"log"};
 let stat={tab:"ov"};
 let chartMode="7d";
-let wordFilt={q:"",miss:false,hide:false};
+let wordFilt={q:"",miss:false,hide:false,fav:false};
 
 /* ---------- player state ---------- */
 const PL_KEY="podcast-quest-player";
@@ -4385,16 +4394,18 @@ function vWords(){
   let ws=Object.entries(S.words).sort((a,b)=>b[1].t-a[1].t);
   if(wordFilt.q){const q=wordFilt.q.toLowerCase();ws=ws.filter(([k,w])=>k.toLowerCase().includes(q)||(w.zh||"").includes(wordFilt.q))}
   if(wordFilt.miss)ws=ws.filter(([,w])=>w.x>w.r);
-  const n=Object.keys(S.words).length,miss=Object.values(S.words).filter(w=>w.x>w.r).length;
+  if(wordFilt.fav)ws=ws.filter(([,w])=>w.f).sort((a,b)=>b[1].f-a[1].f);
+  const n=Object.keys(S.words).length,miss=Object.values(S.words).filter(w=>w.x>w.r).length,nf=Object.values(S.words).filter(w=>w.f).length;
   let i=0;const I=()=>`style="--i:${i++}"`;
-  return `<div class="top rise" ${I()}><div><h1>單字本</h1><p>共 ${n} 個・待加強 ${miss} 個。開「遮住中文」可以自己考自己，滑過去才顯示。</p></div>
+  return `<div class="top rise" ${I()}><div><h1>單字本</h1><p>共 ${n} 個・收藏 ${nf} 個・待加強 ${miss} 個。喜歡的字按愛心收藏；開「遮住中文」可以自己考自己，滑過去才顯示。</p></div>
    <div class="chips"><input class="input" id="wq" value="${esc(wordFilt.q)}" placeholder="搜尋英文或中文" aria-label="搜尋單字">
+   <button class="chip ${wordFilt.fav?"on":""}" data-act="wfavonly" type="button" aria-pressed="${wordFilt.fav}"><span class="hc">${ic("heart",1.8)}</span>只看收藏${nf?` ${nf}`:""}</button>
    <button class="chip ${wordFilt.miss?"on":""}" data-act="wmiss" type="button">只看待加強</button>
    <button class="chip ${wordFilt.hide?"on":""}" data-act="whide" type="button">遮住中文</button>
    ${miss?`<button class="btn sm gold" data-act="mode" data-v="review" type="button">複習錯題</button>`:""}</div></div>
-  ${ws.length?`<div class="words">${ws.map(([k,w],j)=>`<div class="word rise ${w.x>w.r?"miss":""} ${wordFilt.hide?"flip":""}" style="--i:${Math.min(j,12)}" data-act="wcard" data-k="${esc(k)}" tabindex="0"><button class="wdel" data-act="wdel" data-k="${esc(k)}" type="button" aria-label="刪除 ${esc(k)}" title="刪除這張字卡">${ic("trash",1.8)}</button><b>${esc(k)}</b><div class="zh">${esc(w.zh)}</div>
+  ${ws.length?`<div class="words">${ws.map(([k,w],j)=>`<div class="word rise ${w.x>w.r?"miss":""} ${w.f?"fav":""} ${wordFilt.hide?"flip":""}" style="--i:${Math.min(j,12)}" data-act="wcard" data-k="${esc(k)}" tabindex="0">${wFavBtn(k,w)}<button class="wdel" data-act="wdel" data-k="${esc(k)}" type="button" aria-label="刪除 ${esc(k)}" title="刪除這張字卡">${ic("trash",1.8)}</button><b>${esc(k)}</b><div class="zh">${esc(w.zh)}</div>
      <div class="wm">${w.ac&&w.ac!=="ALL"?`<span class="pill">${w.ac}</span>`:""}<span class="num">答對 ${w.r}・答錯 ${w.x}</span></div></div>`).join("")}</div>`
-   :`<section class="card rise" ${I()}><div class="mascot">${animal("owl")}<div class="bubble">${n?"沒有符合的單字":"單字本還是空的。答一題就會收進第一個字！"}</div></div><div style="margin-top:14px"><button class="btn dark" data-act="quick" type="button">${ic("bolt",1.8)}來 3 題</button></div></section>`}`;
+   :`<section class="card rise" ${I()}><div class="mascot">${animal("owl")}<div class="bubble">${wordFilt.fav&&!nf?"還沒有收藏的字。看到喜歡的字，按字卡右上角的愛心就會收進這裡！":n?"沒有符合的單字":"單字本還是空的。答一題就會收進第一個字！"}</div></div>${wordFilt.fav&&!nf&&n?`<div style="margin-top:14px"><button class="btn" data-act="wfavonly" type="button">看全部單字</button></div>`:`<div style="margin-top:14px"><button class="btn dark" data-act="quick" type="button">${ic("bolt",1.8)}來 3 題</button></div>`}</section>`}`;
 }
 
 /* ---------- search ---------- */
@@ -4434,11 +4445,17 @@ function potCard(){
    ${ex?`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">例句</div><div class="en">${ex.html}</div></div>`:`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">情境</div><div class="en">${esc(q.q||"")}</div><div class="mute" style="margin-top:6px">答案：<b>${esc(q.type==="mc"?(q.opts||[])[q.a]:q.a)}</b></div></div>`}
    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${canSay?`<button class="btn sm" data-act="pot-say" type="button">${ic("sound",1.8)}聽發音</button>${ex?`<button class="btn sm" data-act="pot-say" data-full="1" type="button">${ic("sound",1.8)}唸例句</button>`:""}`:""}<button class="btn sm ${have?"":"dark"}" data-act="pot-save" type="button" ${have?"disabled":""}>${ic(have?"check":"plus",2)}${have?"已在單字本":"加入單字本"}</button></div>
    <div class="mute" style="font-size:12px;margin-top:12px">解釋和例句由 AI 產生，發音用的是裝置內建朗讀；發現錯誤歡迎回報。</div>`)}
+const wFavBtn=(k,w)=>`<button class="wfav ${w.f?"on":""}" data-act="wfav" data-k="${esc(k)}" type="button" aria-pressed="${!!w.f}" aria-label="${w.f?"取消收藏":"收藏"} ${esc(k)}" title="${w.f?"已收藏，再按一下取消":"喜歡這個字？按愛心收藏"}">${ic("heart",1.8)}</button>`;
+/* 收藏字卡：存在字卡自己的 f（收藏時間），跟著單字本一起同步、匯出；取消就刪掉 f */
+function toggleWordFav(k){const w=S.words[k];if(!w)return;if(w.f)delete w.f;else w.f=Date.now();save();
+  const sheet=document.getElementById("veil").classList.contains("on");if(sheet)wordCard(k,true);if(route==="words")render();
+  requestAnimationFrame(()=>document.querySelectorAll(`[data-act="wfav"][data-k="${CSS.escape(k)}"]`).forEach(b=>b.classList.add("pop")));
+  toast(w.f?`已收藏「${k}」`:`已取消收藏「${k}」`)}
 function wordCard(k){const w=S.words[k];if(!w)return;
   openSheet(`<div class="qhead"><b style="font-size:24px;font-weight:600">${esc(k)}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div style="font-size:17px">${esc(w.zh)}</div>${w.ex?`<div class="fb"><div class="w">${esc(w.ex)}</div></div>`:""}
    <div class="mute" style="font-size:13px">${w.ac&&w.ac!=="ALL"?ACC[w.ac]+"・":""}${w.show&&SHOW[w.show]?esc(SHOW[w.show].name)+"・":""}答對 ${w.r} 次、答錯 ${w.x} 次</div>
-   <div><button class="btn sm ghost" data-act="wdel" data-k="${esc(k)}" type="button">${ic("trash",1.8)}刪除這張字卡</button></div>`)}
+   <div class="wsheet-acts"><button class="hfav ${w.f?"on":""}" data-act="wfav" data-k="${esc(k)}" type="button" aria-pressed="${!!w.f}" title="${w.f?"已收藏，再按一下取消":"喜歡這個字？收藏起來"}">${ic("heart",1.8)}<span>${w.f?"已收藏":"收藏"}</span></button><button class="btn sm ghost" data-act="wdel" data-k="${esc(k)}" type="button">${ic("trash",1.8)}刪除這張字卡</button></div>`)}
 
 /* ---------- theme (one-tap light / dark with a circular reveal) ---------- */
 /* 預設跟隨裝置的系統深淺色；按過切換鈕才記住自己的選擇（MODE_PICK），之後不再被系統設定蓋掉 */
@@ -4679,6 +4696,8 @@ document.addEventListener("click",ev=>{
   if(a==="next"){nextQ();return}
   if(a==="mode"){if(v==="quick")quickQuiz();else modeQuiz(v);return}
   if(a==="wmiss"){wordFilt.miss=!wordFilt.miss;render();return}
+  if(a==="wfavonly"){wordFilt.fav=!wordFilt.fav;render();return}
+  if(a==="wfav"){ev.stopPropagation();toggleWordFav(t.dataset.k);return}
   if(a==="whide"){wordFilt.hide=!wordFilt.hide;render();return}
   if(a==="wdel"){ev.stopPropagation();const k=t.dataset.k;if(!S.words[k])return;
     const card=t.closest(".word");if(card)card.classList.add("bye");
@@ -4821,7 +4840,7 @@ const COACH=[
   {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
   {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數和收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
   {r:"home",when:coachPhone,sel:['#tabBar [data-act="more"]'],h:"更多",p:"單字本、統計、許願池、安裝 App 都收在這裡。接下來帶你看其中兩頁。"},
-  {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。可以搜尋，也可以遮住中文自己考自己。"},
+  {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。喜歡的字按愛心收藏，可以搜尋，也可以遮住中文自己考自己。"},
   {r:"stats",sel:["main .top"],h:"統計",p:"收聽時間、連續天數和答對率都在這一頁，聽得越多，圖表越完整。"},
   {r:"home",when:()=>!coachPhone(),sel:["#helpBtn"],h:"想再看一次",p:"點這個問號，隨時重看這份導覽。"}
 ];
