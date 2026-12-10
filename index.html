@@ -2891,7 +2891,7 @@ function vShows(){
      ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新在前"],["short","最短在前"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>
      <div class="liblv rise" ${I()}><span class="lvlab">難度<button class="lvq" data-act="lvinfo" type="button" aria-label="難度怎麼算">?</button></span><div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(lib.lv)}" aria-label="依難度篩選（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${lib.lv===k?"on":""}" data-act="liblv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}<i class="num">${lvN(k)}</i></button>`).join("")}</div></div>`:""}`;
   if(lib.tab==="shows"){
-    const isl=REG.map(r=>{const ss=liveShows().filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,showN(s.id)]),n=pk.reduce((a,x)=>a+x[1],0);
+    const isl=REG.map(r=>{const ss=liveShows().filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,showN(s.id)]).sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name)),n=pk.reduce((a,x)=>a+x[1],0);
       return `<div class="isum ${lib.isle===r.id?"on":""}" data-act="libisle" data-v="${r.id}" role="button" tabindex="0" style="--c:${ISLE_LOOK[r.id][0]}" aria-pressed="${lib.isle===r.id}"><div class="ih"><span class="dot"></span><b>${r.t}</b><small>${r.s}</small></div>
         <div class="inum"><span><b class="num">${ss.length}</b> 個節目</span><span><b class="num">${n}</b> 集有題組</span><span><b class="num">${n*5}</b> 題</span></div>
         <div class="inames">${pk.map(([s,c])=>`<button type="button" data-act="goshow" data-id="${s.id}" title="看 ${esc(s.name)} 的 ${c} 集">${esc(s.name)}<i>${c}</i></button>`).join("")}</div></div>`}).join("");
@@ -2901,12 +2901,12 @@ function vShows(){
       <div class="isums">${isl}</div></section>
       <div class="shows">${list.map(s=>{
       const se=allEps().filter(e=>e.show===s.id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const packs=se.length;
-      const heardN=se.filter(e=>listened(e.id)).length,avg=packs?Math.round(se.reduce((a,e)=>a+(e.min||0),0)/packs):0;
+      const heardN=se.filter(e=>listened(e.id)).length;
       const lvc=[1,2,3].map(k=>se.filter(e=>epLv(e.id)===k).length);const nx=se.find(e=>!listened(e.id))||se[0];
       return `<article class="card showcard lift rise" ${I()}><div class="art" data-act="goshow" data-id="${s.id}" role="button" tabindex="0" aria-label="看 ${esc(s.name)} 的集數">${img(s.id)}</div><div style="min-width:0">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span><button class="pill gold" data-act="goshow" data-id="${s.id}" type="button">${packs} 集題組 ›</button></div>
         <h3><button type="button" data-act="goshow" data-id="${s.id}">${esc(s.name)}</button></h3><div class="host">${esc(s.host)}</div><p class="why">${esc(s.why)}</p>
-        <div class="shst"><span>聽過 <b class="num">${heardN}</b>／${packs} 集</span>${avg?`<span>平均 <b class="num">${avg}</b> 分</span>`:""}${lvc.some(x=>x)?`<span>${lvc.map((c,k)=>c?`${LVN[k+1]} <b class="num">${c}</b>`:"").filter(Boolean).join("・")}</span>`:""}</div>
+        <div class="shst"><span>聽過 <b class="num">${heardN}</b>／${packs} 集</span>${lvc.some(x=>x)?`<span>${lvc.map((c,k)=>c?`${LVN[k+1]} <b class="num">${c}</b>`:"").filter(Boolean).join("・")}</span>`:""}</div>
         <div class="shprog" title="聽過 ${heardN}／${packs} 集"><i style="width:${packs?(heardN/packs*100).toFixed(1):0}%"></i></div>
         ${nx?`<a class="shnew" href="${SP(nx.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${nx.id}" title="播放：${esc(nx.title)}">${ic("play",2)}<small>${listened(nx.id)?"最新一集":"還沒聽"}</small><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(nx.title)}</span></a>`:""}
         <div class="acts"><button class="btn sm dark" data-act="goshow" data-id="${s.id}" type="button">${ic("shows",1.8)}看 ${packs} 集</button><a class="btn sm ghost" href="${s.page||SPS(s.uri)}" target="_blank" rel="noopener" title="在新分頁開啟，會離開闖關島">${s.page?(/bbc/.test(s.page)?"BBC 官網":"官網"):"Spotify"} ↗</a>${mcpApi&&s.uri?`<button class="btn sm ghost" data-act="refresh" data-id="${s.id}" type="button" ${refreshing.has(s.id)?"disabled":""}>${ic("refresh",1.8)}${refreshing.has(s.id)?"更新中…":"抓最新"}</button>`:""}</div></div></article>`}).join("")}</div>`;
