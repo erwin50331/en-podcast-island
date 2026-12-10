@@ -17,8 +17,8 @@ import argparse, hashlib, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODEL = "BAAI/bge-m3"   # open-source, multilingual (the data mixes English and Chinese)
-TOP_K = 5               # neighbours kept per episode
-SAME_SHOW_CAP = 2       # at most this many of the K come from the episode's own show
+TOP_K = 10              # neighbours kept per episode (the site shows up to 6)
+SAME_SHOW_CAP = 1       # at most this many of the K come from the episode's own show (Erwin: spread across shows)
 
 ISLES = {"uk": "英倫小鎮", "us": "美國公路", "au": "紐澳海岸", "work": "職場英文", "know": "知識森林"}
 ISLE_EN = {"uk": "British Town", "us": "American Road", "au": "AU / NZ Coast",
@@ -101,6 +101,7 @@ def top_similar(vectors, packs, k=TOP_K, same_show_cap=SAME_SHOW_CAP):
 def source_hash(packs):
     """Changes whenever any embedded text changes, so --check can spot a stale file."""
     h = hashlib.sha256()
+    h.update(f"k{TOP_K}c{SAME_SHOW_CAP}".encode())   # changing the settings also marks the file stale
     for p in packs:
         h.update(p["id"].encode())
         h.update(episode_text(p).encode("utf8"))
