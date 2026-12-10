@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: similar
+  group: similar-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
