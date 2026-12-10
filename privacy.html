@@ -3,90 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>隱私說明｜Podcast 闖關島</title>
-<meta name="description" content="Podcast 闖關島會存哪些資料、存在哪裡、怎麼刪除。不登入也能玩；用 Google 登入同步時，只存遊戲進度。">
+<title>隱私權政策｜Podcast 闖關島</title>
+<meta name="description" content="Podcast 闖關島隱私權政策：蒐集的資料、使用目的、儲存位置、第三方服務、保存期間、使用者權利與聯絡方式。">
 <meta name="theme-color" content="#121317">
 <link rel="canonical" href="https://podcast-island.pages.dev/privacy.html">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <style>
-:root{--ink:#17181c;--ink2:#5d584e;--mute:#8b8578;--paper:#f6f3ec;--card:#fff;--line:#e4dccb;--gold:#c9a35a}
-@media (prefers-color-scheme:dark){:root{--ink:#f1ede4;--ink2:#cfc8b8;--mute:#9c9586;--paper:#121317;--card:#1d1e24;--line:#33343b}}
+:root{--ink:#1b1c20;--ink2:#45464d;--mute:#7a7b82;--paper:#ffffff;--line:#e3e4e8;--soft:#f5f6f8;--link:#1b1c20}
+@media (prefers-color-scheme:dark){:root{--ink:#ececef;--ink2:#c4c5cc;--mute:#8d8e96;--paper:#121317;--line:#2c2d34;--soft:#1a1b20;--link:#ececef}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 20px 64px}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.top img{width:44px;height:44px;border-radius:12px}
-.top a{color:var(--ink2);text-decoration:none;font-size:14px}
-h1{font-size:30px;line-height:1.3;margin:18px 0 6px}
-.date{color:var(--mute);font-size:14px;margin:0 0 26px}
-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:14px 0}
-h2{font-size:19px;margin:0 0 8px}
-ul{margin:6px 0;padding-left:1.3em}
-li{margin:3px 0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.85 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}
+header .in{max-width:760px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);text-decoration:none}
+header .brand img{width:28px;height:28px;border-radius:7px}
+header .back{color:var(--ink2);font-size:14px;text-decoration:none}
+header .back:hover{text-decoration:underline}
+main{max-width:760px;margin:0 auto;padding:40px 24px 72px}
+h1{font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:700;letter-spacing:.5px}
+.meta{color:var(--mute);font-size:14px;margin:0 0 28px}
+.intro{color:var(--ink2);margin:0 0 8px}
+nav.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 20px;margin:24px 0 8px;font-size:14.5px}
+nav.toc b{display:block;margin-bottom:4px;font-size:14px;color:var(--mute);font-weight:500}
+nav.toc ol{margin:0;padding-left:1.4em;columns:2;column-gap:28px}
+nav.toc a{color:var(--ink2);text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+h2{font-size:18px;margin:36px 0 8px;padding-top:4px;font-weight:700}
+h3{font-size:15.5px;margin:18px 0 4px;font-weight:600}
 p{margin:6px 0}
-a{color:inherit;text-decoration-color:var(--gold);text-underline-offset:3px}
-.lead{font-size:17px;color:var(--ink2)}
-.no li::marker{content:"✕  ";color:var(--mute)}
-footer{color:var(--mute);font-size:13px;text-align:center;margin-top:30px}
+ul{margin:6px 0;padding-left:1.4em}
+li{margin:4px 0}
+a{color:var(--link);text-underline-offset:3px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
+@media (max-width:560px){nav.toc ol{columns:1}h1{font-size:24px}th,td{padding:7px 8px}}
 </style>
 </head>
 <body>
+<header><div class="in"><a class="brand" href="./"><img src="icons/icon-192.png" alt="">Podcast 闖關島</a><a class="back" href="./">回到闖關島</a></div></header>
 <main>
-  <div class="top"><img src="icons/icon-192.png" alt=""><div><b>Podcast 闖關島</b><br><a href="./">回到闖關島 →</a></div></div>
-  <h1>隱私說明</h1>
-  <p class="date">最後更新：2026 年 12 月 10 日</p>
-  <p class="lead">闖關島不用註冊也能玩。只有你自己按下「用 Google 登入」，才會把遊戲進度存到雲端，讓手機、電腦、網頁的進度同步。</p>
+  <h1>隱私權政策</h1>
+  <p class="meta">生效日期：2026 年 12 月 10 日　｜　最後更新：2026 年 12 月 10 日</p>
+  <p class="intro">本隱私權政策說明 Podcast 闖關島（網址 https://podcast-island.pages.dev，以下稱「本網站」）在你使用網站與可安裝的網頁應用程式（以下合稱「本服務」）時，會蒐集哪些資料、如何使用與保存，以及你可以行使的權利。本服務不需註冊即可使用；Google 帳號登入為選擇性功能。</p>
 
-  <section>
-    <h2>不登入的時候</h2>
-    <p>所有紀錄（等級、聽過的集數、答題成績、單字本、收藏和設定）都只存在你這台裝置的瀏覽器裡，闖關島收不到。清除瀏覽器資料就會不見，所以換裝置前可以到「回味 → 備份紀錄」下載備份檔。</p>
-  </section>
+  <nav class="toc" aria-label="目錄"><b>目錄</b><ol>
+    <li><a href="#s1">蒐集的資料</a></li>
+    <li><a href="#s2">使用目的</a></li>
+    <li><a href="#s3">儲存位置與保護措施</a></li>
+    <li><a href="#s4">第三方服務</a></li>
+    <li><a href="#s5">Cookie 與本機儲存</a></li>
+    <li><a href="#s6">保存期間</a></li>
+    <li><a href="#s7">你的權利</a></li>
+    <li><a href="#s8">資料的揭露</a></li>
+    <li><a href="#s9">政策修訂</a></li>
+    <li><a href="#s10">聯絡方式</a></li>
+  </ol></nav>
 
-  <section>
-    <h2>用 Google 登入之後，會存什麼</h2>
-    <ul>
-      <li><b>Google 帳號的基本資料</b>：Google 給的帳號識別碼、Email、名稱和大頭貼網址。用來認出是你，Email 只會顯示在你自己的同步畫面上。</li>
-      <li><b>遊戲進度</b>：和上面「不登入」時存在裝置裡的內容一樣，另外加上最後同步的裝置類型（例如「iPhone App」「Windows 瀏覽器」），方便合併多台裝置的進度。</li>
-    </ul>
-    <p>資料存在 Google 的 Firebase 服務（登入用 Firebase Authentication，進度用 Cloud Firestore，資料中心在台灣）。資料庫規則設定成：只有登入的你本人能讀寫自己的進度。</p>
-    <p>在闖關島的播放器裡聽節目時，還會存「正在聽哪一集、聽到第幾秒、用哪種裝置（例如 Android 手機）」，讓你換一台裝置時可以接著聽。這份資料只有一筆，每次播放都會覆蓋上一次的。</p>
-  </section>
+  <h2 id="s1">一、蒐集的資料</h2>
+  <h3>1. 未登入時</h3>
+  <p>本服務的學習紀錄（等級與經驗值、收聽紀錄、答題結果、單字本、收藏、播放佇列及個人設定）僅儲存在你裝置的瀏覽器中，不會傳送至本網站。</p>
+  <h3>2. 使用 Google 帳號登入時</h3>
+  <table>
+    <tr><th style="width:30%">類別</th><th>內容</th></tr>
+    <tr><td>帳號資料</td><td>Google 提供的帳號識別碼、電子郵件地址、顯示名稱及大頭貼網址</td></tr>
+    <tr><td>學習進度</td><td>上述儲存在裝置中的學習紀錄，以及最後一次同步的裝置類型（例如「Android App」「Windows 瀏覽器」）與同步時間</td></tr>
+    <tr><td>播放狀態</td><td>使用本服務內建播放器時，目前播放的集數、播放位置、是否正在播放、裝置類型及更新時間；僅保留最新一筆</td></tr>
+  </table>
+  <p>本服務僅向 Google 取得登入所需的基本資料，不會存取你的 Gmail、聯絡人、雲端硬碟或其他 Google 服務的資料。</p>
+  <h3>3. 你主動提交的資料</h3>
+  <ul>
+    <li>許願池：節目名稱、節目連結、留言內容，以及選填的電子郵件地址。</li>
+    <li>聯絡表單：名稱、電子郵件地址及留言內容。</li>
+  </ul>
+  <h3>4. 不蒐集的資料</h3>
+  <p>本服務未使用廣告、廣告追蹤或 Google Analytics 等流量分析工具，也不蒐集你的位置資訊。</p>
 
-  <section>
-    <h2>闖關島不會做的事</h2>
-    <ul class="no">
-      <li>不會讀你的信件、聯絡人、雲端硬碟或任何其他 Google 資料</li>
-      <li>不會用你的帳號發文或寄信</li>
-      <li>不會賣資料、不放廣告追蹤、沒有裝 Google Analytics 之類的分析工具</li>
-    </ul>
-    <p>網站管理者技術上能在 Firebase 後台看到存進去的資料，只會在你主動回報問題、需要協助時查看。</p>
-  </section>
+  <h2 id="s2">二、使用目的</h2>
+  <ul>
+    <li>帳號資料：辨識你的身分，並在同步面板中顯示你登入的帳號。</li>
+    <li>學習進度：在你登入的多台裝置之間備份與合併進度。</li>
+    <li>播放狀態：讓你在另一台裝置從相同位置繼續收聽，並在新裝置開始播放時暫停原裝置。</li>
+    <li>表單資料：處理節目建議、回覆問題與錯誤回報。</li>
+  </ul>
+  <p>上述資料不會用於行銷、廣告或其他與本服務無關的目的。</p>
 
-  <section>
-    <h2>怎麼刪除</h2>
-    <ul>
-      <li><b>刪除雲端進度</b>：登入後到「回味 → 備份紀錄 → 刪除雲端紀錄」，會立刻刪掉雲端那份進度並登出，裝置上的進度會留著。</li>
-      <li><b>連登入紀錄一起刪</b>：請用<a href="intro.html#contact">聯絡表單</a>告訴闖關島你登入用的 Email，會把 Google 登入紀錄也一併刪除。</li>
-      <li><b>只想停止同步</b>：按「登出」就好，之後不會再上傳。</li>
-    </ul>
-  </section>
+  <h2 id="s3">三、儲存位置與保護措施</h2>
+  <ul>
+    <li>登入驗證使用 Google Firebase Authentication；學習進度與播放狀態儲存在 Google Cloud Firestore，資料中心位於台灣（asia-east1）。</li>
+    <li>資料庫存取規則設定為僅限已登入的本人讀寫自己的資料，其他使用者無法讀取。</li>
+    <li>網站全程使用 HTTPS 加密連線。</li>
+    <li>網站管理者具有 Firebase 管理後台權限，技術上可檢視儲存的資料；僅在你回報問題並需要協助，或處理刪除請求時查看。</li>
+  </ul>
 
-  <section>
-    <h2>網站裡其他第三方服務</h2>
-    <ul>
-      <li><b>Spotify、YouTube 播放器</b>：播放節目時會載入它們的官方播放器，適用它們各自的隱私政策。</li>
-      <li><b>Formspree</b>：許願池和聯絡表單用它收信，只會收到你自己填的內容。</li>
-      <li><b>Google Fonts</b>：介紹頁的字型從 Google 載入。</li>
-      <li><b>Cloudflare Pages</b>：網站本身放在 Cloudflare，它會有一般的連線紀錄。</li>
-    </ul>
-  </section>
+  <h2 id="s4">四、第三方服務</h2>
+  <p>本服務使用下列第三方服務，這些服務依其各自的隱私權政策處理資料：</p>
+  <table>
+    <tr><th style="width:30%">服務</th><th>用途</th></tr>
+    <tr><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Firebase</a></td><td>Google 帳號登入、學習進度與播放狀態的雲端儲存</td></tr>
+    <tr><td><a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener">Spotify</a></td><td>內嵌播放器，播放節目時載入</td></tr>
+    <tr><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">YouTube</a></td><td>內嵌播放器（youtube-nocookie.com），部分節目播放時載入</td></tr>
+    <tr><td><a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener">Formspree</a></td><td>接收許願池與聯絡表單的內容</td></tr>
+    <tr><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Fonts</a></td><td>載入網站字型</td></tr>
+    <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Pages</a></td><td>網站代管；會產生一般的連線紀錄</td></tr>
+  </table>
 
-  <section>
-    <h2>有問題？</h2>
-    <p>到介紹頁的<a href="intro.html#contact">聯絡表單</a>留言，或到 <a href="https://github.com/erwin50331/en-podcast-island/issues">GitHub</a> 開 issue。這份說明之後如果有改，會更新上面的日期。</p>
-  </section>
-  <footer>Podcast 闖關島・題目由 AI 產生</footer>
+  <h2 id="s5">五、Cookie 與本機儲存</h2>
+  <ul>
+    <li>本網站本身不設定追蹤用 Cookie。</li>
+    <li>本服務使用瀏覽器的本機儲存（localStorage）保存學習紀錄與設定，使用 IndexedDB 保存 Google 登入狀態，並使用 Service Worker 快取網站檔案以便離線使用。</li>
+    <li>內嵌的 Spotify 與 YouTube 播放器可能依其政策設定 Cookie。</li>
+    <li>你可以隨時透過瀏覽器設定清除上述資料；未登入時，清除後學習紀錄將無法復原。</li>
+  </ul>
+
+  <h2 id="s6">六、保存期間</h2>
+  <ul>
+    <li>裝置中的學習紀錄：保存至你清除瀏覽器資料或移除應用程式為止。</li>
+    <li>雲端學習進度：保存至你刪除雲端紀錄或提出刪除請求為止。</li>
+    <li>播放狀態：僅保留最新一筆，每次播放時覆蓋；刪除雲端紀錄時一併刪除。</li>
+    <li>Google 登入紀錄：保存至你提出刪除請求為止。</li>
+    <li>表單內容：保存在 Formspree 與網站管理者的電子郵件信箱中，你可以要求刪除。</li>
+  </ul>
+
+  <h2 id="s7">七、你的權利</h2>
+  <p>你可以依中華民國《個人資料保護法》行使以下權利：</p>
+  <ul>
+    <li><b>查詢、閱覽與取得副本</b>：在「備份檔」頁面匯出完整的學習紀錄檔案。</li>
+    <li><b>停止同步</b>：點選右上角的帳號頭像，選擇「登出」，之後不會再上傳資料。</li>
+    <li><b>刪除雲端資料</b>：點選右上角的帳號頭像，選擇「刪除雲端紀錄」，雲端的學習進度與播放狀態會立即刪除並登出；裝置中的紀錄會保留。</li>
+    <li><b>刪除帳號紀錄</b>：透過<a href="intro.html#contact">聯絡表單</a>提供你登入使用的電子郵件地址，網站管理者會刪除你的 Google 登入紀錄及其他相關資料。</li>
+    <li><b>更正或刪除表單內容</b>：透過聯絡表單提出請求。</li>
+  </ul>
+
+  <h2 id="s8">八、資料的揭露</h2>
+  <p>本網站不會出售、出租或交換你的個人資料。除第四節所列提供本服務所需的第三方服務，或依法律規定須配合主管機關要求外，不會將你的資料提供給任何第三方。</p>
+
+  <h2 id="s9">九、政策修訂</h2>
+  <p>本政策可能隨服務功能調整而修訂，修訂後會更新本頁上方的「最後更新」日期。</p>
+
+  <h2 id="s10">十、聯絡方式</h2>
+  <p>對本政策或你的資料有任何疑問或請求，請使用介紹頁的<a href="intro.html#contact">聯絡表單</a>，或在 <a href="https://github.com/erwin50331/en-podcast-island/issues" target="_blank" rel="noopener">GitHub</a> 提出 issue（GitHub issue 為公開內容，請勿留下個人資料）。</p>
 </main>
+<footer><div class="in">© 2026 Podcast 闖關島　｜　題目由 AI 產生</div></footer>
 </body>
 </html>
