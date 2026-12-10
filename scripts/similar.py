@@ -132,16 +132,32 @@ def main():
     a = ap.parse_args()
     packs = load_packs(a.packs)
     out = pathlib.Path(a.out)
-    if out.exists() and json.loads(out.read_text(encoding="utf8")).get("source") == source_hash(packs):
-        print("similar.json is up to date")
+    src = source_hash(packs)
+    fresh = lambda p: p.exists() and json.loads(p.read_text(encoding="utf8")).get("source") == src
+    if fresh(out) and fresh(MAP_OUT):
+        print("similar.json and topic-map.json are up to date")
         return 0
     if a.check:
-        print("similar.json is out of date")
+        print("similar.json or topic-map.json is out of date")
         return 1
     vectors = embed([episode_text(p) for p in packs])
     write_doc(build_doc(packs, top_similar(vectors, packs)), out)
-    print(f"wrote {out} for {len(packs)} episodes")
+    write_map(packs, vectors, src)
+    print(f"wrote {out} and {MAP_OUT} for {len(packs)} episodes")
     return 0
+
+
+MAP_OUT = ROOT / "data" / "topic-map.json"
+
+
+def write_map(packs, vectors, src):
+    """2-D positions for the README topic map (scripts/topic_map.py draws it). Same UMAP settings as the notebook."""
+    import umap
+    xy = umap.UMAP(n_neighbors=15, min_dist=0.15, metric="cosine", random_state=42).fit_transform(vectors)
+    doc = {"note": "2-D topic map positions (UMAP of the same vectors). Computed by a program, not placed by hand.",
+           "source": src, "ids": [p["id"] for p in packs],
+           "xy": [[round(float(x), 3), round(float(y), 3)] for x, y in xy]}
+    MAP_OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf8")
 
 
 if __name__ == "__main__":

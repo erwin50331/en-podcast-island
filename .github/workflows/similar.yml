@@ -35,21 +35,31 @@ jobs:
         if: steps.check.outputs.stale == 'true'
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q sentence-transformers
+          pip install -q sentence-transformers umap-learn
           python scripts/similar.py
+      - name: Draw the README topic map
+        if: steps.check.outputs.stale == 'true'
+        run: |
+          mkdir -p /tmp/fonts
+          curl -fsSL -o /tmp/fonts/NotoSansTC.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf" \
+            && curl -fsSL -o /tmp/fonts/Outfit.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/Outfit%5Bwght%5D.ttf" \
+            && FONTS="--fonts /tmp/fonts" || { sudo apt-get install -y -q fonts-noto-cjk; FONTS=""; }
+          python scripts/topic_map.py $FONTS
       - name: Commit
         if: steps.check.outputs.stale == 'true'
         run: |
+          BR="${{ github.ref_name }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/similar.json
+          git add data/similar.json data/topic-map.json docs/readme/topic-map.png
           git diff --cached --quiet && exit 0
-          git commit -m "相似集數推薦：題庫更新後自動重算"
-          # main often moves while the model runs (other updates land in the meantime): rebase and retry
+          git commit -m "相似集數推薦＋README 主題地圖：題庫更新後自動重算"
+          # the branch often moves while the model runs (other updates land in the meantime): rebase and retry
           for i in 1 2 3 4 5; do
-            git pull --rebase -q origin main && git push origin HEAD:main && break
+            git pull --rebase -q origin "$BR" && git push origin "HEAD:$BR" && break
             echo "push rejected, retrying ($i)"; sleep $((i*5))
           done
-          git fetch -q origin main && git merge-base --is-ancestor HEAD origin/main
+          git fetch -q origin "$BR" && git merge-base --is-ancestor HEAD "origin/$BR"
+          [ "$BR" = main ] || exit 0
           # keep the preview branch identical to the live site when it can fast-forward
           git push origin HEAD:public-pwa || echo "public-pwa has other commits; left as is"
