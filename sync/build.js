@@ -1,0 +1,1 @@
+require("esbuild").build({entryPoints:[__dirname+"/fb-entry.js"],bundle:true,format:"esm",minify:true,target:"es2019",outfile:process.argv[2],legalComments:"eof",banner:{js:"/* Firebase JS SDK 13.5.0 (Apache-2.0) bundled for Podcast 闖關島 — source: sync/fb-entry.js */"}}).then(()=>console.log("built"))

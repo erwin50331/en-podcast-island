@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隱私說明｜Podcast 闖關島</title>
+<meta name="description" content="Podcast 闖關島會存哪些資料、存在哪裡、怎麼刪除。不登入也能玩；用 Google 登入同步時，只存遊戲進度。">
+<meta name="theme-color" content="#121317">
+<link rel="canonical" href="https://podcast-island.pages.dev/privacy.html">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{--ink:#17181c;--ink2:#5d584e;--mute:#8b8578;--paper:#f6f3ec;--card:#fff;--line:#e4dccb;--gold:#c9a35a}
+@media (prefers-color-scheme:dark){:root{--ink:#f1ede4;--ink2:#cfc8b8;--mute:#9c9586;--paper:#121317;--card:#1d1e24;--line:#33343b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 64px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.top img{width:44px;height:44px;border-radius:12px}
+.top a{color:var(--ink2);text-decoration:none;font-size:14px}
+h1{font-size:30px;line-height:1.3;margin:18px 0 6px}
+.date{color:var(--mute);font-size:14px;margin:0 0 26px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:14px 0}
+h2{font-size:19px;margin:0 0 8px}
+ul{margin:6px 0;padding-left:1.3em}
+li{margin:3px 0}
+p{margin:6px 0}
+a{color:inherit;text-decoration-color:var(--gold);text-underline-offset:3px}
+.lead{font-size:17px;color:var(--ink2)}
+.no li::marker{content:"✕  ";color:var(--mute)}
+footer{color:var(--mute);font-size:13px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img src="icons/icon-192.png" alt=""><div><b>Podcast 闖關島</b><br><a href="./">回到闖關島 →</a></div></div>
+  <h1>隱私說明</h1>
+  <p class="date">最後更新：2026 年 12 月 10 日</p>
+  <p class="lead">闖關島不用註冊也能玩。只有你自己按下「用 Google 登入」，才會把遊戲進度存到雲端，讓手機、電腦、網頁的進度同步。</p>
+
+  <section>
+    <h2>不登入的時候</h2>
+    <p>所有紀錄（等級、聽過的集數、答題成績、單字本、收藏和設定）都只存在你這台裝置的瀏覽器裡，闖關島收不到。清除瀏覽器資料就會不見，所以換裝置前可以到「回味 → 備份紀錄」下載備份檔。</p>
+  </section>
+
+  <section>
+    <h2>用 Google 登入之後，會存什麼</h2>
+    <ul>
+      <li><b>Google 帳號的基本資料</b>：Google 給的帳號識別碼、Email、名稱和大頭貼網址。用來認出是你，Email 只會顯示在你自己的同步畫面上。</li>
+      <li><b>遊戲進度</b>：和上面「不登入」時存在裝置裡的內容一樣，另外加上最後同步的裝置類型（例如「iPhone App」「Windows 瀏覽器」），方便合併多台裝置的進度。</li>
+    </ul>
+    <p>資料存在 Google 的 Firebase 服務（登入用 Firebase Authentication，進度用 Cloud Firestore，資料中心在台灣）。資料庫規則設定成：只有登入的你本人能讀寫自己的進度。</p>
+  </section>
+
+  <section>
+    <h2>闖關島不會做的事</h2>
+    <ul class="no">
+      <li>不會讀你的信件、聯絡人、雲端硬碟或任何其他 Google 資料</li>
+      <li>不會用你的帳號發文或寄信</li>
+      <li>不會賣資料、不放廣告追蹤、沒有裝 Google Analytics 之類的分析工具</li>
+    </ul>
+    <p>網站管理者技術上能在 Firebase 後台看到存進去的資料，只會在你主動回報問題、需要協助時查看。</p>
+  </section>
+
+  <section>
+    <h2>怎麼刪除</h2>
+    <ul>
+      <li><b>刪除雲端進度</b>：登入後到「回味 → 備份紀錄 → 刪除雲端紀錄」，會立刻刪掉雲端那份進度並登出，裝置上的進度會留著。</li>
+      <li><b>連登入紀錄一起刪</b>：請用<a href="intro.html#contact">聯絡表單</a>告訴闖關島你登入用的 Email，會把 Google 登入紀錄也一併刪除。</li>
+      <li><b>只想停止同步</b>：按「登出」就好，之後不會再上傳。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>網站裡其他第三方服務</h2>
+    <ul>
+      <li><b>Spotify、YouTube 播放器</b>：播放節目時會載入它們的官方播放器，適用它們各自的隱私政策。</li>
+      <li><b>Formspree</b>：許願池和聯絡表單用它收信，只會收到你自己填的內容。</li>
+      <li><b>Google Fonts</b>：介紹頁的字型從 Google 載入。</li>
+      <li><b>Cloudflare Pages</b>：網站本身放在 Cloudflare，它會有一般的連線紀錄。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>有問題？</h2>
+    <p>到介紹頁的<a href="intro.html#contact">聯絡表單</a>留言，或到 <a href="https://github.com/erwin50331/en-podcast-island/issues">GitHub</a> 開 issue。這份說明之後如果有改，會更新上面的日期。</p>
+  </section>
+  <footer>Podcast 闖關島・題目由 AI 產生</footer>
+</main>
+</body>
+</html>
