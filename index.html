@@ -1997,6 +1997,15 @@ function unlisten(ts){
   save();render();
   undoToast(`已取消打卡：${l.title}`);
 }
+/* 從介紹頁連結被 App 接走後導回首頁：提示一下，Android 再給一顆「用瀏覽器開」 */
+function fromIntroNote(){let f=null;try{f=sessionStorage.getItem("pq-from-intro");sessionStorage.removeItem("pq-from-intro")}catch(e){}
+  if(!f)return;const el=document.getElementById("toast");const t="已幫你回到遊戲";
+  if(/Android/i.test(navigator.userAgent)){const h=location.host,pth=location.pathname.replace(/[^/]*$/,"")+"intro.html";
+    const href=`intent://${h}${pth}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent("https://"+h+pth)};end`;
+    clearTimeout(tt);clearTimeout(undoT);
+    el.innerHTML=`<span>${esc(t)}</span><a class="undo" href="${href}">用瀏覽器看介紹頁</a>`;el.classList.add("on","act");
+    undoT=setTimeout(()=>el.classList.remove("on","act"),8000)}
+  else toast(t)}
 function undoToast(t){const el=document.getElementById("toast");clearTimeout(tt);clearTimeout(undoT);
   el.innerHTML=`<span>${esc(t)}</span><button class="undo" data-act="undo-unlisten" type="button">收回</button>`;el.classList.add("on","act");
   undoT=setTimeout(()=>{el.classList.remove("on","act");UNDO=null},7000)}
@@ -3890,7 +3899,7 @@ async function loadPacks(){
   let known=null;try{known=JSON.parse(localStorage.getItem(PK_KEY)||"null")}catch(e){}
   const fresh=Array.isArray(known)?ids.filter(id=>!known.includes(id)):[];
   try{localStorage.setItem(PK_KEY,JSON.stringify(ids))}catch(e){}
-  DBP=m;if(TEST&&["mid","sky","max"].includes(TEST_MODE)&&!testSeedDone){testApplySeed();return}render();wantEpGo();
+  DBP=m;if(TEST&&["mid","sky","max"].includes(TEST_MODE)&&!testSeedDone){testApplySeed();return}render();wantEpGo();setTimeout(fromIntroNote,600);
   if(fresh.length)setTimeout(()=>{toast(`新題組到貨：${fresh.length} 集，到節目庫看看`);sfx("sparkle")},1200);
 }
 
