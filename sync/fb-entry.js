@@ -3,7 +3,7 @@
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver,
   GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut as fbSignOut } from "firebase/auth";
-import { getFirestore, doc, runTransaction, deleteDoc, serverTimestamp } from "firebase/firestore/lite";
+import { getFirestore, doc, runTransaction, deleteDoc, serverTimestamp, setDoc, onSnapshot } from "firebase/firestore";
 
 let auth = null, db = null;
 export function start(config) {
@@ -44,4 +44,8 @@ export function sync(uid, fn, dev) {
 }
 /** 只讀雲端（第一次連結時用來比較兩邊） */
 export const peekRaw = (uid) => { let got = null; return sync(uid, (r) => { got = r; return null; }).then(() => got); };
-export const removeCloud = (uid) => deleteDoc(doc(db, "users", uid));
+export const removeCloud = (uid) => deleteDoc(doc(db, "users", uid)).then(() => deleteDoc(doc(db, "users", uid, "live", "now")).catch(() => {}));
+/** 正在播放（跨裝置接著聽）：users/{uid}/live/now，播放中的裝置每幾秒寫一次 */
+export const putLive = (uid, data) => setDoc(doc(db, "users", uid, "live", "now"), Object.assign({}, data, { at: serverTimestamp() }));
+/** 即時訂閱別台裝置的播放狀態。回傳取消訂閱函式 */
+export const watchLive = (uid, cb, onErr) => onSnapshot(doc(db, "users", uid, "live", "now"), (s) => cb(s.exists() ? s.data() : null), onErr);

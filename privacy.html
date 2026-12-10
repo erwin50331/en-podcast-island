@@ -50,6 +50,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:30px}
       <li><b>遊戲進度</b>：和上面「不登入」時存在裝置裡的內容一樣，另外加上最後同步的裝置類型（例如「iPhone App」「Windows 瀏覽器」），方便合併多台裝置的進度。</li>
     </ul>
     <p>資料存在 Google 的 Firebase 服務（登入用 Firebase Authentication，進度用 Cloud Firestore，資料中心在台灣）。資料庫規則設定成：只有登入的你本人能讀寫自己的進度。</p>
+    <p>在闖關島的播放器裡聽節目時，還會存「正在聽哪一集、聽到第幾秒、用哪種裝置（例如 Android 手機）」，讓你換一台裝置時可以接著聽。這份資料只有一筆，每次播放都會覆蓋上一次的。</p>
   </section>
 
   <section>
