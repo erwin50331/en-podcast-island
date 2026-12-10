@@ -266,6 +266,7 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .tbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}.tbar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .trow img{width:42px;height:42px;border-radius:10px;flex:none;object-fit:cover}
 .tsec{font-size:12.5px;color:var(--mute);letter-spacing:.06em;margin:14px 0 6px}
+.stkno{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;border:1px solid var(--line2);color:var(--mute)}.stklive{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:500;color:var(--gold-ink,#9A7731);margin-left:4px;vertical-align:1px}.stklive svg{width:12px;height:12px}.stkrow .btn svg{width:14px;height:14px}
 .trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.trow:first-child{border-top:0}.trow .grow{flex:1;min-width:0}.trow .grow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trow small{color:var(--mute);font-size:12px}
 .wchips{display:flex;flex-wrap:wrap;gap:6px}.wchips button{border:1px solid var(--line);border-radius:99px;padding:5px 11px;background:var(--panel);font:inherit;font-size:13.5px;cursor:pointer;color:inherit}.wchips button.miss{border-color:var(--gold-ink)}
 .tacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -1835,7 +1836,25 @@ function reviewSheet(ts){
      ${it.ap?`<div class="w" style="border-top:1px dashed var(--line2);padding-top:6px;margin-top:2px"><b>${it.ap.v==="accept"?"上訴成功":it.ap.v==="noted"?"已回報":"上訴未成立"}</b>　你的理由：${esc(it.ap.reason)}<br><span class="mute">${esc(it.ap.msg)}</span></div>`:""}
    </div>`).join("")}`);
 }
-const STREAK_GOALS=[3,7,14,30,60,100,180,365];
+const STREAK_GOALS=[3,7,14,30,60,100,200,365,500,750,1000];
+/* 連續打卡里程碑卡＋自己和自己比的排行：每一段連續紀錄都從 S.days 和請假算出來，不另外存，多裝置合併自然一致 */
+const STREAK_CARDS=[3,7,14,30,60,100,200,365,500,750,1000];
+const nextDay=k=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+1);return dkey(d)};
+function streakRuns(){ // [{from,to,n,leave,live}]：from／to 是第一天和最後一天打卡，中間的請假日不算天數也不會斷
+  const ks=Object.keys(S.days).filter(k=>active(k)&&!onLeave(k)).sort();const runs=[];let cur=null;
+  ks.forEach(k=>{if(cur){let d=nextDay(cur.to),lv=0;while(d<k&&onLeave(d)){d=nextDay(d);lv++}if(d===k){cur.to=k;cur.n++;cur.leave+=lv;return}}cur={from:k,to:k,n:1,leave:0};runs.push(cur)});
+  const st=streak(),last=runs[runs.length-1];if(st&&last&&last.n===st)last.live=1;
+  return runs}
+function streakRank(){ // 長的排前面，一樣長的話先做到的排前面
+  return streakRuns().filter(r=>r.n>=2).sort((a,b)=>b.n-a.n||(a.from<b.from?-1:1)).map((r,i)=>({...r,rank:i+1}))}
+const ymd=k=>k.replace(/-/g,".");
+const mdShort=k=>{const [,m,d]=k.split("-");return `${+m}/${+d}`};
+function checkStreakCard(){if(DEMO||!S.bgV2)return;S.stkSeen=S.stkSeen||{};const r=streakRuns().find(x=>x.live);if(!r)return;
+  const hit=STREAK_CARDS.filter(m=>r.n>=m&&!S.stkSeen[r.from+"|"+m]);if(!hit.length)return;
+  hit.forEach(m=>S.stkSeen[r.from+"|"+m]=1);queueCard({k:"stk",from:r.from,n:hit[hit.length-1]});save()} // 一次跳好幾關（例如補登記）只出最高那張
+function stkRows(lim){const R=streakRank();if(!R.length)return `<p class="empty">連續打卡 2 天以上，這裡就會出現你的第一筆紀錄。</p>`;
+  const md=["#D2B06A","#B9BCC3","#C58E5E"];
+  return R.slice(0,lim).map(r=>`<div class="trow stkrow${r.live?" live":""}"><span class="stkno" style="${r.rank<=3?`background:${md[r.rank-1]};color:#fff;border-color:transparent`:""}">${r.rank}</span><div class="grow"><b>${r.n} 天${r.live?` <span class="stklive">${ic("fire",2)}進行中</span>`:""}</b><small>${ymd(r.from)} – ${ymd(r.to)}${r.leave?`・含請假 ${r.leave} 天`:""}</small></div><button class="btn sm ghost" data-act="stkcard" data-v="${r.from}" type="button" aria-label="${r.n} 天這段紀錄的分享卡">${ic("download",1.8)}卡片</button></div>`).join("")+(R.length>lim?`<small class="mute">還有 ${R.length-lim} 段較短的紀錄</small>`:"")}
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dkey(d)};
 const tHead=t=>`<div class="qhead"><b style="font-size:20px;font-weight:600">${t}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
 const tSum=a=>`<div class="tsum">${a.map(([n,l])=>`<div><b class="num">${n}</b><small>${l}</small></div>`).join("")}</div>`;
@@ -1852,6 +1871,7 @@ function streakSheet(){
    ${tSum([[st,"目前連續天數"],[best,"最佳紀錄"],[act30+"/30","近 30 天有打卡"]])}
    <div class="tsec">下一個目標：連續 ${goal} 天</div><div class="tbar"><i style="width:${Math.round((st-prev)/(goal-prev)*100)}%"></i></div><small class="mute">還差 ${goal-st} 天</small>
    <div class="tsec">最近 5 週</div>${calendar(35)}
+   <div class="tsec">我的連續紀錄排行</div><div class="mute" style="font-size:12.5px;margin-bottom:2px">自己和自己比。每一段都能做成有日期的分享卡。</div>${stkRows(5)}
    <div class="tacts">${done?"":`<button class="btn sm dark" data-act="t-go" data-v="play" type="button">${ic("play",2)}去答 3 題</button>`}<button class="btn sm" data-act="t-go" data-v="stats" type="button">${ic("chart",1.8)}看完整統計和請假</button></div>`);
 }
 function undoSheet(){
@@ -2394,7 +2414,7 @@ function render(){
   document.getElementById("avatarTxt").textContent="Lv"+L.n;{const ab=document.getElementById("avatarBtn");if(ab){ab.title=lvTip(L);ab.setAttribute("aria-label",lvTip(L))}}
   {const p=L.into/L.need;const av=document.getElementById("avatarBtn");av.style.setProperty("--p",(p*100).toFixed(1)+"%");
 }
-  migrateBadges();syncBadges();setTimeout(flushCards,1300);
+  migrateBadges();syncBadges();checkStreakCard();setTimeout(flushCards,1300);
   const got=[...badgeList().filter(b=>b[2]),...keepsakes()];
   document.getElementById("brand").innerHTML=`<div class="logo" data-act="level" role="button" tabindex="0" style="cursor:pointer" title="${lvTip(L)}" aria-label="${lvTip(L)}">${animal(L.animal)}</div><div style="min-width:0;flex:1"><b class="bname">${esc(nameOf())}</b>${S.name?`<small>Podcast 闖關島</small>`:`<small class="namehint" data-act="name" role="button" tabindex="0">島友還沒有名字呢</small>`}
     <a class="bbadges" href="#play" onclick="setTimeout(()=>{const e=document.getElementById('badgeCard');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},350)" title="點一下看全部徽章和解鎖條件" aria-label="已解鎖 ${got.length} / ${badgeList().length} 個徽章，點一下看全部"><em class="bblab">徽章 ${badgeList().filter(b=>b[2]).length}/${badgeList().length}</em>${got.length?got.slice(0,5).map(b=>`<span title="已解鎖：${b[0]}（${b[1]}）">${ic(b[3],1.8)}</span>`).join("")+(got.length>5?`<i>+${got.length-5}</i>`:""):`<i>去解鎖</i>`}</a></div>
@@ -2928,7 +2948,7 @@ function cardBuild(o){ // returns {svg,shapes,texts,w,h}: text is kept apart so 
    <rect x="16" y="16" width="${W-32}" height="${H-32}" rx="28" fill="none" stroke="url(#cgGold)" stroke-width="${DK?2.4:2}"/>${DK?`<rect x="24" y="24" width="${W-48}" height="${H-48}" rx="22" fill="none" stroke="#D2B06A" stroke-opacity=".3" stroke-width="1"/>`:""}
    <rect x="40" y="40" width="40" height="40" rx="12" fill="${DK?"#000000":CARD_INK}" ${DK?'stroke="url(#cgGold)" stroke-width="1.4"':""}/><g transform="translate(48 48)" fill="none" stroke="url(#cgGold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14v-2a10 10 0 0 1 20 0v2"/><rect x="1" y="14" width="6" height="8" rx="2.2"/><rect x="17" y="14" width="6" height="8" rx="2.2"/></g>`;
   t(94,67,"Podcast 闖關島",19,600,ink,"start");t(W-42,66,o.eyebrow,12,500,gold,"end",3);
-  g+=o.art;
+  g+=o.art;(o.texts||[]).forEach(a=>t(...a));
   t(W/2,o.ty,o.title,o.tsize||44,600,ink);t(W/2,o.ty+40,o.sub,17,500,gold,"middle",1);t(W/2,o.ty+72,o.meta,15,400,mute);
   const cols=3,tw=164,th=o.rowH||84,gap=12,x0=(W-cols*tw-(cols-1)*gap)/2;
   o.stats.forEach(([v,l],k)=>{const x=x0+(k%cols)*(tw+gap),y=o.sy+Math.floor(k/cols)*(th+gap);
@@ -3004,6 +3024,7 @@ function finishSpec(){
 function miniSpec(c){
   const L=lvl(),best=Math.max(S.best||0,streak()),d=today().replace(/-/g,".");let art,title,sub,eb,ty=452;
   if(c.k==="lv"){const rw=REWARDS[c.n];eb="LEVEL UP";title=`升到 Lv.${c.n}`;sub=`${L.name}${rw?"・解鎖"+rw.t:""}`;art=cardScene({by:300,balloons:[2,3,5,7][Math.min(3,Math.ceil(c.n/5)-1)],hero:animalIn(L.animal,300,218,160)})} // more balloons every five levels
+  else if(c.k==="stk")return stkSpec(c);
   else if(c.k==="badge"){eb="NEW BADGE";title=c.b[0];sub=c.b[1];art=cardScene({by:300,hero:`<g transform="translate(300 192) scale(.66) translate(-300 -192)">${cardRosette(300,192,c.b[3])}</g>`+animalIn(L.animal,206,266,84)})}
   else{const r=REG.find(x=>x.id===c.id);eb="ISLAND";
     if(c.k==="lm"){title=`${r.t}蓋出地標`;sub=`「${LANDMARK[c.id].t}」完成，夜裡燈火通明`}
@@ -3011,6 +3032,19 @@ function miniSpec(c){
     art=nest(isleSVG(c.id),176,98,248,281);ty=440}
   const n=[...title].length;
   return cardBuild({h:760,eyebrow:eb,art,ty,title,tsize:Math.min(42,Math.floor(500/n)),sub,meta:`${nameOf()}・${d}`,sy:ty+112,rowH:80,stats:[["Lv."+L.n,"等級"],[S.stats.correct,"答對題數"],[best,"連續天數"]]})}
+function stkSpec(c){ // 連續打卡卡：金框火焰章＋天數、起訖日期、在自己排行的名次
+  const L=lvl(),R=streakRank(),r=R.find(x=>x.from===c.from)||{from:c.from,to:c.from,n:c.n,rank:1,leave:0};
+  const n=c.n||r.n,to=c.n&&c.n<r.n?(()=>{let d=r.from,k=1;while(k<n){d=nextDay(d);if(!onLeave(d))k++}return d})():r.to; // 里程碑卡停在達成那天
+  const best=Math.max(S.best||0,...R.map(x=>x.n),0),tot=Object.keys(S.days).filter(k=>active(k)&&!onLeave(k)).length;
+  const isTop=r.rank===1,cx=300,cy=178,big=String(n).length>=4?54:String(n).length>=3?62:74,pw=(x,y,a,o)=>`<g transform="rotate(${a} ${x} ${y})" opacity="${o}" color="#9A7731">${nest(paw(),x-11,y-11,22,22)}</g>`;
+  const ring=`<circle cx="${cx}" cy="${cy}" r="92" fill="url(#cgGold)"/><circle cx="${cx}" cy="${cy}" r="84" fill="#16171A" stroke="#FFF6DA" stroke-opacity=".6" stroke-width="1.5"/>
+    <circle cx="${cx}" cy="${cy}" r="74" fill="none" stroke="#D9BC7A" stroke-width="2.4" stroke-dasharray=".1 7.4" stroke-linecap="round"/>
+    <g color="#EBD196">${nest(ic("fire",1.8),cx-17,cy-66,34,34)}</g>${cardSpark(cx-120,cy-56,10)}${cardSpark(cx+126,cy-30,8,.85)}${cardSpark(cx+108,cy-84,5,.7)}`;
+  const trail=[[150,312,-20,.35],[182,302,-6,.5],[214,310,-14,.65],[392,306,10,.65],[424,298,4,.5],[452,308,14,.35]].map(a=>pw(...a)).join("");
+  const art=cardScene({by:300,hero:ring+trail+animalIn(L.animal,206,262,80)});
+  const texts=[[cx,cy+(big>70?24:20),String(n),big,700,"#F4E5BA"],[cx,cy+48,"DAYS",12,600,"#D9BC7A","middle",4]];
+  return cardBuild({h:760,eyebrow:isTop&&n>=best?"STREAK・BEST":"STREAK",art,texts,ty:440,title:`連續打卡 ${n} 天`,tsize:42,sub:`${ymd(r.from)} – ${ymd(to)}`,meta:`${nameOf()}・${r.leave?`中間請假 ${r.leave} 天・`:""}${c.n&&c.n<r.n?`這段紀錄後來到 ${r.n} 天`:r.live?"還在繼續":"一段完整的紀錄"}`,sy:552,rowH:80,
+    stats:[[`第 ${r.rank} 名`,"我的連續排行"],[best+" 天","最佳紀錄"],[tot+" 天","累計打卡"]]})}
 function finishCard(){
   const C=finishSpec();finishCard.spec=C;finishCard.svg=C.svg;
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">通關卡</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
@@ -3447,7 +3481,7 @@ function queueCard(c){if(DEMO)return;CARDQ.push(c)}
 function flushCards(){if(!CARDQ.length||DEMO)return;if(document.getElementById("veil").classList.contains("on"))return;showCards.list=CARDQ.splice(0);pickCard(0)}
 function svgClean(s){return s.replace(/<([a-zA-Z]+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g,(m,tag,at,sl)=>{const seen=new Set();let k="";at.replace(/\s+([\w:-]+)="([^"]*)"/g,(x,n,v)=>{if(!seen.has(n)){seen.add(n);k+=` ${n}="${v}"`}});return `<${tag}${k}${sl}>`})}
 const nest=(svg,x,y,w,h)=>svgClean(svg.replace(/^<svg/,`<svg x="${x}" y="${y}" width="${w}" height="${h}"`));
-function cardLabel(c){return c.k==="lv"?`Lv.${c.n}`:c.k==="badge"?c.b[0]:c.k==="lm"?"地標":REG.find(r=>r.id===c.id).t}
+function cardLabel(c){return c.k==="stk"?`${c.n} 天`:c.k==="lv"?`Lv.${c.n}`:c.k==="badge"?c.b[0]:c.k==="lm"?"地標":REG.find(r=>r.id===c.id).t}
 function miniSVG(c){
   const L=lvl(),best=Math.max(S.best||0,streak());let title,sub,art,g1,g2;
   if(c.k==="lv"){const rw=REWARDS[c.n];title=`升到 Lv.${c.n}`;sub=`${L.name}${rw?"・解鎖"+rw.t:""}`;g1="#FFF6DE";g2="#F1DFB2";
@@ -3498,7 +3532,7 @@ function vStats(){
   if(stat.tab==="goal"){
     const st=streak();
     return head+`<div class="split2"><section class="card rise" ${I()}><div class="bigstreak"><span class="n num">${st}</span><div><b style="font-size:18px">天連續打卡</b><div class="mute">最佳紀錄 ${Math.max(S.best||0,st)} 天。聽一集或答一題就算今天有打卡。</div><button class="btn sm lvbtn" style="margin-top:10px" data-act="leave" type="button">${suitcase()}${leaveState().cur?"請假中・查看":leaveState().up?"已排請假・查看":"請假"}</button></div></div>
-      <div style="margin-top:16px">${pawToggle()}</div><div style="margin-top:12px">${calendar(63)}</div></section>
+      <div style="margin-top:16px">${pawToggle()}</div><div style="margin-top:12px">${calendar(63)}</div><h2 style="margin:22px 0 4px;font-size:17px">我的連續紀錄排行</h2><div class="mute" style="font-size:12.5px;margin-bottom:2px">自己和自己比，每一段都能做成有日期的分享卡。</div>${stkRows(10)}</section>
      <section class="card rise" ${I()}><div class="hd"><div><h2>每日收聽目標</h2><div class="sub">首頁的圓環和長條圖虛線會跟著改</div></div></div>
       <div class="goalset">${[15,20,30,45,60].map(g=>`<button class="chip ${goal()===g?"on":""}" data-act="setgoal" data-v="${g}" type="button">${g} 分鐘</button>`).join("")}</div>
       <div class="goal" style="margin-top:22px">${ringSvg(minsOn(today())/goal(),Math.min(100,Math.round(minsOn(today())/goal()*100))+"%")}<div><b>今天 ${minsOn(today())} / ${goal()} 分鐘</b><small>通勤一趟大約就是一集主力節目</small></div></div></section></div>`;
@@ -4096,6 +4130,7 @@ document.addEventListener("click",ev=>{
   if(a==="tut-prev"){tutSheet(tutSheet.k,tutSheet.i-1);return}
   if(a==="tut-go"){tutSheet(tutSheet.k,+v);return}
   if(a==="cardpick"){pickCard(+v);return}
+  if(a==="stkcard"){showCards.list=[{k:"stk",from:v}];pickCard(0);return}
   if(a==="badgecard"){const b=badgeList().find(x=>x[0]===v);if(b){showCards.list=[{k:"badge",b}];pickCard(0)}return}
   if(a==="cardsave"){cardOut(false);return}
   if(a==="cardshare"){cardOut(true);return}
