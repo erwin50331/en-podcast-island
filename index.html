@@ -1201,8 +1201,10 @@ const SHOW = Object.fromEntries(SHOWS.map(s=>[s.id,s]));
 const inWork=s=>!!s&&(s.id==="be"||s.cat==="work"); // 職場英文 island = Business English; construction shows live in 知識森林
 /* which of the five islands a show belongs to (for the 節目 tab) */
 const showIsle=s=>inWork(s)?"work":s.cat==="mind"?"know":s.accent==="UK"?"uk":(s.accent==="AU"||s.accent==="NZ")?"au":"us";
+/* 每日收聽目標底下的白話提示 */
+const goalHint=g=>g<=15?"大約等車加走路的時間":g<=20?"大約午休散個步的時間":g<=30?"大約一趟通勤的時間":g<=45?"大約煮一頓晚餐的時間":"大約上下班來回通勤的時間";
 const CATS = [
-  {id:"core", t:"主力四天王", s:"每天輪流聽這四個"},
+  {id:"core", t:"每天輪流聽", s:"每天輪流聽這四個"},
   {id:"accent", t:"口音探險", s:"英、美、澳都去走走"},
   {id:"mind", t:"知識小點心", s:"學英文順便學東西，工程節目也在這"}
 ];
@@ -3811,7 +3813,7 @@ function vStats(){
       <div style="margin-top:16px">${pawToggle()}</div><div style="margin-top:12px">${calendar(63)}</div><h2 style="margin:22px 0 4px;font-size:17px">我的連續紀錄排行</h2><div class="mute" style="font-size:12.5px;margin-bottom:2px">自己和自己比，每一段都能做成有日期的分享卡。</div>${stkRows(10)}</section>
      <section class="card rise" ${I()}><div class="hd"><div><h2>每日收聽目標</h2><div class="sub">首頁的圓環和長條圖虛線會跟著改</div></div></div>
       <div class="goalset">${[15,20,30,45,60].map(g=>`<button class="chip ${goal()===g?"on":""}" data-act="setgoal" data-v="${g}" type="button">${g} 分鐘</button>`).join("")}</div>
-      <div class="goal" style="margin-top:22px">${ringSvg(minsOn(today())/goal(),Math.min(100,Math.round(minsOn(today())/goal()*100))+"%")}<div><b>今天 ${minsOn(today())} / ${goal()} 分鐘</b><small>通勤一趟大約就是一集主力節目</small></div></div></section></div>`;
+      <div class="goal" style="margin-top:22px">${ringSvg(minsOn(today())/goal(),Math.min(100,Math.round(minsOn(today())/goal()*100))+"%")}<div><b>今天 ${minsOn(today())} / ${goal()} 分鐘</b><small>${goalHint(goal())}</small></div></div></section></div>`;
   }
   // 9-week area
   const pts=[];for(let w=8;w>=0;w--){let v=0;for(let j=0;j<7;j++){const d=new Date();d.setDate(d.getDate()-w*7-j);v+=minsOn(dkey(d))}const d=new Date();d.setDate(d.getDate()-w*7);pts.push({v,lab:`${d.getMonth()+1}/${d.getDate()}`})}
