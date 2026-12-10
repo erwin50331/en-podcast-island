@@ -3753,6 +3753,13 @@ function checkLevelUp(){
   }
 }
 
+/* 挑戰成績：每次挑戰的分數、看題目、再考（2026-12-10 從回味搬到挑戰分頁） */
+let qlogAll=false;const QLOG_N=6;
+function qlogCard(I){const all=[...S.qlog].reverse(),q=all.slice(0,qlogAll?60:QLOG_N),pf=S.qlog.filter(x=>x.n&&x.c===x.n).length;
+  return `<section class="card rise" id="qlogCard" ${I()}><div class="hd"><div><h2>挑戰成績</h2><div class="sub">${all.length?`挑戰 ${all.length} 次・全對 ${pf} 次・最近的排前面`:"每次挑戰的分數都會記在這裡"}</div></div></div>
+    ${q.length?`<table class="tbl"><thead><tr><th>挑戰</th><th>分數</th><th class="hide-m">來源</th><th class="hide-m">日期</th><th></th></tr></thead><tbody>${q.map(x=>{const e=x.ep&&(EP(x.ep)||S.listens.find(l=>l.ep===x.ep));const sh=e&&SHOW[e.show];
+      return `<tr><td><div class="t">${sh?img(e.show):`<span class="wi" style="width:42px;height:42px;border-radius:10px;background:var(--tint-a);display:grid;place-items:center">${ic("bolt",1.8)}</span>`}<div><b>${esc(e?e.title:x.title)}</b><small>${esc(x.title)}</small></div></div></td><td><span class="pill ${x.c===x.n?"gold":""}">${x.c} / ${x.n}</span></td><td class="hide-m mute">${esc(x.src||"題庫")}</td><td class="hide-m mute num">${x.date}</td><td><div class="acts">${x.items?`<button class="btn sm" data-act="review" data-v="${x.ts}" type="button">看題目</button>`:""}${x.ep?`<button class="btn sm ghost" data-act="quiz-ep" data-id="${x.ep}" type="button">再考</button>`:""}</div></td></tr>`}).join("")}</tbody></table>${all.length>QLOG_N?`<div style="text-align:center;padding:10px 0 4px"><button class="btn sm ghost" data-act="qlogmore" type="button">${qlogAll?"收起":`看更早的 ${Math.min(60,all.length)-QLOG_N} 次`}</button></div>`:""}`:`<p class="empty">還沒有挑戰紀錄。聽完一集，按「考我」或上面的關卡開始答題。</p>`}
+  </section>`}
 function vPlay(){
   const modes=[["quick","隨機三題","什麼都可能出現","rabbit"],["UK","英式口音關","knackered、gutted、cuppa","cat"],["US","美式口音關","職場片語和口語","bear"],["AU","紐澳口音關","arvo、heaps、no worries","koala"],["work","職場英文關","開會、Email、介系詞","turtle"],["know","知識點心關","幸福科學、工程、冷知識","owl"],["review","錯題複習","把答錯過的再打一次","dog"],["boss","Boss 五題","英美澳＋職場＋知識","penguin"]];
   const recent=[...S.listens].reverse().filter((l,i,a)=>a.findIndex(x=>x.ep===l.ep)===i).slice(0,8);
@@ -3766,6 +3773,7 @@ function vPlay(){
     return `<button class="mode rise ${m[0]==="boss"?"boss":""} ${lk?"locked":""}" ${I()} data-act="mode" data-v="${m[0]}" type="button"><span class="mi">${animal(m[3])}${lk?`<i class="mlock">${ic("lock",2)}</i>`:""}</span><b>${m[1]}</b><span>${lk?(iid?`聽一集${ISLE_HINT[iid]}的節目就解鎖`:m[0]==="review"?"答錯過題目就解鎖":"聽完第一集就解鎖"):m[2]}</span></button>`}).join("")}</section>
   ${islesCard()}
   ${digCard()}
+  ${qlogCard(I)}
   <div class="split2">
     <section class="card rise" ${I()}><div class="hd"><div><h2>依集數出題</h2><div class="sub">只考你聽完的集數，最近聽的排前面</div></div></div>
       ${recent.length?`<div class="pod">${recent.map(l=>({ep:l.ep,show:l.show,title:l.title,tag:l.date})).slice(0,8).map(x=>`<div class="q">${img(x.show)}<div><b>${esc(x.title)}</b><small>${esc(SHOW[x.show].name)}・${x.tag}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${x.ep}" type="button">出題</button></div>`).join("")}</div>`:`<p class="empty">聽完一集，這裡就會出現可以挑戰的集數。在網站播放器聽會自動打卡，在別處聽的可以到節目庫「補登記」。</p>`}
@@ -3897,17 +3905,12 @@ function vStats(){
 function vHistory(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   const favs=Object.entries(S.fav).sort((a,b)=>b[1].ts-a[1].ts);
-  const head=`<div class="top rise" ${I()}><div><h1>回味</h1><p>收藏 ${favs.length} 集・聽過 ${S.listens.length} 集・挑戰 ${S.qlog.length} 次・${CL.user?"已用 Google 帳號同步":"紀錄存在這台裝置"+(cloudOk()?"，按右上角「登入」可以在手機和電腦之間同步":"")}</p></div></div>
-   <div class="tabs rise" ${I()}><a class="${hist.tab==="log"?"on":""}" data-act="histtab" data-v="log">收聽紀錄</a><a class="${hist.tab==="fav"?"on":""}" data-act="histtab" data-v="fav">我的最愛</a><a class="${hist.tab==="quiz"?"on":""}" data-act="histtab" data-v="quiz">挑戰成績</a></div>`;
-  if(hist.tab==="backup")hist.tab="log";
+  const head=`<div class="top rise" ${I()}><div><h1>回味</h1><p>收藏 ${favs.length} 集・聽過 ${S.listens.length} 集・${CL.user?"已用 Google 帳號同步":"紀錄存在這台裝置"+(cloudOk()?"，按右上角「登入」可以在手機和電腦之間同步":"")}</p></div></div>
+   <div class="tabs rise" ${I()}><a class="${hist.tab==="log"?"on":""}" data-act="histtab" data-v="log">收聽紀錄</a><a class="${hist.tab==="fav"?"on":""}" data-act="histtab" data-v="fav">我的最愛</a></div>`;
+  if(hist.tab==="backup"||hist.tab==="quiz")hist.tab="log"; // 挑戰成績搬到挑戰分頁了
   if(hist.tab==="fav"){
     const items=favs.map(([id,f])=>EP(id)||{id,show:f.show,title:f.title,min:f.min,date:""});
     return head+(items.length?`<div class="covers">${items.map(e=>coverCard(e,true)).join("")}</div>`:`<section class="card rise" ${I()}><p class="empty">還沒有收藏。正在播的那集，可以在首頁大卡或下方播放器按愛心；聽完的集數也能在「收聽紀錄」按愛心。之後想複習就從這裡開。</p></section>`);
-  }
-  if(hist.tab==="quiz"){
-    const q=[...S.qlog].reverse().slice(0,60);
-    return head+`<section class="card rise" ${I()} style="padding:10px 14px">${q.length?`<table class="tbl"><thead><tr><th>挑戰</th><th>分數</th><th class="hide-m">來源</th><th class="hide-m">日期</th><th></th></tr></thead><tbody>${q.map(x=>{const e=x.ep&&(EP(x.ep)||S.listens.find(l=>l.ep===x.ep));const sh=e&&SHOW[e.show];
-      return `<tr><td><div class="t">${sh?img(e.show):`<span class="wi" style="width:42px;height:42px;border-radius:10px;background:var(--tint-a);display:grid;place-items:center">${ic("bolt",1.8)}</span>`}<div><b>${esc(e?e.title:x.title)}</b><small>${esc(x.title)}</small></div></div></td><td><span class="pill ${x.c===x.n?"gold":""}">${x.c} / ${x.n}</span></td><td class="hide-m mute">${esc(x.src||"題庫")}</td><td class="hide-m mute num">${x.date}</td><td><div class="acts">${x.items?`<button class="btn sm" data-act="review" data-v="${x.ts}" type="button">看題目</button>`:""}${x.ep?`<button class="btn sm ghost" data-act="quiz-ep" data-id="${x.ep}" type="button">再考</button>`:""}</div></td></tr>`}).join("")}</tbody></table>`:`<p class="empty">還沒有挑戰紀錄。</p>`}</section>`;
   }
   // 收聽紀錄：聽完的（S.listens）＋還沒聽完的（網站播放器聽過 30 秒以上、還沒打卡；最後收聽時間記在 S.epAt）
   const rows=[...S.listens].reverse().map(l=>({...l,done:true}));
@@ -4634,6 +4637,7 @@ document.addEventListener("click",ev=>{
   if(a==="libisle"){lib.isle=lib.isle===v?"":v;render();return}
   if(a==="libsort"){lib.sort=v;render();return}
   if(a==="histtab"){hist.tab=v;entering=true;render();return}
+  if(a==="qlogmore"){qlogAll=!qlogAll;render();return}
   if(a==="stattab"){stat.tab=v;entering=true;render();return}
   if(a==="goal-open"){goalSheet();return}
   if(a==="setgoal"){S.goal=Number(v)||30;save();if(t.closest("#sheet")){closeSheet();toast(`每日目標改成 ${S.goal} 分鐘`)}render();return}
@@ -4780,9 +4784,9 @@ const COACH=[
   {r:"home",sel:['#pawCard [data-act="leave"]'],h:"請假",p:"想休息幾天可以先請假，連續天數會幫你保留。"},
   {r:"shows",pre:()=>{lib.tab="eps"},sel:['main [data-act="q-add"]'],h:"加入佇列",p:"這裡是節目庫。看到想聽的集數，按這個小按鈕排進佇列。"},
   {r:"shows",pre:()=>{lib.tab="log"},sel:['main .tabs a[data-v="log"]'],h:"補登記",p:"不是在這個網站聽、但你自己已經聽完的集數，到這個分頁記一筆，一樣算打卡。"},
-  {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"這一頁是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。"},
+  {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"這一頁是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。每次的分數記在這頁的「挑戰成績」。"},
   {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
-  {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數、挑戰成績、收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
+  {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數和收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
   {r:"home",when:coachPhone,sel:['#tabBar [data-act="more"]'],h:"更多",p:"單字本、統計、許願池、安裝 App 都收在這裡。接下來帶你看其中兩頁。"},
   {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。可以搜尋，也可以遮住中文自己考自己。"},
   {r:"stats",sel:["main .top"],h:"統計",p:"收聽時間、連續天數和答對率都在這一頁，聽得越多，圖表越完整。"},
