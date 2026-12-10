@@ -217,6 +217,8 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .txbtn.sm{font-size:12px;padding:4px 10px;gap:4px;border-width:1px}.txbtn.sm svg{width:13px;height:13px}
 .txrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:12px 0 2px}.txrow small{color:var(--mute);font-size:12px}
 .tbl .show-m{display:none}
+.unfbar{display:block;height:4px;border-radius:4px;background:var(--line,rgba(127,127,127,.2));margin-top:6px;max-width:220px;overflow:hidden}.unfbar i{display:block;height:100%;border-radius:4px;background:var(--gold,#c9a227)}
+.tbl tr.unf b{opacity:.85}
 .lvp{cursor:pointer;gap:5px}
 .lvseg button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .lvb{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px}.lvb b{width:2.5px;border-radius:1px;background:currentColor;opacity:.2}.lvb b:nth-child(1){height:4px}.lvb b:nth-child(2){height:6.5px}.lvb b:nth-child(3){height:9px}
@@ -911,6 +913,7 @@ details summary::-webkit-details-marker{display:none}
   .covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .shows{grid-template-columns:1fr}
   .tbl .hide-m{display:none}
+  .logtbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0}.logtbl td{display:block}.logtbl td:first-child{flex:1 1 100%;min-width:0;border-bottom:0;padding-bottom:0}.logtbl td:last-child{flex:1 1 100%;padding-top:0}.logtbl td:last-child .acts{justify-content:flex-end;flex-wrap:wrap}
   .tbl .show-m{display:inline-flex;margin-top:5px;padding:3px 9px;font-size:11.5px}.tbl .show-m svg{display:none}
   form.manual label,form.manual label.wide{flex:1 1 100%}form.manual label#mMinL{flex:1 1 100%}
   .badges{grid-template-columns:repeat(4,1fr)}
@@ -1436,7 +1439,7 @@ function base(n){let s=0;for(let k=1;k<n;k++)s+=need(k);return s}
    State
    ========================================================= */
 const LS_KEY="podcast-quest-v1";
-const blank=()=>({v:1,leaves:[],updatedAt:0,xp:0,listens:[],days:{},words:{},stats:{answered:0,correct:0,perfect:0},extraEps:[],pending:[],seen:{},best:0,fav:{},qlog:[],tx:{},epSec:{},badQ:{},wordBan:{},myBank:[],res:[],queue:[]});
+const blank=()=>({v:1,leaves:[],updatedAt:0,xp:0,listens:[],days:{},words:{},stats:{answered:0,correct:0,perfect:0},extraEps:[],pending:[],seen:{},best:0,fav:{},qlog:[],tx:{},epSec:{},epAt:{},badQ:{},wordBan:{},myBank:[],res:[],queue:[]});
 function normalize(s){const b=blank();s=s&&typeof s==="object"&&!Array.isArray(s)?s:{};for(const k in b){const ok=s[k]!==undefined&&s[k]!==null&&Array.isArray(s[k])===Array.isArray(b[k])&&typeof s[k]===typeof b[k];if(!ok)s[k]=b[k]}return s}
 let S=blank();
 try{const raw=localStorage.getItem(LS_KEY);if(raw)S=normalize(JSON.parse(raw))}catch(e){}
@@ -2232,7 +2235,7 @@ setInterval(()=>{
   if(!playing())return;
   const e=curEp();if(!e)return;const el=elapsed(),tot=total();
   // count real listening time for today and for this episode
-  if(el<tot){const d=day();d.s=(d.s||0)+dt;S.epSec=S.epSec||{};S.epSec[e.id]=(S.epSec[e.id]||0)+dt;sinceSave+=dt;if(sinceSave>=20){sinceSave=0;save()}}
+  if(el<tot){const d=day();d.s=(d.s||0)+dt;S.epSec=S.epSec||{};S.epSec[e.id]=(S.epSec[e.id]||0)+dt;S.epAt=S.epAt||{};S.epAt[e.id]=now;sinceSave+=dt;if(sinceSave>=20){sinceSave=0;save()}}
   const t=document.getElementById("pTrack"),a=document.getElementById("pNow");
   if(t)t.style.width=(el/tot*100).toFixed(2)+"%";if(a)a.textContent=mmss(el);
   liveToday();
@@ -2757,6 +2760,8 @@ function testSeed(kind){
     const c=items.filter(x=>x.k).length;dd.q+=items.length;dd.c+=c;
     d.qlog.push({ep:e.id,title:e.title,c,n:items.length,src:SHOW[e.show].name,date:dk,ts:tsOf(k,9),items});
     if(c===items.length)d.stats.perfect++});
+  /* 聽到一半還沒聽完的兩集：測收聽紀錄的「未聽完」 */
+  {const hs=new Set(d.listens.map(l=>l.ep));eps.filter(e=>!hs.has(e.id)&&e.min>=10&&!/^m/.test(e.id)).slice(0,2).forEach((e,j)=>{d.epSec[e.id]=Math.round(e.min*60*(j?0.35:0.6));d.epAt[e.id]=tsOf(j?2:0,j?21:7)})}
   d.listens.sort((a,b)=>a.ts-b.ts);d.qlog.sort((a,b)=>a.ts-b.ts);
   if(d.qlog.length>80)d.qlog.slice(0,-80).forEach(x=>{delete x.items});
   if(sky){
@@ -3448,14 +3453,29 @@ function vHistory(){
     return head+`<section class="card rise" ${I()} style="padding:10px 14px">${q.length?`<table class="tbl"><thead><tr><th>挑戰</th><th>分數</th><th class="hide-m">來源</th><th class="hide-m">日期</th><th></th></tr></thead><tbody>${q.map(x=>{const e=x.ep&&(EP(x.ep)||S.listens.find(l=>l.ep===x.ep));const sh=e&&SHOW[e.show];
       return `<tr><td><div class="t">${sh?img(e.show):`<span class="wi" style="width:42px;height:42px;border-radius:10px;background:var(--tint-a);display:grid;place-items:center">${ic("bolt",1.8)}</span>`}<div><b>${esc(e?e.title:x.title)}</b><small>${esc(x.title)}</small></div></div></td><td><span class="pill ${x.c===x.n?"gold":""}">${x.c} / ${x.n}</span></td><td class="hide-m mute">${esc(x.src||"題庫")}</td><td class="hide-m mute num">${x.date}</td><td><div class="acts">${x.items?`<button class="btn sm" data-act="review" data-v="${x.ts}" type="button">看題目</button>`:""}${x.ep?`<button class="btn sm ghost" data-act="quiz-ep" data-id="${x.ep}" type="button">再考</button>`:""}</div></td></tr>`}).join("")}</tbody></table>`:`<p class="empty">還沒有挑戰紀錄。</p>`}</section>`;
   }
-  const byDay={};[...S.listens].reverse().forEach(l=>{(byDay[l.date]=byDay[l.date]||[]).push(l)});
+  // 收聽紀錄：聽完的（S.listens）＋還沒聽完的（網站播放器聽過 30 秒以上、還沒打卡；最後收聽時間記在 S.epAt）
+  const rows=[...S.listens].reverse().map(l=>({...l,done:true}));
+  const heardIds=new Set(S.listens.map(l=>l.ep));
+  Object.entries(S.epSec||{}).forEach(([id,sec])=>{if(heardIds.has(id)||!(sec>=30))return;const e=EP(id);if(!e)return;const at=(S.epAt||{})[id]||0;
+    rows.push({ep:id,show:e.show,title:e.title,min:e.min||0,sec,ts:at,date:at?dkey(new Date(at)):"",done:false})});
+  const byDay={};rows.forEach(l=>{(byDay[l.date]=byDay[l.date]||[]).push(l)});
+  Object.values(byDay).forEach(a=>a.sort((x,y)=>(y.ts||0)-(x.ts||0)));
   const days=Object.keys(byDay).sort().reverse();
-  const dLabel=k=>{const y=new Date();y.setDate(y.getDate()-1);return k===today()?"今天":k===dkey(y)?"昨天":new Date(k+"T00:00:00").toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"})};
-  return head+(days.length?days.map(k=>`<section class="card rise" ${I()} style="padding:10px 14px"><div style="padding:8px 10px;font-weight:500;display:flex;gap:8px;align-items:center"><span class="gold-t" style="width:18px;height:18px;display:inline-grid">${paw()}</span>${dLabel(k)}<span class="mute" style="font-weight:400;font-size:13px">・${byDay[k].length} 集</span></div>
-    <table class="tbl"><tbody>${byDay[k].map(l=>{const qs=S.qlog.filter(q=>q.ep===l.ep);const last=qs[qs.length-1];const sh=SHOW[l.show]||SHOWS[0];
-    return `<tr><td><div class="t">${img(l.show)}<div style="min-width:0"><b>${esc(l.title)}</b><small>${esc(sh.name)}・${l.min||"?"} 分</small></div></div></td><td class="hide-m">${last?`<span class="pill ${last.c===last.n?"gold":""}">最近 ${last.c}/${last.n}</span>`:`<span class="pill soft">還沒挑戰</span>`}</td>
-      <td><div class="acts"><button class="btn sm ghost" data-act="unlisten" data-v="${l.ts}" type="button">未聽完</button>${heartBtn(l.ep)}${/^m/.test(l.ep)?"":`<a class="btn sm icon" href="${SP(l.ep)}" target="_blank" rel="noopener" aria-label="再聽">${ic("play",2)}</a>`}<button class="btn sm dark" data-act="quiz-ep" data-id="${l.ep}" type="button">再考</button></div></td></tr>`}).join("")}</tbody></table></section>`).join("")
-   :`<section class="card rise" ${I()}><p class="empty">還沒有紀錄。聽完第一集按「聽完了」，這裡就會開始長出你的時間軸。</p></section>`);
+  const fullD=k=>new Date(k+"T00:00:00").toLocaleDateString("zh-TW",{year:new Date(k+"T00:00:00").getFullYear()===new Date().getFullYear()?undefined:"numeric",month:"long",day:"numeric",weekday:"short"});
+  const dLabel=k=>{if(!k)return "更早開始聽的（這次更新前沒記到日期）";const y=new Date();y.setDate(y.getDate()-1);return (k===today()?"今天・":k===dkey(y)?"昨天・":"")+fullD(k)};
+  const hm=ts=>ts?new Date(ts).toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
+  const md=ts=>{const d=new Date(ts);return (d.getMonth()+1)+"/"+d.getDate()};
+  const row=l=>{const sh=SHOW[l.show]||SHOWS[0];
+    if(!l.done){const tot=(l.min||0)*60,pc=tot?Math.min(99,Math.floor(l.sec/tot*100)):0;
+      return `<tr class="unf"><td><div class="t">${img(l.show)}<div style="min-width:0"><b>${esc(l.title)}</b><small>${esc(sh.name)}・聽了 ${Math.max(1,Math.round(l.sec/60))}／${l.min||"?"} 分${l.ts?`・<span class="num">${md(l.ts)} ${hm(l.ts)}</span>`:""}</small><span class="pill soft show-m">未聽完 ${pc}%</span><span class="unfbar" aria-hidden="true"><i style="width:${pc}%"></i></span></div></div></td><td class="hide-m"><span class="pill soft">未聽完 ${pc}%</span></td>
+      <td><div class="acts">${/^m/.test(l.ep)?"":`<a class="btn sm" href="${SP(l.ep)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${l.ep}" aria-label="接著聽">${ic("play",2)}接著聽</a>`}</div></td></tr>`}
+    const qs=S.qlog.filter(q=>q.ep===l.ep);const last=qs[qs.length-1];
+    return `<tr><td><div class="t">${img(l.show)}<div style="min-width:0"><b>${esc(l.title)}</b><small>${esc(sh.name)}・${l.min||"?"} 分${l.ts?`・<span class="num">${md(l.ts)} ${hm(l.ts)}</span> 聽完`:`・${esc(l.date||"")}`}</small></div></div></td><td class="hide-m">${last?`<span class="pill ${last.c===last.n?"gold":""}">最近 ${last.c}/${last.n}</span>`:`<span class="pill soft">還沒挑戰</span>`}</td>
+      <td><div class="acts"><button class="btn sm ghost" data-act="unlisten" data-v="${l.ts}" type="button" title="其實沒聽完？收回這次打卡">改成未聽完</button>${heartBtn(l.ep)}${/^m/.test(l.ep)?"":`<a class="btn sm icon" href="${SP(l.ep)}" target="_blank" rel="noopener" aria-label="再聽">${ic("play",2)}</a>`}<button class="btn sm dark" data-act="quiz-ep" data-id="${l.ep}" type="button">再考</button></div></td></tr>`};
+  const cnt=a=>{const d=a.filter(x=>x.done).length,u=a.length-d;return [d?`聽完 ${d} 集`:"",u?`未聽完 ${u} 集`:""].filter(Boolean).join("・")};
+  return head+(days.length?days.map(k=>`<section class="card rise" ${I()} style="padding:10px 14px"><div style="padding:8px 10px;font-weight:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="gold-t" style="width:18px;height:18px;display:inline-grid">${paw()}</span>${dLabel(k)}<span class="mute" style="font-weight:400;font-size:13px">・${cnt(byDay[k])}</span></div>
+    <table class="tbl logtbl"><tbody>${byDay[k].map(row).join("")}</tbody></table></section>`).join("")
+   :`<section class="card rise" ${I()}><p class="empty">還沒有紀錄。在網站播放器聽一集，這裡就會開始長出你的時間軸；聽到一半的也會先記在這裡。</p></section>`);
 }
 
 /* ---------- WORDS ---------- */
