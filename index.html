@@ -1135,6 +1135,10 @@ const SHOWS = [
    why:"用心理學和社會科學解釋人為什麼會這樣想、這樣做。主持人聲音溫和、敘事清楚，是很好的長篇聽力材料。"},
   {id:"tal", name:"This American Life", host:"Ira Glass", accent:"US", cat:"mind", uri:"41zWZdWCpVQrKj7ykQnXRc", animal:"monkey",
    why:"美國經典的真實故事節目，每集一個主題、好幾段故事。一集約一小時，口語自然，部分內容偏成人議題。"},
+  {id:"crime", name:"Crime Story", host:"Kathleen Goldhar（CBC 加拿大廣播公司）", accent:"CA", cat:"mind", uri:"4ssyvZGUyG2Tu9yAreVF6R", animal:"owl",
+   why:"真實犯罪（true crime）訪談：每集請一位追過案子的記者或作者，冷靜地講一個真實案件，詐騙、駭客、懸案都有。官網每集都有逐字稿，很適合練新聞和法律英文。部分內容涉及暴力，聽之前先看標題。"},
+  {id:"nycnow", name:"NYC NOW", host:"WNYC & Gothamist", accent:"US", cat:"accent", uri:"3mrWqGuOwEac306GNv4Zvm", animal:"bear",
+   why:"紐約公共廣播 WNYC 的在地新聞，一集十幾分鐘講一則紐約時事，例如地鐵、治安、市政。道地紐約口音、新聞語速，適合練時事英文。"},
   {id:"sbsle", name:"SBS Learn English", host:"SBS（澳洲公共廣播）", accent:"AU", cat:"accent", uri:"0QtPd28CD0aiDiV4XABQnr", animal:"koala",
    why:"澳洲公共廣播 SBS 為學英文的人做的節目，用澳洲生活情境教實用說法，語速適中，每集十分鐘左右。"},
   {id:"auexp", name:"Australia Explained", host:"SBS", accent:"AU", cat:"accent", uri:"6M3JaNBSqR0AsDOAgrdbdT", animal:"panda",
@@ -2247,7 +2251,7 @@ const MORE=["words","stats","wish","install","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all"};
-let hist={tab:"fav"};
+let hist={tab:"log"};
 let stat={tab:"ov"};
 let chartMode="7d";
 let wordFilt={q:"",miss:false,hide:false};
@@ -3574,8 +3578,8 @@ function vHistory(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   const favs=Object.entries(S.fav).sort((a,b)=>b[1].ts-a[1].ts);
   const head=`<div class="top rise" ${I()}><div><h1>回味</h1><p>收藏 ${favs.length} 集・聽過 ${S.listens.length} 集・挑戰 ${S.qlog.length} 次・${CL.user?"已用 Google 帳號同步":"紀錄存在這台裝置"+(cloudOk()?"，按右上角「登入」可以在手機和電腦之間同步":"")}</p></div></div>
-   <div class="tabs rise" ${I()}><a class="${hist.tab==="fav"?"on":""}" data-act="histtab" data-v="fav">我的最愛</a><a class="${hist.tab==="log"?"on":""}" data-act="histtab" data-v="log">收聽紀錄</a><a class="${hist.tab==="quiz"?"on":""}" data-act="histtab" data-v="quiz">挑戰成績</a></div>`;
-  if(hist.tab==="backup")hist.tab="fav";
+   <div class="tabs rise" ${I()}><a class="${hist.tab==="log"?"on":""}" data-act="histtab" data-v="log">收聽紀錄</a><a class="${hist.tab==="fav"?"on":""}" data-act="histtab" data-v="fav">我的最愛</a><a class="${hist.tab==="quiz"?"on":""}" data-act="histtab" data-v="quiz">挑戰成績</a></div>`;
+  if(hist.tab==="backup")hist.tab="log";
   if(hist.tab==="fav"){
     const items=favs.map(([id,f])=>EP(id)||{id,show:f.show,title:f.title,min:f.min,date:""});
     return head+(items.length?`<div class="covers">${items.map(e=>coverCard(e,true)).join("")}</div>`:`<section class="card rise" ${I()}><p class="empty">還沒有收藏。正在播的那集，可以在首頁大卡或下方播放器按愛心；聽完的集數也能在「收聽紀錄」按愛心。之後想複習就從這裡開。</p></section>`);
@@ -4335,7 +4339,7 @@ const COACH=[
   {r:"shows",pre:()=>{lib.tab="log"},sel:['main .tabs a[data-v="log"]'],h:"補登記",p:"不是在這個網站聽、但你自己已經聽完的集數，到這個分頁記一筆，一樣算打卡。"},
   {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"這一頁是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。"},
   {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
-  {r:"history",pre:()=>{hist.tab="fav"},sel:["main .tabs"],h:"回味",p:"聽過的集數、挑戰成績、收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
+  {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數、挑戰成績、收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
   {r:"home",when:coachPhone,sel:['#tabBar [data-act="more"]'],h:"更多",p:"單字本、統計、許願池、安裝 App 都收在這裡。接下來帶你看其中兩頁。"},
   {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。可以搜尋，也可以遮住中文自己考自己。"},
   {r:"stats",sel:["main .top"],h:"統計",p:"收聽時間、連續天數和答對率都在這一頁，聽得越多，圖表越完整。"},
