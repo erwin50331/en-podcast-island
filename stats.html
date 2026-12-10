@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用人數儀表板｜Podcast 闖關島</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121317">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+/* 管理者專用：數字要登入管理者的 Google 帳號才拿得到（由 Cloudflare Worker 驗證），這一頁本身不含任何資料 */
+:root{color-scheme:light;--ink:#1b1c20;--ink2:#45464d;--mute:#70717a;--paper:#ffffff;--line:#e3e4e8;--soft:#f5f6f8;--s1:#257de0;--s2:#f47230;--good:#0a7d2c;--bad:#b3261e;--gold:#a8842c}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#ececef;--ink2:#c4c5cc;--mute:#9a9ba3;--paper:#121317;--line:#2c2d34;--soft:#1a1b20;--s1:#338ced;--s2:#e76624;--good:#4cc36b;--bad:#f2867f;--gold:#d8b45a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}
+header .in{max-width:1040px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:7px}
+.who{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink2);min-width:0}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:1040px;margin:0 auto;padding:28px 24px 72px}
+h1{font-size:25px;line-height:1.3;margin:0 0 4px;font-weight:700}
+.meta{color:var(--mute);font-size:13.5px;margin:0}
+h2{font-size:16px;margin:34px 0 4px;font-weight:700}
+h2+.sub{color:var(--mute);font-size:13.5px;margin:0 0 12px}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:var(--soft)}
+button.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:18px 0 6px}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--ink)}
+.gate{border:1px solid var(--line);border-radius:12px;padding:32px 24px;margin-top:24px;text-align:center;background:var(--soft)}
+.gate p{margin:6px 0 16px;color:var(--ink2)}
+.err{color:var(--bad)}
+.demo{border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:6px 12px;font-size:13.5px;margin:14px 0 0;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.tile .k{font-size:13px;color:var(--ink2)}
+.tile .v{font-size:30px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.tile .n{font-size:12.5px;color:var(--mute);line-height:1.5}
+.tile.hero{background:var(--soft)}
+.up{color:var(--good)}.down{color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin:0 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--mute);font-size:11px;font-family:inherit}
+.grid{stroke:var(--line);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.55;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .12s;z-index:2}
+.tip.on{opacity:1}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.fun{display:grid;grid-template-columns:max-content 1fr max-content;gap:8px 12px;align-items:center;font-size:14px}
+.fun .tr{height:18px;background:var(--soft);border-radius:0 4px 4px 0}
+.fun .tr b{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0;min-width:2px}
+.fun .num{font-variant-numeric:tabular-nums;font-weight:600}
+.fun .num small{font-weight:400;color:var(--mute);margin-left:6px}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink2)}
+details{margin-top:10px}
+summary{cursor:pointer;font-size:13.5px;color:var(--ink2)}
+.scroll{max-height:320px;overflow:auto;margin-top:8px}
+.notes{color:var(--ink2);font-size:13.5px;padding-left:1.3em;margin:8px 0}
+.notes li{margin:4px 0}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+textarea{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--soft);color:var(--ink);resize:vertical;min-height:112px}
+@media (max-width:860px){.tiles{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media (max-width:420px){main{padding:22px 16px 56px}header .in{padding:12px 16px}.tile .v{font-size:26px}.tile{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="in"><a class="brand" href="./"><img src="icons/icon-192.png" alt="">Podcast 闖關島</a><div class="who" id="who"></div></div></header>
+<main>
+  <h1>使用人數儀表板</h1>
+  <p class="meta" id="meta">只有網站管理者看得到這些數字。</p>
+  <div id="app"><div class="gate"><p>載入中…</p></div></div>
+</main>
+<script type="module">
+const FB_CONFIG={apiKey:"AIzaSyBNQv_6veYrmzYRM2uFR_j6KljyNH06Pok",authDomain:"podcast-island.firebaseapp.com",projectId:"podcast-island",storageBucket:"podcast-island.firebasestorage.app",messagingSenderId:"274293203664",appId:"1:274293203664:web:8bfd13f277fb97181eb4d5"}; // 和 index.html 相同的公開識別碼
+const API="api/stat/dash";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+const DEMO=new URLSearchParams(location.search).has("demo");
+let FB=null,user=null,data=null,ex=true,err="",busy=false;
+try{ex=localStorage.getItem("pq-stats-ex")!=="0"}catch(e){}
+
+/* 示範資料：?demo=1 時不用登入，用假數字看版面（畫面上會標明） */
+function demoData(){
+  const today=new Date().toISOString().slice(0,10),add=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+  const series=[],fresh=[],inst=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=29;i>=0;i--){const day=add(today,-i),g=(30-i)/30,wk=[0,6].includes(new Date(day+"T12:00:00Z").getUTCDay())?1.25:1;
+    const active=Math.round((6+g*34+rnd()*8)*wk),app=Math.round(active*(.35+g*.2));
+    series.push({day,visitors:active+Math.round(4+rnd()*14),active,app,q:Math.round(active*1.6),c:Math.round(active*1.3)});
+    fresh.push({day,n:Math.round(3+g*9+rnd()*6)});inst.push({day,n:Math.round(g*4+rnd()*2)})}
+  return {today,since:add(today,-29),excluded:ex,tot:{visitors:412,players:268,installs:74,linked:39,accounts:31,quizzes:1386,checkins:1127},act:{d1:38,d7:96,d30:203,app7:51,prev7:81},back:121,subs:22,series,fresh,inst,
+    plats:[{plat:"android",n:118,installs:41},{plat:"ios",n:64,installs:19},{plat:"windows",n:52,installs:9},{plat:"mac",n:29,installs:5},{plat:"linux",n:5,installs:0}]};
+}
+
+async function meHash(uid){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pq-push:"+uid));return [...new Uint8Array(h)].slice(0,16).map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function load(){
+  if(DEMO){data=demoData();render();return}
+  if(!user)return;
+  busy=true;err="";render();
+  try{
+    const token=await user.getIdToken();
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({ex,me:await meHash(user.uid)}),cache:"no-store"});
+    if(r.status===401){data=null;err="這個 Google 帳號不是網站管理者，看不到數字。"}
+    else if(r.status===503){data=null;err="統計服務還沒設定管理者（Cloudflare Worker 的 ADMIN_EMAIL 密鑰）。"}
+    else if(!r.ok){data=null;err="讀取失敗（"+r.status+"），等一下再試。"}
+    else data=await r.json();
+  }catch(e){data=null;err="連不上統計服務，請檢查網路後再試。"}
+  busy=false;render();
+}
+
+/* ---------- 畫面 ---------- */
+const PLAT={android:"Android",ios:"iPhone／iPad",windows:"Windows",mac:"Mac",linux:"Linux",other:"其他"};
+const dayAdd=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const md=d=>Number(d.slice(5,7))+"/"+Number(d.slice(8,10));
+function days(d){ // 補滿沒有資料的日子
+  const by={},fr={},ins={};d.series.forEach(r=>by[r.day]=r);d.fresh.forEach(r=>fr[r.day]=r.n);d.inst.forEach(r=>ins[r.day]=r.n);
+  const start=d.since>dayAdd(d.today,-29)?d.since:dayAdd(d.today,-29),out=[];
+  for(let x=start;x<=d.today;x=dayAdd(x,1)){const r=by[x]||{};out.push({day:x,visitors:r.visitors||0,active:r.active||0,app:r.app||0,web:(r.active||0)-(r.app||0),q:r.q||0,c:r.c||0,fresh:fr[x]||0,inst:ins[x]||0})}
+  return out;
+}
+function niceMax(v){if(v<=4)return 4;const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return (m<=1?1:m<=2?2:m<=4?4:m<=5?5:m<=8?8:10)*p}
+function chart(rows,W=960){
+  const H=W<520?210:250,L=34,R=8,T=10,B=24,pw=W-L-R,ph=H-T-B,max=niceMax(Math.max(1,...rows.map(r=>r.active)));
+  const slot=pw/rows.length,bw=Math.min(24,Math.max(3,slot-4)),y=v=>T+ph-(v/max)*ph;
+  const ticks=[0,.25,.5,.75,1].map(f=>max*f);
+  const step=Math.ceil(rows.length/(W<520?5:10));
+  let g="";
+  ticks.forEach(t=>{g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`});
+  rows.forEach((r,i)=>{
+    const x=L+i*slot+(slot-bw)/2,hw=(r.web/max)*ph,ha=(r.app/max)*ph,gap=r.web&&r.app?2:0;
+    const top=(yy,h)=>h<=0?"":`M${x},${yy+h}V${yy+Math.min(4,h)}Q${x},${yy} ${x+Math.min(4,bw/2)},${yy}H${x+bw-Math.min(4,bw/2)}Q${x+bw},${yy} ${x+bw},${yy+Math.min(4,h)}V${yy+h}Z`;
+    if(r.web>0)g+=r.app>0?`<rect x="${x}" y="${y(r.web)}" width="${bw}" height="${hw}" fill="var(--s1)"/>`:`<path d="${top(y(r.web),hw)}" fill="var(--s1)"/>`;
+    if(r.app>0)g+=`<path d="${top(y(r.active),Math.max(0,ha-gap))}" fill="var(--s2)"/>`;
+    if(i%step===0||i===rows.length-1&&i%step>step/2)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${md(r.day)}</text>`;
+    g+=`<rect class="hit" data-i="${i}" x="${L+i*slot}" y="${T}" width="${slot}" height="${ph}" fill="transparent"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="最近 ${rows.length} 天每天有幾台裝置打開遊戲，分成瀏覽器和已安裝的 App">${g}</svg><div class="tip" id="tip"></div>`;
+}
+const cw=()=>Math.max(280,Math.min(1000,(document.querySelector("main").clientWidth||1000)-86));
+function summary(d){
+  const t=d.tot,a=d.act;
+  return `Podcast 闖關島（英文 Podcast 學習 PWA）使用數據，統計自 ${d.since} 至 ${d.today}${d.excluded?"，已排除開發者本人的裝置":""}：
+・累計 ${fmt(t.visitors)} 台裝置造訪，其中 ${fmt(t.players)} 台打開過遊戲
+・${fmt(t.installs)} 台裝置安裝成 App（PWA）
+・近 7 天活躍裝置 ${fmt(a.d7)} 台、近 30 天 ${fmt(a.d30)} 台；${fmt(d.back)} 台裝置使用超過一天
+・${fmt(t.accounts)} 個帳號連結 Google 登入同步、${fmt(d.subs)} 台裝置訂閱每日提醒
+・累計完成 ${fmt(t.quizzes)} 次測驗、${fmt(t.checkins)} 次收聽打卡`;
+}
+function render(){
+  $("who").innerHTML=DEMO?"":user?`<span>${esc(user.email||"")}</span><button id="out" type="button">登出</button>`:"";
+  if(!DEMO&&!user){$("app").innerHTML=`<div class="gate"><p>請用管理者的 Google 帳號登入。${err?`<br><span class="err">${esc(err)}</span>`:""}</p><button class="pri" id="in" type="button">用 Google 登入</button></div>`;return}
+  if(!data){$("app").innerHTML=`<div class="gate"><p class="${err?"err":""}">${busy?"讀取中…":esc(err||"沒有資料")}</p>${busy?"":`<button id="re" type="button">再試一次</button>`}</div>`;return}
+  const d=data,t=d.tot,a=d.act,rows=days(d);
+  const pct=(n,of)=>of?Math.round(n/of*100)+"%":"–";
+  const diff=a.d7-a.prev7,trend=a.prev7?`<span class="${diff>0?"up":diff<0?"down":""}">${diff>0?"▲":diff<0?"▼":""} ${diff>0?"+":""}${diff}</span> 比前 7 天（${fmt(a.prev7)}）`:"前 7 天還沒有資料";
+  const tile=(k,v,n,hero)=>`<div class="tile${hero?" hero":""}"><div class="k">${k}</div><div class="v">${fmt(v)}</div><div class="n">${n}</div></div>`;
+  $("meta").textContent=`統計從 ${d.since} 開始，今天是 ${d.today}（台灣時間）。只有網站管理者看得到。`;
+  $("app").innerHTML=`
+  ${DEMO?`<p class="demo">示範資料：下面全是假數字，只用來看版面。</p>`:""}
+  <div class="bar"><label class="tog"><input type="checkbox" id="ex" ${ex?"checked":""}>不算我自己的裝置</label><span><button id="re" type="button">${busy?"讀取中…":"重新整理"}</button></span></div>
+  <div class="tiles">
+    ${tile("安裝成 App 的裝置",t.installs,`打開過遊戲的裝置裡佔 ${pct(t.installs,t.players)}`,1)}
+    ${tile("近 7 天活躍裝置",a.d7,trend,1)}
+    ${tile("連結 Google 的帳號",t.accounts,`共 ${fmt(t.linked)} 台裝置登入`,1)}
+    ${tile("每日提醒訂閱",d.subs,"目前開著提醒的裝置",1)}
+    ${tile("今天活躍",a.d1,"今天打開過遊戲的裝置")}
+    ${tile("近 30 天活躍",a.d30,`其中近 7 天從 App 打開 ${fmt(a.app7)} 台`)}
+    ${tile("完成測驗",t.quizzes,"累計次數")}
+    ${tile("收聽打卡",t.checkins,"累計次數")}
+  </div>
+
+  <h2>每天有幾台裝置在用</h2><p class="sub">最近 ${rows.length} 天，當天打開過遊戲的裝置數（不含只看介紹頁）。</p>
+  <div class="card"><div class="legend"><span><i style="background:var(--s1)"></i>瀏覽器</span><span><i style="background:var(--s2)"></i>已安裝的 App</span></div>
+    <div class="chart" id="chart">${chart(rows,cw())}</div>
+    <details><summary>看每天的數字</summary><div class="scroll"><table><tr><th>日期</th><th>造訪</th><th>活躍</th><th>瀏覽器</th><th>App</th><th>新裝置</th><th>新安裝</th><th>測驗</th><th>打卡</th></tr>
+      ${[...rows].reverse().map(r=>`<tr><td>${r.day}</td><td>${fmt(r.visitors)}</td><td>${fmt(r.active)}</td><td>${fmt(r.web)}</td><td>${fmt(r.app)}</td><td>${fmt(r.fresh)}</td><td>${fmt(r.inst)}</td><td>${fmt(r.q)}</td><td>${fmt(r.c)}</td></tr>`).join("")}</table></div></details></div>
+
+  <div class="two">
+    <div><h2>從看到，到留下來</h2><p class="sub">累計的裝置數，每一層佔造訪裝置的比例。</p>
+      <div class="card"><div class="fun">
+        ${[["造訪（含介紹頁）",t.visitors],["打開過遊戲",t.players],["用了不只一天",d.back],["安裝成 App",t.installs],["連結 Google",t.linked]].map(([k,v])=>`<span>${k}</span><div class="tr"><b style="width:${t.visitors?Math.max(0,v/t.visitors*100):0}%"></b></div><span class="num">${fmt(v)}<small>${pct(v,t.visitors)}</small></span>`).join("")}
+      </div></div></div>
+    <div><h2>用什麼裝置</h2><p class="sub">打開過遊戲的裝置。</p>
+      <div class="card"><table><tr><th>平台</th><th>裝置</th><th>已安裝</th></tr>
+        ${d.plats.length?d.plats.map(p=>`<tr><td>${PLAT[p.plat]||p.plat}</td><td>${fmt(p.n)}</td><td>${fmt(p.installs)}</td></tr>`).join(""):`<tr><td colspan="3" style="text-align:center;color:var(--mute)">還沒有資料</td></tr>`}</table></div></div>
+  </div>
+
+  <h2>放進履歷的摘要</h2><p class="sub">依目前的數字產生，可以直接複製再改寫。</p>
+  <textarea id="sum" readonly rows="7">${esc(summary(d))}</textarea>
+  <p style="margin:8px 0 0"><button id="copy" type="button">複製摘要</button></p>
+
+  <h2>其他後台</h2><p class="sub">這兩個數字在各自的後台看比較準。</p>
+  <div class="links"><a class="btn" href="https://console.firebase.google.com/project/podcast-island/authentication/users" target="_blank" rel="noopener">Firebase：Google 登入的帳號名單</a><a class="btn" href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener">Cloudflare Web Analytics：頁面瀏覽與來源</a></div>
+
+  <h2>這些數字怎麼算</h2>
+  <ul class="notes">
+    <li>算的是「裝置」不是「人」：同一個人的手機和電腦算兩台；清除瀏覽器資料後會算成新裝置。iPhone 加到主畫面的 App 和 Safari 也各算一台。</li>
+    <li>「安裝成 App」＝曾經從主畫面或桌面圖示打開，或瀏覽器回報安裝完成。之後移除 App 不會扣回來。</li>
+    <li>「活躍」＝當天打開過遊戲。每台裝置一天只算一次，日期用台灣時間。</li>
+    <li>「連結 Google 的帳號」只算統計開始後打開過遊戲的帳號；完整名單以 Firebase 後台為準。</li>
+    <li>統計開始前的使用不在裡面。瀏覽器開了「不要追蹤」的訪客、擋下連線的訪客也不在裡面，所以實際數字只會比這裡多。</li>
+    <li>「不算我自己的裝置」會排除登入過你這個 Google 帳號的裝置；你沒登入過的裝置還是會算進去。</li>
+  </ul>`;
+  const tip=$("tip"),box=$("chart");
+  box.querySelectorAll(".hit").forEach(h=>{
+    const show=()=>{const r=rows[+h.dataset.i],b=box.getBoundingClientRect(),hb=h.getBoundingClientRect();
+      tip.innerHTML=`<b>${r.day}</b><br><i style="background:var(--s2)"></i>App ${fmt(r.app)}<br><i style="background:var(--s1)"></i>瀏覽器 ${fmt(r.web)}<br>合計 ${fmt(r.active)}`;
+      const x=Math.min(b.width-70,Math.max(70,hb.left-b.left+hb.width/2));tip.style.left=x+"px";tip.style.top=Math.max(84,hb.top-b.top+hb.height*.25)+"px";tip.classList.add("on")};
+    h.addEventListener("pointerenter",show);h.addEventListener("pointerdown",show);h.addEventListener("pointerleave",()=>tip.classList.remove("on"))});
+}
+document.addEventListener("click",async e=>{
+  const id=e.target&&e.target.id;
+  if(id==="in"){err="";try{await FB.signIn(false)}catch(x){const c=(x&&x.code)||"";if(!/popup-closed|cancelled/.test(c)){err="登入沒有成功（"+(c||"未知錯誤")+"）";render()}}}
+  if(id==="out"){try{await FB.signOut()}catch(x){}}
+  if(id==="re")load();
+  if(id==="copy"){const s=$("sum");try{await navigator.clipboard.writeText(s.value)}catch(x){s.select();document.execCommand("copy")}e.target.textContent="已複製";setTimeout(()=>{const b=$("copy");if(b)b.textContent="複製摘要"},1600)}
+});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="ex"){ex=e.target.checked;try{localStorage.setItem("pq-stats-ex",ex?"1":"0")}catch(x){}load()}});
+
+let rz=null,lastW=cw();addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(data&&cw()!==lastW){lastW=cw();render()}},200)});
+if(DEMO)load();
+else{
+  try{
+    FB=await import("./sync/firebase.js");
+    const cfg=Object.assign({},FB_CONFIG);
+    if(/\.pages\.dev$/i.test(location.hostname))cfg.authDomain=location.host; // 和遊戲一樣，用自己的網域登入（functions/__ 代理）
+    FB.start(cfg);
+    FB.redirectResult().catch(()=>{});
+    FB.onUser(u=>{user=u||null;data=null;if(user)load();else render()});
+  }catch(e){$("app").innerHTML=`<div class="gate"><p class="err">登入元件載入失敗，請檢查網路後重新整理。</p></div>`}
+}
+</script>
+</body>
+</html>

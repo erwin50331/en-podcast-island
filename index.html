@@ -1564,7 +1564,7 @@ function fbLoad(){
     m.start(cfg);FB=m;
     m.redirectResult().catch(e=>{CL.err=authMsg(e);render()});
     m.onUser(u=>{CL.user=u||null;cloud=u?"ok":"local";
-      if(u){SY.on=true;SY.email=u.email||"";syWrite();cloudFirst(u);liveOn(u);socOnUser(u)}
+      if(u){SY.on=true;SY.email=u.email||"";syWrite();cloudFirst(u);liveOn(u);socOnUser(u);try{stSoon()}catch(e){}}
       else{liveOff();socOnUser(null);if(SY.on)CL.err=SY.out?"":"登入過期了，請重新登入"}
       render()});
     return m})().catch(e=>{fbP=null;CL.err="雲端同步載入失敗，請檢查網路後再試";render();throw e});
@@ -2005,7 +2005,7 @@ function markListened(epId,manual,quiet){
   if(!manual&&listened(ep.id)){toast("這集已經打過卡囉");return}
   const gain=20+Math.min(20,Math.round((ep.min||10)/3));
   const credit=Math.max(0,(ep.min||0)*60-((S.epSec||{})[ep.id]||0));
-  S.listens.push({ep:ep.id,show:ep.show,title:ep.title,min:ep.min||0,date:today(),ts:Date.now(),gain,credit});
+  S.listens.push({ep:ep.id,show:ep.show,title:ep.title,min:ep.min||0,date:today(),ts:Date.now(),gain,credit});stBump("c");
   {const d=day();d.s=(d.s||0)+credit;}
   if(manual&&!S.extraEps.some(e=>e.id===ep.id))S.extraEps.push(ep);
   day().l++;S.xp+=gain;
@@ -2300,7 +2300,7 @@ function nextQ(){
   if(c===n){bonus=15;S.xp+=bonus;S.stats.perfect++}
   if(Q.meta.ep){S.pending=S.pending.filter(x=>x!==Q.meta.ep)}
   const items=Q.qs.map((q,j)=>({q:q.q,t:q.type,o:q.type==="mc"?q.opts:null,a:q.type==="mc"?q.opts[q.a]:q.a,m:Q.mine[j]||"",k:!!Q.res[j],w:q.word||"",z:q.zh||"",x:q.ex||"",ap:Q.appeal[j]||null}));
-  S.qlog.push({ep:Q.meta.ep||"",title:Q.title,c,n,src:Q.meta.src||"",date:today(),ts:Date.now(),items});if(S.qlog.length>400)S.qlog=S.qlog.slice(-400);
+  S.qlog.push({ep:Q.meta.ep||"",title:Q.title,c,n,src:Q.meta.src||"",date:today(),ts:Date.now(),items});stBump("q");if(S.qlog.length>400)S.qlog=S.qlog.slice(-400);
   S.qlog.slice(0,-80).forEach(x=>{delete x.items});
   save();render();
   const L=lvl();
@@ -4204,8 +4204,35 @@ function rmRow(I){
 /* ---------- INSTALL: PWA guide ---------- */
 let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(route==="install")render()});
-addEventListener("appinstalled",()=>{deferredPrompt=null;toast("安裝好了！圖示可能要等一分鐘才出現。主畫面沒看到的話，到應用程式列表搜尋「闖關」");if(route==="install")render()});
+addEventListener("appinstalled",()=>{deferredPrompt=null;try{ST.inst=1;stSave();stSoon(500)}catch(e){}toast("安裝好了！圖示可能要等一分鐘才出現。主畫面沒看到的話，到應用程式列表搜尋「闖關」");if(route==="install")render()});
 const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true}catch(e){return false}};
+/* ---------- 匿名使用統計：讓管理者知道大約有多少裝置在用、多少裝了 App（說明見隱私權政策）。
+   每台裝置一組隨機代碼，一天最多回報一次，另外只帶：是不是從 App 圖示打開、平台大類、當天打卡與測驗的次數。
+   不含收聽或答題內容；瀏覽器開了「不要追蹤」就完全不送。接收端是 Cloudflare Worker（repo 的 push/，functions/api/stat/）。 ---------- */
+const STAT={api:"api/stat"}; // null＝關閉
+const ST_KEY="podcast-quest-stat";
+let ST={id:"",day:"",app:false,gs:"",q:0,c:0,inst:0};try{ST={...ST,...JSON.parse(localStorage.getItem(ST_KEY)||"{}")}}catch(e){}
+const stSave=()=>{try{localStorage.setItem(ST_KEY,JSON.stringify(ST))}catch(e){}};
+const stOff=()=>{try{return !STAT.api||TEST||!!DEMO||!/^https?:$/.test(location.protocol)||navigator.doNotTrack==="1"||window.doNotTrack==="1"||navigator.globalPrivacyControl===true}catch(e){return true}};
+const stPlat=()=>{const u=navigator.userAgent||"";return /Android/i.test(u)?"android":rmIOS()?"ios":/Windows/i.test(u)?"windows":/Macintosh|Mac OS X/i.test(u)?"mac":/Linux|CrOS/i.test(u)?"linux":"other"};
+let stBusy=false;
+async function stPing(){
+  if(stOff()||stBusy)return;
+  const t=today(),app=isStandalone(),g=await rmGrp();
+  if(ST.day===t&&!ST.q&&!ST.c&&!ST.inst&&(ST.app||!app)&&(!g||g===ST.gs))return; // 今天報過了，也沒有新東西
+  stBusy=true;
+  try{
+    if(!/^[a-f0-9]{32}$/.test(ST.id)){const a=new Uint8Array(16);crypto.getRandomValues(a);ST.id=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");stSave()}
+    const q=ST.q|0,c=ST.c|0,inst=!!ST.inst;
+    const r=await fetch(STAT.api+"/ping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ST.id,pg:"app",app,plat:stPlat(),g,inst,q,c}),keepalive:true});
+    if(r.ok){ST.q=Math.max(0,(ST.q|0)-q);ST.c=Math.max(0,(ST.c|0)-c);if(inst)ST.inst=0;ST.app=app||(ST.day===t&&ST.app);ST.day=t;if(g)ST.gs=g;stSave()}
+  }catch(e){}
+  stBusy=false;
+}
+let stT=null;const stSoon=(ms=4000)=>{clearTimeout(stT);stT=setTimeout(stPing,ms)};
+const stBump=k=>{try{if(stOff())return;ST[k]=(ST[k]|0)+1;stSave();stSoon()}catch(e){}};
+setTimeout(stPing,6000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")stSoon(1500)});
 async function installNow(){
   if(!deferredPrompt){toast("這個瀏覽器要用選單安裝，照下面的步驟做就可以");return}
   deferredPrompt.prompt();

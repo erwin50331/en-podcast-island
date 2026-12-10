@@ -47,7 +47,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
 <header><div class="in"><a class="brand" href="./"><img src="icons/icon-192.png" alt="">Podcast 闖關島</a><a class="back" href="./">回到闖關島</a></div></header>
 <main>
   <h1>隱私權政策</h1>
-  <p class="meta">生效日期：2026 年 12 月 10 日　｜　最後更新：2026 年 12 月 10 日</p>
+  <p class="meta">生效日期：2026 年 12 月 10 日　｜　最後更新：2026 年 12 月 11 日</p>
   <p class="intro">本隱私權政策說明 Podcast 闖關島（網址 https://podcast-island.pages.dev，以下稱「本網站」）在你使用網站與可安裝的網頁應用程式（以下合稱「本服務」）時，會蒐集哪些資料、如何使用與保存，以及你可以行使的權利。本服務不需註冊即可使用；Google 帳號登入為選擇性功能。</p>
 
   <nav class="toc" aria-label="目錄"><b>目錄</b><ol>
@@ -90,8 +90,19 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <tr><td>通知內容用資料</td><td>你的名字（遊戲內暱稱）、等級與等級動物、最近一次收聽的節目名稱與日期、尚未聽完或有新集數的節目名稱、當天是否已打卡、請假日期</td></tr>
     <tr><td>帳號關聯（僅登入時）</td><td>由 Google 帳號識別碼經單向雜湊產生的代碼，用來讓同一帳號的多台裝置一天合計只收到一則提醒；無法由此代碼反推你的帳號</td></tr>
   </table>
-  <h3>5. 不蒐集的資料</h3>
-  <p>本服務未使用廣告、廣告追蹤或 Google Analytics 等流量分析工具，也不蒐集你的位置資訊。</p>
+  <h3 id="stat">5. 匿名使用統計</h3>
+  <p>為了解大約有多少裝置使用本服務，本服務會在你開啟網站或應用程式時，每台裝置每天至多回報一次下列資料。這項統計不需登入，也無法用來辨識你是誰：</p>
+  <table>
+    <tr><th style="width:30%">類別</th><th>內容</th></tr>
+    <tr><td>裝置代碼</td><td>一組隨機產生、儲存在你瀏覽器中的代碼，用來避免同一台裝置重複計算；清除瀏覽器資料後會重新產生</td></tr>
+    <tr><td>使用方式</td><td>開啟的是介紹頁還是遊戲、是否從已安裝的應用程式圖示開啟、是否剛完成安裝、平台大類（Android、iOS、Windows、Mac、Linux 或其他）</td></tr>
+    <tr><td>次數</td><td>當天打卡的次數與完成測驗的次數；不含收聽了哪些節目、題目或作答內容</td></tr>
+    <tr><td>帳號關聯（僅登入時）</td><td>與每日提醒相同的單向雜湊代碼，用來計算有多少個帳號連結了 Google 登入；無法由此代碼反推你的帳號</td></tr>
+  </table>
+  <p>統計不儲存 IP 位址、完整的瀏覽器識別字串、電子郵件或暱稱。瀏覽器若開啟「不要追蹤」（Do Not Track）或「全球隱私控制」（Global Privacy Control），本服務不會傳送上述統計資料。</p>
+  <p>此外，本網站使用 Cloudflare Web Analytics 統計頁面瀏覽次數、來源網站、國家或地區、瀏覽器與裝置類型。該服務不使用 Cookie，也不建立可辨識個人的紀錄。</p>
+  <h3>6. 不蒐集的資料</h3>
+  <p>本服務未使用廣告、廣告追蹤或 Google Analytics，也不蒐集你的精確位置資訊。</p>
 
   <h2 id="s2">二、使用目的</h2>
   <ul>
@@ -100,6 +111,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>播放狀態：讓你在另一台裝置從相同位置繼續收聽，並在新裝置開始播放時暫停原裝置。</li>
     <li>島友：讓你和你邀請或接受的島友、同一小組的成員，互相看到彼此的名字、等級動物及前一天是否打卡。</li>
     <li>表單資料：處理節目建議、回覆問題與錯誤回報。</li>
+    <li>匿名使用統計：計算造訪、安裝與持續使用本服務的裝置數量，作為改善服務與呈現服務成果的依據；僅以加總後的數字呈現。</li>
     <li>每日提醒：在你選擇的時間傳送提醒通知、判斷當天是否已打卡或請假而不傳送，以及挑選通知的文字內容。</li>
   </ul>
   <p>上述資料不會用於行銷、廣告或其他與本服務無關的目的。</p>
@@ -110,6 +122,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>資料庫存取規則設定為僅限已登入的本人讀寫自己的學習進度與播放狀態，其他使用者無法讀取。</li>
     <li>島友功能的公開小卡（名字、等級動物、最近幾天是否打卡）只有雙方都同意的島友，以及同一小組的成員能讀取；其他使用者無法讀取。島友看不到你的電子郵件、大頭貼、收聽集數、答題紀錄或其他學習進度。</li>
     <li>每日提醒的資料儲存在 Cloudflare D1 資料庫，只有提醒服務本身能讀取。通知內容在傳送前會依 Web Push 標準加密，只有你的裝置能解開。</li>
+    <li>匿名使用統計與每日提醒儲存在同一個 Cloudflare D1 資料庫；統計結果只有網站管理者登入後才能檢視，且僅以加總數字呈現。</li>
     <li>網站全程使用 HTTPS 加密連線。</li>
     <li>網站管理者具有 Firebase 管理後台權限，技術上可檢視儲存的資料；僅在你回報問題並需要協助，或處理刪除請求時查看。</li>
   </ul>
@@ -124,14 +137,15 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <tr><td><a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener">Formspree</a></td><td>接收許願池、聯絡表單與題目回報的內容</td></tr>
     <tr><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Fonts</a></td><td>載入網站字型</td></tr>
     <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Pages</a></td><td>網站代管；會產生一般的連線紀錄</td></tr>
-    <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Workers 與 D1</a></td><td>每日提醒的排程、資料儲存與通知傳送</td></tr>
+    <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Workers 與 D1</a></td><td>每日提醒的排程、資料儲存與通知傳送；匿名使用統計的接收與儲存</td></tr>
+    <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Web Analytics</a></td><td>不使用 Cookie 的頁面瀏覽統計</td></tr>
     <tr><td>瀏覽器的推播服務</td><td>傳遞每日提醒通知，依你使用的瀏覽器而定（例如 Google Chrome 使用 Firebase Cloud Messaging、Safari 使用 Apple Push Notification service、Firefox 使用 Mozilla Push Service）；僅經手加密後的通知內容</td></tr>
   </table>
 
   <h2 id="s5">五、Cookie 與本機儲存</h2>
   <ul>
     <li>本網站本身不設定追蹤用 Cookie。</li>
-    <li>本服務使用瀏覽器的本機儲存（localStorage）保存學習紀錄與設定，使用 IndexedDB 保存 Google 登入狀態，並使用 Service Worker 快取網站檔案以便離線使用。</li>
+    <li>本服務使用瀏覽器的本機儲存（localStorage）保存學習紀錄、設定與匿名使用統計的裝置代碼，使用 IndexedDB 保存 Google 登入狀態，並使用 Service Worker 快取網站檔案以便離線使用。</li>
     <li>內嵌的 Spotify 與 YouTube 播放器可能依其政策設定 Cookie。</li>
     <li>你可以隨時透過瀏覽器設定清除上述資料；未登入時，清除後學習紀錄將無法復原。</li>
   </ul>
@@ -143,6 +157,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>播放狀態：僅保留最新一筆，每次播放時覆蓋；刪除雲端紀錄時一併刪除。</li>
     <li>島友資料：保存至你解除島友、退出或刪除小組，或刪除雲端紀錄為止。</li>
     <li>每日提醒資料：保存至你關閉提醒為止，關閉時立即刪除；連續 30 天未開啟本服務，或推播服務回報通知位址已失效時，也會自動刪除。</li>
+    <li>匿名使用統計：每日的使用紀錄保存 400 天後自動刪除；每台裝置的彙總紀錄（首次與最近一次使用日期、是否安裝、累計次數）持續保存，用於計算累計數量。</li>
     <li>Google 登入紀錄：保存至你提出刪除請求為止。</li>
     <li>表單內容：保存在 Formspree 與網站管理者的電子郵件信箱中，你可以要求刪除。</li>
   </ul>
@@ -155,7 +170,8 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li><b>解除島友、退出小組</b>：在「島友」頁面隨時解除任一位島友或退出小組，對方將無法再看到你的公開小卡。</li>
     <li><b>刪除雲端資料</b>：點選右上角的帳號頭像，選擇「刪除雲端紀錄」，雲端的學習進度、播放狀態及島友資料（公開小卡、島友名單、邀請連結、小組成員資格；你建立的小組會一併刪除）會立即刪除並登出；裝置中的紀錄會保留。</li>
     <li><b>關閉每日提醒</b>：在首頁最下面的「每日蓋島提醒」關閉開關，提醒服務中的資料會立即刪除；也可以在瀏覽器或手機設定中關閉本網站的通知。</li>
-    <li><b>刪除帳號紀錄</b>：透過<a href="intro.html#contact">聯絡表單</a>提供你登入使用的電子郵件地址，網站管理者會刪除你的 Google 登入紀錄及其他相關資料。</li>
+    <li><b>停止匿名使用統計</b>：在瀏覽器開啟「不要追蹤」或「全球隱私控制」後，本服務不再傳送統計資料。</li>
+    <li><b>刪除帳號紀錄</b>：透過<a href="intro.html#contact">聯絡表單</a>提供你登入使用的電子郵件地址，網站管理者會刪除你的 Google 登入紀錄及其他相關資料（包含匿名使用統計中的帳號關聯代碼）。</li>
     <li><b>更正或刪除表單內容</b>：透過聯絡表單提出請求。</li>
   </ul>
 
