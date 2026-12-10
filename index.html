@@ -1832,9 +1832,9 @@ function reviewSheet(ts){
      ${it.ap?`<div class="w" style="border-top:1px dashed var(--line2);padding-top:6px;margin-top:2px"><b>${it.ap.v==="accept"?"上訴成功":it.ap.v==="noted"?"已回報":"上訴未成立"}</b>　你的理由：${esc(it.ap.reason)}<br><span class="mute">${esc(it.ap.msg)}</span></div>`:""}
    </div>`).join("")}`);
 }
-const STREAK_GOALS=[3,7,14,30,60,100,200,365];
+const STREAK_GOALS=[3,7,14,30,60,100,200,365,500,750,1000];
 /* 連續打卡里程碑卡＋自己和自己比的排行：每一段連續紀錄都從 S.days 和請假算出來，不另外存，多裝置合併自然一致 */
-const STREAK_CARDS=[3,7,14,30,60,100,200,365];
+const STREAK_CARDS=[3,7,14,30,60,100,200,365,500,750,1000];
 const nextDay=k=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+1);return dkey(d)};
 function streakRuns(){ // [{from,to,n,leave,live}]：from／to 是第一天和最後一天打卡，中間的請假日不算天數也不會斷
   const ks=Object.keys(S.days).filter(k=>active(k)&&!onLeave(k)).sort();const runs=[];let cur=null;
@@ -3032,7 +3032,7 @@ function stkSpec(c){ // 連續打卡卡：金框火焰章＋天數、起訖日�
   const L=lvl(),R=streakRank(),r=R.find(x=>x.from===c.from)||{from:c.from,to:c.from,n:c.n,rank:1,leave:0};
   const n=c.n||r.n,to=c.n&&c.n<r.n?(()=>{let d=r.from,k=1;while(k<n){d=nextDay(d);if(!onLeave(d))k++}return d})():r.to; // 里程碑卡停在達成那天
   const best=Math.max(S.best||0,...R.map(x=>x.n),0),tot=Object.keys(S.days).filter(k=>active(k)&&!onLeave(k)).length;
-  const isTop=r.rank===1,cx=300,cy=178,big=String(n).length>=3?62:74,pw=(x,y,a,o)=>`<g transform="rotate(${a} ${x} ${y})" opacity="${o}" color="#9A7731">${nest(paw(),x-11,y-11,22,22)}</g>`;
+  const isTop=r.rank===1,cx=300,cy=178,big=String(n).length>=4?54:String(n).length>=3?62:74,pw=(x,y,a,o)=>`<g transform="rotate(${a} ${x} ${y})" opacity="${o}" color="#9A7731">${nest(paw(),x-11,y-11,22,22)}</g>`;
   const ring=`<circle cx="${cx}" cy="${cy}" r="92" fill="url(#cgGold)"/><circle cx="${cx}" cy="${cy}" r="84" fill="#16171A" stroke="#FFF6DA" stroke-opacity=".6" stroke-width="1.5"/>
     <circle cx="${cx}" cy="${cy}" r="74" fill="none" stroke="#D9BC7A" stroke-width="2.4" stroke-dasharray=".1 7.4" stroke-linecap="round"/>
     <g color="#EBD196">${nest(ic("fire",1.8),cx-17,cy-66,34,34)}</g>${cardSpark(cx-120,cy-56,10)}${cardSpark(cx+126,cy-30,8,.85)}${cardSpark(cx+108,cy-84,5,.7)}`;
