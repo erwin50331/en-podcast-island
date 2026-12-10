@@ -16,6 +16,11 @@ Hidden packs: ids listed in data/hidden-packs.json ({"<pack id>": {"title", "why
 packs.json (Erwin's choice to take an episode off the site; the pack stays in the database, so
 removing the id from that file brings it back).
 
+Pinned packs: for ids listed in data/pinned-packs.json ({"<pack id>": "why"}) the title, desc and questions
+already in packs.json are kept instead of the database copy. Packs written to the database by an agent
+that retyped the text can pick up wrong Chinese characters; the files merged into packs.json are the
+checked originals. To fix a pinned pack, edit packs.json (and the database), not only the database.
+
 Each pack also gets "lv" (estimated difficulty, see scripts/difficulty.py; needs the
 wordfreq package, which is pip-installed automatically if missing).
 
@@ -106,7 +111,23 @@ def clean_pack(pid, d):
     url = str(tx.get("url") or "")
     if url.startswith("https://") and not any(h in url for h in BLOCKED_TX_HOSTS):
         p["tx"] = {"url": url}
+    if d.get("yt"):
+        p["yt"] = str(d["yt"])
     return p, None
+
+
+def apply_tx_links(packs, path):
+    """Official transcript links checked by hand (data/tx-links.json: id -> {"url", "full"?}).
+    They replace the pack's tx. "full": true marks a file whose name doesn't say "transcript"
+    but which was opened and checked to contain the full episode transcript."""
+    links = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    n = 0
+    for p in packs:
+        t = links.get(p["id"])
+        if t and str(t.get("url", "")).startswith("https://"):
+            p["tx"] = {"url": t["url"], **({"full": True} if t.get("full") else {})}
+            n += 1
+    return n
 
 
 def apply_spotify_ids(packs, idmap_path):
@@ -130,6 +151,7 @@ def main():
         dst = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "data/packs.json")
         data = json.loads(dst.read_text(encoding="utf-8"))
         apply_spotify_ids(data["packs"], dst.parent / "spotify-ids.json")
+        apply_tx_links(data["packs"], dst.parent / "tx-links.json")
         dst.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(1 for p in data["packs"] if "sp" in p)
         print(f"applied Spotify ids: {n} packs with sp, {sum(1 for p in data['packs'] if p.get('noSp'))} noSp")
@@ -149,12 +171,29 @@ def main():
         else:
             skipped.append((f.stem, why))
     apply_spotify_ids(packs, dst.parent / "spotify-ids.json")
+    print(f"tx-links.json: set official transcript links on {apply_tx_links(packs, dst.parent / 'tx-links.json')} packs")
     hidden_path = dst.parent / "hidden-packs.json"
     hidden = json.loads(hidden_path.read_text(encoding="utf-8")) if hidden_path.exists() else {}
     if hidden:
         before = len(packs)
         packs = [p for p in packs if p["id"] not in hidden]
         print(f"hidden-packs.json: left out {before - len(packs)} packs")
+    pinned_path = dst.parent / "pinned-packs.json"
+    pinned = json.loads(pinned_path.read_text(encoding="utf-8")) if pinned_path.exists() else {}
+    if pinned:
+        try:
+            old = {p["id"]: p for p in json.loads(dst.read_text(encoding="utf-8"))["packs"]}
+        except Exception:  # noqa: BLE001
+            old = {}
+        n = 0
+        for p in packs:
+            o = old.get(p["id"])
+            if p["id"] in pinned and o:
+                for k in ("title", "desc", "questions"):
+                    if k in o:
+                        p[k] = o[k]
+                n += 1
+        print(f"pinned-packs.json: kept the packs.json text of {n} packs")
     packs.sort(key=lambda p: (p["date"], p["id"]), reverse=True)
     previous = {}
     try:
