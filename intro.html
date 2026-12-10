@@ -657,6 +657,26 @@ footer a{color:#cfc8b6}
 .stag>*.in{opacity:1;transform:none;transition:opacity .4s ease,transform .5s cubic-bezier(.2,1.4,.4,1)}
 .stag>.chip.in:hover{transform:translateY(-3px)}
 @media(prefers-reduced-motion:reduce){.chipmore{animation:none}.week div{opacity:1;transform:none}}
+
+/* 08 島友：建立小組 → QR Code → 同學加入 → 隔天看打卡 */
+.grpc{width:min(440px,100%);background:#fff;border-radius:26px;padding:24px;box-shadow:0 30px 70px -34px rgba(40,30,10,.5);color:var(--ink)}
+.grpc .gh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}.grpc .gh b{font-size:19px}.grpc .gh small{color:#8b8678;font-size:12.5px}
+.gform{display:flex;gap:8px}.gform input{flex:1;min-width:0;border:1.5px solid #e4dccb;border-radius:999px;padding:11px 16px;font:inherit;font-size:15px;background:#fbf8f1;color:var(--ink)}.gform input:focus{outline:none;border-color:var(--gold2)}
+.gform button,.gagain{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;background:#17181c;color:#f6f2ea;white-space:nowrap}
+.gqr{display:flex;gap:16px;align-items:center;margin-top:18px;animation:gpop .45s cubic-bezier(.2,1.4,.4,1)}
+.qrbox{width:132px;flex:none;padding:8px;border-radius:16px;border:1.5px solid #e9e1cf;background:#fff}.qrbox svg{display:block;width:100%;height:auto}
+.qrside{display:flex;flex-direction:column;gap:6px}.qrside b{font-size:17px}.qrside span{font-size:13.5px;color:#5c5a54;line-height:1.55}.qrside small{font-size:11.5px;color:#a39d8e}
+.gjoin{margin-top:18px;border-top:1px dashed #e4dccb;padding-top:14px}.gjh{display:flex;justify-content:space-between;font-size:13.5px;color:#5c5a54;margin-bottom:12px}.gjh b{color:var(--gold3)}.gcnt{font-weight:600;color:var(--ink)}
+.gpeople{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.gp{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;animation:gpop .4s cubic-bezier(.2,1.5,.4,1) both}
+.gp .av{position:relative;width:52px;height:52px;border-radius:16px;background:#fff;border:1px solid #ece6d8;box-shadow:0 8px 18px -12px rgba(60,40,0,.4)}.gp .av img{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain}
+.gp .bd{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px dashed #d8d2c4;display:grid;place-items:center;transform:scale(0);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.gp .bd.on{transform:scale(1)}.gp .bd.s1{border:1.5px solid var(--gold2);background:#fbf6e8}.gp .bd.s2{border:1.5px solid #d8d2c4}
+.gp .bd svg{width:13px;height:13px}
+.gagain{display:block;margin:18px auto 0;background:#fff;color:var(--ink);border:1.5px solid #e4dccb}
+.grpc [hidden]{display:none!important}
+@keyframes gpop{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gqr,.gp{animation:none}.gp .bd{transition:none}}
 </style>
 </head>
 <body>
@@ -873,8 +893,14 @@ footer a{color:#cfc8b6}
 </div></section>
 
 <section class="feat f-cream rev" id="friends"><div class="wrap">
-  <div class="txt reveal"><div class="no">08　島友</div><h3>和島友<br>一起<em>打卡</em></h3><p>傳一個邀請連結給朋友或另一半，對方按「接受」就成為島友，每天看看彼此昨天有沒有打卡。</p><p>老師可以幫全班開一個小組：把小組連結貼到班群，或投影 QR Code，學生掃一下就加入，一組最多 40 人。</p><p class="accnote">島友只看得到名字、等級動物和昨天的打卡狀態。雙方都要用 Google 登入。</p></div>
-  <div class="vis"><div class="ph a"><div class="sc"><img src="docs/readme/screens/friends.jpg" alt="首頁的「島友昨天」：一排小動物，有打卡的戴著金色腳印" loading="lazy"></div></div></div>
+  <div class="txt reveal"><div class="no">08　島友</div><h3>和島友<br>一起<em>打卡</em></h3><p>傳一個邀請連結給朋友或另一半，對方按「接受」就成為島友，每天看看彼此昨天有沒有打卡。</p><p>老師可以幫全班開一個小組：把小組連結貼到班群，或投影 QR Code，學生掃一下就加入，一組最多 40 人。</p><p class="accnote">島友只看得到名字、等級動物和昨天的打卡狀態。雙方都要用 Google 登入。</p><div class="tapme">輸入班級名稱，產生 QR Code 試試</div></div>
+  <div class="vis play"><div class="grpc" id="grpc">
+    <div class="gh"><b>建立小組</b><small>老師版示範</small></div>
+    <form class="gform" id="gform"><input id="gname" maxlength="16" value="三年二班" aria-label="小組名稱" autocomplete="off"><button type="submit">產生 QR Code</button></form>
+    <div class="gqr" id="gqr" hidden><div class="qrbox" id="qrbox"></div><div class="qrside"><b id="gtitle"></b><span>投影出來，同學用手機相機掃一下就加入</span><small>示範用，掃了會回到這一頁</small></div></div>
+    <div class="gjoin" id="gjoin" hidden><div class="gjh"><span id="gstat"></span><span class="gcnt" id="gcnt"></span></div><div class="gpeople" id="gpeople"></div></div>
+    <button type="button" class="gagain" id="gagain" hidden>再玩一次</button>
+  </div></div>
 </div></section>
 </div>
 
@@ -1409,6 +1435,36 @@ function sfx(kind){
   pn.addEventListener("click",function(e){var b=e.target.closest(".fakebtn");if(!b)return;
     if(b.dataset.f==="ex"){document.getElementById("fo1").innerHTML='<span class="file">📄 podcast-island-備份.json</span> 存好了';if(window.sfx)sfx("toggle")}
     else{document.getElementById("fo2").innerHTML='<span class="okk">✓ 進度搬回來了：Lv.5、聽過 16 集</span>';if(window.sfx)sfx("correct")}});
+})();
+</script>
+<script>
+// 08 島友示範：輸入班級名稱 → 產生 QR Code → 同學一個個加入 → 隔天看誰打卡了
+(function(){
+  var f=document.getElementById("gform");if(!f)return;
+  var qr=document.getElementById("gqr"),box=document.getElementById("qrbox"),tt=document.getElementById("gtitle"),jn=document.getElementById("gjoin"),pp=document.getElementById("gpeople"),st=document.getElementById("gstat"),cnt=document.getElementById("gcnt"),again=document.getElementById("gagain"),inp=document.getElementById("gname");
+  var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var PAW='<svg viewBox="0 0 24 24"><g fill="#b08a3c"><ellipse cx="12" cy="15.5" rx="5" ry="4"/><ellipse cx="6" cy="10" rx="1.9" ry="2.6" transform="rotate(-25 6 10)"/><ellipse cx="9.8" cy="6.6" rx="1.9" ry="2.7"/><ellipse cx="14.2" cy="6.6" rx="1.9" ry="2.7"/><ellipse cx="18" cy="10" rx="1.9" ry="2.6" transform="rotate(25 18 10)"/></g></svg>';
+  var CASE='<svg viewBox="0 0 24 24" fill="none" stroke="#8b8678" stroke-width="2" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8"/></svg>';
+  var PEOPLE=[["Amy",1,1],["Ben",3,1],["Cindy",2,0],["Daniel",5,1],["Emma",4,1],["Frank",7,2],["Grace",6,1],["Henry",8,0]];
+  var timers=[];function later(fn,ms){timers.push(setTimeout(fn,calm?0:ms))}
+  function reset(){timers.forEach(clearTimeout);timers=[];qr.hidden=true;jn.hidden=true;again.hidden=true;pp.innerHTML=""}
+  function draw(name){
+    var link=location.origin+location.pathname+"#friends";
+    try{var q=qrcode(0,"M");q.addData(link);q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){box.textContent="QR"}
+    tt.textContent="加入「"+name+"」";qr.hidden=false;
+    later(function(){jn.hidden=false;st.innerHTML="同學掃描加入中…";cnt.textContent="0 / 40 人"},900);
+    PEOPLE.forEach(function(p,i){later(function(){
+      var d=document.createElement("div");d.className="gp";
+      d.innerHTML='<div class="av"><img src="docs/readme/screens/zoo/a'+p[1]+'.png" alt=""><i class="bd s'+p[2]+'">'+(p[2]===1?PAW:p[2]===2?CASE:"")+'</i></div><span>'+p[0]+'</span>';
+      pp.appendChild(d);cnt.textContent=(i+1)+" / 40 人"},1300+i*260)});
+    var t=1300+PEOPLE.length*260+900;
+    later(function(){var y=PEOPLE.filter(function(p){return p[2]===1}).length;st.innerHTML="隔天早上，昨天有 <b>"+y+"</b> 位打卡";pp.querySelectorAll(".bd").forEach(function(b,i){setTimeout(function(){b.classList.add("on")},calm?0:i*110)})},t);
+    later(function(){again.hidden=false},t+1200);
+  }
+  function go(){var n=(inp.value||"").trim()||"三年二班";reset();
+    if(window.qrcode)draw(n);else{var sc=document.createElement("script");sc.src="sync/qrcode.js";sc.onload=function(){draw(n)};sc.onerror=function(){draw(n)};document.head.appendChild(sc)}}
+  f.addEventListener("submit",function(e){e.preventDefault();go()});
+  again.addEventListener("click",function(){reset();inp.focus();inp.select()});
 })();
 </script>
 </body>
