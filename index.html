@@ -221,6 +221,7 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .tbl tr.unf b{opacity:.85}
 .lvp{cursor:pointer;gap:5px}
 .lvseg button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.liblv{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;flex-wrap:wrap}.liblv .lvseg{flex:1;max-width:520px;min-width:0;display:grid}.liblv .lvseg button{padding:5px 6px}@media(max-width:560px){.liblv{display:block}.lvlab{margin-bottom:6px}.liblv .lvseg{width:100%;max-width:none}.liblv .lvseg button{font-size:12px;padding:6px 2px;gap:3px}}.liblv .lvseg i{font-style:normal;font-size:11px;opacity:.6;margin-left:2px}.lvlab{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--mute,#888)}.lvq{width:18px;height:18px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font-size:11px;line-height:1;padding:0;cursor:pointer}
 .lvb{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px}.lvb b{width:2.5px;border-radius:1px;background:currentColor;opacity:.2}.lvb b:nth-child(1){height:4px}.lvb b:nth-child(2){height:6.5px}.lvb b:nth-child(3){height:9px}
 .lvb.l1 b:nth-child(1),.lvb.l2 b:nth-child(-n+2),.lvb.l3 b{opacity:1}
 .lvsheet .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.lvsheet .sh-hd h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}.lvsheet .sh-hd h2 .lvb{transform:scale(1.5);margin:0 4px}
@@ -1508,7 +1509,7 @@ function fbLoad(){
   if(fbP)return fbP;
   fbP=(async()=>{
     if(!window.PQMerge)await loadScript("sync/merge.js");
-    const m=await import("./sync/fb.js");
+    const m=await import("./sync/firebase.js");
     const cfg=Object.assign({},FB_CONFIG);
     if(AUTH_PROXY&&/\.pages\.dev$/i.test(location.hostname))cfg.authDomain=location.host;
     m.start(cfg);FB=m;
@@ -1616,6 +1617,7 @@ function vCloud(I,bare){
     <div class="pod"><div class="q"><span class="lvav" style="color:var(--ink)">${ic(CL.busy?"refresh":"check",1.8)}</span><div><b>${CL.busy?"同步中…":"這台的進度已存到雲端"}</b><small>${CL.busy?"正在和雲端對照兩邊的進度":esc(agoTxt(CL.at||SY.at)).replace("同步","存好")+"。之後在這台玩，幾秒後會自動存上去"}</small></div></div></div>
     <p class="note-s" style="margin-top:12px">剛在手機或其他電腦玩過？按下面的按鈕，就會把那邊的進度合併到這台。兩邊的紀錄都會保留、加在一起，不會互相蓋掉。（每次打開闖關島也會自動做一次）</p>
     ${CL.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(CL.err)}</p>`:""}
+    ${LIVE.err?`<p class="note-s" style="color:var(--red,#C0392B)">「接著聽」連不上雲端（${esc(LIVE.err)}），請重新整理後再試</p>`:""}
     ${CL.need?`<div class="bubble" style="margin-top:12px">雲端和這台裝置都有紀錄，選好怎麼處理之後才會開始同步。<button class="btn sm dark" data-act="link-again" type="button" style="margin-left:8px">選擇</button></div>`:""}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn dark" data-act="cloud-now" type="button">${ic("download",1.8)}合併其他裝置的進度</button><button class="btn" data-act="cloud-out" type="button">登出</button></div>
     <p class="note-s"><a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>・<a href="#" data-act="cloud-del">刪除雲端紀錄</a></p></section>`;
@@ -1649,7 +1651,7 @@ function livePut(){
   if(r&&r.dev!==DEVID&&!(on&&LIVE.claim>(r.claim||0)))return; // 別台是主控：不要蓋掉它
   const p=dockPos();if(!p)return;
   LIVE.lastPut=Date.now();LIVE.ep=DK.id;
-  FB.putLive(u.uid,{dev:DEVID,name:liveName(),ep:DK.id,pos:Math.round(p.pos),dur:Math.round(p.dur),playing:on,claim:LIVE.claim||Date.now(),t:Date.now()}).catch(()=>{})}
+  FB.putLive(u.uid,{dev:DEVID,name:liveName(),ep:DK.id,pos:Math.round(p.pos),dur:Math.round(p.dur),playing:on,claim:LIVE.claim||Date.now(),t:Date.now()}).then(()=>{LIVE.err=""},e=>{LIVE.err=(e&&e.code)||"error";console.warn("live put",e)})}
 function liveState(on){ // 網站播放器開始／暫停
   if(on===LIVE.was)return;LIVE.was=on;
   if(on){LIVE.claim=Date.now();
@@ -1660,7 +1662,7 @@ function liveState(on){ // 網站播放器開始／暫停
   livePut()}
 function liveOn(u){
   if(LIVE.unsub||!FB||!FB.watchLive)return;
-  try{LIVE.unsub=FB.watchLive(u.uid,d=>{LIVE.rem=d;liveSeen(d)},()=>{LIVE.unsub=null})}catch(e){LIVE.unsub=null}}
+  try{LIVE.unsub=FB.watchLive(u.uid,d=>{LIVE.rem=d;LIVE.err="";liveSeen(d)},e=>{LIVE.unsub=null;LIVE.err=(e&&e.code)||"error";console.warn("live watch",e);setTimeout(()=>{if(CL.user)liveOn(CL.user)},30000)})}catch(e){LIVE.unsub=null}}
 function liveOff(){try{LIVE.unsub&&LIVE.unsub()}catch(e){}LIVE.unsub=null;LIVE.rem=null;liveBarUI()}
 function liveSeen(d){
   if(d&&d.dev!==DEVID&&playing()&&DK.live){
@@ -2191,7 +2193,7 @@ let spApi=null,spWait=null;
 function spotifyApi(){if(spApi)return Promise.resolve(spApi);if(!spWait)spWait=new Promise((res,rej)=>{window.onSpotifyIframeApiReady=a=>{spApi=a;res(a)};loadScript("https://open.spotify.com/embed/iframe-api/v1").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return spWait}
 let ytWait=null;
 function youtubeApi(){if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);if(!ytWait)ytWait=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res(window.YT)};loadScript("https://www.youtube.com/iframe_api").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return ytWait}
-function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer();liveState(play)}
+function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer();liveState(play);msSync(play)}
 function dockEnded(){pausePlay();
   const fin=DK.id,nx=S.queue&&S.queue.length?qNext():null;
   if(!nx){renderPlayer();toast("這集播完了！沒有自動打卡的話，到節目庫「補登記」");return}
@@ -2200,7 +2202,7 @@ function dockEnded(){pausePlay();
   toast(`${fin?"已自動打卡，":""}接著播佇列：${e.title.slice(0,22)}${e.title.length>22?"…":""}`);
   dockSwap(nx)}
 function dockSwap(nx){ // keep the same embed when we can, so the next episode can start without another tap
-  const e=EP(nx),box=document.getElementById("dock");
+  const e=EP(nx),box=document.getElementById("dock");msMeta(e);
   try{
     if(DK.live&&DK.ctl&&DK.kind==="sp"&&isSpot(nx)){DK.id=nx;DK.done=true;DK.ctl.loadUri(`spotify:episode:${spOf(nx)}`);setTimeout(()=>{try{DK.ctl&&DK.ctl.play()}catch(err){}},600);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
     const y=ytOf(e);
@@ -2243,14 +2245,43 @@ async function dockPlay(id,at){
   return true}
 function dockMin(on){DK.min=on;const box=document.getElementById("dock");box.classList.toggle("min",on);const e=EP(DK.id);if(e){const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e)}}
 function dockClose(quiet){const box=document.getElementById("dock");if(DK.id&&LIVE.was){LIVE.was=false;livePut()}if(DK.id&&!quiet)pausePlay();try{DK.ctl&&(DK.kind==="sp"?DK.ctl.destroy():DK.ctl.destroy())}catch(err){}
-  DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;if(!quiet)renderPlayer()}
+  DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;msSync(false);if(!quiet)renderPlayer()}
+/* ---------- lock screen / notification card (Media Session API).
+   The sound comes from the Spotify / YouTube frame, which sets no title, so Android showed only the site name.
+   Chrome lets the top page own the card only while the top page itself has a player, so a quiet silent loop
+   runs here while the dock plays; the card then shows this episode, its show and cover, and its buttons drive the dock. */
+const MS="mediaSession" in navigator;let msAud=null;
+function msAudio(){if(!msAud){msAud=new Audio("media/silence.mp3");msAud.loop=true;msAud.preload="auto";msAud.setAttribute("playsinline","")}return msAud}
+let msFor=null;
+function msMeta(e){if(!MS||!e||!window.MediaMetadata)return;const k=e.id+"|"+cover(e.show);if(msFor===k&&navigator.mediaSession.metadata)return;msFor=k;const sh=SHOW[e.show]||{},c=cover(e.show),art=[];
+  if(/^https:/.test(c))art.push({src:c,sizes:"640x640",type:"image/jpeg"});
+  art.push({src:new URL("icons/icon-512.png",location.href).href,sizes:"512x512",type:"image/png"});
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:e.title,artist:sh.name||"",album:"Podcast 闖關島",artwork:art})}catch(err){}}
+function msPos(){if(!MS||!navigator.mediaSession.setPositionState)return;try{
+  if(DK.dur>0&&DK.pos!=null){const run=navigator.mediaSession.playbackState==="playing"?(Date.now()-DK.posAt)/1000:0;
+    navigator.mediaSession.setPositionState({duration:DK.dur,position:Math.min(DK.dur,Math.max(0,DK.pos+run)),playbackRate:1})}}catch(err){}}
+function msSync(play){if(!MS)return;const a=msAudio();
+  if(!DK.id){a.pause();msFor=null;try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(err){}return}
+  msMeta(EP(DK.id));navigator.mediaSession.playbackState=play?"playing":"paused";
+  if(play){if(a.paused){const r=a.play();r&&r.catch(()=>{})}}else a.pause();
+  msPos()}
+function msSeek(by){if(!DK.ctl||!DK.live)return;const now=(DK.pos||0)+(navigator.mediaSession.playbackState==="playing"?(Date.now()-DK.posAt)/1000:0),to=Math.max(0,now+by);
+  try{DK.kind==="sp"?DK.ctl.seek(to):DK.ctl.seekTo(to,true)}catch(err){}DK.pos=to;DK.posAt=Date.now();msPos()}
+if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(err){}};
+  h("play",()=>{if(!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.resume():DK.ctl.playVideo()}catch(err){}msSync(true)});
+  h("pause",()=>{if(!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(err){}msSync(false)});
+  h("seekbackward",d=>msSeek(-((d&&d.seekOffset)||15)));
+  h("seekforward",d=>msSeek((d&&d.seekOffset)||15));
+  h("seekto",d=>{if(!d||d.seekTime==null||!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.seek(d.seekTime):DK.ctl.seekTo(d.seekTime,true)}catch(err){}DK.pos=d.seekTime;DK.posAt=Date.now();msPos()});
+  h("nexttrack",()=>{if(!DK.id||!S.queue||!S.queue.length)return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
+  h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 const TABBAR=["home","shows","play","history"];
 const MORE=["words","stats","wish","install","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
-let lib={tab:"eps",cat:"all",sort:"new",isle:""};
+let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all"};
 let hist={tab:"log"};
 let stat={tab:"ov"};
 let chartMode="7d";
@@ -2634,7 +2665,8 @@ function isleBoard(ALL,I){ // simple board: episodes per island, and each show's
      <div class="iblg">${ss.map(([s,c],k)=>`<span><em style="opacity:${op(k)}"></em>${esc(s.name)}<b class="num">${c}</b><small class="num">${Math.round(c/n*100)}%</small></span>`).join("")}</div></div>`).join("")}</section>`}
 function vShows(){
   if(lib.cat!=="all"&&!REG.some(r=>r.id===lib.cat))lib.cat="all";
-  const ALL=allEps(),isleOf=e=>showIsle(SHOW[e.show]);
+  const isleOf=e=>showIsle(SHOW[e.show]),lvOf=e=>String((DBP[e.id]||{}).lv||""),ALL0=allEps(),ALL=lib.lv==="all"?ALL0:ALL0.filter(e=>lvOf(e)===lib.lv);
+  const lvN=k=>ALL0.filter(e=>(lib.cat==="all"||isleOf(e)===lib.cat)&&(k==="all"||lvOf(e)===k)).length;
   const isleN=id=>id==="all"?ALL.length:ALL.filter(e=>isleOf(e)===id).length;
   const eps=ALL.filter(e=>lib.cat==="all"||isleOf(e)===lib.cat);
   const sorted=[...eps].sort(lib.sort==="short"?(a,b)=>(a.min||0)-(b.min||0)||(b.date||"").localeCompare(a.date||""):(a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -2644,7 +2676,8 @@ function vShows(){
     <button class="btn gold" data-act="pshuffle" type="button">${ic("shuffle",1.8)}隨機一集</button></div>
     <div class="tabs rise" ${I()}><a class="${lib.tab==="eps"?"on":""}" data-act="libtab" data-v="eps">集數</a><a class="${lib.tab==="shows"?"on":""}" data-act="libtab" data-v="shows">節目</a><a class="${lib.tab==="log"?"on":""}" data-act="libtab" data-v="log">補登記</a></div>
     ${lib.tab==="eps"?`<div class="chips rise" ${I()} style="justify-content:space-between"><div class="chips">${[["all","全部"],...REG.map(r=>[r.id,r.t])].map(([k,v])=>`<button class="chip ${lib.cat===k?"on":""}" data-act="libcat" data-v="${k}" type="button" ${k==="all"?"":`style="--c:${ISLE_BAR[k]}"`}>${k==="all"?"":`<span class="cdot"></span>`}${v}<i>${isleN(k)}</i></button>`).join("")}</div>
-     ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新在前"],["short","最短在前"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>`:""}`;
+     ${lib.tab==="eps"?`<div class="seg" style="--n:2;--i:${Math.max(0,["new","short"].indexOf(lib.sort))}">${[["new","最新在前"],["short","最短在前"]].map(([k,v])=>`<button class="${lib.sort===k?"on":""}" data-act="libsort" data-v="${k}" type="button">${v}</button>`).join("")}</div>`:""}</div>
+     <div class="liblv rise" ${I()}><span class="lvlab">難度<button class="lvq" data-act="lvinfo" type="button" aria-label="難度怎麼算">?</button></span><div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(lib.lv)}" aria-label="依難度篩選（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${lib.lv===k?"on":""}" data-act="liblv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}<i class="num">${lvN(k)}</i></button>`).join("")}</div></div>`:""}`;
   if(lib.tab==="shows"){
     const isl=REG.map(r=>{const ss=liveShows().filter(s=>showIsle(s)===r.id),pk=ss.map(s=>[s,showN(s.id)]),n=pk.reduce((a,x)=>a+x[1],0);
       return `<button class="isum ${lib.isle===r.id?"on":""}" data-act="libisle" data-v="${r.id}" type="button" style="--c:${ISLE_LOOK[r.id][0]}" aria-pressed="${lib.isle===r.id}"><div class="ih"><span class="dot"></span><b>${r.t}</b><small>${r.s}</small></div>
@@ -2673,6 +2706,7 @@ function vShows(){
     </form>
     ${recentLog()}</section>`;
   }
+  if(!sorted.length)return head+`<section class="card rise" ${I()}><p class="mute" style="margin:6px 0">這座島目前沒有${LVN[+lib.lv]||""}的集數，換個難度或島看看。</p></section>`;
   return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px"><table class="tbl"><thead><tr><th class="n">#</th><th>集數</th><th class="hide-m">節目</th>${lib.cat==="all"?`<th class="hide-m">島</th>`:""}<th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:k+1}</td>
       <td><div class="t">${img(e.show)}<div style="min-width:0"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b><small>${esc(sh.name)}・${sh.accent}</small>${lib.cat==="all"?isleTag(e.show,"show-m"):""}${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
@@ -4195,6 +4229,7 @@ document.addEventListener("click",ev=>{
   if(a==="chart"){chartMode=v;render();return}
   if(a==="libtab"){lib.tab=v;entering=true;render();return}
   if(a==="libcat"){lib.cat=v;render();return}
+  if(a==="liblv"){lib.lv=v;render();return}
   if(a==="libisle"){lib.isle=lib.isle===v?"":v;render();return}
   if(a==="libsort"){lib.sort=v;render();return}
   if(a==="histtab"){hist.tab=v;entering=true;render();return}

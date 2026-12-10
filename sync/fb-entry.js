@@ -1,5 +1,5 @@
 // 闖關島的 Firebase 小包裝（Google 登入＋Firestore）。只有玩家按「用 Google 登入」或之前登入過才會載入。
-// 建置：node build.js（esbuild 打包成 sync/fb.js）
+// 建置：node build.js（esbuild 打包成 sync/firebase.js；改檔名可避開舊快取）
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver,
   GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut as fbSignOut } from "firebase/auth";

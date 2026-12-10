@@ -238,7 +238,7 @@ Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接�
 - 單一檔案的網頁 App（`index.html`），沒有後端、沒有框架、沒有建置步驟。
 - PWA：`manifest.webmanifest` 加上 service worker，可安裝、可離線。
 - 紀錄存在瀏覽器的 localStorage，可匯出／匯入 JSON 備份。
-- 選擇性的 Google 登入同步：Firebase Authentication＋Cloud Firestore（每人一份文件，規則只允許本人讀寫）。多台裝置的進度用三方合併（`sync/merge.js`）：數字算各自增加的量再相加，清單取聯集，所以兩台各自玩也不會互相蓋掉。Firebase SDK 打包在 `sync/fb.js`，只有登入時才載入。
+- 選擇性的 Google 登入同步：Firebase Authentication＋Cloud Firestore（每人一份文件，規則只允許本人讀寫）。多台裝置的進度用三方合併（`sync/merge.js`）：數字算各自增加的量再相加，清單取聯集，所以兩台各自玩也不會互相蓋掉。Firebase SDK 打包在 `sync/firebase.js`，只有登入時才載入。
 - `functions/__/` 是 Cloudflare Pages Function，把 Firebase 的登入頁代理到同一個網域，讓加到主畫面的 App 也能登入。
 - 播放使用 Spotify 與 YouTube 的官方 IFrame 播放器；封面由 Spotify 官方 oEmbed 載入，repo 不放封面圖檔。
 - 許願池和介紹頁的「聯絡我」表單由 Formspree 代收。
@@ -251,7 +251,7 @@ Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接�
 | `manifest.webmanifest`、`icons/`、`screenshots/` | PWA 設定、圖示、安裝視窗截圖 |
 | `sw.js` | Service worker：頁面和題組走 network-first（上線就拿新版），其他檔案 cache-first，離線時用快取 |
 | `data/packs.json` | 題組資料 |
-| `sync/` | Google 登入同步：`merge.js`（多裝置合併）、`fb.js`（Firebase 打包，原始碼 `fb-entry.js`） |
+| `sync/` | Google 登入同步：`merge.js`（多裝置合併）、`firebase.js`（Firebase 打包，原始碼 `fb-entry.js`） |
 | `privacy.html` | 隱私說明 |
 | `scripts/build_packs.py` | 把匯出的題組轉成 `data/packs.json` |
 | `data/similar.json` | 每一集最相近的 5 集（事先算好，約 50 KB） |
