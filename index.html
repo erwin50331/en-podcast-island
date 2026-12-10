@@ -2460,6 +2460,7 @@ function render(){
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
   m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():vHome();
+  try{watchRec()}catch(e){}
   renderPlayer();
   if(entering){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -2517,7 +2518,7 @@ function vHome(){
     if(filt.acc!=="all"&&SHOW[x.show].accent!==filt.acc)return false;
     if(filt.lv!=="all"&&String((DBP[x.id]||{}).lv)!==filt.lv)return false;
     if(filt.tx&&!txScore(x))return false;return true;
-  }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,10);
+  }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,REC_MAX);
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
@@ -2564,16 +2565,23 @@ function vHome(){
     </section>
   </div>
 
-  <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">每集都附 AI 出的 5 題題組，少數還在準備的排在後面。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
+  <section class="card rise" ${I()}><div class="hd"><div><h2>推薦集數</h2><div class="sub">每集都附 AI 出的 5 題題組。點封面上的播放鍵會打開 Spotify 或官網，這裡同步計時。</div></div>
     <div class="chips">${mcpApi?`<button class="btn sm" data-act="refresh-core" type="button" ${refreshing.size?"disabled":""}>${ic("refresh",1.8)}${refreshing.size?"更新中…":"抓最新"}</button>`:""}<a class="link" href="#shows">全部${ic("arrow",2)}</a></div></div>
     <div class="chips" style="margin-bottom:16px">
       <div class="seg" style="--n:4;--i:${Object.keys(lens).indexOf(filt.len)}">${Object.entries(lens).map(([k,v])=>`<button class="${filt.len===k?"on":""}" data-act="flen" data-v="${k}" type="button">${v}</button>`).join("")}</div>
       <div class="seg" style="--n:4;--i:${["all","UK","US","AU"].indexOf(filt.acc)}">${[["all","全部"],["UK","英"],["US","美"],["AU","澳"]].map(([k,v])=>`<button class="${filt.acc===k?"on":""}" data-act="facc" data-v="${k}" type="button">${v}</button>`).join("")}</div>
       <div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(filt.lv)}" aria-label="難度（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${filt.lv===k?"on":""}" data-act="flv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}</button>`).join("")}</div>
     </div>
-    ${list.length?`<div class="covers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
+    ${list.length?`<div class="covers" id="recCovers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
   </section>`;
 }
+/* 推薦集數：依當下欄數決定顯示幾集，每排排滿（至少約 10 集，取欄數的倍數） */
+const REC_MAX=40;let recRO=null;
+function fitRec(){const g=document.getElementById("recCovers");if(!g)return;
+  const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length);
+  const n=Math.ceil(10/cols)*cols;[...g.children].forEach((c,i)=>{c.style.display=i<n?"":"none"})}
+function watchRec(){const g=document.getElementById("recCovers");if(!g)return;fitRec();
+  if(!window.ResizeObserver)return;if(!recRO)recRO=new ResizeObserver(()=>fitRec());recRO.disconnect();recRO.observe(g)}
 function coverCard(e,hist){
   const sh=SHOW[e.show];const done=listened(e.id);
   return `<article class="cv"><div class="art">${img(e.show)}
