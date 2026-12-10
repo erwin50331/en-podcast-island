@@ -2249,7 +2249,31 @@ function submitAppeal(reason){
   if(!ok){Q.res[i]=true;S.stats.correct++;day().c++;S.xp+=8;const W=q.word&&S.words[q.word.trim()];if(W){W.r++;W.x=Math.max(0,W.x-1)}}
   save();
   const dots=document.querySelectorAll(".dots i");if(dots[i])dots[i].className=Q.res[i]?"ok cur":"no cur";
-  box.innerHTML=`<div class="fb" style="border-color:var(--gold-ink)"><b>${ok?"收到，這題之後不會再出現":"採用你的判斷，這題改算答對 +8 XP"}</b><div class="w">這題已標記為有問題，之後不會再出。想讓我修正題目，也可以到「許願池」留言。</div></div>`;
+  box.innerHTML=`<div class="fb" style="border-color:var(--gold-ink)"><b>${ok?"收到，這題之後不會再出現":"採用你的判斷，這題改算答對 +8 XP"}</b><div class="w" id="apSent">正在把你的意見送給站長…</div></div>`;
+  document.querySelectorAll('[data-act="appeal"]').forEach(b=>b.remove());
+  sendAppeal(q,ok,Q.mine[i],reason);
+}
+/* 上訴／回報直接送到站長的 Formspree「聯絡我」表單（只送題目內容和理由，不送帳號或 Email） */
+const APPEAL_URL="https://formspree.io/f/xyejkgdq";
+async function sendAppeal(q,ok,mine,reason){
+  const el=()=>document.getElementById("apSent"),ep=Q.meta.ep?EP(Q.meta.ep):null,sh=ep&&SHOW[ep.show];
+  const ans=q.type==="mc"?q.opts[q.a]:q.a;
+  const fd=new FormData();
+  fd.append("_subject",`闖關島題目${ok?"回報":"上訴"}：${String(Q.title||"").slice(0,80)}`);
+  fd.append("類型",ok?"回報（玩家答對，但覺得題目有問題）":"上訴（玩家答錯，覺得自己也對）");
+  fd.append("集數",`${Q.title||""}${sh?`（${sh.name}）`:""}`);
+  fd.append("集數代碼",Q.meta.ep||"");
+  fd.append("題目",q.q||"");
+  if(q.type==="mc")fd.append("選項",(q.opts||[]).map((o,k)=>`${"ABCD"[k]||k+1}. ${o}`).join("\n"));
+  fd.append("玩家的答案",String(mine||"（沒作答）"));
+  fd.append("正確答案",String(ans??""));
+  fd.append("玩家的理由",reason);
+  fd.append("題目代碼",qKey(q));
+  try{
+    const r=await fetch(APPEAL_URL,{method:"POST",body:fd,headers:{Accept:"application/json"}});
+    if(!r.ok)throw 0;
+    if(el())el().textContent="已經送給站長，謝謝你幫忙抓錯！這題之後不會再出現。";
+  }catch(e){if(el())el().textContent="這題已記下，之後不會再出現；但這次沒能送給站長（可能是網路斷了）。"}
 }
 function nextQ(){
   if(Q.i<Q.qs.length-1){Q.i++;drawQ();return}
