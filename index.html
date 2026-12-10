@@ -1805,7 +1805,7 @@ const socStreak=c=>{const d=(c&&c.d)||{};return (d[daysAgo(0)]||d[daysAgo(1)])?M
 /** 小組的連續打卡：同樣天數的人排在同一行、照名字排，不寫名次 */
 function grpRank(g){const me=CL.user.uid,mine=Object.assign({id:me},myCard()),tiers={};
   for(const c of g.m.map(c=>c.id===me?mine:c)){const k=socStreak(c);(tiers[k]=tiers[k]||[]).push(c)}
-  const keys=Object.keys(tiers).map(Number).sort((a,b)=>b-a);if(!keys.some(k=>k>0))return "";
+  const keys=Object.keys(tiers).map(Number).sort((a,b)=>b-a);if(g.m.length<2||!keys.some(k=>k>0))return "";
   return `<div class="rk"><div class="frgh"><b>連續打卡</b><span class="mute">同樣天數排在一起</span></div>${keys.map(k=>`<div class="rkrow"><span class="rkn">${k?`<b class="num">${k}</b> 天`:"準備出發"}</span><div class="rkp">${tiers[k].sort((a,b)=>(a.n||"").localeCompare(b.n||"")).map(c=>`<span class="rkc ${c.id===me?"me":""}"><i>${animal(c.an||"turtle")}</i>${c.id===me?"你":esc(c.n||"同學")}</span>`).join("")}</div></div>`).join("")}</div>`}
 /** 首頁小卡用：所有島友和同組的人（不重複、不含自己） */
 function socPeople(){const me=CL.user&&CL.user.uid,seen=new Set([me]),out=[];
@@ -1831,25 +1831,25 @@ function grpBtn(c){
 }
 function socInner(){
   const u=CL.user,head="";
-  const note=`<p class="note-s">島友只看得到彼此的名字、等級動物，和昨天有沒有打卡（打卡、沒打卡或請假）。看不到 Email、聽了哪些集數或答題紀錄。互為島友才能傳訊息、打氣貼圖和推薦集數；同一個小組但還不是島友的人不能傳。</p>`;
+  const note=`<p class="note-s">島友和同組的人只看得到彼此的名字、等級動物、昨天有沒有打卡和連續天數。互為島友才能傳訊息。</p>`;
   if(!u)return head+`<div class="bubble">邀請朋友或同學當島友，每天看看大家昨天有沒有打卡，一起把連續天數撐下去。</div><p class="mute">島友功能要先用 Google 登入（雙方都要）。</p><button class="btn dark" data-act="cloud-in" type="button">${GLOGO}用 Google 登入</button><p class="agree">登入即表示你同意<a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a>。</p>${note}`;
   if(!SOC.loaded)return head+`<p class="mute">${SOC.busy?"讀取島友中…":esc(SOC.err||"")}</p>${SOC.err?`<button class="btn" data-act="fr-reload" type="button">${ic("refresh",1.8)}再試一次</button>`:""}`;
   const link=SOCL.inv?socBase()+"?join="+SOCL.inv:"",full=SOC.fr.length>=FR_MAX;
   const ask=id=>SOC.ask===id;
+  const inv=full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(link)}" type="button">QR Code</button></div><p class="note-s">傳給朋友，對方登入後按「接受」就成為島友。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button>`;
   return head+(SOC.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(SOC.err)}</p>`:"")+`
   ${SOC.rq.length?`<h3 class="frh">島友邀請 <span class="mute" style="font-weight:400">${SOC.rq.length}</span></h3><div class="pod">${SOC.rq.map(r=>socRow(r,`<button class="btn sm dark" data-act="rq-yes" data-v="${r.id}" type="button">接受</button><button class="btn sm ghost" data-act="rq-no" data-v="${r.id}" type="button">不用了</button>`,`<small>想加你為島友</small>`)).join("")}</div>`:""}
   <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length}/${FR_MAX}</span></h3>
-  ${SOC.fr.length?`<div class="pod">${SOC.fr.slice().sort((a,b)=>((DM.convs[dmCid(b.id)]||{}).at||0)-((DM.convs[dmCid(a.id)]||{}).at||0)).map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:dmBtn(c)+`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`,dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:DM.convs[dmCid(c.id)]?`<small class="dmpv">${DM.convs[dmCid(c.id)].from===u.uid?"你：":""}${esc(dmPv(DM.convs[dmCid(c.id)],DM.convs[dmCid(c.id)].from===u.uid))}・${SOC_TXT[socSt(c)]}</small>`:"")).join("")}</div>`:`<p class="empty" style="margin:0">還沒有島友。產生邀請連結傳給朋友吧！</p>`}
+  ${SOC.fr.length?`<div class="pod">${SOC.fr.slice().sort((a,b)=>((DM.convs[dmCid(b.id)]||{}).at||0)-((DM.convs[dmCid(a.id)]||{}).at||0)).map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:dmBtn(c)+`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`,dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:DM.convs[dmCid(c.id)]?`<small class="dmpv">${DM.convs[dmCid(c.id)].from===u.uid?"你：":""}${esc(dmPv(DM.convs[dmCid(c.id)],DM.convs[dmCid(c.id)].from===u.uid))}・${SOC_TXT[socSt(c)]}</small>`:"")).join("")}</div>`:inv}
   <h3 class="frh">小組 <span class="mute" style="font-weight:400">例如一個班、一個讀書會</span></h3>
   ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
     <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(gl)}" data-id="${esc(g.name)}" type="button">QR Code</button></div>
     <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,own&&ask("k"+g.id+c.id)?`<button class="btn sm dark" data-act="grp-kick" data-v="${g.id}" data-id="${c.id}" type="button">確定移除</button>`:grpBtn(c)+(own?`<button class="btn sm ghost" data-act="fr-ask" data-v="k${g.id}${c.id}" type="button">移除</button>`:""))).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
     ${grpRank(g)}
-    ${grecBlock(g)}
+    ${g.m.length>1||g.rec.length?grecBlock(g):""}
     <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
-  ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form><p class="note-s">建立後把小組連結貼到班群，點連結加入的人彼此都看得到昨天有沒有打卡。每組最多 ${GRP_MAX} 人。</p>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
-  <h3 class="frh">邀請一位朋友</h3>
-  ${full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(link)}" type="button">QR Code</button></div><p class="note-s">用 LINE 或訊息傳給朋友，對方用 Google 登入後按「接受」就成為島友。同一個連結可以傳給好幾位。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button><p class="note-s">產生一個連結，用 LINE 傳給朋友。對方接受之前，什麼都看不到。</p>`}
+  ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
+  ${SOC.fr.length?`<h3 class="frh">邀請一位朋友</h3>`+inv:""}
   ${note}`;
 }
 /** QR Code：老師投影在教室，學生用手機相機掃描就能加入（sync/qrcode.js，MIT） */
