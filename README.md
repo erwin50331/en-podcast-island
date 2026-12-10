@@ -100,7 +100,7 @@ Podcast 闖關島想處理的就是這件事。它不另外做教材，用的是
 <img src="docs/readme/feat-4-words.jpg" alt="學過的字自動收好：答題遇到的單字和片語都會進單字本，可以遮住中文考自己" width="900">
 <img src="docs/readme/feat-5-dark.jpg" alt="深色模式與 8 種主題色：主題色隨等級慢慢解鎖" width="900">
 <img src="docs/readme/feat-6-wish.jpg" alt="許願池：把你想聽的英文 Podcast 告訴我，我會優先準備題組" width="900">
-<img src="docs/readme/feat-7-friends.jpg" alt="和島友一起打卡：邀請朋友互相看昨天有沒有打卡，老師可以建班級小組，投影 QR Code 全班一起加入" width="900">
+<img src="docs/readme/feat-7-friends-sage.jpg" alt="和島友一起打卡：邀請朋友互相看昨天有沒有打卡，老師可以建班級小組，投影 QR Code 全班一起加入" width="900">
 <img src="docs/readme/feat-7-more.jpg" alt="不用註冊、可以安裝成 App、可以請假" width="900">
 </div>
 
