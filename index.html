@@ -976,6 +976,13 @@ details summary::-webkit-details-marker{display:none}
 .dockbody{border-radius:14px;overflow:hidden;background:var(--panel2)}.dockbody.sp{height:152px}.dockbody.yt{aspect-ratio:16/9}.dockbody iframe{border:0;width:100%;height:100%;display:block}
 .dock.min .dockbody{height:1px;opacity:.01;pointer-events:none}.dock.min{width:300px}
 @media (max-width:760px){.dock{left:10px;right:10px;width:auto;bottom:calc(168px + env(safe-area-inset-bottom))}.dock.min{width:auto}}
+/* desktop: drag the header to move the dock; it snaps to the nearest corner (saved per device) */
+@media (min-width:761px){
+  .dockhd{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.dockhd .ib,.dockhd a,.dockhd button{cursor:pointer}
+  .dock.c-bl,.dock.c-tl{right:auto;left:292px}.dock.c-tl,.dock.c-tr{bottom:auto;top:84px}
+  .dock.drag{cursor:grabbing;box-shadow:0 26px 60px -20px rgba(20,20,25,.5)}.dock.drag .dockhd{cursor:grabbing}.dock.drag iframe{pointer-events:none}
+}
+@media (min-width:761px) and (max-width:820px){.dock.c-bl,.dock.c-tl{left:28px}}
 .steps{margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
 .steps b{color:var(--ink);font-weight:600}
 .inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
@@ -2210,7 +2217,7 @@ function dockSwap(nx){ // keep the same embed when we can, so the next episode c
   }catch(err){console.warn("dock swap",err)}
   if(!dockPlay(nx))renderPlayer()}
 function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
-  return `<div class="dockhd"><div class="dockt"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
+  return `<div class="dockhd"><div class="dockt" title="按住這裡拖曳，可移到四個角落"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
    ${txBtn(e,"sm",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
    <button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
@@ -2243,6 +2250,26 @@ async function dockPlay(id,at){
     setTimeout(()=>{if(DK.id===id&&!DK.live)fallback()},7000);
   }catch(err){console.warn("dock",err);fallback()}
   return true}
+/* drag the dock by its header (desktop only); on release it snaps to the nearest of the four corners */
+const DOCK_KEY="pq-dock-corner",DOCK_CORNERS=["br","bl","tr","tl"];
+function dockCorner(c){const box=document.getElementById("dock");if(!box)return;if(!DOCK_CORNERS.includes(c))c="br";DOCK_CORNERS.forEach(k=>box.classList.toggle("c-"+k,k===c&&k!=="br"))}
+try{dockCorner(localStorage.getItem(DOCK_KEY))}catch(e){}
+(function(){const box=document.getElementById("dock");if(!box)return;let d=null;
+  box.addEventListener("pointerdown",ev=>{const hd=ev.target.closest(".dockhd");if(!hd||ev.button!==0||ev.target.closest("button,a,input")||innerWidth<=760)return;
+    const r=box.getBoundingClientRect();d={x:ev.clientX,y:ev.clientY,l:r.left,t:r.top,w:r.width,h:r.height,moved:false,id:ev.pointerId};
+    try{box.setPointerCapture(ev.pointerId)}catch(e){}ev.preventDefault()});
+  box.addEventListener("pointermove",ev=>{if(!d||ev.pointerId!==d.id)return;const dx=ev.clientX-d.x,dy=ev.clientY-d.y;
+    if(!d.moved){if(Math.abs(dx)+Math.abs(dy)<5)return;d.moved=true;box.classList.add("drag");box.style.transition="none"}
+    const l=Math.min(Math.max(8,d.l+dx),innerWidth-d.w-8),t=Math.min(Math.max(8,d.t+dy),innerHeight-d.h-8);
+    Object.assign(box.style,{left:l+"px",top:t+"px",right:"auto",bottom:"auto"})});
+  const end=ev=>{if(!d||ev.pointerId!==d.id)return;const was=d;d=null;try{box.releasePointerCapture(ev.pointerId)}catch(e){}if(!was.moved)return;
+    const r=box.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const c=(cy<innerHeight/2?"t":"b")+(cx<innerWidth/2?"l":"r");
+    try{localStorage.setItem(DOCK_KEY,c)}catch(e){}
+    box.style.left=box.style.top=box.style.right=box.style.bottom="";dockCorner(c);box.classList.remove("drag");
+    const n=box.getBoundingClientRect();box.style.transform=`translate(${r.left-n.left}px,${r.top-n.top}px)`;void box.offsetWidth;
+    box.style.transition="transform .32s cubic-bezier(.2,.8,.2,1)";box.style.transform="";
+    setTimeout(()=>{box.style.transition=""},360)};
+  box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end)})();
 function dockMin(on){DK.min=on;const box=document.getElementById("dock");box.classList.toggle("min",on);const e=EP(DK.id);if(e){const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e)}}
 function dockClose(quiet){const box=document.getElementById("dock");if(DK.id&&LIVE.was){LIVE.was=false;livePut()}if(DK.id&&!quiet)pausePlay();try{DK.ctl&&(DK.kind==="sp"?DK.ctl.destroy():DK.ctl.destroy())}catch(err){}
   DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;msSync(false);if(!quiet)renderPlayer()}
