@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* 已安裝的闖關島 App 把介紹頁連結接走時（例如從 LINE 點連結），不要停在介紹頁：直接換成遊戲首頁。
+   這樣下次從主畫面打開 App，看到的一定是遊戲本體。在一般瀏覽器裡完全不受影響。 */
+(function(){try{
+  var mm=function(q){return window.matchMedia&&matchMedia("(display-mode: "+q+")").matches};
+  if(mm("standalone")||mm("fullscreen")||mm("minimal-ui")||navigator.standalone===true){
+    try{sessionStorage.setItem("pq-from-intro","1")}catch(e){}
+    location.replace("./#home");
+  }
+}catch(e){}})();
+</script>
 <title>認識 Podcast 闖關島</title>
 <!-- 試營運：先不讓搜尋引擎收錄。正式公開時刪掉下面這一行 -->
 <meta name="description" content="聽英文 Podcast，答幾題，蓋一座自己的島。題目由 AI 產生，免費、不用註冊，手機和電腦都能用。">
