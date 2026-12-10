@@ -4031,7 +4031,7 @@ function vSupport(){
 
 /* ---------- 每日提醒（Web Push）：預設關閉；玩家自己開、自己選時間。一天最多一則，當天打卡或請假就不發。
    發送由 Cloudflare Worker（repo 的 push/）每 15 分鐘排程；這裡只負責訂閱、設定和把一點點遊戲狀態交給它挑句子。 ---------- */
-const PUSH={api:null,key:null}; // api＝Worker 網址、key＝VAPID 公鑰；null＝還沒設定，頁面顯示「即將開放」
+const PUSH={api:"api/push"}; // Cloudflare Pages 服務綁定到 Worker（functions/api/push/）；null＝隱藏提醒列
 const RM_KEY="podcast-quest-remind";
 let RM={on:false,hh:20,mm:0,id:"",last:"",at:0};try{RM={...RM,...JSON.parse(localStorage.getItem(RM_KEY)||"{}")}}catch(e){}
 const rmSave=()=>{try{localStorage.setItem(RM_KEY,JSON.stringify(RM))}catch(e){}};
@@ -4039,7 +4039,7 @@ const RM_ZH={turtle:"小烏龜",rabbit:"小兔子",cat:"小貓咪",bear:"小熊"
 const rmIOS=()=>{const ua=navigator.userAgent||"";return /iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)};
 const rmCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 function rmState(){
-  if(!PUSH.api||!PUSH.key)return "soon";
+  if(!PUSH.api)return "soon";
   if(rmIOS()&&!isStandalone())return "ios";
   if(!rmCan())return "nosupport";
   if(Notification.permission==="denied")return "denied";
@@ -4061,7 +4061,7 @@ function rmCtx(){
 async function rmGrp(){try{if(!CL.user||!CL.user.uid||!crypto.subtle)return "";const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pq-push:"+CL.user.uid));return [...new Uint8Array(h)].slice(0,16).map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return ""}}
 const rmB64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 async function rmPost(path,body){const r=await fetch(PUSH.api.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||("HTTP "+r.status)),{status:r.status});return j}
-async function rmSub(){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:rmB64(PUSH.key)});return s}
+async function rmSub(){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s){const k=(await (await fetch(PUSH.api+"/key",{cache:"no-store"})).json()).key;if(!k)throw new Error("key");s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:rmB64(k)})}return s}
 /* 把設定和遊戲狀態送給 Worker；內容沒變就不送（12 小時至少送一次，讓 Worker 知道這台還有在用） */
 async function rmSync(force){
   if(!RM.on||!RM.id||rmState()!=="ok"||DEMO)return;

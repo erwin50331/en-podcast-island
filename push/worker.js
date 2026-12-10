@@ -2,7 +2,24 @@
    - API：網站的「每日提醒」頁把推播訂閱、提醒時間、時區和一點點遊戲狀態（暱稱、等級動物、最近聽的節目、今天打卡了沒、請假日）存進 D1。
    - 排程：每 15 分鐘跑一次，找出「現在剛好到提醒時間、今天還沒打卡、今天還沒收過、不在請假」的玩家，各發一則 Web Push。
    - 不用任何套件：VAPID 簽章（ES256）和內容加密（RFC 8291 aes128gcm）都用 Workers 內建的 WebCrypto。
-   需要的設定（wrangler.toml / Cloudflare 後台）：D1 綁定 DB、環境變數 VAPID_PUBLIC、祕密 VAPID_PRIVATE（JWK 的 d）。 */
+   需要的設定：D1 綁定 DB（wrangler.toml）。VAPID 金鑰第一次用到時由 Worker 自己產生、存在 D1 的 meta 表，私鑰不經過任何人。
+   網站透過 Cloudflare Pages 的服務綁定（functions/api/push/）呼叫這裡，所以不用公開 workers.dev 網址。 */
+
+/* ---------- VAPID 金鑰：存在 D1，沒有就產生一組 ---------- */
+let VAPID = null;
+async function vapidKeys(env) {
+  if (VAPID) return VAPID;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)").run();
+  const row = await env.DB.prepare("SELECT v FROM meta WHERE k='vapid'").first();
+  if (row) return (VAPID = JSON.parse(row.v));
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  const pub = b64u(await crypto.subtle.exportKey("raw", kp.publicKey));
+  const v = { pub, d: jwk.d };
+  await env.DB.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('vapid', ?)").bind(JSON.stringify(v)).run();
+  const again = await env.DB.prepare("SELECT v FROM meta WHERE k='vapid'").first(); // 兩個請求同時產生時，以先寫進去的為準
+  return (VAPID = JSON.parse(again.v));
+}
 
 /* ---------- 21 句輪替句子（編號沿用 Erwin 審過的清單） ---------- */
 const LINES = [
@@ -102,7 +119,7 @@ export async function sendPush(env, row, payload, ttl = 2 * 3600) {
   return fetch(row.endpoint, {
     method: "POST",
     headers: {
-      Authorization: await vapidHeader(row.endpoint, env.VAPID_PUBLIC, env.VAPID_PRIVATE, env.VAPID_SUBJECT || "https://podcast-island.pages.dev/"),
+      Authorization: await vapidHeader(row.endpoint, (await vapidKeys(env)).pub, (await vapidKeys(env)).d, "https://podcast-island.pages.dev/"),
       "Content-Encoding": "aes128gcm",
       "Content-Type": "application/octet-stream",
       TTL: String(ttl),
@@ -176,6 +193,7 @@ function cleanCtx(c = {}) {
 
 async function api(req, env, path) {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+  if (path === "/key") return json(req, { key: (await vapidKeys(env)).pub });
   if (req.method !== "POST") return json(req, { ok: true, service: "podcast-island-push" });
   const o = req.headers.get("Origin") || "";
   if (!ORIGIN_OK.test(o)) return json(req, { error: "origin" }, 403);
@@ -220,7 +238,7 @@ async function api(req, env, path) {
 
 export default {
   async fetch(req, env) {
-    const path = new URL(req.url).pathname.replace(/\/+$/, "") || "/";
+    const path = new URL(req.url).pathname.replace(/^\/api\/push/, "").replace(/\/+$/, "") || "/";
     return api(req, env, path);
   },
   async scheduled(event, env, ctx) {
