@@ -290,6 +290,16 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:center;min-height:300px;background:var(--silver);overflow:hidden}
 .hero::after{content:"";position:absolute;right:-80px;bottom:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(214,182,110,.22),transparent 65%);pointer-events:none}
 .chipnow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 11px;box-shadow:var(--shadow)}
+.livebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 14px;padding:10px 10px 10px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);max-width:640px}
+.livebar.on{border-color:var(--gold-ink)}
+.livebar .lvic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg2,rgba(0,0,0,.05));color:var(--ink)}
+.livebar .lvic svg{width:15px;height:15px}
+.livebar.on .lvic .eq i{animation:eq 1s infinite ease-in-out}
+.livebar .lvt{flex:1 1 calc(100% - 46px);min-width:0;display:flex;flex-direction:column;gap:1px}
+.livebar .lvt small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.livebar.on .lvt small{color:var(--gold-ink);font-weight:600}
+.livebar .lvt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.livebar .lvp{flex:1;margin-left:44px;font-size:13px;font-weight:600}.livebar .lvp i{font-style:normal;color:var(--mute);font-weight:400}
+.livebar .btn{flex:none}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:11px}
 .eq i{width:2.5px;border-radius:2px;background:var(--gold-ink);height:4px}
 .playing .eq i{animation:eq 1s infinite ease-in-out}
@@ -1498,8 +1508,8 @@ function fbLoad(){
     m.start(cfg);FB=m;
     m.redirectResult().catch(e=>{CL.err=authMsg(e);render()});
     m.onUser(u=>{CL.user=u||null;cloud=u?"ok":"local";
-      if(u){SY.on=true;SY.email=u.email||"";syWrite();cloudFirst(u)}
-      else if(SY.on){CL.err=SY.out?"":"登入過期了，請重新登入";}
+      if(u){SY.on=true;SY.email=u.email||"";syWrite();cloudFirst(u);liveOn(u)}
+      else{liveOff();if(SY.on)CL.err=SY.out?"":"登入過期了，請重新登入"}
       render()});
     return m})().catch(e=>{fbP=null;CL.err="雲端同步載入失敗，請檢查網路後再試";render();throw e});
   return fbP;
@@ -1517,7 +1527,7 @@ async function cloudSignIn(){
 }
 async function cloudSignOut(){
   try{await (await fbLoad()).signOut()}catch(e){}
-  SY.on=false;SY.out=true;syWrite();CL.user=null;cloud="local";CL.err="";render();toast("已登出。這台裝置的進度還在，之後登入會再合併")}
+  liveOff();SY.on=false;SY.out=true;syWrite();CL.user=null;cloud="local";CL.err="";render();toast("已登出。這台裝置的進度還在，之後登入會再合併")}
 const progOf=s=>{const keep=S;S=normalize(JSON.parse(JSON.stringify(s)));const L=lvl(),r={n:L.n,name:L.name,xp:S.xp,l:S.listens.length,q:S.stats.answered,w:Object.keys(S.words).length};S=keep;return r};
 const isFresh=s=>!s||(!(s.xp>0)&&!(s.listens||[]).length&&!(s.qlog||[]).length);
 async function cloudFirst(u){
@@ -1611,7 +1621,74 @@ function cloudBoot(){
   if(SY.on||back)fbLoad().catch(()=>{});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&CL.user&&Date.now()-cloudLastVis>20000){cloudLastVis=Date.now();cloudSync()}});
   window.addEventListener("online",()=>{if(CL.user)cloudSync()});
+  window.addEventListener("pagehide",()=>{if(playing()&&DK.live){LIVE.leaving=true;livePut()}});
 }
+
+/* ---------- 跨裝置接著聽：只在闖關島網站播放器裡播放時有效。最後按播放的裝置是主控 ----------
+   Firestore users/{uid}/live/now：{dev,name,ep,pos,dur,playing,claim,t,at}。播放中每 15 秒寫一次；
+   其他裝置即時訂閱，首頁顯示「正在 Android App 播放…」＋「在這台接著聽」。claim＝開始播放的時間，比較新的贏，舊的那台自動暫停。 */
+const DEV_KEY="podcast-quest-dev";
+let DEVID="";try{DEVID=localStorage.getItem(DEV_KEY)||"";if(!DEVID){DEVID=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem(DEV_KEY,DEVID)}}catch(e){DEVID="d"+Math.random().toString(36).slice(2)}
+const liveName=()=>{const u=navigator.userAgent||"";return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android 手機":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows 電腦":"電腦"};
+const zhPad=n=>(/^[A-Za-z]/.test(n)?" ":"")+n+(/[A-Za-z]$/.test(n)?" ":""); // 中英之間留空格：「在 iPhone 播放」「在 Android 手機播放」
+const LIVE={rem:null,unsub:null,claim:0,lastPut:0,was:false,ep:null,leaving:false};
+function dockPos(){
+  if(!DK.live||!DK.ctl)return null;
+  if(DK.kind==="yt"){try{return {pos:DK.ctl.getCurrentTime()||0,dur:DK.ctl.getDuration()||0}}catch(e){return null}}
+  if(DK.pos==null)return null;
+  return {pos:DK.pos+(playing()&&DK.posAt?(Date.now()-DK.posAt)/1000:0),dur:DK.dur||0}}
+function livePut(){
+  const u=CL.user;if(!u||!FB||!FB.putLive||!DK.id)return;
+  const on=playing()&&DK.live&&!LIVE.leaving,r=LIVE.rem;
+  if(r&&r.dev!==DEVID&&!(on&&LIVE.claim>(r.claim||0)))return; // 別台是主控：不要蓋掉它
+  const p=dockPos();if(!p)return;
+  LIVE.lastPut=Date.now();LIVE.ep=DK.id;
+  FB.putLive(u.uid,{dev:DEVID,name:liveName(),ep:DK.id,pos:Math.round(p.pos),dur:Math.round(p.dur),playing:on,claim:LIVE.claim||Date.now(),t:Date.now()}).catch(()=>{})}
+function liveState(on){ // 網站播放器開始／暫停
+  if(on===LIVE.was)return;LIVE.was=on;
+  if(on){LIVE.claim=Date.now();
+    // 同一集剛在別台聽到更後面：跳到那裡（例如手機被電腦接走後，又在手機按播放）
+    const r=LIVE.rem,me=dockPos();
+    if(r&&r.dev!==DEVID&&r.ep===DK.id&&me&&DK.ctl){const age=Math.max(0,(Date.now()-liveAt(r))/1000),to=(r.pos||0)+(r.playing&&age<60?age:0);
+      if(Math.abs(to-me.pos)>10&&(!r.dur||to<r.dur-10)){try{DK.kind==="sp"?DK.ctl.seek(to):DK.ctl.seekTo(to,true)}catch(e){}if(DK.kind==="sp"){DK.pos=to;DK.posAt=Date.now()}}}}
+  livePut()}
+function liveOn(u){
+  if(LIVE.unsub||!FB||!FB.watchLive)return;
+  try{LIVE.unsub=FB.watchLive(u.uid,d=>{LIVE.rem=d;liveSeen(d)},()=>{LIVE.unsub=null})}catch(e){LIVE.unsub=null}}
+function liveOff(){try{LIVE.unsub&&LIVE.unsub()}catch(e){}LIVE.unsub=null;LIVE.rem=null;liveBarUI()}
+function liveSeen(d){
+  if(d&&d.dev!==DEVID&&playing()&&DK.live){
+    if(d.playing&&(d.claim||0)>LIVE.claim){ // 別台按了播放 → 這台讓出
+      try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(e){}
+      pausePlay();LIVE.was=false;toast(`已經在${zhPad(d.name||"另一台裝置")}接著聽，這台先暫停`)}
+    else if((d.claim||0)<LIVE.claim)livePut(); // 舊的那台晚一步寫進來：這台才是主控，馬上寫回
+  }
+  liveBarUI()}
+const liveAt=d=>(d.at&&d.at.toMillis?d.at.toMillis():0)||d.t||0;
+function liveView(){
+  const d=LIVE.rem;if(!d||!d.ep||!EP(d.ep)||listened(d.ep))return null;
+  if(DK.id===d.ep)return null; // 這台已經在播這集
+  const age=Math.max(0,(Date.now()-liveAt(d))/1000),fresh=!!d.playing&&age<60&&d.dev!==DEVID;
+  if(!fresh&&(age>3*86400||!(d.pos>=30)))return null;
+  const dur=d.dur||0,pos=Math.min(dur||1e9,(d.pos||0)+(fresh?age:0));
+  return {ep:d.ep,fresh,mine:d.dev===DEVID,name:d.name||"另一台裝置",pos,dur,age}}
+function liveBarHtml(){
+  const v=liveView();if(!v)return "";const e=EP(v.ep);
+  const ago=v.age<60?"剛剛":v.age<3600?`${Math.max(1,Math.round(v.age/60))} 分鐘前`:v.age<86400?`${Math.round(v.age/3600)} 小時前`:`${Math.round(v.age/86400)} 天前`;
+  const n=esc(zhPad(v.name)),lab=v.fresh?`正在${n}播放`:v.mine?`${ago}在這台聽到這裡`:`${ago}在${n}聽到這裡`;
+  return `<div class="livebar${v.fresh?" on":""}">
+    <span class="lvic">${v.fresh?`<span class="eq"><i></i><i></i><i></i></span>`:ic("play",2)}</span>
+    <div class="lvt"><small>${lab}</small><b>${esc(e.title)}</b></div>
+    <span class="num lvp" id="livePos">${mmss(v.pos)}${v.dur?`<i> / ${mmss(v.dur)}</i>`:""}</span>
+    <button class="btn sm dark" data-act="live-go" type="button">${ic("play",2)}${v.fresh?"在這台接著聽":"接著聽"}</button></div>`}
+function liveBarUI(){const el=document.getElementById("liveBar");if(el)el.innerHTML=liveBarHtml()}
+setInterval(()=>{
+  if(playing()&&DK.live&&CL.user){if(DK.id!==LIVE.ep||Date.now()-LIVE.lastPut>15000)livePut()}
+  const box=document.getElementById("liveBar");if(!box)return;
+  const lv=liveView(),bar=box.querySelector(".livebar");
+  if(!!lv!==!!bar||(lv&&bar&&lv.fresh!==bar.classList.contains("on")))liveBarUI();
+  else if(lv&&lv.fresh){const t=document.getElementById("livePos");if(t)t.firstChild.textContent=mmss(lv.pos)}
+},1000);
 
 /* =========================================================
    Episodes helpers
@@ -2089,7 +2166,7 @@ let spApi=null,spWait=null;
 function spotifyApi(){if(spApi)return Promise.resolve(spApi);if(!spWait)spWait=new Promise((res,rej)=>{window.onSpotifyIframeApiReady=a=>{spApi=a;res(a)};loadScript("https://open.spotify.com/embed/iframe-api/v1").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return spWait}
 let ytWait=null;
 function youtubeApi(){if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);if(!ytWait)ytWait=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res(window.YT)};loadScript("https://www.youtube.com/iframe_api").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return ytWait}
-function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer()}
+function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer();liveState(play)}
 function dockEnded(){pausePlay();
   const fin=DK.id,nx=S.queue&&S.queue.length?qNext():null;
   if(!nx){renderPlayer();toast("這集播完了！沒有自動打卡的話，到節目庫「補登記」");return}
@@ -2110,10 +2187,11 @@ function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?
    ${txBtn(e,"sm",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
    <button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
-async function dockPlay(id){
+async function dockPlay(id,at){
   const e=EP(id);if(!e||!canDock(id))return false;const box=document.getElementById("dock");
-  if(DK.id===id&&!box.hidden){dockMin(false);if(DK.ctl&&DK.live){try{DK.kind==="sp"?DK.ctl.resume():DK.ctl.playVideo()}catch(err){}}return true}
-  dockClose(true);DK={id,kind:isSpot(id)?"sp":"yt",ctl:null,live:false,min:false};
+  if(at==null){const v=liveView();if(v&&v.ep===id&&!v.fresh)at=Math.max(0,v.pos-3)} // 上次聽到一半：從那裡接著
+  if(DK.id===id&&!box.hidden){dockMin(false);if(DK.ctl&&DK.live){try{if(at!=null)DK.kind==="sp"?DK.ctl.seek(at):DK.ctl.seekTo(at,true);DK.kind==="sp"?DK.ctl.resume():DK.ctl.playVideo()}catch(err){}}return true}
+  dockClose(true);DK={id,kind:isSpot(id)?"sp":"yt",ctl:null,live:false,min:false,seek:at>5?Math.round(at):null,pos:null,dur:0,posAt:0};
   if(P.ep!==id){P={ep:id,acc:0,since:null};savePlayer()}
   box.hidden=false;box.classList.remove("min");box.innerHTML=dockHead(e)+`<div class="dockbody ${DK.kind}"><div id="dockEl"></div></div>`;
   const fallback=()=>{if(DK.id!==id||DK.live)return;const y=ytOf(e);
@@ -2125,19 +2203,21 @@ async function dockPlay(id){
       api.createController(document.getElementById("dockEl"),{uri:`spotify:episode:${spOf(id)}`,width:"100%",height:152},c=>{if(DK.id!==id)return;DK.ctl=c;DK.live=true;DK.done=false;
         c.addListener("playback_update",ev=>{const d=ev&&ev.data||{};if(DK.ctl!==c)return;
           if(d.playingURI&&d.playingURI!==`spotify:episode:${spOf(DK.id)}`)return; // still reporting the previous episode
+          if(d.duration>0){DK.pos=(d.position||0)/1000;DK.dur=d.duration/1000;DK.posAt=Date.now()}
+          if(DK.seek!=null&&!d.isPaused&&d.duration>0){const to=DK.seek;DK.seek=null;if(to<d.duration/1000-10){try{c.seek(to)}catch(err){}DK.pos=to;DK.posAt=Date.now()}}
           dockState(!d.isPaused);
           if(DK.done){if(d.duration>0&&d.position<Math.min(15000,d.duration-5000))DK.done=false;return} // re-arm once the new episode is really playing
           if(d.duration>0&&d.position>=d.duration-1500){DK.done=true;dockEnded()}});
         c.addListener("ready",()=>{try{c.play()}catch(err){}})})}
     else{await youtubeApi();if(DK.id!==id)return true;const y=ytOf(e);
       DK.ctl=new window.YT.Player("dockEl",{width:"100%",height:"100%",host:"https://www.youtube-nocookie.com",videoId:y.v||undefined,
-        playerVars:Object.assign({playsinline:1,rel:0,autoplay:1},y.list?{listType:"playlist",list:y.list}:{}),
+        playerVars:Object.assign({playsinline:1,rel:0,autoplay:1},DK.seek&&y.v?{start:DK.seek}:{},y.list?{listType:"playlist",list:y.list}:{}),
         events:{onReady:ev=>{DK.live=true;try{ev.target.playVideo()}catch(err){}},onStateChange:ev=>{if(DK.kind!=="yt"||!DK.id||(DK.ctl&&DK.ctl!==ev.target))return;const yy=ytOf(EP(DK.id));if(ev.data===1)dockState(true);else if(ev.data===2)dockState(false);else if(ev.data===0&&yy&&yy.v)dockEnded()}}})}
     setTimeout(()=>{if(DK.id===id&&!DK.live)fallback()},7000);
   }catch(err){console.warn("dock",err);fallback()}
   return true}
 function dockMin(on){DK.min=on;const box=document.getElementById("dock");box.classList.toggle("min",on);const e=EP(DK.id);if(e){const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e)}}
-function dockClose(quiet){const box=document.getElementById("dock");if(DK.id&&!quiet)pausePlay();try{DK.ctl&&(DK.kind==="sp"?DK.ctl.destroy():DK.ctl.destroy())}catch(err){}
+function dockClose(quiet){const box=document.getElementById("dock");if(DK.id&&LIVE.was){LIVE.was=false;livePut()}if(DK.id&&!quiet)pausePlay();try{DK.ctl&&(DK.kind==="sp"?DK.ctl.destroy():DK.ctl.destroy())}catch(err){}
   DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;if(!quiet)renderPlayer()}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
@@ -2388,6 +2468,7 @@ function vHome(){
   <div class="grid-home">
     <section class="card hero rise ${playing()?"playing":""}" data-playing ${I()} aria-label="正在推薦">
       <div style="position:relative;z-index:1">
+        <div id="liveBar">${liveBarHtml()}</div>
         <span class="chipnow" id="heroChip"><span class="eq"><i></i><i></i><i></i></span>${playing()?"Now spinning・計時中":"Paused"}</span>
         <h3 class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</h3>
         <div class="meta"><b>${esc(sh.name)}</b><span>·</span><span>${ACC[sh.accent]}口音</span><span>·</span><span class="num">${e.min} 分鐘</span>${badgesFor(e,1)}</div>
@@ -3979,6 +4060,7 @@ document.addEventListener("click",ev=>{
   if(a==="q-play"){S.queue=S.queue.filter(x=>x!==id);save();closeSheet();P={ep:id,acc:0,since:null};savePlayer();render();if(canDock(id))dockPlay(id);else{renderPlayer();window.open(SP(id),"_blank","noopener")}return}
   if(a==="dock-min"){dockMin(!DK.min);return}
   if(a==="dock-x"){dockClose();return}
+  if(a==="live-go"){const v=liveView();if(!v)return;const id=v.ep;P={ep:id,acc:0,since:null};savePlayer();nudged=false;render();dockPlay(id,Math.max(0,v.pos-3));return}
   if(a==="tour"){tourSheet(0);return}
   if(a==="tour-go"){tourSheet(Number(v));return}
   if(a==="tour-skip"){tourDone("skip");closeSheet();return}
