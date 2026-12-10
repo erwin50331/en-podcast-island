@@ -4,14 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-/* 已安裝的闖關島 App 把介紹頁連結接走時（例如從 LINE 點連結），不要停在介紹頁：直接換成遊戲首頁。
-   這樣下次從主畫面打開 App，看到的一定是遊戲本體。在一般瀏覽器裡完全不受影響。 */
+/* 已安裝的闖關島 App 把介紹頁連結接走時（例如從 LINE 點連結）：照常顯示介紹頁，左下多一顆「回到遊戲」。
+   離開 App 超過 1 分鐘再回來，就自動換成遊戲首頁，這樣下次打開 App 看到的是遊戲本體。一般瀏覽器完全不受影響。 */
 (function(){try{
   var mm=function(q){return window.matchMedia&&matchMedia("(display-mode: "+q+")").matches};
-  if(mm("standalone")||mm("fullscreen")||mm("minimal-ui")||navigator.standalone===true){
-    try{sessionStorage.setItem("pq-from-intro","1")}catch(e){}
-    location.replace("./#home");
-  }
+  if(!(mm("standalone")||mm("fullscreen")||mm("minimal-ui")||navigator.standalone===true))return;
+  window.PQ_IN_APP=true;
+  var hidAt=0;
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="hidden")hidAt=Date.now();
+    else if(hidAt&&Date.now()-hidAt>60000)location.replace("./#home");
+  });
+  document.addEventListener("DOMContentLoaded",function(){
+    var a=document.createElement("a");a.href="./#home";a.id="pqBackGame";a.textContent="← 回到遊戲";
+    a.addEventListener("click",function(e){e.preventDefault();location.replace("./#home")});
+    a.style.cssText="position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;background:#17181c;color:#e9cf8f;font:600 15px/1 'Noto Sans TC',sans-serif;padding:12px 18px;border-radius:99px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+    document.body.appendChild(a);
+  });
 }catch(e){}})();
 </script>
 <title>認識 Podcast 闖關島</title>
