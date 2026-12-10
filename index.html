@@ -1620,7 +1620,6 @@ function vCloud(I,bare){
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn dark" data-act="cloud-in" type="button">${GLOGO}用 Google 登入</button>${CL.busy?`<span class="mute">連線中…</span>`:""}</div>
     <p class="agree">登入即表示你同意<a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a>。</p>
     ${CL.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(CL.err)}</p>`:""}
-    <p class="note-s">不登入也能照常玩。登入後只會存遊戲進度，不會發文、不會看你的信件。</p>
     <p class="note-s">不想登入？也可以<a href="#backup" data-act="close">用備份檔搬家</a>。</p></section>`;
   return `<section class="${bare?"":"card rise "}cloudcard" ${I()}>${bare?`<p class="mute" style="margin:0 0 12px">已連結 ${esc(u.email||"Google 帳號")}</p>`:`<div class="hd"><div><h2>雲端同步</h2><div class="sub">已連結 ${esc(u.email||"Google 帳號")}</div></div></div>`}
     <div class="pod"><div class="q"><span class="lvav" style="color:var(--ink)">${ic(CL.busy?"refresh":"check",1.8)}</span><div><b>${CL.busy?"同步中…":"這台的進度已存到雲端"}</b><small>${CL.busy?"正在和雲端對照兩邊的進度":esc(agoTxt(CL.at||SY.at)).replace("同步","存好")+"。之後在這台玩，幾秒後會自動存上去"}</small></div></div></div>
