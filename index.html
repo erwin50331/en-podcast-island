@@ -3109,7 +3109,21 @@ const socN=()=>CL.user?dmUnread().length+SOC.rq.length+grecNew().length:0;
 function bellCount(){const b=document.getElementById("bellN");if(b)b.textContent=(S.pending.length+(window.pqNewVer?1:0))||"";
   const f=document.getElementById("frBtn"),n=socN();if(f){f.classList.toggle("show",cloudOk());f.classList.toggle("on",route==="friends");document.getElementById("frN").textContent=n||"";f.setAttribute("aria-label",n?`島友，${n} 則新消息`:"島友")}
   const sc=document.querySelector('#sideNav a[href="#friends"] .cnt');if(sc)sc.textContent=n||""}
+/* 打字中被重畫會清掉輸入框（Erwin 2026-12-10 回報：在回味寫備註時，同步完成後整頁重畫）。
+   重畫前記下 #main 裡正在打字的欄位，畫完放回原值、游標和焦點；輸入法組字中先延後重畫 */
+let imeOn=false,renderLater=false;
+document.addEventListener("compositionstart",()=>{imeOn=true});
+document.addEventListener("compositionend",()=>{imeOn=false;if(renderLater){renderLater=false;setTimeout(render,0)}});
 function render(){
+  const ae=document.activeElement,keep=ae&&ae.id&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)&&ae.closest&&ae.closest("#main")?{id:ae.id,v:ae.value,a:ae.selectionStart,b:ae.selectionEnd}:null;
+  if(keep&&imeOn){renderLater=true;return}
+  const draft=[...document.querySelectorAll("#main textarea[data-note]")].map(t=>[t.id,t.value]);
+  renderNow();
+  draft.forEach(([id,v])=>{const n=document.getElementById(id);if(n&&n.value!==v){n.value=v;const c=document.querySelector(`[data-notecnt="${CSS.escape(n.dataset.note)}"]`);if(c)c.textContent=[...v].length+"/"+NOTE_MAX}});
+  if(keep){const n=document.getElementById(keep.id);if(n&&n!==ae){n.value=keep.v;n.focus({preventScroll:true});try{n.setSelectionRange(keep.a,keep.b)}catch(e){}
+    if(n.dataset&&n.dataset.note){const c=document.querySelector(`[data-notecnt="${CSS.escape(n.dataset.note)}"]`);if(c)c.textContent=[...n.value].length+"/"+NOTE_MAX}}}
+}
+function renderNow(){
   try{cloudUI()}catch(e){}
   route=(location.hash||"#home").slice(1);if(!ROUTES.some(r=>r[0]===route)||(route==="friends"&&!cloudOk()))route="home";
   if(route!=="friends"&&DM.pane){dmClose(true);DM.pane=false}
