@@ -3,7 +3,7 @@
      (data/packs.json) and new versions of the site as soon as they are online.
    - Icons and other static files are cache-first.
    - Offline, everything falls back to the last copy in the cache. */
-const VERSION = "2026-12-10-09";
+const VERSION = "2026-12-10-10";
 const STATIC = "pq-static-" + VERSION;
 const DATA = "pq-data";
 const SHELL = [
@@ -68,6 +68,9 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(req, STATIC, "intro.html"));
   } else if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
     event.respondWith(networkFirst(req, STATIC, "index.html"));
+  } else if (url.pathname.includes("/sync/")) {
+    // 雲端同步程式：跟著 index.html 一起更新，不能用舊快取（不然新版 index.html 會配到舊的 Firebase 打包）
+    event.respondWith(networkFirst(req, STATIC));
   } else if (url.pathname.includes("/data/")) {
     event.respondWith(networkFirst(req, DATA, "data/" + url.pathname.split("/data/")[1]));
   } else if (url.pathname.endsWith("/sw.js")) {
