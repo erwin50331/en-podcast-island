@@ -1908,7 +1908,7 @@ setInterval(()=>{
 /* Original question sets, exported from the private build into data/packs.json and refreshed weekly (Saturdays) */
 let DBP={};
 function dbpEp(id){const d=DBP[id];if(!d||!SHOW[d.show])return null;
-  return {id,show:d.show,url:d.url?String(d.url):undefined,title:String(d.title||""),date:String(d.date||""),min:Number(d.min)||0,desc:String(d.desc||""),tx:d.tx&&d.tx.url?{url:String(d.tx.url),k:"逐字稿"}:null}}
+  return {id,show:d.show,url:d.url?String(d.url):undefined,title:String(d.title||""),date:String(d.date||""),min:Number(d.min)||0,desc:String(d.desc||""),tx:d.tx&&d.tx.url?{url:String(d.tx.url),k:"逐字稿",full:!!d.tx.full}:null,yt:d.yt?String(d.yt):undefined}}
 function packFor(id){
   const d=DBP[id];
   if(d&&Array.isArray(d.questions)){
@@ -1944,13 +1944,13 @@ const listened=id=>S.listens.some(l=>l.ep===id);
 /* transcript / worksheet link: known on seeds, detected in descriptions of newly fetched episodes */
 /* Only show a transcript button where the official page lets anyone read it straight away (checked 2026-12-06).
    Pages that need an email, a membership, or that are just a player/landing page are left out. */
-const TX_OK=/(^|\.)(teacherluke\.co\.uk|drive\.google\.com|docs\.google\.com|bbc\.co\.uk|sbs\.com\.au|freakonomics\.com|pushkin\.fm|hiddenbrain\.org|hbr\.org|practicalai\.show|apa\.org|cfr\.org)$/i;
+const TX_OK=/(^|\.)(teacherluke\.co\.uk|drive\.google\.com|docs\.google\.com|bbc\.co\.uk|sbs\.com\.au|freakonomics\.com|pushkin\.fm|hiddenbrain\.org|hbr\.org|practicalai\.show|apa\.org|cfr\.org|npr\.org|cbc\.ca|thisamericanlife\.org)$/i;
 function txOk(t){try{if(!t||!t.url)return null;const h=new URL(t.url).hostname;if(!TX_OK.test(h))return null;
   // Luke's English Podcast: only files named as a transcript are verbatim; the other PDFs/pages are episode notes or scripts
-  if(/teacherluke\.co\.uk$/i.test(h)&&!/transcript/i.test(t.url))return {url:t.url,k:"講義"};return t}catch(err){return null}}
+  if(/teacherluke\.co\.uk$/i.test(h)&&!/transcript/i.test(t.url)&&!t.full)return {url:t.url,k:"講義"};return t}catch(err){return null}}
 function txOf(e){const t=txRaw(e);return txOk(t)}
 function txRaw(e){
-  if(!e)return null;if(DBP[e.id]&&DBP[e.id].tx&&DBP[e.id].tx.url)return {url:String(DBP[e.id].tx.url),k:"逐字稿"};if(e.tx)return e.tx;
+  if(!e)return null;if(DBP[e.id]&&DBP[e.id].tx&&DBP[e.id].tx.url)return {url:String(DBP[e.id].tx.url),k:"逐字稿",full:!!DBP[e.id].tx.full};if(e.tx)return e.tx;
   const d=e.desc||"";if(!/transcript|pdf|worksheet/i.test(d))return null;
   const urls=d.match(/https?:\/\/[^\s"')<>]+/g)||[];
   const near=urls.find(u=>/transcript|pdf|worksheet|drive\.google|docs\.google/i.test(u))||urls[0];
