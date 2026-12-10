@@ -855,7 +855,7 @@ footer a{color:#cfc8b6}
 
 <section style="padding:70px 0">
   <div class="wrap trio" id="chips">
-    <button class="chip" type="button" data-k="reg" aria-expanded="false" aria-controls="chipmore"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><div><b>不用註冊</b><span>紀錄存在你自己的裝置，可以匯出備份。</span></div><em>看更多</em></button>
+    <button class="chip" type="button" data-k="reg" aria-expanded="false" aria-controls="chipmore"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><div><b>不用註冊</b><span>打開就能玩；想同步，再用 Google 登入。</span></div><em>看更多</em></button>
     <button class="chip" type="button" data-k="inst" aria-expanded="false" aria-controls="chipmore"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></i><div><b>可以安裝成 App</b><span>手機電腦都能裝，離線也能答題。</span></div><em>看更多</em></button>
     <button class="chip" type="button" data-k="leave" aria-expanded="false" aria-controls="chipmore"><i><svg viewBox="0 0 24 24" fill="none" stroke="#231a05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/></svg></i><div><b>可以請假</b><span>先請假，連續天數就不會斷。</span></div><em>看更多</em></button>
   </div>
@@ -902,7 +902,7 @@ footer a{color:#cfc8b6}
       <details class="reveal"><summary>這些 Podcast 是你做的嗎？</summary><div class="ans"><p>不是。闖關島和這些節目沒有合作或隸屬關係，節目的著作權都屬於各自的製作方。網站用 Spotify 和 YouTube 提供的官方播放器播放，封面圖也是從官方來源載入。如果你是節目方，希望調整或移除，請用下面的<a href="#contact">「聯絡我」</a>表單告訴我，我會處理。</p></div></details>
       <details class="reveal"><summary>為什麼播放器是 Spotify，不是 Apple Podcasts？</summary><div class="ans"><p>不是偏心，是 Apple 的播放器有兩個限制：</p><p>一、它不會告訴網站「播完了」，所以沒辦法幫你自動打卡。<br>二、Apple 每個節目只開放查最新的 200 集，闖關島的題庫大約只有六成接得上。</p><p>Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接在網站裡聽，不用裝 Spotify App，也不用帳號。</p><p>習慣用 Apple Podcasts 的話，照樣在那邊聽就好。聽完到節目庫的「補登記」踩一腳，腳印一個都不會少。</p></div></details>
       <details class="reveal"><summary>題目出錯了怎麼辦？</summary><div class="ans"><p>題目是 AI 產生的，難免有錯。答題後按「這題有問題？回報」或「上訴」就可以。</p></div></details>
-      <details class="reveal"><summary>要付費或註冊嗎？</summary><div class="ans"><p>完全免費，也不用註冊。你的紀錄只存在自己的裝置上，所以換手機或清除瀏覽器資料之前，記得先到「回味 → 備份紀錄」匯出。</p></div></details>
+      <details class="reveal"><summary>要付費或註冊嗎？</summary><div class="ans"><p>完全免費，也不用註冊，打開就能玩，紀錄會存在你的裝置上。</p><p>想在手機和電腦之間同步，可以按 App 右上角的「登入」，用 Google 帳號登入（選擇性的）。兩邊的進度會自動合併，不會互相蓋掉。登入後只會存遊戲進度，詳見<a href="privacy.html">隱私說明</a>。</p><p>不想登入的話，也可以到「備份檔」頁下載備份檔，在新裝置匯入。</p></div></details>
       <details class="reveal"><summary>Windows 的 Firefox 顏色看起來偏亮、偏鮮豔？</summary><div class="ans"><p>這不是網站的問題，是 Windows 版 Firefox 預設不幫網頁顏色做「色彩管理」，在廣色域螢幕上所有網站的顏色都會被拉得更飽和。Chrome、Edge、Safari 都會自動校正。</p><p>想讓 Firefox 顏色正確：在網址列輸入 <code>about:config</code>，搜尋 <code>gfx.color_management.mode</code>，把值從 <code>2</code> 改成 <code>1</code>，再重新打開 Firefox。</p></div></details>
     </div>
   </div>
@@ -1361,10 +1361,10 @@ function sfx(kind){
   var DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>';
   var UL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9m0 0l-4 4m4-4l4 4M5 3h14"/></svg>';
   var H={
-    reg:'<h4>打開就能玩，不用帳號密碼</h4><p>紀錄存在你自己的裝置上。要換手機或換瀏覽器時，用這兩顆按鈕把進度帶走（點點看）：</p>'+
+    reg:'<h4>打開就能玩，不用帳號密碼</h4><p>紀錄存在你自己的裝置上。想在手機和電腦之間同步，按 App 右上角的「<b>G 登入</b>」用 Google 帳號登入，兩邊的進度會自動合併。</p><p>不想登入也沒關係，可以用這兩顆按鈕把進度帶走（點點看）：</p>'+
       '<div class="cm2"><div class="cmbox"><b>匯出紀錄</b><small>把這台裝置的進度存成一個檔案</small><button class="fakebtn" type="button" data-f="ex">'+DL+'下載備份檔</button><div class="fout" id="fo1"></div></div>'+
       '<div class="cmbox"><b>匯入紀錄</b><small>在新裝置上，把進度搬回來</small><button class="fakebtn g" type="button" data-f="im">'+UL+'選擇備份檔（.json）</button><div class="fout" id="fo2"></div></div></div>'+
-      '<a class="cmlink" href="./#history">在 App 裡：回味 → 備份紀錄 →</a>',
+      '<a class="cmlink" href="./#backup">在 App 裡：備份檔 →</a>',
     inst:'<h4>可以安裝成 App</h4><p>手機和電腦都能裝，裝好之後從主畫面一點就開，沒網路也能答題。照你的裝置選一個，跟著圖解裝：</p>'+
       '<div class="cmdev"><a href="./?tut=ios#install">iPhone</a><a href="./?tut=android#install">Android</a><a href="./?tut=desktop#install">電腦 Chrome／Edge</a><a href="./?tut=mac#install">Mac Safari</a></div>'+
       '<p class="soon">Google Play 上架版還在準備中。現在這種裝法不用經過商店，裝好就能用。</p>',

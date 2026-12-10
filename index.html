@@ -1538,7 +1538,7 @@ function linkSheet(remote){
     <div class="pod">${row("雲端",a)}${row("這台裝置",b)}</div>
     <div class="bubble">要怎麼處理這兩份紀錄？通常選「合併」：兩邊聽過的集數、答過的題目、單字和 XP 都會加在一起。<br><small class="mute">如果這台裝置的紀錄是之前從雲端那邊「匯入」來的，合併會重複計算，這時請選「用雲端的」。</small></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="link" data-v="merge" type="button">${ic("check",2)}合併兩邊（推薦）</button><button class="btn" data-act="link" data-v="cloud" type="button">用雲端的</button><button class="btn" data-act="link" data-v="local" type="button">用這台的</button></div>
-    <p class="note-s">不管選哪個，這台裝置原本的紀錄都會先另存一份，可以到「回味 → 備份紀錄」找回。</p>`);
+    <p class="note-s">不管選哪個，這台裝置原本的紀錄都會先另存一份，可以到「備份檔」那一頁找回。</p>`);
 }
 function cloudDirty(){if(!CL.user||DEMO)return;clearTimeout(cloudT);cloudT=setTimeout(()=>cloudSync(),4000)}
 /** mode：undefined＝一般三方合併；merge＝第一次連結、兩邊相加；cloud＝用雲端的；local＝用這台的 */
@@ -1594,7 +1594,8 @@ function vCloud(I,bare){
   if(!u)return `<section class="${bare?"":"card rise "}cloudcard" ${I()}>${bare?`<p class="mute" style="margin:0 0 14px">用 Google 帳號登入，手機、電腦、網頁的進度會自動合併。</p>`:`<div class="hd"><div><h2>雲端同步</h2><div class="sub">用 Google 帳號登入，手機、電腦、網頁的進度會自動合併</div></div></div>`}
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn dark" data-act="cloud-in" type="button">${GLOGO}用 Google 登入</button>${CL.busy?`<span class="mute">連線中…</span>`:""}</div>
     ${CL.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(CL.err)}</p>`:""}
-    <p class="note-s">不登入也能照常玩。登入後只會存遊戲進度，不會發文、不會看你的信件。詳見<a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>。</p></section>`;
+    <p class="note-s">不登入也能照常玩。登入後只會存遊戲進度，不會發文、不會看你的信件。詳見<a href="privacy.html" target="_blank" rel="noopener">隱私說明</a>。</p>
+    <p class="note-s">不想登入？也可以<a href="#backup" data-act="close">用備份檔搬家</a>。</p></section>`;
   return `<section class="${bare?"":"card rise "}cloudcard" ${I()}>${bare?`<p class="mute" style="margin:0 0 12px">已連結 ${esc(u.email||"Google 帳號")}</p>`:`<div class="hd"><div><h2>雲端同步</h2><div class="sub">已連結 ${esc(u.email||"Google 帳號")}</div></div></div>`}
     <div class="pod"><div class="q"><span class="lvav" style="color:var(--ink)">${ic(CL.busy?"refresh":"check",1.8)}</span><div><b>${CL.busy?"同步中…":"這台的進度已存到雲端"}</b><small>${CL.busy?"正在和雲端對照兩邊的進度":esc(agoTxt(CL.at||SY.at)).replace("同步","存好")+"。之後在這台玩，幾秒後會自動存上去"}</small></div></div></div>
     <p class="note-s" style="margin-top:12px">剛在手機或其他電腦玩過？按下面的按鈕，就會把那邊的進度合併到這台。兩邊的紀錄都會保留、加在一起，不會互相蓋掉。（每次打開闖關島也會自動做一次）</p>
@@ -2139,9 +2140,9 @@ function dockMin(on){DK.min=on;const box=document.getElementById("dock");box.cla
 function dockClose(quiet){const box=document.getElementById("dock");if(DK.id&&!quiet)pausePlay();try{DK.ctl&&(DK.kind==="sp"?DK.ctl.destroy():DK.ctl.destroy())}catch(err){}
   DK={id:null,kind:null,ctl:null,live:false,min:false};box.innerHTML="";box.hidden=true;if(!quiet)renderPlayer()}
 function embedSheet(id){dockPlay(id)}
-const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["support","贊助","coffee"]];
+const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 const TABBAR=["home","shows","play","history"];
-const MORE=["words","stats","wish","install","support"];
+const MORE=["words","stats","wish","install","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:""};
@@ -2320,7 +2321,7 @@ function render(){
   document.getElementById("meCard").title=lvTip(L);document.getElementById("meCard").innerHTML=`<div class="av">${animal(L.animal)}</div><div style="flex:1;min-width:0"><b>Lv.${L.n} ${L.name} <span class="azh">${AZH[L.animal]||""}</span></b><div class="bar" style="margin:6px 0 3px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="melv num">${L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・還差 <b>${L.need-L.into}</b> 升 Lv.${L.n+1}`}</div><small class="${cloud==="ok"?"ok":""}">${cloud==="ok"?"雲端同步中":"存在這台裝置"}</small></div>`;
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
-  m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():vHome();
+  m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():vHome();
   renderPlayer();
   if(entering){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -3453,9 +3454,9 @@ function vStats(){
 function vHistory(){
   let i=0;const I=()=>`style="--i:${i++}"`;
   const favs=Object.entries(S.fav).sort((a,b)=>b[1].ts-a[1].ts);
-  const head=`<div class="top rise" ${I()}><div><h1>回味</h1><p>收藏 ${favs.length} 集・聽過 ${S.listens.length} 集・挑戰 ${S.qlog.length} 次・${CL.user?"已用 Google 帳號同步":"紀錄存在這台裝置，可以到「備份紀錄」"+(cloudOk()?"登入同步或匯出":"匯出")}</p></div></div>
-   <div class="tabs rise" ${I()}><a class="${hist.tab==="fav"?"on":""}" data-act="histtab" data-v="fav">我的最愛</a><a class="${hist.tab==="log"?"on":""}" data-act="histtab" data-v="log">收聽紀錄</a><a class="${hist.tab==="quiz"?"on":""}" data-act="histtab" data-v="quiz">挑戰成績</a><a class="${hist.tab==="backup"?"on":""}" data-act="histtab" data-v="backup">備份紀錄</a></div>`;
-  if(hist.tab==="backup")return head+vBackup(I);
+  const head=`<div class="top rise" ${I()}><div><h1>回味</h1><p>收藏 ${favs.length} 集・聽過 ${S.listens.length} 集・挑戰 ${S.qlog.length} 次・${CL.user?"已用 Google 帳號同步":"紀錄存在這台裝置"+(cloudOk()?"，按右上角「登入」可以在手機和電腦之間同步":"")}</p></div></div>
+   <div class="tabs rise" ${I()}><a class="${hist.tab==="fav"?"on":""}" data-act="histtab" data-v="fav">我的最愛</a><a class="${hist.tab==="log"?"on":""}" data-act="histtab" data-v="log">收聽紀錄</a><a class="${hist.tab==="quiz"?"on":""}" data-act="histtab" data-v="quiz">挑戰成績</a></div>`;
+  if(hist.tab==="backup")hist.tab="fav";
   if(hist.tab==="fav"){
     const items=favs.map(([id,f])=>EP(id)||{id,show:f.show,title:f.title,min:f.min,date:""});
     return head+(items.length?`<div class="covers">${items.map(e=>coverCard(e,true)).join("")}</div>`:`<section class="card rise" ${I()}><p class="empty">還沒有收藏。正在播的那集，可以在首頁大卡或下方播放器按愛心；聽完的集數也能在「收聽紀錄」按愛心。之後想複習就從這裡開。</p></section>`);
@@ -3701,7 +3702,7 @@ const TUT=(()=>{
     web:{t:"網頁版",steps:[
       [win(deskPage,deskBar("url")),"在任何瀏覽器的網址列輸入 <b>podcast-island.pages.dev</b>，按 Enter。"],
       [win(deskPage,deskBar("star")),"按網址列的<b>星星</b>加入書籤，下次一點就回來。手機也可以這樣用。"],
-      [win(deskPage,deskBar()),"紀錄會存在這個瀏覽器裡。要換瀏覽器或換裝置前，先到「回味 → 備份紀錄」匯出。"]]},
+      [win(deskPage,deskBar()),(cloudOk()?"紀錄會存在這個瀏覽器裡。想在手機和電腦之間同步，按右上角「登入」。":"紀錄會存在這個瀏覽器裡。要換瀏覽器或換裝置前，先到「備份檔」頁匯出。")]]},
     ios:{t:"iPhone／iPad",steps:[
       [phone(page(16,40,188)+safariBar("url")),"用 <b>Safari</b> 打開 podcast-island.pages.dev。"],
       [phone(page(16,40,188)+safariBar("share")),"點下方中間的<b>分享</b>按鈕（方框加向上箭頭）。iPad 的分享按鈕在右上角。"],
@@ -3752,7 +3753,7 @@ function vInstall(){
   <section class="card rise inststat" ${I()}>${status}</section>
   <div class="inst">
     <section data-act="tut" data-v="web" role="button" tabindex="0" class="card rise tutcard" ${I()}><h2>${ic("globe",1.8)}網頁版${tag("none")}</h2>
-      <ol class="steps"><li>直接打開 <b>podcast-island.pages.dev</b> 就能用。</li><li>加進書籤，下次一點就回來。</li><li>紀錄存在這個瀏覽器裡，換瀏覽器前先到「回味 → 備份紀錄」匯出。</li></ol><button class="btn sm dark tutbtn" data-act="tut" data-v="web" type="button">看圖解教學 ${ic("arrow",1.8)}</button></section>
+      <ol class="steps"><li>直接打開 <b>podcast-island.pages.dev</b> 就能用。</li><li>加進書籤，下次一點就回來。</li><li>${cloudOk()?"紀錄存在這個瀏覽器裡。想在手機和電腦之間同步，按右上角「登入」。":"紀錄存在這個瀏覽器裡，換瀏覽器前先到「備份檔」頁匯出。"}</li></ol><button class="btn sm dark tutbtn" data-act="tut" data-v="web" type="button">看圖解教學 ${ic("arrow",1.8)}</button></section>
     <section data-act="tut" data-v="ios" role="button" tabindex="0" class="card rise tutcard ${mine==="ios"?"mine":""}" ${I()}><h2>${ic("phone",1.8)}iPhone／iPad${tag("ios")}</h2>
       <ol class="steps"><li>用 <b>Safari</b> 打開這個網站。</li><li>點下方（iPad 在上方）的<b>分享</b>按鈕（方框加向上箭頭）。</li><li>往下滑，選<b>「加入主畫面」</b>。</li><li>右上角按<b>「新增」</b>，主畫面就會出現闖關島。</li></ol>
       <div class="note-s">iOS 16.4 以後，Chrome 和 Edge 也可以從分享選單加入主畫面。</div><button class="btn sm dark tutbtn" data-act="tut" data-v="ios" type="button">看圖解教學 ${ic("arrow",1.8)}</button></section>
@@ -3772,6 +3773,10 @@ function vInstall(){
 }
 
 /* ---------- BACKUP: export / import progress ---------- */
+function vBackupPage(){
+  let i=0;const I=()=>`style="--i:${i++}"`;
+  return `<div class="top rise" ${I()}><div><h1>備份檔</h1><p>${cloudOk()?(CL.user?"你已經用 Google 帳號同步，進度會自動合併，通常用不到這頁。想另外留一份檔案也可以。":"不想用 Google 登入的話，可以用備份檔把進度搬到別的裝置。想自動同步，按右上角「登入」。"):"把進度存成檔案，換裝置時再匯入。"}</p></div></div>`+vBackup(I);
+}
 function vBackup(I){
   const L=lvl();
   return `<div class="split2">
@@ -3781,7 +3786,7 @@ function vBackup(I){
       <p class="note-s">換手機、換瀏覽器或清除瀏覽資料之前，先下載一份。檔案只會存到你的裝置。</p></section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>匯入紀錄</h2><div class="sub">從備份檔把進度搬回來</div></div></div>
       <label class="dropzone" for="impFile"><span class="dz-ic" style="width:44px;height:44px;border-radius:14px;background:var(--gold);color:#2A2210;display:grid;place-items:center;flex:none">${ic("upload",1.8)}</span><span><b>選擇備份檔（.json）</b><br><small class="mute">匯入前會先讓你確認</small></span><input id="impFile" type="file" accept=".json,application/json" class="sr"></label>
-      <p class="note-s">匯入會取代這台裝置目前的紀錄。${cloudOk()?"想在多台裝置一起玩，按右上角的「登入」用 Google 帳號同步比較方便，進度會自動合併。":""}</p>${(()=>{try{return localStorage.getItem(SYNC_PRE)?`<p class="note-s"><a href="#" data-act="pre-sync">下載第一次同步前的舊紀錄</a></p>`:""}catch(e){return ""}})()}</section>
+      <p class="note-s">匯入會取代這台裝置目前的紀錄。${cloudOk()?"想在多台裝置一起玩，按右上角的「登入」比較方便，進度會自動合併。":""}</p>${(()=>{try{return localStorage.getItem(SYNC_PRE)?`<p class="note-s"><a href="#" data-act="pre-sync">下載第一次同步前的舊紀錄</a></p>`:""}catch(e){return ""}})()}</section>
   </div>`;
 }
 function exportData(){
@@ -4021,7 +4026,7 @@ document.addEventListener("click",ev=>{
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
   if(a==="more"){openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">更多</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",support:"請島主喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
+    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請島主喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
   if(a==="install-now"){installNow();return}
   if(a==="export"){exportData();return}
   if(a==="acct"){acctSheet();return}
@@ -4165,11 +4170,10 @@ const TOURP=(()=>{
     ${tx(28,212,"今日任務",{s:11,w:600})}
     ${[["聽完 1 集","1/1",1],["答 3 題（對錯都算）","1/3",0],["收集 2 個新單字","0/2",0]].map((t,k)=>{const y=220+k*31;return card(24,y,172,26,10)+`<rect x="32" y="${y+7}" width="12" height="12" rx="4" fill="${t[2]?"url(#goldG)":"#FFFFFF"}" stroke="${t[2]?"none":"#CFCFCA"}"/>${t[2]?`<path d="M35 ${y+13} l2.4 2.4 4.2 -4.6" fill="none" stroke="#2A2210" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`:""}${tx(52,y+17,t[0],{s:9.5})}${tx(188,y+17,t[1],{s:9,c:MUTE,a:"end"})}`}).join("")}
     ${tabs(0)}`);
-  const more=phone(`${tx(28,54,"回味",{s:15,w:600})}
-    ${pill(24,64,48,"我的最愛")}${pill(76,64,48,"收聽紀錄")}${pill(128,64,54,"備份紀錄","ring")}
-    ${card(24,96,172,74,16)}${tx(36,117,"紀錄存在這台裝置",{s:11,w:600})}${tx(36,131,"換手機或清除瀏覽器資料前先匯出",{s:8,c:MUTE})}${pill(36,140,64,"匯出紀錄","dark")}${pill(104,140,64,"匯入紀錄")}
+  const more=phone(`${[30,56,82,108].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}${pill(130,45,64,"G 登入","gold")}<rect x="127" y="42" width="70" height="28" rx="14" fill="none" stroke="#C9A35A" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+    ${card(24,96,172,74,16)}${tx(36,117,"手機和電腦一起玩",{s:11,w:600})}${tx(36,131,"按右上角登入 Google 帳號",{s:8,c:MUTE})}${tx(36,143,"兩邊的進度會自動合併",{s:8,c:MUTE})}${tx(36,159,"不想登入：更多 → 備份檔",{s:8,c:MUTE})}
     <rect x="16" y="196" width="188" height="172" rx="23" fill="rgba(20,20,24,.18)"/><rect x="22" y="204" width="176" height="158" rx="18" fill="#FFFFFF"/>${tx(36,224,"更多",{s:11.5,w:600})}
-    ${["單字本","統計","安裝 App","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
+    ${["單字本","安裝 App","備份檔","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
   const hello=`<div class="tourhello"><img src="icons/icon-512.png" alt="" width="132" height="132"><b>Podcast 闖關島</b><span>聽一集・答幾題・收單字</span></div>`;
   return [
     {art:hello,h:"歡迎來到 Podcast 闖關島",p:"這裡把聽英文 Podcast 變成每天一小關：<b>聽一集</b>，回答幾題和這集有關的英文用法，遇到的單字會自動收起來。<br><span class=\"tournote\">題目是 AI 依官方逐字稿或節目說明產生的，不是人工逐題出題，偶爾會有不夠好的題目。</span>"},
@@ -4177,7 +4181,7 @@ const TOURP=(()=>{
     {art:lib,h:"到節目庫挑想聽的",p:"看到有興趣的集數，按<b>「加入佇列」</b>排進清單，一集播完會自動接下一集。在 Spotify App、YouTube 或官網聽完的，到<b>「補登記」</b>記一筆就算數。"},
     {art:quiz,h:"聽完，再來答題",p:"聽過的集數會出現<b>「考我」</b>，每次 3 題，考的是這集出現的英文用法。「挑戰」裡的每座島，也要<b>先聽過島上的節目</b>才會開放。答對的題目會幫小島蓋東西，會長成什麼樣子，留給你自己發現。"},
     {art:cal,h:"每天踩一個腳印",p:"聽一集就踩下當天的腳印，再答滿 3 題，腳印會變成<b>金色</b>。首頁的「今日任務」會告訴你今天還差什麼。"},
-    {art:more,h:"紀錄存在你的裝置裡",p:(cloudOk()?"不用註冊帳號也能玩，進度存在這台裝置。想在手機和電腦之間同步，可以到<b>「回味 → 備份紀錄」</b>用 Google 登入，兩邊的進度會自動合併。":"不用註冊帳號，進度只存在這台裝置。換手機或清除瀏覽器資料前，記得到<b>「回味 → 備份紀錄」</b>匯出。")+"這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。"}
+    {art:more,h:"手機和電腦一起玩",p:(cloudOk()?"不用註冊也能玩，進度會存在這台裝置。想在手機和電腦之間同步，按右上角的<b>「登入」</b>用 Google 帳號，兩邊的進度會自動合併。不想登入的話，也可以在<b>「更多 → 備份檔」</b>用檔案搬家。":"不用註冊帳號，進度只存在這台裝置。換手機或清除瀏覽器資料前，記得到<b>「更多 → 備份檔」</b>匯出。")+"這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。"}
   ];
 })();
 let tourOn=false;
@@ -4208,7 +4212,7 @@ const COACH=[
   {r:"shows",pre:()=>{lib.tab="log"},sel:['main .tabs a[data-v="log"]'],h:"補登記",p:"不是在這個網站聽、但你自己已經聽完的集數，到這個分頁記一筆，一樣算打卡。"},
   {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"這一頁是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。"},
   {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
-  {r:"history",pre:()=>{hist.tab="fav"},sel:["main .tabs"],h:"回味",p:"聽過的集數、挑戰成績都留在這裡。最後一個分頁「備份紀錄」"+(cloudOk()?"可以用 Google 登入，讓手機和電腦的進度同步。":"可以匯出進度，換裝置前記得用。")+""},
+  {r:"history",pre:()=>{hist.tab="fav"},sel:["main .tabs"],h:"回味",p:"聽過的集數、挑戰成績、收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
   {r:"home",when:coachPhone,sel:['#tabBar [data-act="more"]'],h:"更多",p:"單字本、統計、許願池、安裝 App 都收在這裡。接下來帶你看其中兩頁。"},
   {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。可以搜尋，也可以遮住中文自己考自己。"},
   {r:"stats",sel:["main .top"],h:"統計",p:"收聽時間、連續天數和答對率都在這一頁，聽得越多，圖表越完整。"},

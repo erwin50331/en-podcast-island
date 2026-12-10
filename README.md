@@ -143,7 +143,7 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 
 > iOS 16.4 以後，Chrome、Edge 的「分享 → 加入主畫面」也可以。
 >
-> **注意：** iPhone 上「從主畫面打開的 App」和「Safari 裡的網頁」紀錄是分開存的。如果你先在 Safari 玩過，請先到「回味 → 備份紀錄」匯出，再到主畫面的 App 裡匯入。
+> **注意：** iPhone 上「從主畫面打開的 App」和「Safari 裡的網頁」紀錄是分開存的。如果你先在 Safari 玩過，在兩邊都按右上角「登入」同一個 Google 帳號，進度就會合併。不想登入的話，也可以在 Safari 到「備份檔」頁匯出，再到主畫面的 App 裡匯入。
 
 ### 電腦（Windows / Mac / Chromebook）
 
@@ -175,8 +175,8 @@ Podcast 闖關島是「可以安裝的網頁」（PWA）。安裝後會出現在
 ### 更新與移除
 
 - **更新**：不用做任何事。每次打開時，有網路就會自動拿到最新版和新題組。
-- **移除**：跟一般 App 一樣。手機長按圖示 →「移除」；電腦在 App 視窗右上角選單 →「解除安裝」。移除前記得先「備份紀錄」，紀錄只存在這台裝置。
-- **換手機或電腦**：舊裝置「回味 → 備份紀錄 → 下載備份」，新裝置同一頁「匯入紀錄」。
+- **移除**：跟一般 App 一樣。手機長按圖示 →「移除」；電腦在 App 視窗右上角選單 →「解除安裝」。沒登入的話，紀錄只存在這台裝置，移除前記得先到「備份檔」頁下載備份。
+- **換手機或電腦**：在新裝置按右上角「登入」，用同一個 Google 帳號，進度就會自動搬過來。不想登入的話，舊裝置到「備份檔」頁下載備份，新裝置同一頁匯入。
 
 ## 常見問題
 
@@ -216,7 +216,9 @@ Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接�
 
 ### 要付費或註冊嗎？
 
-完全免費，也不用註冊。你的紀錄只存在自己的裝置上，所以換手機或清除瀏覽器資料之前，記得先到「回味 → 備份紀錄」匯出。
+完全免費，也不用註冊，打開就能玩，紀錄會存在你的裝置上。
+
+想在手機和電腦之間同步，可以按右上角的「登入」，用 Google 帳號登入（選擇性的）。兩邊的進度會自動合併，不會互相蓋掉。登入後只會存遊戲進度，詳見[隱私說明](https://podcast-island.pages.dev/privacy.html)。不想登入的話，也可以到「備份檔」頁下載備份檔，換裝置時再匯入。
 
 ### Windows 的 Firefox 顏色看起來偏亮、偏鮮豔？
 
@@ -236,6 +238,8 @@ Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接�
 - 單一檔案的網頁 App（`index.html`），沒有後端、沒有框架、沒有建置步驟。
 - PWA：`manifest.webmanifest` 加上 service worker，可安裝、可離線。
 - 紀錄存在瀏覽器的 localStorage，可匯出／匯入 JSON 備份。
+- 選擇性的 Google 登入同步：Firebase Authentication＋Cloud Firestore（每人一份文件，規則只允許本人讀寫）。多台裝置的進度用三方合併（`sync/merge.js`）：數字算各自增加的量再相加，清單取聯集，所以兩台各自玩也不會互相蓋掉。Firebase SDK 打包在 `sync/fb.js`，只有登入時才載入。
+- `functions/__/` 是 Cloudflare Pages Function，把 Firebase 的登入頁代理到同一個網域，讓加到主畫面的 App 也能登入。
 - 播放使用 Spotify 與 YouTube 的官方 IFrame 播放器；封面由 Spotify 官方 oEmbed 載入，repo 不放封面圖檔。
 - 許願池和介紹頁的「聯絡我」表單由 Formspree 代收。
 
@@ -247,6 +251,8 @@ Spotify 的官方播放器這兩件事都做得到，而且 iPhone 也能直接�
 | `manifest.webmanifest`、`icons/`、`screenshots/` | PWA 設定、圖示、安裝視窗截圖 |
 | `sw.js` | Service worker：頁面和題組走 network-first（上線就拿新版），其他檔案 cache-first，離線時用快取 |
 | `data/packs.json` | 題組資料 |
+| `sync/` | Google 登入同步：`merge.js`（多裝置合併）、`fb.js`（Firebase 打包，原始碼 `fb-entry.js`） |
+| `privacy.html` | 隱私說明 |
 | `scripts/build_packs.py` | 把匯出的題組轉成 `data/packs.json` |
 | `data/similar.json` | 每一集最相近的 5 集（事先算好，約 50 KB） |
 | `scripts/similar.py` | 用開源模型 [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) 把每集轉成語意向量，算出 `data/similar.json` |
@@ -269,7 +275,6 @@ python3 -m http.server 8000
 ### 之後的計畫
 
 - 電腦版安裝檔（Tauri，Windows／Mac／Linux）。
-- 可選擇的 Google 登入雲端備份（不登入也能玩）。
 - 上架 Google Play。
 
 #### 上架 Google Play 的準備事項
