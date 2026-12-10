@@ -9,8 +9,8 @@ crons = ["*/15 * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "podcast-island-push"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "917febaf-cacd-4cfb-9790-8195c2db2e8c"
 
 [vars]
-VAPID_PUBLIC = "REPLACE_WITH_VAPID_PUBLIC"
+VAPID_PUBLIC = "BABiseRT678WZT-MyoTRMQXhRvEr4I2UCLkgii6AODJJUe4pXpLLNozqUBL8tNJLDETa4Ns-FXlCdHmaY4AGs2k"
 # VAPID_PRIVATE 是祕密，只放在 Cloudflare 後台（Settings → Variables and Secrets），不要寫進 repo
