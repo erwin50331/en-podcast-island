@@ -1900,6 +1900,9 @@ function packFor(id){
 const txScore=e=>DBP[e.id]?3:txOf(e)?2:PACKS[e.id]?1:0;
 /* Rule (Erwin 2026-12-07): an episode without a question set is never shown anywhere (library, picks, queue, 補登記, search).
    knownEps() still has them, so old check-ins, favourites and the player keep working. */
+/* 難度：packs.json 每集的 lv；內建題組（PACKS，不在 packs.json）用同一支 scripts/difficulty.py 算好寫在這裡 */
+const BUILTIN_LV={"4d9PxDPBN3i6XpM0ujdgsU":1};
+const epLv=id=>{const d=DBP[id],l=d&&d.lv;return l>=1&&l<=3?l:(BUILTIN_LV[id]||0)};
 const hasPack=id=>{const d=DBP[id];return !!(PACKS[id]||(d&&Array.isArray(d.questions)&&d.questions.length>=2))};
 /* Episodes Spotify doesn't have (noSp in packs.json, found by the weekly link check) are hidden too, until their link is fixed. */
 function allEps(){return knownEps().filter(e=>hasPack(e.id)&&!(DBP[e.id]&&DBP[e.id].noSp))}
@@ -1940,7 +1943,7 @@ function toggleFav(id,now){ // now: 首頁大卡／下方播放器的愛心，�
 /* First episode for a brand-new player (Erwin 2026-12-07): about 22 minutes, 中級, playable here, has a question set.
    Not one fixed show: the day picks a show in turn from the ones that qualify, then the episode closest to 22 min. */
 function firstPick(di){
-  const ok=allEps().filter(e=>playOk(e.id)&&!listened(e.id)),lv=e=>(DBP[e.id]||{}).lv;
+  const ok=allEps().filter(e=>playOk(e.id)&&!listened(e.id)),lv=e=>epLv(e.id);
   for(const [lo,hi,lvs] of [[18,26,[2]],[15,30,[2]],[15,30,[1,2]]]){
     const c=ok.filter(e=>e.min>=lo&&e.min<=hi&&(!Object.keys(DBP).length||lvs.includes(lv(e))));if(!c.length)continue;
     const shows=[...new Set(c.map(e=>e.show))].sort(),sid=shows[di%shows.length];
@@ -2609,7 +2612,7 @@ const txLabel=t=>t.k==="逐字稿"?"官方逐字稿":"官方"+t.k;
 function txBtn(e,cls,lab){const t=txOf(e);if(!t)return "";return `<a class="txbtn${cls?" "+cls:""}" href="${esc(t.url)}" target="_blank" rel="noopener" title="${TXHINT}" aria-label="看${txLabel(t)}（${TXHINT}）">${ic("doc",1.8)}${lab||"看"+txLabel(t)} ↗</a>`}
 const LVN=["","初級","中級","進階"];
 const lvBars=l=>`<i class="lvb l${l}" aria-hidden="true"><b></b><b></b><b></b></i>`;
-function lvPill(e,cls){const p=DBP[e.id],l=p&&p.lv;if(!(l>=1&&l<=3))return "";return `<span class="pill lvp${cls?" "+cls:""}" data-act="lvinfo" role="button" tabindex="0" title="程式估算的難度，僅供參考（點一下看說明）" aria-label="難度${LVN[l]}，程式估算，點一下看說明">${lvBars(l)}${LVN[l]}</span>`}
+function lvPill(e,cls){const l=epLv(e.id);if(!l)return "";return `<span class="pill lvp${cls?" "+cls:""}" data-act="lvinfo" role="button" tabindex="0" title="程式估算的難度，僅供參考（點一下看說明）" aria-label="難度${LVN[l]}，程式估算，點一下看說明">${lvBars(l)}${LVN[l]}</span>`}
 function lvSheet(){openSheet(`<div class="lvsheet"><div class="sh-hd"><h2>${lvBars(2)} 難度標籤</h2><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
   <div class="lvrow"><span class="pill">${lvBars(1)}初級</span><span class="d">慢速、常用字多</span></div>
   <div class="lvrow"><span class="pill">${lvBars(2)}中級</span><span class="d">給學習者的節目</span></div>
@@ -2713,7 +2716,7 @@ function vHome(){
   let list=allEps().filter(x=>{
     if(filt.len==="s"&&x.min>15)return false;if(filt.len==="m"&&(x.min<=15||x.min>30))return false;if(filt.len==="l"&&x.min<=30)return false;
     if(filt.acc!=="all"&&SHOW[x.show].accent!==filt.acc)return false;
-    if(filt.lv!=="all"&&String((DBP[x.id]||{}).lv)!==filt.lv)return false;
+    if(filt.lv!=="all"&&String(epLv(x.id))!==filt.lv)return false;
     if(filt.tx&&!txScore(x))return false;return true;
   }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,REC_MAX);
   let i=0;const I=()=>`style="--i:${i++}"`;
@@ -2874,7 +2877,7 @@ function isleBoard(ALL,I){ // simple board: episodes per island, and each show's
 function vShows(){
   if(lib.cat!=="all"&&!REG.some(r=>r.id===lib.cat))lib.cat="all";
   if(lib.show&&(!liveShows().some(s=>s.id===lib.show)||(lib.cat!=="all"&&showIsle(SHOW[lib.show])!==lib.cat)))lib.show="";
-  const isleOf=e=>showIsle(SHOW[e.show]),lvOf=e=>String((DBP[e.id]||{}).lv||""),ALL0=allEps(),ALL=lib.lv==="all"?ALL0:ALL0.filter(e=>lvOf(e)===lib.lv);
+  const isleOf=e=>showIsle(SHOW[e.show]),lvOf=e=>String(epLv(e.id)||""),ALL0=allEps(),ALL=lib.lv==="all"?ALL0:ALL0.filter(e=>lvOf(e)===lib.lv);
   const lvN=k=>ALL0.filter(e=>(lib.cat==="all"||isleOf(e)===lib.cat)&&(!lib.show||e.show===lib.show)&&(k==="all"||lvOf(e)===k)).length;
   const isleN=id=>id==="all"?ALL.length:ALL.filter(e=>isleOf(e)===id).length;
   const eps=ALL.filter(e=>(lib.cat==="all"||isleOf(e)===lib.cat)&&(!lib.show||e.show===lib.show));
@@ -2899,7 +2902,7 @@ function vShows(){
       <div class="shows">${list.map(s=>{
       const se=allEps().filter(e=>e.show===s.id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const packs=se.length;
       const heardN=se.filter(e=>listened(e.id)).length,avg=packs?Math.round(se.reduce((a,e)=>a+(e.min||0),0)/packs):0;
-      const lvc=[1,2,3].map(k=>se.filter(e=>(DBP[e.id]||{}).lv===k).length);const nx=se.find(e=>!listened(e.id))||se[0];
+      const lvc=[1,2,3].map(k=>se.filter(e=>epLv(e.id)===k).length);const nx=se.find(e=>!listened(e.id))||se[0];
       return `<article class="card showcard lift rise" ${I()}><div class="art" data-act="goshow" data-id="${s.id}" role="button" tabindex="0" aria-label="看 ${esc(s.name)} 的集數">${img(s.id)}</div><div style="min-width:0">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${s.cat==="core"?"dark":""}">${s.accent}・${ACC[s.accent]}</span><button class="pill gold" data-act="goshow" data-id="${s.id}" type="button">${packs} 集題組 ›</button></div>
         <h3><button type="button" data-act="goshow" data-id="${s.id}">${esc(s.name)}</button></h3><div class="host">${esc(s.host)}</div><p class="why">${esc(s.why)}</p>
@@ -4443,7 +4446,7 @@ document.addEventListener("click",ev=>{
   if(a==="pause"){if(DK.ctl&&DK.live){try{DK.kind==="sp"?DK.ctl.pause():DK.ctl.pauseVideo()}catch(err){}}pausePlay();return}
   if(a==="prev"){step(-1);return}
   if(a==="next-ep"){step(1);return}
-  if(a==="pshuffle"){let q=queue().filter(e=>e.id!==P.ep);if(!S.listens.length){const lv=e=>(DBP[e.id]||{}).lv,n=q.filter(e=>e.min>=15&&e.min<=30&&lv(e)<=2);if(n.length)q=n}const best=q.filter(e=>txScore(e)>=2);const pool=best.length?best:q;if(pool.length)setEp(pick(pool).id);return}
+  if(a==="pshuffle"){let q=queue().filter(e=>e.id!==P.ep);if(!S.listens.length){const lv=e=>epLv(e.id),n=q.filter(e=>e.min>=15&&e.min<=30&&lv(e)<=2);if(n.length)q=n}const best=q.filter(e=>txScore(e)>=2);const pool=best.length?best:q;if(pool.length)setEp(pick(pool).id);return}
   if(a==="done"){const wasCur=P.ep===id;markListened(id);if(wasCur){P={ep:null,acc:0,since:null};savePlayer();nudged=false;renderPlayer()}return}
   if(a==="quiz-ep"&&!listened(id)&&!S.listens.some(l=>l.ep===id)){toast("先聽完這集再來挑戰（在別處聽完的，到節目庫「補登記」）");return}
   if(a==="quiz-ep"){const e=EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})();if(e)prepQuiz(e);return}
