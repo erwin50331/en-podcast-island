@@ -617,6 +617,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .showlink{text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}.showlink:hover{border-color:var(--gold-ink)}.showlink:active{transform:scale(.99)}
 .showlink>div{flex:1;min-width:0}.showlink b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.showlink .ext{flex:none;font-size:12px;color:var(--mute);white-space:nowrap}
 @media (max-width:1180px){.showscroll{flex:none;height:auto;min-height:0;max-height:min(60vh,520px)}}
+.pod .q.qx{flex-wrap:wrap}.pod .q .qtap{display:flex;gap:12px;align-items:center;cursor:pointer;flex:1;min-width:0}.pod .q .qmore{flex:1 1 100%;display:flex;gap:8px;justify-content:flex-end;padding-top:2px}
 .pod .q img{width:44px;height:44px;border-radius:10px;flex:none}
 .pod .q div{flex:1;min-width:0}
 .pod .q b{display:block;font-size:13.5px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
@@ -1819,7 +1820,8 @@ function vFriendsCard(I){
   return `<section class="card rise frcard" id="frCard" ${I()}><div class="hd"><div><h2>島友昨天</h2><div class="sub">${ppl.length} 位島友，昨天有 <b class="gold-t">${y}</b> 位打卡${nw?`・<b class="gold-t">${nw} 位傳了訊息給你</b>`:""}</div></div><button class="link" data-act="friends" type="button" style="background:none;border:0;cursor:pointer">全部${ic("arrow",2)}</button></div>
     <div class="frrow">${ord.slice(0,14).map(c=>dmFr(c.id)&&dmOk()?`<button class="frp" data-act="dm-open" data-v="${c.id}" type="button" title="${esc(c.n)}・${SOC_TXT[socSt(c)]}・點一下傳訊息" aria-label="傳訊息給 ${esc(c.n||"島友")}${dmNew(c.id)?"（有新訊息）":""}">${socAv(c)}${dmNew(c.id)?`<i class="dmdot"></i>`:""}<span>${esc(c.n||"島友")}</span></button>`:`<button class="frp" data-act="friends" type="button" title="${esc(c.n)}・${SOC_TXT[socSt(c)]}">${socAv(c)}<span>${esc(c.n||"島友")}</span></button>`).join("")}${ppl.length>14?`<button class="frp more" data-act="friends" type="button"><span class="frav">+${ppl.length-14}</span><span>更多</span></button>`:""}</div></section>`;
 }
-const socRow=(c,btn,sub)=>`<div class="q">${socAv(c)}<div><b>${esc(c.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${c.lv||1}</span></b>${sub||`<small class="${socSt(c)===1?"gold-t":""}">${SOC_TXT[socSt(c)]}</small>`}</div>${btn||""}</div>`;
+/* key：點名字展開「解除／移除」（不直接放在列上，免得誤按）。x＝[按鈕文字, 確定文字, 確定的 data-act 屬性] */
+const socRow=(c,btn,sub,key,x)=>`<div class="q${key?" qx":""}">${key?`<div class="qtap" data-act="fr-ask" data-v="o${key}" role="button" tabindex="0" aria-expanded="${SOC.ask==="o"+key||SOC.ask===key}">`:""}${socAv(c)}<div><b>${esc(c.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${c.lv||1}</span></b>${sub||`<small class="${socSt(c)===1?"gold-t":""}">${SOC_TXT[socSt(c)]}</small>`}</div>${key?"</div>":""}${btn||""}${key&&SOC.ask===key?`<div class="qmore"><button class="btn sm dark" ${x[2]} type="button">${x[1]}</button><button class="btn sm" data-act="fr-ask" data-v="" type="button">取消</button></div>`:key&&SOC.ask==="o"+key?`<div class="qmore"><button class="btn sm ghost" data-act="fr-ask" data-v="${key}" type="button">${x[0]}</button></div>`:""}</div>`;
 /** 島友列上的對話按鈕（有新訊息時變金點） */
 const dmBtn=c=>dmOk()?`<button class="btn sm icon dmbtn ${dmNew(c.id)?"dark":""}" data-act="dm-open" data-v="${c.id}" type="button" aria-label="傳訊息給 ${esc(c.n||"島友")}${dmNew(c.id)?"（有新訊息）":""}" title="傳訊息">${ic("chat",1.8)}${dmNew(c.id)?`<i class="dmdot"></i>`:""}</button>`:"";
 /** 小組同學列上的按鈕：已是島友＝對話；對方邀請我＝接受；不然＝加島友 */
@@ -1840,11 +1842,11 @@ function socInner(){
   return head+(SOC.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(SOC.err)}</p>`:"")+`
   ${SOC.rq.length?`<h3 class="frh">島友邀請 <span class="mute" style="font-weight:400">${SOC.rq.length}</span></h3><div class="pod">${SOC.rq.map(r=>socRow(r,`<button class="btn sm dark" data-act="rq-yes" data-v="${r.id}" type="button">接受</button><button class="btn sm ghost" data-act="rq-no" data-v="${r.id}" type="button">不用了</button>`,`<small>想加你為島友</small>`)).join("")}</div>`:""}
   <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length}/${FR_MAX}</span></h3>
-  ${SOC.fr.length?`<div class="pod">${SOC.fr.slice().sort((a,b)=>((DM.convs[dmCid(b.id)]||{}).at||0)-((DM.convs[dmCid(a.id)]||{}).at||0)).map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:dmBtn(c)+`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`,dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:DM.convs[dmCid(c.id)]?`<small class="dmpv">${DM.convs[dmCid(c.id)].from===u.uid?"你：":""}${esc(dmPv(DM.convs[dmCid(c.id)],DM.convs[dmCid(c.id)].from===u.uid))}・${SOC_TXT[socSt(c)]}</small>`:"")).join("")}</div>`:inv}
+  ${SOC.fr.length?`<div class="pod">${SOC.fr.slice().sort((a,b)=>((DM.convs[dmCid(b.id)]||{}).at||0)-((DM.convs[dmCid(a.id)]||{}).at||0)).map(c=>socRow(c,dmBtn(c),dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:DM.convs[dmCid(c.id)]?`<small class="dmpv">${DM.convs[dmCid(c.id)].from===u.uid?"你：":""}${esc(dmPv(DM.convs[dmCid(c.id)],DM.convs[dmCid(c.id)].from===u.uid))}・${SOC_TXT[socSt(c)]}</small>`:"","f"+c.id,["解除島友","確定解除島友",`data-act="fr-del" data-v="${c.id}"`])).join("")}</div>`:inv}
   <h3 class="frh">小組 <span class="mute" style="font-weight:400">例如一個班、一個讀書會</span></h3>
   ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
     <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(gl)}" data-id="${esc(g.name)}" type="button">QR Code</button></div>
-    <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,own&&ask("k"+g.id+c.id)?`<button class="btn sm dark" data-act="grp-kick" data-v="${g.id}" data-id="${c.id}" type="button">確定移除</button>`:grpBtn(c)+(own?`<button class="btn sm ghost" data-act="fr-ask" data-v="k${g.id}${c.id}" type="button">移除</button>`:""))).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
+    <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,grpBtn(c),"",own?"k"+g.id+c.id:"",["移出小組","確定移出小組",`data-act="grp-kick" data-v="${g.id}" data-id="${c.id}"`])).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
     ${grpRank(g)}
     ${g.m.length>1||g.rec.length?grecBlock(g):""}
     <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
@@ -4912,7 +4914,7 @@ document.addEventListener("click",ev=>{
   if(a==="friends"){ev.preventDefault();friendsSheet();return}
   if(a==="fr-reload"){socLoad();return}
   if(a==="fr-qr"){socQR(v,id||"");return}
-  if(a==="fr-ask"){SOC.ask=v;socUI();return}
+  if(a==="fr-ask"){SOC.ask=SOC.ask===v?"":v;socUI();return}
   if(a==="fr-inv"||a==="fr-newinv"){ev.preventDefault();socDo(socNewInvite,a==="fr-newinv"?"換好了，舊連結已失效":"");return}
   if(a==="fr-copy"){const link=t.dataset.v;if(navigator.share){navigator.share({title:"Podcast 闖關島",text:"來當我的島友，一起每天聽英文 podcast 打卡！",url:link}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("連結複製好了，貼到 LINE 傳給朋友吧"),()=>toast("請長按連結自己複製"))}return}
   if(a==="fr-del"){const id=v;socDo(async()=>{await dmDelete(id).catch(()=>{});await FB.batchP([["del",`pub/${CL.user.uid}/f/${id}`],["del",`pub/${id}/f/${CL.user.uid}`]])},"已解除島友");return}
