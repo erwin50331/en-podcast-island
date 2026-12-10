@@ -4159,7 +4159,7 @@ function rmRow(I){
   const mins=[0,15,30,45].map(m=>`<option value="${m}" ${m===RM.mm?"selected":""}>${pad(m)}</option>`).join("");
   const sub={ios:`iPhone 要先<a href="#" data-act="remind-tut">加入主畫面</a>，從圖示打開才能收通知`,nosupport:"這個瀏覽器不支援通知",
     denied:rmIOS()?"通知被關掉了，到 iPhone「設定 → 通知 → Podcast 闖關島」打開":"通知被封鎖了，到瀏覽器網址列左邊的設定改成「允許」",
-    ok:on?`已經打卡或請假的日子不會發・<a href="#" data-act="remind-test">試一則</a>`:"每天一則，已經打卡就不打擾"}[st];
+    ok:on?`${active(today())||onLeave(today())?`今天${onLeave(today())?"請假":"已經打卡"}了，明天 ${rmTime()} 再提醒`:`今天 ${rmTime()} 提醒，打卡了就不發`}・<a href="#" data-act="remind-test">試一則</a>`:"每天一則，已經打卡就不打擾"}[st];
   return `<section class="card rise rmrow" ${I()}><span class="rmic">${ic("bell",1.8)}</span><div class="rmtx"><b>每日蓋島提醒</b><small>${sub}</small></div>
     ${on?`<span class="rmsel"><select id="rmH" aria-label="幾點">${hrs}</select><b>:</b><select id="rmM" aria-label="幾分">${mins}</select></span>`:""}
     <button class="rmsw ${on?"on":""}" data-act="${on?"remind-off":"remind-on"}" type="button" role="switch" aria-checked="${on}" aria-label="每日蓋島提醒" ${st==="ok"?"":"disabled"}><i></i></button></section>`;
