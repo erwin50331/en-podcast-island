@@ -2729,6 +2729,13 @@ function render(){
     clearTimeout(render._t);render._t=setTimeout(()=>{entering=false;m.classList.remove("enter")},1400);
   }
 }
+/* 推薦集數：節目輪流排（每輪每個節目最多一集），同一節目不會擠在一起；排序先後照原本順序 */
+function spreadShows(list){
+  const g=new Map();list.forEach(e=>{if(!g.has(e.show))g.set(e.show,[]);g.get(e.show).push(e)});
+  const qs=[...g.values()],out=[];
+  for(let r=0;out.length<list.length;r++)qs.forEach(q=>{if(q[r])out.push(q[r])});
+  return out;
+}
 function countUp(){
   document.querySelectorAll("[data-count]").forEach(el=>{
     const to=Number(el.dataset.count)||0;if(!to){el.textContent="0";return}
@@ -2776,7 +2783,8 @@ function vHome(){
     if(filt.acc!=="all"&&SHOW[x.show].accent!==filt.acc)return false;
     if(filt.lv!=="all"&&String(epLv(x.id))!==filt.lv)return false;
     if(filt.tx&&!txScore(x))return false;return true;
-  }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||"")).slice(0,REC_MAX);
+  }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""));
+  list=spreadShows(list).slice(0,REC_MAX);
   let i=0;const I=()=>`style="--i:${i++}"`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
@@ -2821,7 +2829,7 @@ function vHome(){
       <button class="btn dark" data-act="quick" type="button" style="width:100%;margin-top:14px">${ic("bolt",1.8)}現在就來 3 題</button></section>
     <section class="card rise" id="pawCard" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽一集踩一腳，再答滿 3 題變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${pawToggle()}<button class="btn sm lvbtn" data-act="leave" type="button">${suitcase()}請假</button></div></section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>待挑戰</h2><div class="sub">聽完還沒考的集數</div></div></div>
-      ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集按「聽完了」，這裡就會出現待挑戰的集數。</p>`}
+      ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集，這裡就會出現待挑戰的集數。</p>`}
     </section>
   </div>
   ${vFriendsCard(I)}
@@ -4179,7 +4187,7 @@ function rmRow(I){
   const mins=[0,15,30,45].map(m=>`<option value="${m}" ${m===RM.mm?"selected":""}>${pad(m)}</option>`).join("");
   const sub={ios:`iPhone 要先<a href="#" data-act="remind-tut">加入主畫面</a>，從圖示打開才能收通知`,nosupport:"這個瀏覽器不支援通知",
     denied:rmIOS()?"通知被關掉了，到 iPhone「設定 → 通知 → Podcast 闖關島」打開":"通知被封鎖了，到瀏覽器網址列左邊的設定改成「允許」",
-    ok:on?`已經打卡或請假的日子不會發・<a href="#" data-act="remind-test">試一則</a>`:"每天一則，已經打卡就不打擾"}[st];
+    ok:on?`${active(today())||onLeave(today())?`今天${onLeave(today())?"請假":"已經打卡"}了，明天 ${rmTime()} 再提醒`:`今天 ${rmTime()} 提醒，打卡了就不發`}・<a href="#" data-act="remind-test">試一則</a>`:"每天一則，已經打卡就不打擾"}[st];
   return `<section class="card rise rmrow" ${I()}><span class="rmic">${ic("bell",1.8)}</span><div class="rmtx"><b>每日蓋島提醒</b><small>${sub}</small></div>
     ${on?`<span class="rmsel"><select id="rmH" aria-label="幾點">${hrs}</select><b>:</b><select id="rmM" aria-label="幾分">${mins}</select></span>`:""}
     <button class="rmsw ${on?"on":""}" data-act="${on?"remind-off":"remind-on"}" type="button" role="switch" aria-checked="${on}" aria-label="每日蓋島提醒" ${st==="ok"?"":"disabled"}><i></i></button></section>`;
