@@ -1,7 +1,7 @@
 // Cloudflare Pages Function：把 /__/auth/* 和 /__/firebase/* 原封不動轉給 Firebase 的登入網域。
 // 這樣登入頁和闖關島同一個網域，加到主畫面的 App（iPhone／Android）用整頁跳轉登入時才不會被瀏覽器擋第三方儲存。
 // 參考：https://firebase.google.com/docs/auth/web/redirect-best-practices （選項 3）
-const FIREBASE_HOST = "PROJECT_ID.firebaseapp.com"; // 換成 Firebase 專案的 authDomain
+const FIREBASE_HOST = "podcast-island.firebaseapp.com"; // 換成 Firebase 專案的 authDomain
 
 export async function onRequest({ request }) {
   const url = new URL(request.url);

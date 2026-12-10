@@ -1459,8 +1459,8 @@ function save(){
 }
 
 /* ---------- 雲端同步：Google 登入（Firebase）。不登入照常玩；登入後多台裝置的進度三方合併 ---------- */
-const FB_CONFIG=null; // Firebase 網頁應用程式設定（公開識別碼，不是密碼）；null＝還沒設定，同步卡片不出現
-const AUTH_PROXY=false; // true：在 *.pages.dev 用自己的網域登入（Cloudflare functions/__ 代理），App 模式改用整頁跳轉
+const FB_CONFIG={apiKey:"AIzaSyBNQv_6veYrmzYRM2uFR_j6KljyNH06Pok",authDomain:"podcast-island.firebaseapp.com",projectId:"podcast-island",storageBucket:"podcast-island.firebasestorage.app",messagingSenderId:"274293203664",appId:"1:274293203664:web:8bfd13f277fb97181eb4d5"}; // Firebase 網頁應用程式設定（公開識別碼，不是密碼）；null＝還沒設定，同步卡片不出現
+const AUTH_PROXY=true; // true：在 *.pages.dev 用自己的網域登入（Cloudflare functions/__ 代理），App 模式改用整頁跳轉
 const SYNC_KEY="podcast-quest-sync",SYNC_BASE="podcast-quest-sync-base",SYNC_PRE="podcast-quest-before-sync";
 const CL={on:false,user:null,busy:false,err:"",at:0,dev:"",need:null};
 let SY={};try{SY=JSON.parse(localStorage.getItem(SYNC_KEY)||"{}")||{}}catch(e){SY={}}
