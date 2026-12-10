@@ -244,6 +244,21 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 @keyframes grow-x{from{transform:scaleX(0)}}
 
 /* ---------- cards ---------- */
+/* 每日提醒 */
+.rmsw{flex:none;width:52px;height:30px;border-radius:99px;border:1px solid var(--line2);background:var(--tint-a,rgba(0,0,0,.08));position:relative;cursor:pointer;padding:0;transition:background .2s}
+.rmsw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.rmsw.on{background:var(--gold);border-color:transparent}.rmsw.on i{transform:translateX(22px);background:#fff}
+.rmsw:disabled{opacity:.45;cursor:not-allowed}
+.rmtime{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.rmtime label{font-weight:600}
+.rmsel{display:flex;align-items:center;gap:6px}.rmsel b{font-size:18px}
+.rmsel select{font:inherit;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--panel);color:var(--ink)}
+.rmnote{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--tint-a,rgba(0,0,0,.05));margin-top:6px}
+.rmnote>svg{width:22px;height:22px;flex:none;margin-top:2px}.rmnote b{display:block}.rmnote small{display:block;color:var(--ink2);line-height:1.6;margin-top:2px}
+.rmbubs{display:grid;gap:10px;margin-top:4px}
+.rmbub{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.06);opacity:calc(1 - var(--k)*.22)}
+.rmbub img{border-radius:9px;flex:none}.rmbub>div{flex:1;min-width:0}.rmbub b{display:flex;justify-content:space-between;gap:8px;font-size:13px}.rmbub b small{font-weight:400;color:var(--ink2)}.rmbub span{display:block;font-size:14px;margin-top:2px}
+.rmrules{margin:14px 0 0;padding-left:1.2em;line-height:1.9;color:var(--ink2);font-size:13.5px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px;box-shadow:var(--shadow);position:relative}
 .card h2{font-size:17px;font-weight:500;display:flex;align-items:center;gap:8px}
 .card .sub{color:var(--mute);font-size:12.5px;margin-top:2px}
@@ -1463,6 +1478,7 @@ const IC={
   lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   down:'<path d="M6 9l6 6 6-6"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
 };
 const ic=(n,w=1.4)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -1509,6 +1525,7 @@ function save(){
   const b=Math.max(S.best||0,streak());S.best=b;
   try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}
   cloudDirty();
+  try{rmSoon()}catch(e){}
 }
 
 /* ---------- 雲端同步：Google 登入（Firebase）。不登入照常玩；登入後多台裝置的進度三方合併 ---------- */
@@ -2471,9 +2488,9 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("nexttrack",()=>{if(!DK.id||!S.queue||!S.queue.length)return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
   h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
-const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
+const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["remind","每日提醒","bell"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 const TABBAR=["home","shows","play","history"];
-const MORE=["words","stats","wish","install","backup","support"];
+const MORE=["words","stats","wish","install","remind","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all"};
@@ -2652,7 +2669,7 @@ function render(){
   document.getElementById("meCard").title=lvTip(L);document.getElementById("meCard").innerHTML=`<div class="av">${animal(L.animal)}</div><div style="flex:1;min-width:0"><b>Lv.${L.n} ${L.name} <span class="azh">${AZH[L.animal]||""}</span></b><div class="bar" style="margin:6px 0 3px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="melv num">${L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・還差 <b>${L.need-L.into}</b> 升 Lv.${L.n+1}`}</div><small class="${cloud==="ok"?"ok":""}">${cloud==="ok"?"雲端同步中":"存在這台裝置"}</small></div>`;
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
-  m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():vHome();
+  m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():route==="remind"?vRemind():vHome();
   try{watchRec()}catch(e){}
   renderPlayer();
   if(entering){
@@ -4016,6 +4033,102 @@ function vSupport(){
   </div>`;
 }
 
+/* ---------- 每日提醒（Web Push）：預設關閉；玩家自己開、自己選時間。一天最多一則，當天打卡或請假就不發。
+   發送由 Cloudflare Worker（repo 的 push/）每 15 分鐘排程；這裡只負責訂閱、設定和把一點點遊戲狀態交給它挑句子。 ---------- */
+const PUSH={api:null,key:null}; // api＝Worker 網址、key＝VAPID 公鑰；null＝還沒設定，頁面顯示「即將開放」
+const RM_KEY="podcast-quest-remind";
+let RM={on:false,hh:20,mm:0,id:"",last:"",at:0};try{RM={...RM,...JSON.parse(localStorage.getItem(RM_KEY)||"{}")}}catch(e){}
+const rmSave=()=>{try{localStorage.setItem(RM_KEY,JSON.stringify(RM))}catch(e){}};
+const RM_ZH={turtle:"小烏龜",rabbit:"小兔子",cat:"小貓咪",bear:"小熊",owl:"貓頭鷹",koala:"無尾熊",penguin:"小企鵝",dog:"小狗狗",monkey:"小猴子",fox:"小狐狸",parrot:"小鸚鵡",hedgehog:"小刺蝟",panda:"貓熊",otter:"小水獺",hippo:"河馬",elephant:"大象",giraffe:"長頸鹿",deer:"小鹿",tiger:"老虎",lion:"獅子"};
+const rmIOS=()=>{const ua=navigator.userAgent||"";return /iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)};
+const rmCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+function rmState(){
+  if(!PUSH.api||!PUSH.key)return "soon";
+  if(rmIOS()&&!isStandalone())return "ios";
+  if(!rmCan())return "nosupport";
+  if(Notification.permission==="denied")return "denied";
+  return "ok";
+}
+const rmTime=(h=RM.hh,m=RM.mm)=>`${pad(h)}:${pad(m)}`;
+const rmTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Taipei"}catch(e){return "Asia/Taipei"}};
+/* 交給 Worker 挑句子用的遊戲狀態（只有這些，不含收聽紀錄本身） */
+function rmCtx(){
+  const L=lvl(),t=today();
+  const last=[...S.listens].sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  const heard=new Set(S.listens.map(l=>l.ep));
+  let part=null,pAt=0;Object.entries(S.epSec||{}).forEach(([id,sec])=>{if(heard.has(id)||!(sec>=30))return;const at=(S.epAt||{})[id]||0;if(at>pAt&&Date.now()-at<14*864e5){const e=EP(id);if(e){part=e;pAt=at}}});
+  let newShow="";try{const wk=dkey(new Date(Date.now()-7*864e5)),mine=new Set(S.listens.filter(l=>Date.now()-(l.ts||0)<30*864e5).map(l=>l.show));
+    const e=knownEps().find(e=>mine.has(e.show)&&e.date&&e.date>=wk&&!heard.has(e.id)&&!(S.epSec||{})[e.id]);if(e)newShow=(SHOW[e.show]||{}).name||""}catch(e){}
+  return {nick:(S.name||"").trim(),animal:RM_ZH[L.animal]||"",show:last&&SHOW[last.show]?SHOW[last.show].name:"",showDate:last?last.date:"",newShow,partShow:part&&SHOW[part.show]?SHOW[part.show].name:"",
+    next:L.max?0:L.n+1,near:!L.max&&L.need-L.into<=nearOf(L),leaves:(S.leaves||[]).filter(l=>l.to>=t).map(l=>[l.from,l.to])};
+}
+async function rmGrp(){try{if(!CL.user||!CL.user.uid||!crypto.subtle)return "";const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pq-push:"+CL.user.uid));return [...new Uint8Array(h)].slice(0,16).map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return ""}}
+const rmB64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function rmPost(path,body){const r=await fetch(PUSH.api.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||("HTTP "+r.status)),{status:r.status});return j}
+async function rmSub(){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:rmB64(PUSH.key)});return s}
+/* 把設定和遊戲狀態送給 Worker；內容沒變就不送（12 小時至少送一次，讓 Worker 知道這台還有在用） */
+async function rmSync(force){
+  if(!RM.on||!RM.id||rmState()!=="ok"||DEMO)return;
+  try{
+    const s=await rmSub();
+    const body={id:RM.id,sub:s.toJSON(),hh:RM.hh,mm:RM.mm,tz:rmTz(),ctx:rmCtx(),grp:await rmGrp(),done:active(today())?today():""};
+    const sig=JSON.stringify(body);
+    if(!force&&sig===RM.last&&Date.now()-RM.at<12*3600e3)return;
+    await rmPost("/sub",body);RM.last=sig;RM.at=Date.now();rmSave();
+  }catch(e){console.warn("remind sync",e)}
+}
+let rmT=null;const rmSoon=()=>{if(!RM.on)return;clearTimeout(rmT);rmT=setTimeout(()=>rmSync(false),3000)};
+async function rmTurnOn(){
+  if(rmState()!=="ok"){render();return}
+  let p=Notification.permission;
+  if(p!=="granted"){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p!=="granted"){toast(p==="denied"?"通知被封鎖了，要到瀏覽器設定打開":"沒有開啟通知，提醒先不設定");render();return}
+  if(!RM.id){const a=new Uint8Array(16);crypto.getRandomValues(a);RM.id=[...a].map(b=>b.toString(16).padStart(2,"0")).join("")}
+  RM.on=true;RM.last="";rmSave();render();
+  try{await rmSync(true);if(!RM.at)throw new Error("sync");toast(`設定好了！每天 ${rmTime()} 見 🐾`)}
+  catch(e){RM.on=false;rmSave();render();toast("連不上提醒服務，等一下再試試")}
+}
+async function rmTurnOff(){
+  RM.on=false;RM.last="";rmSave();render();
+  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
+  try{if(RM.id)await rmPost("/off",{id:RM.id})}catch(e){}
+  toast("已關閉每日提醒");
+}
+async function rmTest(){
+  if(!RM.on)return;
+  try{await rmSync(true);await rmPost("/test",{id:RM.id});toast("送出了，幾秒內會收到一則通知")}
+  catch(e){toast(e.status===429?"剛剛才送過，等 20 秒再試":"沒送成功，等一下再試試")}
+}
+function vRemind(){
+  let i=0;const I=()=>`style="--i:${i++}"`;
+  const st=rmState(),on=RM.on&&st==="ok";
+  const hrs=Array.from({length:24},(_,h)=>`<option value="${h}" ${h===RM.hh?"selected":""}>${pad(h)}</option>`).join("");
+  const mins=[0,15,30,45].map(m=>`<option value="${m}" ${m===RM.mm?"selected":""}>${pad(m)}</option>`).join("");
+  const sw=`<button class="rmsw ${on?"on":""}" data-act="${on?"remind-off":"remind-on"}" type="button" role="switch" aria-checked="${on}" aria-label="每日提醒" ${st==="ok"?"":"disabled"}><i></i></button>`;
+  const msg={
+    soon:`<p class="note-s"><span class="pill soft">即將開放</span> 提醒功能還在準備中。</p>`,
+    ios:`<div class="rmnote">${ic("phone",1.8)}<div><b>iPhone／iPad 要先「加入主畫面」</b><small>Apple 只讓裝成 App 的網頁發通知（iOS 16.4 以上）。加入主畫面後，從主畫面的闖關島圖示打開，再回到這頁打開提醒。</small><button class="btn sm dark" data-act="remind-tut" type="button" style="margin-top:8px">${ic("download",1.8)}看 iPhone 安裝圖解</button></div></div>`,
+    nosupport:`<p class="note-s">這個瀏覽器不支援通知。可以換 Chrome、Edge 或 Firefox，或把闖關島裝成 App 再試試。</p>`,
+    denied:`<div class="rmnote">${ic("lock",1.8)}<div><b>通知被封鎖了</b><small>${rmIOS()?"到 iPhone 的「設定 → 通知 → Podcast 闖關島」打開「允許通知」。":"點網址列左邊的鎖頭或設定圖示，把「通知」改成「允許」，再重新整理這頁。裝成 App 的話，到手機的「設定 → 應用程式 → Podcast 闖關島 → 通知」打開。"}</small></div></div>`,
+    ok:""}[st];
+  const L=lvl(),zh=RM_ZH[L.animal];
+  const h=RM.hh;const tl=h>=5&&h<11?"早安！通勤路上來一集吧 🚌":h>=11&&h<14?"午休小空檔，聽個十分鐘也很好 🍱":h>=18||h<2?"晚上好～睡前來一集輕鬆的 🌛":"今天也來蓋一點點島吧，一集就好 🏝️";
+  const samples=["小島在等你喔，今天聽一集嗎？🐶",zh?`你的${zh}在碼頭等你回來 ⛵`:"泡杯茶，配一集 podcast 剛剛好 ☕",tl];
+  const bubble=(t,k)=>`<div class="rmbub" style="--k:${k}"><img src="icons/icon-192.png" alt="" width="34" height="34"><div><b>Podcast 闖關島 <small>${["現在","昨天","前天"][k]}</small></b><span>${esc(t)}</span></div></div>`;
+  return `<div class="top rise" ${I()}><div><h1>每日提醒</h1><p>每天一則輕鬆的小提醒。當天已經打卡，或是請假的日子，就不會打擾你。</p></div></div>
+  <div class="split2">
+    <section class="card rise" ${I()}><div class="hd"><div><h2>每天提醒我蓋島</h2><div class="sub">${on?`已開啟・每天 ${rmTime()}`:"預設關閉，隨時可以關掉"}</div></div>${sw}</div>
+      ${msg}
+      ${st==="ok"?`<div class="rmtime"><label for="rmH">提醒時間</label><span class="rmsel"><select id="rmH" aria-label="幾點">${hrs}</select><b>:</b><select id="rmM" aria-label="幾分">${mins}</select></span></div>
+      <p class="note-s">時間跟著這台裝置的時區（${esc(rmTz())}）。${on?"改了時間會自動儲存。":"打開開關後，瀏覽器會問你要不要允許通知，按「允許」就好。"}</p>
+      ${on?`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-act="remind-test" type="button">${ic("spark",1.8)}傳一則試試看</button></div>`:""}`:""}
+    </section>
+    <section class="card rise" ${I()}><div class="hd"><div><h2>通知長這樣</h2><div class="sub">21 句輪流出現，同一句至少隔一週才會再出現</div></div></div>
+      <div class="rmbubs">${samples.map(bubble).join("")}</div>
+      <ul class="rmrules"><li>一天最多一則，用 Google 登入的多台裝置也一樣</li><li>當天已經打卡，就不會發</li><li>請假的日子不會發</li><li>30 天沒打開闖關島，提醒會自動停止</li></ul>
+      <p class="note-s">提醒要用到的資料（通知位址、時間、暱稱、等級動物、最近聽的節目名稱、今天打卡了沒），會存在提醒服務裡，關掉提醒就刪除。詳見<a href="privacy.html#push">隱私權政策</a>。</p></section>
+  </div>`;
+}
 /* ---------- INSTALL: PWA guide ---------- */
 let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(route==="install")render()});
@@ -4389,8 +4502,12 @@ document.addEventListener("click",ev=>{
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
   if(a==="more"){openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">更多</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
+    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",remind:"每天一則蓋島小提醒",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
   if(a==="install-now"){installNow();return}
+  if(a==="remind-on"){rmTurnOn();return}
+  if(a==="remind-off"){rmTurnOff();return}
+  if(a==="remind-test"){rmTest();return}
+  if(a==="remind-tut"){tutSheet("ios");return}
   if(a==="export"){exportData();return}
   if(a==="acct"){acctSheet();return}
   if(a==="friends"){friendsSheet();return}
@@ -4482,7 +4599,7 @@ document.addEventListener("submit",ev=>{
     markListened(null,{id:"m"+Date.now().toString(36),show,title,min,date:today(),desc:""});
   }
 });
-document.addEventListener("change",ev=>{if(ev.target.id==="mShow"){lib.logShow=ev.target.value;const o=document.getElementById("mEp");if(o)o.innerHTML=logEpOpts(ev.target.value);syncLogForm();return}if(ev.target.id==="mEp"){syncLogForm();return}if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
+document.addEventListener("change",ev=>{if(ev.target.id==="rmH"||ev.target.id==="rmM"){RM[ev.target.id==="rmH"?"hh":"mm"]=+ev.target.value;rmSave();if(RM.on){rmSync(true).then(()=>toast(`改好了，每天 ${rmTime()} 提醒你`));render()}return}if(ev.target.id==="mShow"){lib.logShow=ev.target.value;const o=document.getElementById("mEp");if(o)o.innerHTML=logEpOpts(ev.target.value);syncLogForm();return}if(ev.target.id==="mEp"){syncLogForm();return}if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
 document.addEventListener("input",ev=>{
   if(ev.target.id==="wq"){wordFilt.q=ev.target.value;const pos=ev.target.selectionStart;render();const n=document.getElementById("wq");if(n){n.focus();n.setSelectionRange(pos,pos)}}
   if(ev.target.id==="q")runSearch(ev.target.value);
@@ -4679,6 +4796,7 @@ tourBoot();
 try{if(!sessionStorage.getItem("pq-nudged")&&(L=>L.need-L.into<=nearOf(L))(lvl())){sessionStorage.setItem("pq-nudged","1");setTimeout(()=>nudge(true),2500)}}catch(e){}
 loadPacks();
 loadCovers();
+setTimeout(()=>rmSync(false),5000); // 每日提醒：打開 App 時更新一次狀態（內容沒變、12 小時內送過就跳過）
 (function splash(){
   const s=document.getElementById("splash");if(!s)return;
   const l=document.getElementById("spLogo");if(l)l.innerHTML=animal(lvl().animal);

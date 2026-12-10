@@ -3,7 +3,7 @@
      (data/packs.json) and new versions of the site as soon as they are online.
    - Icons and other static files are cache-first.
    - Offline, everything falls back to the last copy in the cache. */
-const VERSION = "2026-12-10-30";
+const VERSION = "2026-12-10-31";
 const STATIC = "pq-static-" + VERSION;
 const DATA = "pq-data";
 const SHELL = [
@@ -78,4 +78,34 @@ self.addEventListener("fetch", (event) => {
   } else {
     event.respondWith(cacheFirst(req));
   }
+});
+
+/* 每日蓋島提醒：Cloudflare Worker（push/）送來的 Web Push */
+self.addEventListener("push", (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data && event.data.text() }; }
+  event.waitUntil(
+    self.registration.showNotification(d.title || "Podcast 闖關島", {
+      body: d.body || "小島在等你喔，今天聽一集嗎？🐶",
+      icon: "icons/icon-192.png",
+      badge: "icons/badge-96.png",
+      tag: "daily-island",
+      data: { url: d.url || "./#home" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || "./#home", self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.registration.scope) && "focus" in c) {
+          return c.focus().then((w) => (w && "navigate" in w ? w.navigate(url).catch(() => w) : w));
+        }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
 });

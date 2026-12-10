@@ -1,0 +1,16 @@
+# 闖關島・每日蓋島提醒（Cloudflare Worker，免費方案即可）
+name = "podcast-island-push"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "podcast-island-push"
+database_id = "REPLACE_WITH_D1_ID"
+
+[vars]
+VAPID_PUBLIC = "REPLACE_WITH_VAPID_PUBLIC"
+# VAPID_PRIVATE 是祕密，只放在 Cloudflare 後台（Settings → Variables and Secrets），不要寫進 repo

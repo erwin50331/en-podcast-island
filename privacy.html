@@ -80,7 +80,16 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>許願池：節目名稱、節目連結、留言內容，以及選填的電子郵件地址。</li>
     <li>聯絡表單：名稱、電子郵件地址及留言內容。</li>
   </ul>
-  <h3>4. 不蒐集的資料</h3>
+  <h3 id="push">4. 開啟每日提醒時（選用，預設關閉）</h3>
+  <p>每日提醒可以在未登入的情況下使用。開啟後，下列資料會傳送至提醒服務：</p>
+  <table>
+    <tr><th style="width:30%">類別</th><th>內容</th></tr>
+    <tr><td>通知訂閱</td><td>瀏覽器產生的推播通知位址與加密金鑰、一組隨機產生的提醒識別碼</td></tr>
+    <tr><td>提醒設定</td><td>你選擇的提醒時間，以及裝置設定的時區（例如「Asia/Taipei」）</td></tr>
+    <tr><td>通知內容用資料</td><td>你的名字（遊戲內暱稱）、等級與等級動物、最近一次收聽的節目名稱與日期、尚未聽完或有新集數的節目名稱、當天是否已打卡、請假日期</td></tr>
+    <tr><td>帳號關聯（僅登入時）</td><td>由 Google 帳號識別碼經單向雜湊產生的代碼，用來讓同一帳號的多台裝置一天合計只收到一則提醒；無法由此代碼反推你的帳號</td></tr>
+  </table>
+  <h3>5. 不蒐集的資料</h3>
   <p>本服務未使用廣告、廣告追蹤或 Google Analytics 等流量分析工具，也不蒐集你的位置資訊。</p>
 
   <h2 id="s2">二、使用目的</h2>
@@ -90,6 +99,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>播放狀態：讓你在另一台裝置從相同位置繼續收聽，並在新裝置開始播放時暫停原裝置。</li>
     <li>島友：讓你和你邀請或接受的島友、同一小組的成員，互相看到彼此的名字、等級動物及前一天是否打卡。</li>
     <li>表單資料：處理節目建議、回覆問題與錯誤回報。</li>
+    <li>每日提醒：在你選擇的時間傳送提醒通知、判斷當天是否已打卡或請假而不傳送，以及挑選通知的文字內容。</li>
   </ul>
   <p>上述資料不會用於行銷、廣告或其他與本服務無關的目的。</p>
 
@@ -98,6 +108,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>登入驗證使用 Google Firebase Authentication；學習進度與播放狀態儲存在 Google Cloud Firestore，資料中心位於台灣（asia-east1）。</li>
     <li>資料庫存取規則設定為僅限已登入的本人讀寫自己的學習進度與播放狀態，其他使用者無法讀取。</li>
     <li>島友功能的公開小卡（名字、等級動物、最近幾天是否打卡）只有雙方都同意的島友，以及同一小組的成員能讀取；其他使用者無法讀取。島友看不到你的電子郵件、大頭貼、收聽集數、答題紀錄或其他學習進度。</li>
+    <li>每日提醒的資料儲存在 Cloudflare D1 資料庫，只有提醒服務本身能讀取。通知內容在傳送前會依 Web Push 標準加密，只有你的裝置能解開。</li>
     <li>網站全程使用 HTTPS 加密連線。</li>
     <li>網站管理者具有 Firebase 管理後台權限，技術上可檢視儲存的資料；僅在你回報問題並需要協助，或處理刪除請求時查看。</li>
   </ul>
@@ -112,6 +123,8 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <tr><td><a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener">Formspree</a></td><td>接收許願池與聯絡表單的內容</td></tr>
     <tr><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Fonts</a></td><td>載入網站字型</td></tr>
     <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Pages</a></td><td>網站代管；會產生一般的連線紀錄</td></tr>
+    <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Workers 與 D1</a></td><td>每日提醒的排程、資料儲存與通知傳送</td></tr>
+    <tr><td>瀏覽器的推播服務</td><td>傳遞每日提醒通知，依你使用的瀏覽器而定（例如 Google Chrome 使用 Firebase Cloud Messaging、Safari 使用 Apple Push Notification service、Firefox 使用 Mozilla Push Service）；僅經手加密後的通知內容</td></tr>
   </table>
 
   <h2 id="s5">五、Cookie 與本機儲存</h2>
@@ -128,6 +141,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>雲端學習進度：保存至你刪除雲端紀錄或提出刪除請求為止。</li>
     <li>播放狀態：僅保留最新一筆，每次播放時覆蓋；刪除雲端紀錄時一併刪除。</li>
     <li>島友資料：保存至你解除島友、退出或刪除小組，或刪除雲端紀錄為止。</li>
+    <li>每日提醒資料：保存至你關閉提醒為止，關閉時立即刪除；連續 30 天未開啟本服務，或推播服務回報通知位址已失效時，也會自動刪除。</li>
     <li>Google 登入紀錄：保存至你提出刪除請求為止。</li>
     <li>表單內容：保存在 Formspree 與網站管理者的電子郵件信箱中，你可以要求刪除。</li>
   </ul>
@@ -139,6 +153,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li><b>停止同步</b>：點選右上角的帳號頭像，選擇「登出」，之後不會再上傳資料。</li>
     <li><b>解除島友、退出小組</b>：在「島友」頁面隨時解除任一位島友或退出小組，對方將無法再看到你的公開小卡。</li>
     <li><b>刪除雲端資料</b>：點選右上角的帳號頭像，選擇「刪除雲端紀錄」，雲端的學習進度、播放狀態及島友資料（公開小卡、島友名單、邀請連結、小組成員資格；你建立的小組會一併刪除）會立即刪除並登出；裝置中的紀錄會保留。</li>
+    <li><b>關閉每日提醒</b>：在「每日提醒」頁面關閉開關，提醒服務中的資料會立即刪除；也可以在瀏覽器或手機設定中關閉本網站的通知。</li>
     <li><b>刪除帳號紀錄</b>：透過<a href="intro.html#contact">聯絡表單</a>提供你登入使用的電子郵件地址，網站管理者會刪除你的 Google 登入紀錄及其他相關資料。</li>
     <li><b>更正或刪除表單內容</b>：透過聯絡表單提出請求。</li>
   </ul>

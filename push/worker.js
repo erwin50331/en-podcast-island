@@ -1,0 +1,229 @@
+/* Podcast 闖關島・每日蓋島提醒（Cloudflare Worker）
+   - API：網站的「每日提醒」頁把推播訂閱、提醒時間、時區和一點點遊戲狀態（暱稱、等級動物、最近聽的節目、今天打卡了沒、請假日）存進 D1。
+   - 排程：每 15 分鐘跑一次，找出「現在剛好到提醒時間、今天還沒打卡、今天還沒收過、不在請假」的玩家，各發一則 Web Push。
+   - 不用任何套件：VAPID 簽章（ES256）和內容加密（RFC 8291 aes128gcm）都用 Workers 內建的 WebCrypto。
+   需要的設定（wrangler.toml / Cloudflare 後台）：D1 綁定 DB、環境變數 VAPID_PUBLIC、祕密 VAPID_PRIVATE（JWK 的 d）。 */
+
+/* ---------- 21 句輪替句子（編號沿用 Erwin 審過的清單） ---------- */
+const LINES = [
+  { n: 1, t: "小島在等你喔，今天聽一集嗎？🐶" },
+  { n: 2, t: "嗨～島上的風很舒服，要不要來散個步？🌿" },
+  { n: 3, t: "今天也來蓋一點點島吧，一集就好 🏝️" },
+  { n: 4, t: "泡杯茶，配一集 podcast 剛剛好 ☕" },
+  { n: 5, t: "你的島靜靜在這裡，有空就回來看看 🌙" },
+  { n: 6, t: "耳機準備好了嗎？小島開門囉 🎧" },
+  { n: 9, t: "嘿 {nick}，來替小島添一塊磚吧 🧱", need: (c) => c.nick },
+  { n: 10, t: "你的{animal}在碼頭等你回來 ⛵", need: (c) => c.animal },
+  { n: 11, t: "{animal}說：今天想跟你一起聽英文 💬", need: (c) => c.animal },
+  { n: 12, t: "{animal}已經把小椅子擺好了，就等你坐下來 🪑", need: (c) => c.animal },
+  { n: 13, t: "昨天聽了 {show}，今天要不要換個口味？", need: (c, d) => c.show && c.showDate === d.yesterday },
+  { n: 14, t: "{newShow} 有新的一集喔，要來聽聽看嗎？", need: (c) => c.newShow },
+  { n: 15, t: "上次的 {partShow} 聽到一半，要接著聽嗎？", need: (c) => c.partShow },
+  { n: 16, t: "再一點點就升到 Lv{next} 了，小島好期待 ✨", need: (c) => c.near && c.next },
+  { n: 17, t: "島上的花今天開了，來看看吧 🌸" },
+  { n: 18, t: "今天多學一個片語，小島就多一棵樹 🌳" },
+  { n: 19, t: "早安！通勤路上來一集吧 🚌", need: (c, d) => d.hour >= 5 && d.hour < 11 },
+  { n: 20, t: "午休小空檔，聽個十分鐘也很好 🍱", need: (c, d) => d.hour >= 11 && d.hour < 14 },
+  { n: 21, t: "晚上好～睡前來一集輕鬆的 🌛", need: (c, d) => d.hour >= 18 || d.hour < 2 },
+  { n: 23, t: "週末愉快！慢慢聽，不趕時間 🧺", need: (c, d) => d.dow === 0 || d.dow === 6 },
+  { n: 24, t: "星期五了，給自己一集當小獎勵 🍰", need: (c, d) => d.dow === 5 },
+];
+const TITLE = "Podcast 闖關島";
+const REPEAT_DAYS = 7; // 同一句至少隔 7 次才會再出現
+const STALE_DAYS = 30; // 30 天沒打開 App，就不再提醒（訂閱刪除）
+
+export function pickLine(ctx, d, recent = [], rnd = Math.random) {
+  const ok = LINES.filter((l) => !l.need || l.need(ctx, d));
+  let pool = ok.filter((l) => !recent.includes(l.n));
+  if (!pool.length) pool = ok;
+  // 有帶玩家資料的句子權重加倍，比較有「是寫給我的」感覺
+  const w = pool.map((l) => (l.need ? 2 : 1));
+  let r = rnd() * w.reduce((a, b) => a + b, 0);
+  let i = 0;
+  for (; i < pool.length - 1; i++) { r -= w[i]; if (r < 0) break; }
+  const l = pool[i];
+  const text = l.t.replace(/\{(\w+)\}/g, (_, k) => String(ctx[k] ?? ""));
+  return { n: l.n, text };
+}
+
+/* ---------- 時區 ---------- */
+export function localNow(tz, now = new Date()) {
+  let parts;
+  try {
+    parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(now);
+  } catch (e) { return null; }
+  const g = (t) => parts.find((p) => p.type === t)?.value;
+  const date = `${g("year")}-${g("month")}-${g("day")}`;
+  const hour = +g("hour") % 24, minute = +g("minute");
+  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday"));
+  const y = new Date(date + "T12:00:00Z"); y.setUTCDate(y.getUTCDate() - 1);
+  return { date, yesterday: y.toISOString().slice(0, 10), hour, minute, dow };
+}
+
+/* ---------- base64url ---------- */
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+const enc = new TextEncoder();
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
+
+/* ---------- VAPID（RFC 8292） ---------- */
+export async function vapidHeader(endpoint, pub, priv, subject) {
+  const P = unb64u(pub);
+  const key = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", d: priv, x: b64u(P.slice(1, 33)), y: b64u(P.slice(33, 65)), ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const head = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const body = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: subject })));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(head + "." + body));
+  return `vapid t=${head}.${body}.${b64u(sig)}, k=${pub}`;
+}
+
+/* ---------- 內容加密（RFC 8291 + RFC 8188 aes128gcm） ---------- */
+async function hkdf(salt, ikm, info, bytes) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, bytes * 8));
+}
+export async function encryptPayload(p256dh, auth, text) {
+  const ua = unb64u(p256dh), secret = unb64u(auth);
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const as = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(secret, shared, cat(enc.encode("WebPush: info\0"), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode("Content-Encoding: nonce\0"), 12);
+  const k = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, k, cat(enc.encode(text), new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]); // record size 4096
+  return cat(salt, rs, new Uint8Array([as.length]), as, ct);
+}
+
+export async function sendPush(env, row, payload, ttl = 2 * 3600) {
+  const body = await encryptPayload(row.p256dh, row.auth, JSON.stringify(payload));
+  return fetch(row.endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: await vapidHeader(row.endpoint, env.VAPID_PUBLIC, env.VAPID_PRIVATE, env.VAPID_SUBJECT || "https://podcast-island.pages.dev/"),
+      "Content-Encoding": "aes128gcm",
+      "Content-Type": "application/octet-stream",
+      TTL: String(ttl),
+      Urgency: "normal",
+      Topic: "daily-island",
+    },
+    body,
+  });
+}
+
+/* ---------- 每 15 分鐘的排程 ---------- */
+const onLeave = (ctx, date) => (ctx.leaves || []).some(([a, b]) => date >= a && date <= b);
+export function due(row, ctx, d, grp) {
+  const start = row.hh * 60 + row.mm, cur = d.hour * 60 + d.minute;
+  if (cur < start || cur >= start + 15) return false;
+  if (row.done === d.date || (grp && grp.done.has(d.date))) return false; // 今天已經打卡
+  if (row.last_sent === d.date || (grp && grp.sent.has(d.date))) return false; // 一天最多一則（同一個 Google 帳號的多台裝置合計）
+  if (onLeave(ctx, d.date)) return false; // 請假日
+  return true;
+}
+
+async function runCron(env, now = new Date()) {
+  const { results } = await env.DB.prepare("SELECT * FROM subs").all();
+  const groups = {};
+  for (const r of results) if (r.grp) { const g = (groups[r.grp] ||= { done: new Set(), sent: new Set() }); g.done.add(r.done); g.sent.add(r.last_sent); }
+  let sent = 0;
+  for (const r of results) {
+    if (now - r.updated > STALE_DAYS * 864e5) { await env.DB.prepare("DELETE FROM subs WHERE id=?").bind(r.id).run(); continue; }
+    const d = localNow(r.tz, now);
+    if (!d) continue;
+    let ctx = {}; try { ctx = JSON.parse(r.ctx || "{}"); } catch (e) {}
+    const g = r.grp ? groups[r.grp] : null;
+    if (!due(r, ctx, d, g)) continue;
+    let recent = []; try { recent = JSON.parse(r.recent || "[]"); } catch (e) {}
+    const line = pickLine(ctx, d, recent);
+    let res;
+    try { res = await sendPush(env, r, { title: TITLE, body: line.text, url: "./#home" }); } catch (e) { console.log("push error", e); continue; }
+    if (res.status === 404 || res.status === 410) { await env.DB.prepare("DELETE FROM subs WHERE id=?").bind(r.id).run(); continue; }
+    if (!res.ok) { console.log("push failed", res.status, await res.text()); continue; }
+    recent = [line.n, ...recent].slice(0, REPEAT_DAYS);
+    await env.DB.prepare("UPDATE subs SET last_sent=?, recent=? WHERE id=?").bind(d.date, JSON.stringify(recent), r.id).run();
+    if (g) g.sent.add(d.date);
+    sent++;
+  }
+  return sent;
+}
+
+/* ---------- API ---------- */
+const ORIGIN_OK = /^https:\/\/([a-z0-9-]+\.)?podcast-island\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const cors = (req) => {
+  const o = req.headers.get("Origin") || "";
+  return { "Access-Control-Allow-Origin": ORIGIN_OK.test(o) ? o : "https://podcast-island.pages.dev", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", Vary: "Origin" };
+};
+const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...cors(req) } });
+const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+const day = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
+
+function cleanCtx(c = {}) {
+  return {
+    nick: str(c.nick, 24).trim(),
+    animal: str(c.animal, 12),
+    show: str(c.show, 60),
+    showDate: day(c.showDate),
+    newShow: str(c.newShow, 60),
+    partShow: str(c.partShow, 60),
+    next: Number.isInteger(c.next) && c.next > 1 && c.next <= 20 ? c.next : 0,
+    near: !!c.near,
+    leaves: Array.isArray(c.leaves) ? c.leaves.slice(0, 20).map((x) => [day(x && x[0]), day(x && x[1])]).filter(([a, b]) => a && b) : [],
+  };
+}
+
+async function api(req, env, path) {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+  if (req.method !== "POST") return json(req, { ok: true, service: "podcast-island-push" });
+  const o = req.headers.get("Origin") || "";
+  if (!ORIGIN_OK.test(o)) return json(req, { error: "origin" }, 403);
+  let b; try { b = await req.json(); } catch (e) { return json(req, { error: "json" }, 400); }
+  const id = str(b.id, 40);
+  if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) return json(req, { error: "id" }, 400);
+  const now = Date.now();
+
+  if (path === "/off") {
+    await env.DB.prepare("DELETE FROM subs WHERE id=?").bind(id).run();
+    return json(req, { ok: true });
+  }
+
+  if (path === "/sub") {
+    const s = b.sub || {};
+    const endpoint = str(s.endpoint, 1000), p256dh = str(s.keys && s.keys.p256dh, 200), auth = str(s.keys && s.keys.auth, 100);
+    if (!/^https:\/\//.test(endpoint) || !p256dh || !auth) return json(req, { error: "sub" }, 400);
+    const hh = Math.max(0, Math.min(23, b.hh | 0)), mm = [0, 15, 30, 45].includes(b.mm | 0) ? b.mm | 0 : 0;
+    const tz = str(b.tz, 64) || "Asia/Taipei";
+    if (!localNow(tz)) return json(req, { error: "tz" }, 400);
+    const ctx = JSON.stringify(cleanCtx(b.ctx)), grp = str(b.grp, 128) || null, done = day(b.done);
+    await env.DB.prepare(
+      `INSERT INTO subs (id, endpoint, p256dh, auth, hh, mm, tz, ctx, grp, done, updated) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)
+       ON CONFLICT(id) DO UPDATE SET endpoint=?2, p256dh=?3, auth=?4, hh=?5, mm=?6, tz=?7, ctx=?8, grp=?9, done=?10, updated=?11`
+    ).bind(id, endpoint, p256dh, auth, hh, mm, tz, ctx, grp, done, now).run();
+    return json(req, { ok: true });
+  }
+
+  if (path === "/test") {
+    const r = await env.DB.prepare("SELECT * FROM subs WHERE id=?").bind(id).first();
+    if (!r) return json(req, { error: "nosub" }, 404);
+    if (now - (r.last_test || 0) < 20000) return json(req, { error: "slow" }, 429);
+    await env.DB.prepare("UPDATE subs SET last_test=? WHERE id=?").bind(now, id).run();
+    let ctx = {}; try { ctx = JSON.parse(r.ctx || "{}"); } catch (e) {}
+    const line = pickLine(ctx, localNow(r.tz) || localNow("Asia/Taipei"));
+    const res = await sendPush(env, r, { title: TITLE, body: line.text, url: "./#home" }, 600);
+    if (res.status === 404 || res.status === 410) { await env.DB.prepare("DELETE FROM subs WHERE id=?").bind(id).run(); return json(req, { error: "gone" }, 410); }
+    return json(req, { ok: res.ok, status: res.status }, res.ok ? 200 : 502);
+  }
+  return json(req, { error: "path" }, 404);
+}
+
+export default {
+  async fetch(req, env) {
+    const path = new URL(req.url).pathname.replace(/\/+$/, "") || "/";
+    return api(req, env, path);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runCron(env, new Date(event.scheduledTime)).then((n) => console.log("sent", n)));
+  },
+};
