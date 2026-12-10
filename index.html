@@ -2984,7 +2984,9 @@ function curEp(){
   /* An automatic pick the player hasn't started is re-chosen: before packs.json arrives only the few built-in episodes exist,
      and saving a pick from those used to lock a new player onto whatever came up (e.g. a 174-minute episode). */
   const untouched=P.auto&&!P.since&&!(P.acc>0);
-  if(!e||listened(e.id)||untouched){const n=pickToday();if(n&&(!e||P.ep!==n.id||!P.auto)){e=n;if(Object.keys(DBP).length){P={ep:n.id,acc:0,since:null,auto:1};savePlayer()}}}
+  /* 正在網站播放器裡播的集數，就算剛打卡（或是重聽聽過的集數），也不要被換成別集，播放列才會和正在播的一致 */
+  const inDock=(()=>{try{return !!(e&&DK.id===e.id&&!document.getElementById("dock").hidden)}catch(x){return false}})();
+  if(!e||(listened(e.id)&&!inDock)||untouched){const n=pickToday();if(n&&(!e||P.ep!==n.id||!P.auto)){e=n;if(Object.keys(DBP).length){P={ep:n.id,acc:0,since:null,auto:1};savePlayer()}}}
   return e;
 }
 const playing=()=>synced()?SPN.playing:!!P.since;
