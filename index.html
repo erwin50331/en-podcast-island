@@ -1152,6 +1152,13 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 .recbox{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;flex:none}.recbox.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.recbox svg{width:15px;height:15px}
 .recgo{position:sticky;bottom:-26px;margin:0 -6px -6px;padding:12px 6px 6px;background:linear-gradient(transparent,var(--panel) 28%);display:flex;justify-content:center}.recgo .btn{min-width:220px;justify-content:center}.recgo .btn[disabled]{opacity:.5}
 .psend svg,.heart[data-act=dm-rec] svg{width:17px;height:17px}@media(max-width:760px){.player .psend{display:none}.recgo{bottom:-20px}}
+.frpage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}.frlist .frh:first-child{margin-top:0}.frchat{display:none}
+@media(min-width:1000px){.frpage{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.frchat{display:block;position:sticky;top:84px}.frchat .dm{height:calc(100vh - 170px);min-height:420px}.frchat .dmhd [data-act=friends],.frchat .dmhd [data-act=close]{display:none}}
+.frib{display:none}.frib .badge{background:var(--gold)}
+@media(max-width:820px){.frib.show{display:grid}.frib.on{background:var(--primary);color:var(--on-primary);border-color:transparent}}
+.rk{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.rkrow{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.rkrow:first-of-type{border-top:0}
+.rkn{flex:none;width:74px;font-size:13px;color:var(--mute);padding-top:4px}.rkn b{font-size:20px;font-weight:600;color:var(--gold-ink)}.rkp{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.rkc{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:13px}.rkc i{width:24px;height:24px;display:grid;place-items:center}.rkc svg{width:24px;height:24px}.rkc.me{border-color:var(--gold);font-weight:600}
 .dmbtn{position:relative;flex:none}.dmbtn svg{width:16px;height:16px}.frp{position:relative}
 .dmdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--panel)}.frp .dmdot{right:6px;top:-4px}
 .dmpv{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod .q>div{min-width:0}
@@ -1178,6 +1185,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
       <button class="ib moreib" id="moreBtn" data-act="more" type="button" aria-label="更多：統計、許願池、安裝 App、備份檔、贊助、深色模式、音效" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       <button class="ib sfx" id="sfxBtn" data-act="sfx" type="button" aria-label="關閉音效" aria-pressed="true" title="音效開關"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="offi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
       <button class="ib helpib" id="helpBtn" data-act="tour" type="button" aria-label="新手導覽" title="新手導覽">?</button>
+      <button class="ib frib" id="frBtn" data-act="friends" type="button" aria-label="島友" title="島友"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11h-9.5L6 20v-3.5H4z"/></svg><span class="badge" id="frN"></span></button>
       <button class="ib" data-act="bell" type="button" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><span class="badge" id="bellN"></span></button>
       <button class="avatar" id="avatarBtn" data-act="level" type="button" aria-label="等級與升級獎勵"><span id="avatarTxt">Lv1</span></button>
       <button class="acct" id="acctBtn" data-act="acct" type="button" hidden></button>
@@ -1788,14 +1796,16 @@ const SOC={loaded:false,busy:false,err:"",fr:[],grps:[],rq:[],ask:"",at:0};
 const socOk=()=>!!(CL.user&&FB&&FB.listP);
 const rid=n=>{const a="abcdefghjkmnpqrstuvwxyz23456789",r=new Uint8Array(n);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(r);return Array.from(r,x=>a[x%a.length]).join("")};
 const socBase=()=>location.origin+location.pathname.replace(/[^/]*$/,"");
-function myCard(){const L=lvl(),d={};for(let i=0;i<8;i++){const k=daysAgo(i);if(onLeave(k))d[k]=2;else if(active(k))d[k]=1}return {n:nameOf().slice(0,24),lv:L.n,an:L.animal,d,at:Date.now()}}
+function myCard(){const L=lvl(),d={};for(let i=0;i<8;i++){const k=daysAgo(i);if(onLeave(k))d[k]=2;else if(active(k))d[k]=1}return {n:nameOf().slice(0,24),lv:L.n,an:L.animal,d,st:Math.max(0,Math.min(9999,Math.round(Number(streak())||0))),at:Date.now()}}
 /** 把自己的小卡寫到 pub 和每個小組。內容沒變而且 6 小時內寫過就跳過 */
 async function socPublish(force){
   const u=CL.user;if(!socOk()||!SOCL.has)return;
   const c=myCard(),sig=JSON.stringify(Object.assign({},c,{at:0}))+(SOCL.g||[]).join();
   if(!force&&sig===SOCL.sig&&Date.now()-(SOCL.pubAt||0)<6*36e5)return;
   const ops=[["set",`pub/${u.uid}`,c]].concat((SOCL.g||[]).map(g=>["set",`grp/${g}/m/${u.uid}`,c]));
-  try{await FB.batchP(ops)}catch(e){try{await FB.setP(`pub/${u.uid}`,c)}catch(e2){console.warn("soc pub",e2);return}}
+  try{await FB.batchP(ops)}catch(e){try{await FB.setP(`pub/${u.uid}`,c)}catch(e2){
+    // 雲端規則還沒更新到可以存連續天數時，先不帶 st 再寫一次
+    const c2=Object.assign({},c);delete c2.st;try{await FB.batchP(ops.map(o=>[o[0],o[1],c2]))}catch(e3){console.warn("soc pub",e3);return}}}
   SOCL.sig=sig;SOCL.pubAt=Date.now();socW();
 }
 /** 讀島友名單和小組成員 */
@@ -1830,6 +1840,13 @@ const socSt=c=>{const v=((c&&c.d)||{})[daysAgo(1)];return v===1||v===2?v:0};
 const SOC_TXT=["昨天沒打卡","昨天有打卡","昨天請假"];
 const socBadge=s=>`<i class="frst s${s}" aria-hidden="true">${s===1?paw():s===2?suitcase():""}</i>`;
 const socAv=c=>`<span class="frav">${animal(c.an||"turtle")}${socBadge(socSt(c))}</span>`;
+/** 目前連續打卡幾天：小卡上的 st，但要昨天或今天有打卡／請假才算還在連續（太久沒更新的小卡當 0） */
+const socStreak=c=>{const d=(c&&c.d)||{};return (d[daysAgo(0)]||d[daysAgo(1)])?Math.max(0,c.st|0):0};
+/** 小組的連續打卡：同樣天數的人排在同一行、照名字排，不寫名次 */
+function grpRank(g){const me=CL.user.uid,mine=Object.assign({id:me},myCard()),tiers={};
+  for(const c of g.m.map(c=>c.id===me?mine:c)){const k=socStreak(c);(tiers[k]=tiers[k]||[]).push(c)}
+  const keys=Object.keys(tiers).map(Number).sort((a,b)=>b-a);if(g.m.length<2||!keys.some(k=>k>0))return "";
+  return `<div class="rk"><div class="frgh"><b>連續打卡</b><span class="mute">同樣天數排在一起</span></div>${keys.map(k=>`<div class="rkrow"><span class="rkn">${k?`<b class="num">${k}</b> 天`:"準備出發"}</span><div class="rkp">${tiers[k].sort((a,b)=>(a.n||"").localeCompare(b.n||"")).map(c=>`<span class="rkc ${c.id===me?"me":""}"><i>${animal(c.an||"turtle")}</i>${c.id===me?"你":esc(c.n||"同學")}</span>`).join("")}</div></div>`).join("")}</div>`}
 /** 首頁小卡用：所有島友和同組的人（不重複、不含自己） */
 function socPeople(){const me=CL.user&&CL.user.uid,seen=new Set([me]),out=[];
   for(const c of SOC.fr)if(!seen.has(c.id)){seen.add(c.id);out.push(c)}
@@ -1853,25 +1870,26 @@ function grpBtn(c){
   return `<button class="btn sm" data-act="rq-send" data-v="${c.id}" type="button">${ic("plus",2)}加島友</button>`;
 }
 function socInner(){
-  const u=CL.user,head=`<div class="qhead"><b style="font-size:19px;font-weight:600">島友</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
-  const note=`<p class="note-s">島友只看得到彼此的名字、等級動物，和昨天有沒有打卡（打卡、沒打卡或請假）。看不到 Email、聽了哪些集數或答題紀錄。互為島友才能傳訊息、打氣貼圖和推薦集數；同一個小組但還不是島友的人不能傳。</p>`;
+  const u=CL.user,head="";
+  const note=`<p class="note-s">島友和同組的人只看得到彼此的名字、等級動物、昨天有沒有打卡和連續天數。互為島友才能傳訊息。</p>`;
   if(!u)return head+`<div class="bubble">邀請朋友或同學當島友，每天看看大家昨天有沒有打卡，一起把連續天數撐下去。</div><p class="mute">島友功能要先用 Google 登入（雙方都要）。</p><button class="btn dark" data-act="cloud-in" type="button">${GLOGO}用 Google 登入</button><p class="agree">登入即表示你同意<a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a>。</p>${note}`;
   if(!SOC.loaded)return head+`<p class="mute">${SOC.busy?"讀取島友中…":esc(SOC.err||"")}</p>${SOC.err?`<button class="btn" data-act="fr-reload" type="button">${ic("refresh",1.8)}再試一次</button>`:""}`;
   const link=SOCL.inv?socBase()+"?join="+SOCL.inv:"",full=SOC.fr.length>=FR_MAX;
   const ask=id=>SOC.ask===id;
+  const inv=full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(link)}" type="button">QR Code</button></div><p class="note-s">傳給朋友，對方登入後按「接受」就成為島友。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button>`;
   return head+(SOC.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(SOC.err)}</p>`:"")+`
   ${SOC.rq.length?`<h3 class="frh">島友邀請 <span class="mute" style="font-weight:400">${SOC.rq.length}</span></h3><div class="pod">${SOC.rq.map(r=>socRow(r,`<button class="btn sm dark" data-act="rq-yes" data-v="${r.id}" type="button">接受</button><button class="btn sm ghost" data-act="rq-no" data-v="${r.id}" type="button">不用了</button>`,`<small>想加你為島友</small>`)).join("")}</div>`:""}
-  <h3 class="frh">邀請一位朋友</h3>
-  ${full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(link)}" type="button">QR Code</button></div><p class="note-s">用 LINE 或訊息傳給朋友，對方用 Google 登入後按「接受」就成為島友。同一個連結可以傳給好幾位。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button><p class="note-s">產生一個連結，用 LINE 傳給朋友。對方接受之前，什麼都看不到。</p>`}
   <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length}/${FR_MAX}</span></h3>
-  ${SOC.fr.length?`<div class="pod">${SOC.fr.map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:dmBtn(c)+`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`,dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:"")).join("")}</div>`:`<p class="empty" style="margin:0">還沒有島友。產生邀請連結傳給朋友吧！</p>`}
+  ${SOC.fr.length?`<div class="pod">${SOC.fr.slice().sort((a,b)=>((DM.convs[dmCid(b.id)]||{}).at||0)-((DM.convs[dmCid(a.id)]||{}).at||0)).map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:dmBtn(c)+`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`,dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:DM.convs[dmCid(c.id)]?`<small class="dmpv">${DM.convs[dmCid(c.id)].from===u.uid?"你：":""}${esc(dmPv(DM.convs[dmCid(c.id)],DM.convs[dmCid(c.id)].from===u.uid))}・${SOC_TXT[socSt(c)]}</small>`:"")).join("")}</div>`:inv}
   <h3 class="frh">小組 <span class="mute" style="font-weight:400">例如一個班、一個讀書會</span></h3>
   ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
     <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(gl)}" data-id="${esc(g.name)}" type="button">QR Code</button></div>
     <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,own&&ask("k"+g.id+c.id)?`<button class="btn sm dark" data-act="grp-kick" data-v="${g.id}" data-id="${c.id}" type="button">確定移除</button>`:grpBtn(c)+(own?`<button class="btn sm ghost" data-act="fr-ask" data-v="k${g.id}${c.id}" type="button">移除</button>`:""))).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
-    ${grecBlock(g)}
+    ${grpRank(g)}
+    ${g.m.length>1||g.rec.length?grecBlock(g):""}
     <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
-  ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form><p class="note-s">建立後把小組連結貼到班群，點連結加入的人彼此都看得到昨天有沒有打卡。每組最多 ${GRP_MAX} 人。</p>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
+  ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
+  ${SOC.fr.length?`<h3 class="frh">邀請一位朋友</h3>`+inv:""}
   ${note}`;
 }
 /** QR Code：老師投影在教室，學生用手機相機掃描就能加入（sync/qrcode.js，MIT） */
@@ -1886,7 +1904,16 @@ async function socQR(link,gname){
     <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn" data-act="friends" type="button">回到島友</button></div>`);
 }
 function socUI(){const sh=document.getElementById("frSheet");if(sh)sh.innerHTML=socInner()}
-function friendsSheet(){SOC.ask="";SOC.more="";openSheet(`<div id="frSheet">${socInner()}</div>`);if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad().then(grecSeen);else grecSeen()}
+/** 打開島友頁（以前是彈出視窗，現在是獨立一頁 #friends） */
+function friendsSheet(){if(!cloudOk())return;SOC.ask="";SOC.more="";const v=document.getElementById("veil");if(v&&v.classList.contains("on"))closeSheet();if(route==="friends"){socUI();scrollTo({top:0,behavior:"smooth"})}else location.hash="#friends"}
+function dmPaneEmpty(){return `<div class="dmempty">${animal("penguin")}<p>${CL.user&&SOC.fr.length?"點左邊島友旁的對話按鈕，開始聊天。":"成為島友之後，就能在這裡傳訊息、送打氣貼圖、推薦集數。"}</p></div>`}
+function vFriends(){
+  let i=0;const I=()=>`style="--i:${i++}"`;
+  setTimeout(()=>{if(route!=="friends")return;if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad().then(grecSeen);else grecSeen();if(DM.pane&&DM.who)dmUI()},0);
+  return `<div class="top rise" ${I()}><div><h1>島友</h1><p>和朋友、同學一起打卡。互為島友可以傳訊息、送打氣貼圖、推薦集數。</p></div></div>
+  <div class="frpage"><section class="card rise frlist" ${I()}><div id="frSheet">${socInner()}</div></section>
+  <section class="card rise frchat" ${I()} aria-label="對話"><div id="dmPane" class="dm">${dmPaneEmpty()}</div></section></div>`;
+}
 async function socDo(fn,okMsg){
   if(!socOk())return;SOC.busy=true;
   try{await fn();if(okMsg)toast(okMsg)}catch(e){console.warn("soc",e);toast(e&&e.msg?e.msg:(e&&e.code==="permission-denied")?"沒有權限，連結可能已經失效":"沒有成功，請稍後再試")}
@@ -1992,7 +2019,7 @@ const dmFr=id=>SOC.fr.find(f=>f.id===id);
 const dmUnread=()=>{const m=CL.user&&CL.user.uid;if(!m||!DM.ready)return [];return Object.values(DM.convs).filter(c=>c.from!==m&&(c.at||0)>(DM.rd[c.id]||0)&&!DM.blk[dmOther(c)]&&dmFr(dmOther(c))).sort((a,b)=>b.at-a.at)};
 const dmNew=id=>dmUnread().some(c=>dmOther(c)===id);
 const dmStk=id=>DM_STK.find(s=>s[0]===id);
-const dmPv=c=>!c?"":c.k==="s"?"貼圖 "+((dmStk(c.pv)||[])[2]||""):c.k==="e"?"推薦了一集給你":c.pv||"";
+const dmPv=(c,mine)=>!c?"":c.k==="s"?"貼圖 "+((dmStk(c.pv)||[])[2]||""):c.k==="e"?(mine?"推薦了一集":"推薦了一集給你"):c.pv||"";
 /** 只能推薦自己聽過的集數：打過卡，或聽到一半（至少 30 秒） */
 const dmHeard=id=>epOn(id)&&(listened(id)||((S.epSec||{})[id]||0)>=30);
 /** 小飛機按鈕：有島友或小組、而且這集聽過才出現 */
@@ -2017,14 +2044,18 @@ function dmBadges(){try{bellCount()}catch(e){}socUI();const el=document.getEleme
 function dmSeen(){const u=CL.user;if(!u||!DM.who)return;const cid=dmCid(DM.who),c=DM.convs[cid];if(!c||c.from===u.uid||(c.at||0)<=(DM.rd[cid]||0))return;DM.rd[cid]=c.at;DM.n=dmUnread().length;FB.setP(`users/${u.uid}/dmrd/${cid}`,{at:c.at}).catch(()=>{})}
 function dmOpen(id){
   if(!dmFr(id)||!dmOk()){friendsSheet();return}
-  openSheet(`<div id="dmSheet" class="dm"></div>`);
+  const pane=route==="friends"&&matchMedia("(min-width:1000px)").matches&&document.getElementById("dmPane");
+  dmClose(true);DM.pane=!!pane;
+  if(!pane)openSheet(`<div id="dmSheet" class="dm"></div>`);
   Object.assign(DM,{who:id,msgs:null,tray:"",menu:"",q:""});
   dmUI();dmSeen();dmBadges();
   DM.munsub=FB.watchList(`dm/${dmCid(id)}/msg`,{by:"at",last:120},list=>{if(DM.who!==id)return;DM.msgs=list;dmList();dmSeen();dmBadges()},e=>{console.warn("dm msgs",e);if(DM.who===id){DM.msgs=[];dmList()}});
 }
-function dmClose(){if(!DM.who&&!DM.munsub)return;try{DM.munsub&&DM.munsub()}catch(e){}DM.munsub=null;DM.who=null;DM.msgs=null}
+/** 關掉目前的對話：電腦版島友頁右邊的對話欄清空，手機版關掉視窗 */
+function dmExit(){if(DM.pane){dmClose(true);const p=document.getElementById("dmPane");if(p)p.innerHTML=dmPaneEmpty()}else closeSheet()}
+function dmClose(force){if(DM.pane&&!force)return;if(!DM.who&&!DM.munsub)return;try{DM.munsub&&DM.munsub()}catch(e){}DM.munsub=null;DM.who=null;DM.msgs=null}
 function dmUI(){
-  const sh=document.getElementById("dmSheet"),f=dmFr(DM.who);if(!sh)return;if(!f){closeSheet();return}
+  const sh=document.getElementById(DM.pane?"dmPane":"dmSheet"),f=dmFr(DM.who);if(!sh)return;if(!f){dmExit();return}
   const inp=document.getElementById("dmIn"),val=inp?inp.value:"",foc=inp&&document.activeElement===inp,n=esc(f.n||"島友"),blocked=!!DM.blk[f.id],m=DM.menu;
   const head=`<div class="dmhd"><button class="ib" data-act="friends" type="button" aria-label="回到島友">${ic("back",2)}</button>${socAv(f)}<div class="grow"><b>${n}</b><small>Lv.${f.lv||1}・${SOC_TXT[socSt(f)]}</small></div><button class="ib" data-act="dm-menu" data-v="m" type="button" aria-label="更多：封鎖、檢舉、刪除對話" aria-expanded="${!!m}">${ic("dots",3)}</button><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
   const cancel=`<button class="btn sm" data-act="dm-menu" data-v="" type="button">取消</button>`;
@@ -2876,7 +2907,7 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("nexttrack",()=>{if(!DK.id||!hasNext())return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
   h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
-const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
+const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["friends","島友","users"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 /* 手機底部第五格是單字本；「更多」是右上角的 ☰（#moreBtn），深淺色和音效開關也收在「更多」裡（Erwin 2026-12-10 選 A） */
 const TABBAR=["home","shows","play","history","words"];
 const MORE=["stats","wish","install","backup","support"];
@@ -3052,12 +3083,17 @@ function ringSvg(pct,label,id=""){
 const minsOn=k=>{const d=S.days[k];if(d&&d.s!=null)return Math.floor(d.s/60);return S.listens.filter(l=>l.date===k).reduce((a,l)=>a+(l.min||0),0)};
 const goal=()=>S.goal||30;
 
-function bellCount(){const b=document.getElementById("bellN");if(b)b.textContent=(S.pending.length+(window.pqNewVer?1:0)+dmUnread().length+(CL.user?SOC.rq.length+grecNew().length:0))||""}
+/** 島友按鈕上的數字：新訊息＋島友邀請＋小組新推薦 */
+const socN=()=>CL.user?dmUnread().length+SOC.rq.length+grecNew().length:0;
+function bellCount(){const b=document.getElementById("bellN");if(b)b.textContent=(S.pending.length+(window.pqNewVer?1:0))||"";
+  const f=document.getElementById("frBtn"),n=socN();if(f){f.classList.toggle("show",cloudOk());f.classList.toggle("on",route==="friends");document.getElementById("frN").textContent=n||"";f.setAttribute("aria-label",n?`島友，${n} 則新消息`:"島友")}
+  const sc=document.querySelector('#sideNav a[href="#friends"] .cnt');if(sc)sc.textContent=n||""}
 function render(){
   try{cloudUI()}catch(e){}
-  route=(location.hash||"#home").slice(1);if(!ROUTES.some(r=>r[0]===route))route="home";
+  route=(location.hash||"#home").slice(1);if(!ROUTES.some(r=>r[0]===route)||(route==="friends"&&!cloudOk()))route="home";
+  if(route!=="friends"&&DM.pane){dmClose(true);DM.pane=false}
   const pend=S.pending.length;
-  document.getElementById("sideNav").innerHTML=ROUTES.map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}${r[0]==="play"&&pend?`<span class="cnt">${pend}</span>`:`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`}</a>`).join("");
+  document.getElementById("sideNav").innerHTML=ROUTES.filter(r=>r[0]!=="friends"||cloudOk()).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}${r[0]==="play"&&pend?`<span class="cnt">${pend}</span>`:r[0]==="friends"&&socN()?`<span class="cnt">${socN()}</span>`:`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`}</a>`).join("");
   document.getElementById("tabBar").innerHTML=ROUTES.filter(r=>TABBAR.includes(r[0])).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}</a>`).join("");
   {const mb=document.getElementById("moreBtn");if(mb)mb.classList.toggle("on",MORE.includes(route))}
   const R=ROUTES.find(r=>r[0]===route);
@@ -3078,7 +3114,7 @@ function render(){
   document.getElementById("meCard").title=lvTip(L);document.getElementById("meCard").innerHTML=`<div class="av">${animal(L.animal)}</div><div style="flex:1;min-width:0"><b>Lv.${L.n} ${L.name} <span class="azh">${AZH[L.animal]||""}</span></b><div class="bar" style="margin:6px 0 3px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="melv num">${L.max?`滿級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・還差 <b>${L.need-L.into}</b> 升 Lv.${L.n+1}`}</div><small class="${cloud==="ok"?"ok":""}">${cloud==="ok"?"雲端同步中":"存在這台裝置"}</small></div>`;
   const m=document.getElementById("main");
   m.classList.toggle("enter",entering);
-  m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():vHome();
+  m.innerHTML=route==="wish"?vWish():route==="install"?vInstall():route==="support"?vSupport():route==="shows"?vShows():route==="play"?vPlay():route==="stats"?vStats():route==="history"?vHistory():route==="words"?vWords():route==="backup"?vBackupPage():route==="friends"?vFriends():vHome();
   try{watchRec()}catch(e){}
   renderPlayer();
   if(entering){
@@ -4972,9 +5008,9 @@ document.addEventListener("click",ev=>{
     const pend=S.pending.map(x=>EP(x)||(()=>{const l=S.listens.find(y=>y.ep===x);return l?{id:x,show:l.show,title:l.title}:null})()).filter(Boolean).reverse();
     const ready=allEps().filter(e=>DBP[e.id]&&!listened(e.id)).slice(0,5);
     openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">通知</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-      <div class="pod">${CL.user?dmUnread().map(c=>{const f=dmFr(dmOther(c));return `<div class="q">${socAv(f)}<div><b>${esc(f.n||"島友")} 傳了訊息給你</b><small class="dmpv">${esc(dmPv(c))}</small></div><button class="btn sm dark" data-act="dm-open" data-v="${f.id}" type="button">看訊息</button></div>`}).join("")+grecNew().slice(0,5).map(({g,r})=>`<div class="q">${img(EP(r.x).show)}<div><b>${esc(EP(r.x).title)}</b><small>${esc(r.n||"同學")} 推薦給「${esc(g.name)}」</small></div><button class="btn sm dark" data-act="friends" type="button">看看</button></div>`).join("")+SOC.rq.map(r=>`<div class="q">${socAv(r)}<div><b>${esc(r.n||"島友")} 想加你為島友</b><small>接受後可以互看打卡、互傳訊息</small></div><button class="btn sm dark" data-act="rq-yes" data-v="${r.id}" type="button">接受</button></div>`).join(""):""}${window.pqNewVer?`<div class="q"><span class="lvav" style="color:var(--ink)">${ic("download",1.8)}</span><div><b>闖關島有新版本</b><small>${playing()?"等你暫停播放後會自動更新，也可以現在更新":"點一下換成新版"}</small></div><button class="btn sm dark" data-act="app-update" type="button">立即更新</button></div>`:""}${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>聽完了，還沒挑戰</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}
+      <div class="pod">${window.pqNewVer?`<div class="q"><span class="lvav" style="color:var(--ink)">${ic("download",1.8)}</span><div><b>闖關島有新版本</b><small>${playing()?"等你暫停播放後會自動更新，也可以現在更新":"點一下換成新版"}</small></div><button class="btn sm dark" data-act="app-update" type="button">立即更新</button></div>`:""}${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>聽完了，還沒挑戰</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}
       ${ready.map(e=>`<div class="q">${img(e.show)}<div><b>${esc(e.title)}</b><small>專屬題組已備好</small></div><button class="btn sm" data-act="cue" data-id="${e.id}" type="button">放進播放器</button></div>`).join("")}</div>
-      ${!pend.length&&!ready.length&&!window.pqNewVer&&!(CL.user&&(dmUnread().length||SOC.rq.length||grecNew().length))?`<p class="empty">目前沒有新通知。</p>`:""}`);return}
+      ${!pend.length&&!ready.length&&!window.pqNewVer?`<p class="empty">目前沒有新通知。</p>`:""}`);return}
   if(a==="app-update"){try{sessionStorage.setItem("pq-updated","1")}catch(e){}if(playing()&&DK.id)dockClose();location.reload();return}
   if(a==="go-pack"){const e=allEps().find(x=>DBP[x.id]&&!listened(x.id));if(e){setEp(e.id);location.hash="#home"}return}
   if(a==="play"){startPlay();return}
@@ -4990,7 +5026,7 @@ document.addEventListener("click",ev=>{
   if(a==="remind-tut"){ev.preventDefault();tutSheet("ios");return}
   if(a==="export"){exportData();return}
   if(a==="acct"){acctSheet();return}
-  if(a==="friends"){friendsSheet();return}
+  if(a==="friends"){ev.preventDefault();friendsSheet();return}
   if(a==="fr-reload"){socLoad();return}
   if(a==="fr-qr"){socQR(v,id||"");return}
   if(a==="fr-ask"){SOC.ask=v;socUI();return}
@@ -5015,7 +5051,7 @@ document.addEventListener("click",ev=>{
     if(canDock(id)){ev.preventDefault();closeSheet();if(P.ep!==id){P={ep:id,acc:0,since:null};savePlayer();nudged=false;render()}dockPlay(id)}else{closeSheet();setEp(id)}return}
   if(a==="dm-blk"){const id=DM.who;DM.blk[id]=1;DM.menu="";dmUI();FB.setP(`users/${CL.user.uid}/blk/${id}`,{at:Date.now()}).then(()=>toast("已封鎖，對方不能再傳訊息給你"),()=>{delete DM.blk[id];dmUI();toast("沒有成功，請稍後再試")});dmBadges();return}
   if(a==="dm-unblk"){ev.preventDefault();const id=DM.who;delete DM.blk[id];dmUI();FB.delP(`users/${CL.user.uid}/blk/${id}`).then(()=>toast("已解除封鎖"),()=>{DM.blk[id]=1;dmUI()});return}
-  if(a==="dm-del"){const id=DM.who;closeSheet();dmDelete(id).then(()=>toast("對話刪掉了"),()=>toast("沒有成功，請稍後再試"));return}
+  if(a==="dm-del"){const id=DM.who;dmExit();dmDelete(id).then(()=>toast("對話刪掉了"),()=>toast("沒有成功，請稍後再試"));return}
   if(a==="dm-rec"){dmRecSheet(id);return}
   if(a==="dm-sel"){DM.sel.has(v)?DM.sel.delete(v):DM.sel.add(v);const el=document.getElementById("recSheet"),top=document.getElementById("sheet").scrollTop;if(el){el.innerHTML=dmRecInner();document.getElementById("sheet").scrollTop=top;const b=el.querySelector(`[data-v="${v}"]`);if(b)b.focus()}return}
   if(a==="dm-rec-go"){dmRecGo(t);return}
