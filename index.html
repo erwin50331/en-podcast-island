@@ -545,7 +545,16 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .word{border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:6px;cursor:pointer;min-height:120px;box-shadow:var(--shadow);transition:transform .3s var(--ease),box-shadow .3s}
 .word:hover{transform:translateY(-3px);box-shadow:var(--shadow-up)}
 .word{position:relative}
-.word b{font-weight:600;font-size:17px;line-height:1.25;padding-right:30px}
+.word b{font-weight:600;font-size:17px;line-height:1.25;padding-right:62px}
+.wfav{position:absolute;top:10px;right:42px;width:30px;height:30px;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;opacity:.6;transition:all .2s var(--ease)}
+.wfav svg{width:16px;height:16px;transition:fill .2s}
+.word:hover .wfav,.wfav:focus-visible{opacity:1}
+.wfav:hover{background:var(--panel2);border-color:var(--line);color:#B8914A;transform:scale(1.08)}
+.wfav.on{opacity:1;color:#C9A35A}.wfav.on svg{fill:currentColor}
+.wfav.pop svg{animation:heartpop .5s var(--ease)}
+.word.fav{border-color:rgba(201,163,90,.55)}
+.chip .hc{display:inline-flex;width:13px;height:13px;margin-right:5px;vertical-align:-1px;color:#C9A35A}.chip .hc svg{width:13px;height:13px;fill:currentColor}
+.wsheet-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .wdel{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;opacity:.55;transition:all .2s var(--ease)}
 .wdel svg{width:15px;height:15px}
 .word:hover .wdel,.wdel:focus-visible{opacity:1}
@@ -936,6 +945,7 @@ details summary::-webkit-details-marker{display:none}
 
 /* ---------- responsive ---------- */
 .tabbar{display:none}
+.moreib{display:none}
 @media (max-width:1180px){
   .grid-home,.split2{grid-template-columns:1fr}
   .split{grid-template-columns:1fr 1fr}
@@ -979,6 +989,9 @@ details summary::-webkit-details-marker{display:none}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-decoration:none;padding:6px 0;border-radius:15px;color:var(--mute);transition:all .25s var(--ease)}
   .tabbar a svg{width:21px;height:21px}
   .tabbar a.on{background:var(--primary);color:var(--on-primary)}
+  .topbar>.moreib{display:grid}
+  .topbar>.sfx,.topbar>.theme-ic{display:none}
+  .moreib.on{background:var(--primary);color:var(--on-primary);border-color:transparent}
   .sheet{padding:20px;border-radius:24px}
   .veil{align-items:flex-end;padding:10px}
   .qtext{font-size:19px}
@@ -1073,6 +1086,37 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 .coach-tip b{font-size:17px;font-weight:600}.coach-tip p{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink2)}
 .coach-nav{display:flex;gap:8px;width:100%;margin-top:6px;align-items:center}
 .coach.moving .coach-tip{opacity:0;pointer-events:none}.coach.moving .coach-hole::after{display:none}
+/* 島友私訊 */
+.dm{display:flex;flex-direction:column;gap:10px;height:min(620px,calc(100dvh - 96px));min-height:0}
+.dmhd{display:flex;align-items:center;gap:10px;flex:none}.dmhd .grow{flex:1;min-width:0}.dmhd b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmhd small{color:var(--mute);font-size:12px}.dmhd .ib{width:36px;height:36px;flex:none;box-shadow:none}.dmhd .ib svg{width:18px;height:18px}
+.dmrow{display:flex;gap:8px;flex-wrap:wrap}.dmmenu{flex:none;justify-content:flex-end}
+.dmlist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:18px;background:var(--panel2);overscroll-behavior:contain}
+.dmhint{color:var(--mute);font-size:13px;text-align:center;margin:auto}
+.dmempty{margin:auto;text-align:center;color:var(--mute);font-size:14px;line-height:1.6}.dmempty svg{width:84px;height:84px}.dmempty p{margin:6px 0 0}
+.dmday{align-self:center;font-size:11.5px;color:var(--mute);padding:2px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);margin:4px 0}
+.dmm{display:flex;align-items:flex-end;gap:6px;max-width:86%;align-self:flex-start}.dmm.mine{align-self:flex-end;flex-direction:row-reverse}.dmm time{font-size:10.5px;color:var(--mute);flex:none;padding-bottom:2px}
+.dmb{font-size:14.5px;line-height:1.45;padding:8px 13px;border-radius:18px 18px 18px 5px;background:var(--panel);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.dmm.mine .dmb{border-radius:18px 18px 5px 18px;background:var(--ink);color:var(--bg);border-color:var(--ink)}.dmm .dmb.mute{background:none;border-style:dashed;color:var(--mute);font-size:13px}
+.dmstk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 14px 9px;border-radius:20px;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--gold) border-box;border:1.5px solid transparent;text-align:center}.dmstk svg{width:76px;height:76px}.dmstk b{font-size:14px;font-weight:600}.dmstk small{font-size:11.5px;color:var(--mute)}
+.dmep{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);min-width:0;max-width:300px}.dmept{font-size:11.5px;color:var(--gold-ink);font-weight:600;letter-spacing:.3px}
+.dmepi{display:flex;gap:10px;align-items:center;min-width:0}.dmepi img{width:46px;height:46px;border-radius:10px;flex:none;object-fit:cover}.dmepi>div{min-width:0}.dmepi b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:600;line-height:1.35}.dmepi small{color:var(--mute);font-size:12px}
+.dmep .btn svg{width:14px;height:14px}
+.dmtray{flex:none;border:1px solid var(--line);border-radius:18px;padding:10px;background:var(--panel)}
+.dmstks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dmstks button{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;border:1px solid transparent;border-radius:14px;background:none;cursor:pointer;color:var(--ink);font:inherit;min-width:0}.dmstks button:hover,.dmstks button:focus-visible{border-color:var(--gold);background:var(--panel2)}.dmstks svg{width:50px;height:50px}.dmstks b{font-size:11.5px;font-weight:600;line-height:1.25;text-align:center}.dmstks small{font-size:10.5px;color:var(--mute)}
+.dmtray .input{width:100%;min-width:0;margin-bottom:8px;font-size:16px}.dmepl{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.dmpick{display:flex;align-items:center;gap:10px;padding:6px;border:0;border-radius:12px;background:none;cursor:pointer;color:var(--ink);font:inherit;text-align:left;min-width:0}.dmpick:hover,.dmpick:focus-visible{background:var(--panel2)}.dmpick img{width:38px;height:38px;border-radius:8px;flex:none;object-fit:cover}.dmpick span{flex:1;min-width:0}.dmpick b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpick small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpick>svg{width:17px;height:17px;flex:none;color:var(--mute)}
+.dmbar{display:flex;align-items:center;gap:6px;flex:none}.dmbar .input{flex:1;min-width:0;font-size:16px;padding:9px 15px}.dmbar .ib{width:38px;height:38px;flex:none;box-shadow:none}.dmbar .ib svg{width:19px;height:19px}.dmbar .ib.on{border-color:var(--gold);color:var(--gold-ink)}.dmgo{width:40px;height:40px;flex:none}.dmgo svg{width:18px;height:18px}
+.dmblk{flex:none;margin:0;text-align:center}
+.dmpanel{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--panel2)}.dmpanel p{margin:0;font-size:13.5px;line-height:1.55;color:var(--mute)}.dmpanel textarea{border-radius:12px;width:100%;min-width:0;font:inherit;font-size:16px;resize:vertical}.dmchk{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.grec{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.grec .frgh{align-items:center}.grec .trow .ib{width:34px;height:34px;flex:none;box-shadow:none}.grec .trow .ib svg{width:15px;height:15px}.grec .trow .ib.on{border-color:var(--gold);color:var(--gold-ink)}.grec .simcv{width:40px;height:40px;border-radius:8px}
+.recrow{width:100%;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.recrow>div{flex:1;min-width:0}.recrow b{display:block}.recrow small{color:var(--mute);font-size:12.5px}.recrow.on{border-color:var(--gold);background:linear-gradient(var(--gold-soft),var(--gold-soft)),var(--panel)}.recrow[disabled]{opacity:.55;cursor:default}
+.recbox{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;flex:none}.recbox.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.recbox svg{width:15px;height:15px}
+.recgo{position:sticky;bottom:-26px;margin:0 -6px -6px;padding:12px 6px 6px;background:linear-gradient(transparent,var(--panel) 28%);display:flex;justify-content:center}.recgo .btn{min-width:220px;justify-content:center}.recgo .btn[disabled]{opacity:.5}
+.psend svg,.heart[data-act=dm-rec] svg{width:17px;height:17px}@media(max-width:760px){.player .psend{display:none}.recgo{bottom:-20px}}
+.dmbtn{position:relative;flex:none}.dmbtn svg{width:16px;height:16px}.frp{position:relative}
+.dmdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--panel)}.frp .dmdot{right:6px;top:-4px}
+.dmpv{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod .q>div{min-width:0}
+@media(max-width:560px){.dm{height:calc(100dvh - 76px)}.dmm{max-width:92%}.dmstks svg{width:44px;height:44px}}
 </style>
 </head>
 <body>
@@ -1092,6 +1136,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
       <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" autocomplete="off" placeholder="搜尋集數、節目、單字…" aria-label="搜尋"><kbd>Ctrl K</kbd><div class="sres" id="sres" role="listbox"></div></div>
       <button class="ib theme-ic" data-act="theme" type="button" aria-label="切換淺色／深色"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="ib moreib" id="moreBtn" data-act="more" type="button" aria-label="更多：統計、許願池、安裝 App、備份檔、贊助、深色模式、音效" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       <button class="ib sfx" id="sfxBtn" data-act="sfx" type="button" aria-label="關閉音效" aria-pressed="true" title="音效開關"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="offi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
       <button class="ib helpib" id="helpBtn" data-act="tour" type="button" aria-label="新手導覽" title="新手導覽">?</button>
       <button class="ib" data-act="bell" type="button" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><span class="badge" id="bellN"></span></button>
@@ -1451,6 +1496,14 @@ function paw(kind){kind=kind||(S.paw==="cat"?"cat":"dog");
   return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 21.5c-4.4 0-8.4 5-8.4 9.3 0 3.2 2.7 4.7 5.4 3.9 1.1-.3 2-.7 3-.7s1.9.4 3 .7c2.7.8 5.4-.7 5.4-3.9 0-4.3-4-9.3-8.4-9.3Z"/><ellipse cx="8" cy="20.2" rx="3.1" ry="4.8" transform="rotate(-28 8 20.2)"/><ellipse cx="15.1" cy="13.3" rx="3.1" ry="5.1" transform="rotate(-8 15.1 13.3)"/><ellipse cx="24.9" cy="13.3" rx="3.1" ry="5.1" transform="rotate(8 24.9 13.3)"/><ellipse cx="32" cy="20.2" rx="3.1" ry="4.8" transform="rotate(28 32 20.2)"/></svg>`}
 function pawToggle(){const c=S.paw==="cat";return `<div class="chips pawsw" role="group" aria-label="打卡腳印樣式"><button class="chip ${c?"":"on"}" data-act="paw" data-v="dog" type="button"><span class="pawi">${paw("dog")}</span>狗狗腳印</button><button class="chip ${c?"on":""}" data-act="paw" data-v="cat" type="button"><span class="pawi">${paw("cat")}</span>貓貓腳印</button></div>`}
 const IC={
+  chat:'<path d="M4 5.5h16v11h-9.5L6 20v-3.5H4z"/>',
+  send:'<path d="M4.5 12 20 4.5l-4.5 15-3.6-6z"/><path d="M11.9 13.5 20 4.5"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8.3 14.3c1 1.5 2.3 2.2 3.7 2.2s2.7-.7 3.7-2.2"/><path d="M9 9.6v.6M15 9.6v.6"/>',
+  dots:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>',
+  vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  back:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   doc:'<path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 15.5h6M9 19h3.5"/>',
   coffee:'<path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5c-.8 1 .8 2 0 3M12 2.5c-.8 1 .8 2 0 3"/>',
@@ -1691,7 +1744,7 @@ function cloudBoot(){
 const SOC_KEY="podcast-quest-soc",FR_MAX=30,GRP_MAX=40,GRPS_MAX=5;
 let SOCL={};try{SOCL=JSON.parse(localStorage.getItem(SOC_KEY)||"{}")||{}}catch(e){SOCL={}}
 const socW=()=>{try{localStorage.setItem(SOC_KEY,JSON.stringify(SOCL))}catch(e){}};
-const SOC={loaded:false,busy:false,err:"",fr:[],grps:[],ask:"",at:0};
+const SOC={loaded:false,busy:false,err:"",fr:[],grps:[],rq:[],ask:"",at:0};
 const socOk=()=>!!(CL.user&&FB&&FB.listP);
 const rid=n=>{const a="abcdefghjkmnpqrstuvwxyz23456789",r=new Uint8Array(n);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(r);return Array.from(r,x=>a[x%a.length]).join("")};
 const socBase=()=>location.origin+location.pathname.replace(/[^/]*$/,"");
@@ -1710,7 +1763,7 @@ async function socLoad(){
   const u=CL.user;if(!socOk()||SOC.busy)return;
   SOC.busy=true;SOC.err="";socUI();
   try{
-    const [fl,gl]=await Promise.all([FB.listP(`pub/${u.uid}/f`),FB.listP(`users/${u.uid}/grps`)]);
+    const [fl,gl,rq]=await Promise.all([FB.listP(`pub/${u.uid}/f`),FB.listP(`users/${u.uid}/grps`),FB.listP(`pub/${u.uid}/rq`).catch(()=>[])]);
     const fr=(await Promise.all(fl.map(f=>FB.getP(`pub/${f.id}`).then(c=>c?Object.assign({id:f.id,since:f.at},c):null,()=>null)))).filter(Boolean);
     const grps=[];
     for(const g of gl){
@@ -1718,16 +1771,18 @@ async function socLoad(){
       if(!info){FB.delP(`users/${u.uid}/grps/${g.id}`).catch(()=>{});continue} // 組長刪掉了
       let m=[];try{m=await FB.listP(`grp/${g.id}/m`)}catch(e){m=[]}
       if(!m.some(x=>x.id===u.uid)){FB.delP(`users/${u.uid}/grps/${g.id}`).catch(()=>{});continue} // 被移出小組
-      grps.push({id:g.id,name:info.name,owner:info.owner,m:m.sort((a,b)=>(a.n||"").localeCompare(b.n||""))});
+      let rec=[];try{rec=await FB.listP(`grp/${g.id}/rec`)}catch(e){rec=[]}
+      grps.push({id:g.id,name:info.name,owner:info.owner,m:m.sort((a,b)=>(a.n||"").localeCompare(b.n||"")),rec:rec.filter(r=>epOn(r.x)).sort((a,b)=>(b.at||0)-(a.at||0))});
     }
     SOC.fr=fr.sort((a,b)=>(a.n||"").localeCompare(b.n||""));SOC.grps=grps;SOC.loaded=true;SOC.at=Date.now();
+    SOC.rq=rq.filter(r=>!fr.some(f=>f.id===r.id)).sort((a,b)=>(b.at||0)-(a.at||0));dmStart();
     SOCL.g=grps.map(g=>g.id);SOCL.has=!!(fr.length||grps.length||SOCL.inv);SOCL.n=fr.length+grps.reduce((a,g)=>a+g.m.length-1,0);socW();
     socPublish();
   }catch(e){SOC.err=(e&&e.code==="permission-denied")?"島友資料還沒開放（雲端規則還沒更新）":"讀不到島友資料，請稍後再試";console.warn("soc load",e)}
-  SOC.busy=false;socUI();if(route==="home")render();
+  SOC.busy=false;socUI();if(route==="home")render();else bellCount();
 }
 function socOnUser(u){
-  if(!u){SOC.loaded=false;SOC.fr=[];SOC.grps=[];return}
+  if(!u){SOC.loaded=false;SOC.fr=[];SOC.grps=[];SOC.rq=[];dmStop();return}
   socLoad().then(()=>{if(SOCL.pend)socJoinSheet()}); // 每次登入讀一次（換新裝置也看得到島友）
 }
 /** 昨天的狀態：1 打卡、2 請假、0 沒打卡 */
@@ -1743,27 +1798,38 @@ function socPeople(){const me=CL.user&&CL.user.uid,seen=new Set([me]),out=[];
 function vFriendsCard(I){
   if(!cloudOk()||!CL.user||!SOC.loaded)return "";
   const ppl=socPeople();if(!ppl.length)return "";
-  const y=ppl.filter(c=>socSt(c)===1).length,ord=ppl.slice().sort((a,b)=>(socSt(b)===1)-(socSt(a)===1));
-  return `<section class="card rise frcard" ${I()}><div class="hd"><div><h2>島友昨天</h2><div class="sub">${ppl.length} 位島友，昨天有 <b class="gold-t">${y}</b> 位打卡</div></div><button class="link" data-act="friends" type="button" style="background:none;border:0;cursor:pointer">全部${ic("arrow",2)}</button></div>
-    <div class="frrow">${ord.slice(0,14).map(c=>`<button class="frp" data-act="friends" type="button" title="${esc(c.n)}・${SOC_TXT[socSt(c)]}">${socAv(c)}<span>${esc(c.n||"島友")}</span></button>`).join("")}${ppl.length>14?`<button class="frp more" data-act="friends" type="button"><span class="frav">+${ppl.length-14}</span><span>更多</span></button>`:""}</div></section>`;
+  const y=ppl.filter(c=>socSt(c)===1).length,nw=dmUnread().length,ord=ppl.slice().sort((a,b)=>(dmNew(b.id)-dmNew(a.id))||((socSt(b)===1)-(socSt(a)===1)));
+  return `<section class="card rise frcard" id="frCard" ${I()}><div class="hd"><div><h2>島友昨天</h2><div class="sub">${ppl.length} 位島友，昨天有 <b class="gold-t">${y}</b> 位打卡${nw?`・<b class="gold-t">${nw} 位傳了訊息給你</b>`:""}</div></div><button class="link" data-act="friends" type="button" style="background:none;border:0;cursor:pointer">全部${ic("arrow",2)}</button></div>
+    <div class="frrow">${ord.slice(0,14).map(c=>dmFr(c.id)&&dmOk()?`<button class="frp" data-act="dm-open" data-v="${c.id}" type="button" title="${esc(c.n)}・${SOC_TXT[socSt(c)]}・點一下傳訊息" aria-label="傳訊息給 ${esc(c.n||"島友")}${dmNew(c.id)?"（有新訊息）":""}">${socAv(c)}${dmNew(c.id)?`<i class="dmdot"></i>`:""}<span>${esc(c.n||"島友")}</span></button>`:`<button class="frp" data-act="friends" type="button" title="${esc(c.n)}・${SOC_TXT[socSt(c)]}">${socAv(c)}<span>${esc(c.n||"島友")}</span></button>`).join("")}${ppl.length>14?`<button class="frp more" data-act="friends" type="button"><span class="frav">+${ppl.length-14}</span><span>更多</span></button>`:""}</div></section>`;
 }
-const socRow=(c,btn)=>`<div class="q">${socAv(c)}<div><b>${esc(c.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${c.lv||1}</span></b><small class="${socSt(c)===1?"gold-t":""}">${SOC_TXT[socSt(c)]}</small></div>${btn||""}</div>`;
+const socRow=(c,btn,sub)=>`<div class="q">${socAv(c)}<div><b>${esc(c.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${c.lv||1}</span></b>${sub||`<small class="${socSt(c)===1?"gold-t":""}">${SOC_TXT[socSt(c)]}</small>`}</div>${btn||""}</div>`;
+/** 島友列上的對話按鈕（有新訊息時變金點） */
+const dmBtn=c=>dmOk()?`<button class="btn sm icon dmbtn ${dmNew(c.id)?"dark":""}" data-act="dm-open" data-v="${c.id}" type="button" aria-label="傳訊息給 ${esc(c.n||"島友")}${dmNew(c.id)?"（有新訊息）":""}" title="傳訊息">${ic("chat",1.8)}${dmNew(c.id)?`<i class="dmdot"></i>`:""}</button>`:"";
+/** 小組同學列上的按鈕：已是島友＝對話；對方邀請我＝接受；不然＝加島友 */
+function grpBtn(c){
+  if(dmFr(c.id))return dmBtn(c);
+  if(SOC.rq.some(r=>r.id===c.id))return `<button class="btn sm dark" data-act="rq-yes" data-v="${c.id}" type="button">接受島友</button>`;
+  if((SOCL.rqs||{})[c.id])return `<button class="btn sm ghost" type="button" disabled>已邀請</button>`;
+  return `<button class="btn sm" data-act="rq-send" data-v="${c.id}" type="button">${ic("plus",2)}加島友</button>`;
+}
 function socInner(){
   const u=CL.user,head=`<div class="qhead"><b style="font-size:19px;font-weight:600">島友</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
-  const note=`<p class="note-s">島友只看得到彼此的名字、等級動物，和昨天有沒有打卡（打卡、沒打卡或請假）。看不到 Email、聽了哪些集數或答題紀錄。</p>`;
+  const note=`<p class="note-s">島友只看得到彼此的名字、等級動物，和昨天有沒有打卡（打卡、沒打卡或請假）。看不到 Email、聽了哪些集數或答題紀錄。互為島友才能傳訊息、打氣貼圖和推薦集數；同一個小組但還不是島友的人不能傳。</p>`;
   if(!u)return head+`<div class="bubble">邀請朋友或同學當島友，每天看看大家昨天有沒有打卡，一起把連續天數撐下去。</div><p class="mute">島友功能要先用 Google 登入（雙方都要）。</p><button class="btn dark" data-act="cloud-in" type="button">${GLOGO}用 Google 登入</button><p class="agree">登入即表示你同意<a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a>。</p>${note}`;
   if(!SOC.loaded)return head+`<p class="mute">${SOC.busy?"讀取島友中…":esc(SOC.err||"")}</p>${SOC.err?`<button class="btn" data-act="fr-reload" type="button">${ic("refresh",1.8)}再試一次</button>`:""}`;
   const link=SOCL.inv?socBase()+"?join="+SOCL.inv:"",full=SOC.fr.length>=FR_MAX;
   const ask=id=>SOC.ask===id;
   return head+(SOC.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(SOC.err)}</p>`:"")+`
+  ${SOC.rq.length?`<h3 class="frh">島友邀請 <span class="mute" style="font-weight:400">${SOC.rq.length}</span></h3><div class="pod">${SOC.rq.map(r=>socRow(r,`<button class="btn sm dark" data-act="rq-yes" data-v="${r.id}" type="button">接受</button><button class="btn sm ghost" data-act="rq-no" data-v="${r.id}" type="button">不用了</button>`,`<small>想加你為島友</small>`)).join("")}</div>`:""}
   <h3 class="frh">邀請一位朋友</h3>
   ${full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(link)}" type="button">QR Code</button></div><p class="note-s">用 LINE 或訊息傳給朋友，對方用 Google 登入後按「接受」就成為島友。同一個連結可以傳給好幾位。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button><p class="note-s">產生一個連結，用 LINE 傳給朋友。對方接受之前，什麼都看不到。</p>`}
   <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length}/${FR_MAX}</span></h3>
-  ${SOC.fr.length?`<div class="pod">${SOC.fr.map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`)).join("")}</div>`:`<p class="empty" style="margin:0">還沒有島友。產生邀請連結傳給朋友吧！</p>`}
+  ${SOC.fr.length?`<div class="pod">${SOC.fr.map(c=>socRow(c,ask("f"+c.id)?`<button class="btn sm dark" data-act="fr-del" data-v="${c.id}" type="button">確定解除</button>`:dmBtn(c)+`<button class="btn sm ghost" data-act="fr-ask" data-v="f${c.id}" type="button">解除</button>`,dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:"")).join("")}</div>`:`<p class="empty" style="margin:0">還沒有島友。產生邀請連結傳給朋友吧！</p>`}
   <h3 class="frh">小組 <span class="mute" style="font-weight:400">例如一個班、一個讀書會</span></h3>
   ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
     <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(gl)}" data-id="${esc(g.name)}" type="button">QR Code</button></div>
-    <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,own?(ask("k"+g.id+c.id)?`<button class="btn sm dark" data-act="grp-kick" data-v="${g.id}" data-id="${c.id}" type="button">確定移除</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="k${g.id}${c.id}" type="button">移除</button>`):"")).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
+    <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,own&&ask("k"+g.id+c.id)?`<button class="btn sm dark" data-act="grp-kick" data-v="${g.id}" data-id="${c.id}" type="button">確定移除</button>`:grpBtn(c)+(own?`<button class="btn sm ghost" data-act="fr-ask" data-v="k${g.id}${c.id}" type="button">移除</button>`:""))).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
+    ${grecBlock(g)}
     <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
   ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form><p class="note-s">建立後把小組連結貼到班群，點連結加入的人彼此都看得到昨天有沒有打卡。每組最多 ${GRP_MAX} 人。</p>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
   ${note}`;
@@ -1780,7 +1846,7 @@ async function socQR(link,gname){
     <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn" data-act="friends" type="button">回到島友</button></div>`);
 }
 function socUI(){const sh=document.getElementById("frSheet");if(sh)sh.innerHTML=socInner()}
-function friendsSheet(){SOC.ask="";openSheet(`<div id="frSheet">${socInner()}</div>`);if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad()}
+function friendsSheet(){SOC.ask="";SOC.more="";openSheet(`<div id="frSheet">${socInner()}</div>`);if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad().then(grecSeen);else grecSeen()}
 async function socDo(fn,okMsg){
   if(!socOk())return;SOC.busy=true;
   try{await fn();if(okMsg)toast(okMsg)}catch(e){console.warn("soc",e);toast(e&&e.msg?e.msg:(e&&e.code==="permission-denied")?"沒有權限，連結可能已經失效":"沒有成功，請稍後再試")}
@@ -1812,17 +1878,38 @@ async function socNewGrp(name){const u=CL.user,gid=rid(14);
   await FB.setP(`grp/${gid}/m/${u.uid}`,myCard());
   await FB.setP(`users/${u.uid}/grps/${gid}`,{at:Date.now()});SOCL.has=true;SOCL.sig="";socW()}
 async function socDelGrp(gid){const u=CL.user,g=SOC.grps.find(x=>x.id===gid);
-  await FB.batchP((g?g.m:[]).map(c=>["del",`grp/${gid}/m/${c.id}`]).concat([["del",`grp/${gid}`],["del",`users/${u.uid}/grps/${gid}`]]))}
+  await FB.batchP((g?g.rec:[]).map(r=>["del",`grp/${gid}/rec/${r.id}`]).concat((g?g.m:[]).map(c=>["del",`grp/${gid}/m/${c.id}`])).concat([["del",`grp/${gid}`],["del",`users/${u.uid}/grps/${gid}`]]))}
+/* 小組推薦集數：grp/{gid}/rec/{id}＝{from,n,x 集數 id,at}。小組裡只能推薦集數，不能打字或傳貼圖；全組都看得到 */
+const GREC_MAX=30;
+const grecNew=()=>{const me=CL.user&&CL.user.uid,gs=SOCL.gs||{},out=[];for(const g of SOC.grps)for(const r of g.rec||[])if(r.from!==me&&(r.at||0)>(gs[g.id]||0))out.push({g,r});return out.sort((a,b)=>b.r.at-a.r.at)};
+/** 看過島友頁之後，把小組的新推薦標成看過（這次畫面上的「新」標籤還留著） */
+function grecSeen(){if(!SOC.loaded||!document.getElementById("frSheet"))return;SOCL.gs=SOCL.gs||{};let ch=false;for(const g of SOC.grps){const t=Math.max(0,...(g.rec||[]).map(r=>r.at||0));if(t>(SOCL.gs[g.id]||0)){SOCL.gs[g.id]=t;ch=true}}if(ch){socW();bellCount()}}
+function grecBlock(g){const me=CL.user.uid,own=g.owner===me,gs=(SOCL.gs||{})[g.id]||0,all=SOC.more===g.id,list=all?g.rec:g.rec.slice(0,3);
+  return `<div class="grec"><div class="frgh"><b>小組推薦集數</b><button class="btn sm" data-act="grec-new" data-v="${g.id}" type="button">${ic("plus",2)}推薦一集</button></div>
+    ${list.length?list.map(r=>{const e=EP(r.x),isNew=r.from!==me&&(r.at||0)>gs;return `<div class="trow">${img(e.show,"simcv")}<div class="grow"><b title="${esc(e.title)}">${esc(e.title)}</b><small>${isNew?`<span class="gold-t">新</span>・`:""}${r.from===me?"你":esc(r.n||"同學")}推薦・<span class="num">${e.min} 分</span>${listened(e.id)?"・你聽過了":""}</small></div><a class="ib simplay" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="dm-play" data-id="${e.id}" aria-label="立即播放" title="立即播放">${ic("play",2)}</a><button class="ib ${inQ(e.id)?"on":""}" data-act="grec-q" data-id="${e.id}" type="button" aria-label="${inQ(e.id)?"已在佇列（再按一下移除）":"加入佇列"}" title="${inQ(e.id)?"已在佇列":"加入佇列"}" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}</button>${r.from===me||own?`<button class="ib" data-act="grec-del" data-v="${g.id}" data-id="${r.id}" type="button" aria-label="刪除這則推薦" title="刪除這則推薦">${ic("x",2)}</button>`:""}</div>`}).join(""):`<p class="empty" style="margin:0">還沒有人推薦。聽到喜歡的集數，推薦給全組吧！</p>`}
+    ${g.rec.length>3&&!all?`<button class="btn sm ghost" data-act="grec-more" data-v="${g.id}" type="button">看全部 ${g.rec.length} 則</button>`:""}</div>`}
+async function grecSend(gid,ep){const u=CL.user,g=SOC.grps.find(x=>x.id===gid);if(!g)throw socErr("你已經不在這個小組了");
+  if(!dmHeard(ep))throw socErr("只能推薦自己聽過或聽到一半的集數");
+  if(g.rec.some(r=>r.x===ep))throw socErr("這一集已經有人推薦過了");
+  if(g.rec.length>=GREC_MAX)throw socErr(`小組推薦最多 ${GREC_MAX} 則，請先刪掉舊的`);
+  await FB.setP(`grp/${gid}/rec/${rid(12)}`,{from:u.uid,n:nameOf().slice(0,24),x:ep,at:Date.now()})}
+function grecPickSheet(gid){const g=SOC.grps.find(x=>x.id===gid);if(!g)return;DM.pa=["grec-ep",gid];
+  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">推薦一集給「${esc(g.name)}」</b><button class="btn sm icon ghost" data-act="friends" type="button" aria-label="回到島友">${ic("x",2)}</button></div>
+    <div class="dmtray" style="border:0;padding:0"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl" style="max-height:min(52vh,420px)">${dmPickRows("")}</div></div>
+    <p class="note-s">全組 ${g.m.length} 個人都看得到，點了可以直接播放或加入佇列。只能推薦你聽過或聽到一半的集數；小組裡不能打字。</p>`)}
 /** 刪除雲端紀錄時一併清掉島友資料：解除所有島友、退出小組（自己建的小組整個刪掉）、刪邀請碼和公開小卡 */
 async function socWipe(){const u=CL.user;if(!socOk())return;
   try{if(!SOC.loaded)await socLoad();
-    for(const g of SOC.grps){if(g.owner===u.uid)await socDelGrp(g.id).catch(()=>{});else await FB.batchP([["del",`grp/${g.id}/m/${u.uid}`],["del",`users/${u.uid}/grps/${g.id}`]]).catch(()=>{})}
+    for(const g of SOC.grps){if(g.owner===u.uid)await socDelGrp(g.id).catch(()=>{});else await FB.batchP((g.rec||[]).filter(r=>r.from===u.uid).map(r=>["del",`grp/${g.id}/rec/${r.id}`]).concat([["del",`grp/${g.id}/m/${u.uid}`],["del",`users/${u.uid}/grps/${g.id}`]])).catch(()=>{})}
     const fl=await FB.listP(`pub/${u.uid}/f`).catch(()=>[]);
     for(const f of fl)await FB.batchP([["del",`pub/${u.uid}/f/${f.id}`],["del",`pub/${f.id}/f/${u.uid}`]]).catch(()=>{});
     if(SOCL.inv)await FB.delP(`inv/${SOCL.inv}`).catch(()=>{});
+    await dmWipe().catch(()=>{});
+    for(const r of await FB.listP(`pub/${u.uid}/rq`).catch(()=>[]))await FB.delP(`pub/${u.uid}/rq/${r.id}`).catch(()=>{});
+    for(const id of Object.keys(SOCL.rqs||{}))await FB.delP(`pub/${id}/rq/${u.uid}`).catch(()=>{});
     await FB.delP(`pub/${u.uid}`).catch(()=>{});
   }catch(e){console.warn("soc wipe",e)}
-  SOCL={};socW();SOC.loaded=false;SOC.fr=[];SOC.grps=[]}
+  SOCL={};socW();SOC.loaded=false;SOC.fr=[];SOC.grps=[];SOC.rq=[];dmStop()}
 /** 打開邀請連結：?join=碼（個人）或 ?grp=小組 */
 (function socBoot(){try{const q=new URLSearchParams(location.search),j=q.get("join"),g=q.get("grp");
   if(!(j||g)||!/^[a-z0-9]{8,20}$/.test(j||g))return;
@@ -1838,6 +1925,166 @@ async function socJoinSheet(){
   openSheet(head+(p.k==="p"?`<div class="pod"><div class="q"><span class="frav">${animal(info.an||"turtle")}</span><div><b>${esc(info.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${info.lv||1}</span></b><small>邀請你成為島友</small></div></div></div>`:`<div class="pod"><div class="q"><span class="frav">${ic("users",1.8)}</span><div><b>${esc(info.name)}</b><small>邀請你加入這個小組</small></div></div></div>`)+
     `<p class="note-s">接受之後，${p.k==="p"?"你們兩個":"小組裡的每個人"}會互相看到名字、等級動物，和昨天有沒有打卡。隨時可以${p.k==="p"?"解除":"退出"}。</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="fr-yes" type="button">${ic("check",2)}${p.k==="p"?"接受":"加入小組"}</button><button class="btn" data-act="fr-no" type="button">不用了</button></div>`);
+}
+
+/** 小組同學一鍵加島友：寫一筆邀請到對方的 pub/{對方}/rq/{我}，對方按接受才成立 */
+async function socRequest(id){const u=CL.user,c=myCard(),g=SOC.grps.find(x=>x.m.some(m=>m.id===id));
+  if(!g)throw socErr("你們不在同一個小組了");
+  if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
+  await FB.setP(`pub/${id}/rq/${u.uid}`,{n:c.n,an:c.an,lv:c.lv,g:g.id,at:Date.now()});
+  SOCL.rqs=Object.assign({},SOCL.rqs,{[id]:Date.now()});SOCL.has=true;socW();await socPublish(true)}
+async function socRqAccept(id){const u=CL.user,t=Date.now();
+  if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
+  SOCL.has=true;socW();
+  await FB.batchP([["set",`pub/${id}/f/${u.uid}`,{at:t}],["set",`pub/${u.uid}/f/${id}`,{at:t}],["set",`pub/${u.uid}`,myCard()],["del",`pub/${u.uid}/rq/${id}`]]);
+  SOCL.sig="";socW()}
+
+/* ---------- 島友私訊：打字、打氣貼圖、推薦集數。只有互為島友才能傳 ----------
+   Firestore（規則見 firestore.rules）：dm/{cid}＝對話摘要 {u:[兩人 uid],from,k,pv,at}，cid＝兩人 uid 依字母順序用底線接起來
+   dm/{cid}/msg/{id}＝訊息 {from,k,x,at}；k：t 文字、s 貼圖（x＝貼圖代號）、e 推薦集數（x＝集數 id）；at 是伺服器時間
+   users/{uid}/dmrd/{cid}＝我讀到哪、users/{uid}/blk/{對方}＝我封鎖的人 */
+const DM_STK=[["go","dog","You got this!","加油！"],["today","rabbit","Listened today?","今天聽了嗎？"],["nice","cat","Nice one!","太強了"],["five","bear","High five!","擊掌"],["thx","koala","Thank you!","謝謝你"],["haha","monkey","Ha ha ha!","哈哈哈"],["tog","penguin","Let's check in!","一起打卡吧"],["night","owl","Good night!","晚安"]];
+const DM={convs:{},rd:{},blk:{},unsub:null,ready:false,who:null,msgs:null,munsub:null,tray:"",menu:"",last:0,q:"",n:0,pa:["dm-ep",""]};
+const dmOk=()=>socOk()&&!!FB.watchList;
+const dmCid=o=>{const m=CL.user.uid;return m<o?m+"_"+o:o+"_"+m};
+const dmOther=c=>{const m=CL.user&&CL.user.uid,u=c.u||[];return u[0]===m?u[1]:u[0]};
+const dmFr=id=>SOC.fr.find(f=>f.id===id);
+const dmUnread=()=>{const m=CL.user&&CL.user.uid;if(!m||!DM.ready)return [];return Object.values(DM.convs).filter(c=>c.from!==m&&(c.at||0)>(DM.rd[c.id]||0)&&!DM.blk[dmOther(c)]&&dmFr(dmOther(c))).sort((a,b)=>b.at-a.at)};
+const dmNew=id=>dmUnread().some(c=>dmOther(c)===id);
+const dmStk=id=>DM_STK.find(s=>s[0]===id);
+const dmPv=c=>!c?"":c.k==="s"?"貼圖 "+((dmStk(c.pv)||[])[2]||""):c.k==="e"?"推薦了一集給你":c.pv||"";
+/** 只能推薦自己聽過的集數：打過卡，或聽到一半（至少 30 秒） */
+const dmHeard=id=>epOn(id)&&(listened(id)||((S.epSec||{})[id]||0)>=30);
+/** 小飛機按鈕：有島友或小組、而且這集聽過才出現 */
+const sendBtn=(id,cls="heart psend",lab="")=>dmCanRec()&&dmHeard(id)?`<button class="${cls}" data-act="dm-rec" data-id="${id}" type="button" aria-label="推薦給島友" title="推薦給島友或小組">${ic("send",1.8)}${lab}</button>`:"";
+const dmCanRec=()=>!!(CL.user&&SOC.loaded&&(SOC.fr.length||SOC.grps.length)&&dmOk());
+async function dmStart(){
+  const u=CL.user;if(!dmOk()||DM.unsub||!u)return;
+  DM.unsub=()=>{};
+  try{const [rd,bl]=await Promise.all([FB.listP(`users/${u.uid}/dmrd`),FB.listP(`users/${u.uid}/blk`)]);rd.forEach(r=>{DM.rd[r.id]=r.at||0});bl.forEach(b=>{DM.blk[b.id]=1})}catch(e){console.warn("dm rd",e)}
+  if(!CL.user||CL.user.uid!==u.uid){DM.unsub=null;return}
+  DM.unsub=FB.watchList("dm",{has:["u",u.uid]},list=>{
+    const was=DM.ready?DM.n:-1;DM.convs={};list.forEach(c=>{DM.convs[c.id]=c});DM.ready=true;
+    if(DM.who)dmSeen();
+    const now=dmUnread();DM.n=now.length;
+    if(was>=0&&now.length>was&&!DM.who){const f=dmFr(dmOther(now[0]));if(f)toast(`${f.n||"島友"} 傳了訊息給你`)}
+    dmBadges();
+  },e=>{console.warn("dm watch",e)});
+}
+function dmStop(){try{DM.unsub&&DM.unsub()}catch(e){}try{DM.munsub&&DM.munsub()}catch(e){}Object.assign(DM,{convs:{},rd:{},blk:{},unsub:null,munsub:null,ready:false,who:null,msgs:null,n:0})}
+/** 更新紅點：小鈴鐺、島友頁、首頁島友卡（不重畫整頁，免得打斷正在做的事） */
+function dmBadges(){try{bellCount()}catch(e){}socUI();const el=document.getElementById("frCard");if(el){const h=vFriendsCard(()=>"").replace("card rise frcard","card frcard");if(h)el.outerHTML=h}}
+function dmSeen(){const u=CL.user;if(!u||!DM.who)return;const cid=dmCid(DM.who),c=DM.convs[cid];if(!c||c.from===u.uid||(c.at||0)<=(DM.rd[cid]||0))return;DM.rd[cid]=c.at;DM.n=dmUnread().length;FB.setP(`users/${u.uid}/dmrd/${cid}`,{at:c.at}).catch(()=>{})}
+function dmOpen(id){
+  if(!dmFr(id)||!dmOk()){friendsSheet();return}
+  openSheet(`<div id="dmSheet" class="dm"></div>`);
+  Object.assign(DM,{who:id,msgs:null,tray:"",menu:"",q:""});
+  dmUI();dmSeen();dmBadges();
+  DM.munsub=FB.watchList(`dm/${dmCid(id)}/msg`,{by:"at",last:120},list=>{if(DM.who!==id)return;DM.msgs=list;dmList();dmSeen();dmBadges()},e=>{console.warn("dm msgs",e);if(DM.who===id){DM.msgs=[];dmList()}});
+}
+function dmClose(){if(!DM.who&&!DM.munsub)return;try{DM.munsub&&DM.munsub()}catch(e){}DM.munsub=null;DM.who=null;DM.msgs=null}
+function dmUI(){
+  const sh=document.getElementById("dmSheet"),f=dmFr(DM.who);if(!sh)return;if(!f){closeSheet();return}
+  const inp=document.getElementById("dmIn"),val=inp?inp.value:"",foc=inp&&document.activeElement===inp,n=esc(f.n||"島友"),blocked=!!DM.blk[f.id],m=DM.menu;
+  const head=`<div class="dmhd"><button class="ib" data-act="friends" type="button" aria-label="回到島友">${ic("back",2)}</button>${socAv(f)}<div class="grow"><b>${n}</b><small>Lv.${f.lv||1}・${SOC_TXT[socSt(f)]}</small></div><button class="ib" data-act="dm-menu" data-v="m" type="button" aria-label="更多：封鎖、檢舉、刪除對話" aria-expanded="${!!m}">${ic("dots",3)}</button><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
+  const cancel=`<button class="btn sm" data-act="dm-menu" data-v="" type="button">取消</button>`;
+  let body;
+  if(m==="blk")body=`<div class="dmpanel"><b>封鎖 ${n} 的訊息？</b><p>封鎖後，對方不能再傳訊息、貼圖或集數給你，對方不會收到通知。你們仍然是島友，還看得到彼此有沒有打卡；連打卡都不想讓對方看，請回島友頁按「解除」。</p><div class="dmrow"><button class="btn sm dark" data-act="dm-blk" type="button">封鎖訊息</button>${cancel}</div></div>`;
+  else if(m==="del")body=`<div class="dmpanel"><b>刪除這段對話？</b><p>你和 ${n} 兩邊的訊息都會一起刪掉，刪了就救不回來。</p><div class="dmrow"><button class="btn sm dark" data-act="dm-del" type="button">確定刪除</button>${cancel}</div></div>`;
+  else if(m==="rep")body=`<form class="dmpanel" data-form="dm-report"><b>檢舉 ${n}</b><p>收到騷擾、不舒服或不當的訊息，請告訴站長。送出時會附上這段對話最近 20 則訊息，以及你和對方的暱稱。</p><textarea id="dmRep" class="input" maxlength="500" rows="3" placeholder="發生了什麼事？（選填）" aria-label="檢舉說明"></textarea><label class="dmchk"><input type="checkbox" id="dmRepBlk" checked> 同時封鎖對方的訊息</label><div class="dmrow"><button class="btn sm dark" type="submit">送出檢舉</button>${cancel}</div></form>`;
+  else{
+    const menu=m==="m"?`<div class="dmrow dmmenu">${blocked?`<button class="btn sm" data-act="dm-unblk" type="button">解除封鎖</button>`:`<button class="btn sm" data-act="dm-menu" data-v="blk" type="button">封鎖訊息</button>`}<button class="btn sm" data-act="dm-menu" data-v="rep" type="button">檢舉</button><button class="btn sm" data-act="dm-menu" data-v="del" type="button">刪除對話</button></div>`:"";
+    const tray=DM.tray==="s"?`<div class="dmtray dmstks">${DM_STK.map(k=>`<button data-act="dm-stk" data-v="${k[0]}" type="button" aria-label="貼圖：${k[2]} ${k[3]}">${animal(k[1])}<b>${k[2]}</b><small>${k[3]}</small></button>`).join("")}</div>`
+      :DM.tray==="e"?`<div class="dmtray"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl">${dmPickRows("")}</div></div>`:"";
+    const bar=blocked?`<p class="note-s dmblk">你已封鎖 ${n} 的訊息。<a href="#" data-act="dm-unblk">解除封鎖</a></p>`
+      :`<form class="dmbar" data-form="dm-send"><button class="ib ${DM.tray==="s"?"on":""}" data-act="dm-tray" data-v="s" type="button" aria-label="打氣貼圖" title="打氣貼圖">${ic("smile",1.8)}</button><button class="ib ${DM.tray==="e"?"on":""}" data-act="dm-tray" data-v="e" type="button" aria-label="推薦集數" title="推薦集數">${ic("head",1.8)}</button><input id="dmIn" class="input" maxlength="300" placeholder="傳訊息給 ${n}" aria-label="訊息" autocomplete="off" enterkeyhint="send"><button class="btn dark icon dmgo" type="submit" aria-label="送出">${ic("send",1.8)}</button></form>`;
+    body=menu+`<div class="dmlist" id="dmList"></div>`+tray+bar;
+  }
+  sh.innerHTML=head+body;dmList(true);
+  const i2=document.getElementById("dmIn");if(i2){i2.value=val;if(foc)i2.focus()}
+}
+const dmDay=t=>{const d=new Date(t),k=dkey(d);return k===daysAgo(0)?"今天":k===daysAgo(1)?"昨天":`${d.getMonth()+1} 月 ${d.getDate()} 日`};
+const dmTime=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
+function dmMsg(m,mine){
+  if(m.k==="s"){const k=dmStk(m.x);return k?`<div class="dmstk">${animal(k[1])}<b>${k[2]}</b><small>${k[3]}</small></div>`:`<div class="dmb">（這張貼圖要更新闖關島才看得到）</div>`}
+  if(m.k==="e"){const e=EP(m.x);if(!e||!epOn(m.x))return `<div class="dmb mute">推薦了一集，但這一集目前不在節目庫裡</div>`;const sh=SHOW[e.show];
+    return `<div class="dmep"><small class="dmept">${mine?"你推薦了這一集":"推薦你聽這一集"}</small><div class="dmepi">${img(e.show)}<div><b>${esc(e.title)}</b><small>${esc(sh.name)}・<span class="num">${e.min} 分</span>${listened(e.id)?"・你聽過了":""}</small></div></div><div class="dmrow"><a class="btn sm dark" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="dm-play" data-id="${e.id}">${ic("play",2)}播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="dm-q" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button></div></div>`}
+  return `<div class="dmb">${esc(m.x)}</div>`;
+}
+function dmList(keep){
+  const el=document.getElementById("dmList");if(!el||!CL.user)return;const me=CL.user.uid,f=dmFr(DM.who);if(!f)return;
+  const top=el.scrollTop,atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<60;
+  if(DM.msgs===null){el.innerHTML=`<p class="dmhint">讀取中…</p>`;return}
+  if(!DM.msgs.length){el.innerHTML=`<div class="dmempty">${animal(f.an||"turtle")}<p>和 ${esc(f.n||"島友")} 打聲招呼吧！<br>傳一張打氣貼圖，或推薦一集你喜歡的。</p></div>`;return}
+  let day="";
+  el.innerHTML=DM.msgs.map(m=>{const t=m.at||Date.now(),dk=dmDay(t),sep=dk!==day?`<div class="dmday">${dk}</div>`:"";day=dk;const mine=m.from===me;
+    return sep+`<div class="dmm ${mine?"mine":""} k${m.k}">${dmMsg(m,mine)}<time>${dmTime(t)}</time></div>`}).join("");
+  el.scrollTop=keep===true&&!atEnd&&top?top:el.scrollHeight;
+}
+/** 推薦集數的清單：沒搜尋時＝正在聽的、最近聽過的、我的最愛 */
+function dmPickRows(q){
+  q=(q||"").trim().toLowerCase();let eps;
+  if(q)eps=allEps().filter(e=>dmHeard(e.id)&&(e.title.toLowerCase().includes(q)||(SHOW[e.show]&&SHOW[e.show].name.toLowerCase().includes(q)))).slice(0,12);
+  else{const ids=[],add=id=>{if(id&&!ids.includes(id)&&dmHeard(id))ids.push(id)},at=S.epAt||{};const c=curEp();add(c&&c.id);
+    Object.keys(S.epSec||{}).filter(id=>!listened(id)).sort((a,b)=>(at[b]||0)-(at[a]||0)).slice(0,3).forEach(add); // 聽到一半的
+    S.listens.slice().reverse().forEach(l=>add(l.ep));eps=ids.slice(0,10).map(EP)}
+  return eps.length?eps.map(e=>`<button class="dmpick" data-act="${DM.pa[0]}" data-v="${DM.pa[1]}" data-id="${e.id}" type="button">${img(e.show)}<span><b>${esc(e.title)}</b><small>${esc(SHOW[e.show].name)}・${e.min} 分</small></span>${ic("send",1.8)}</button>`).join(""):`<p class="empty">${q?"聽過的集數裡找不到符合的。只能推薦自己聽過或聽到一半的集數。":"你聽過或聽到一半的集數會出現在這裡。先去聽一集再來推薦吧！"}</p>`;
+}
+function dmPick(q){DM.q=q;const el=document.getElementById("dmEpL");if(el)el.innerHTML=dmPickRows(q)}
+async function dmSend(k,x,to,bulk){
+  const u=CL.user,id=to||DM.who;if(!dmOk()||!id||!x)return false;
+  if(k==="e"&&!dmHeard(x)){toast("只能推薦自己聽過或聽到一半的集數");return false}
+  if(!bulk){if(Date.now()-DM.last<600){toast("慢一點，一則一則來");return false}DM.last=Date.now()}
+  const cid=dmCid(id),mid=Date.now().toString(36)+rid(6);
+  try{await FB.batchP([["set",`dm/${cid}/msg/${mid}`,{from:u.uid,k,x,at:"$now"}],["set",`dm/${cid}`,{u:cid.split("_"),from:u.uid,k,pv:k==="t"?x.slice(0,60):x,at:"$now"}]]);return true}
+  catch(e){console.warn("dm send",e);toast(e&&e.code==="permission-denied"?"傳不出去：你們可能已經不是島友，或對方目前不接收訊息":"沒有傳出去，請檢查網路後再試");return false}
+}
+/** 刪掉我和某人的整段對話（兩邊一起消失） */
+async function dmDelete(id){const u=CL.user;if(!dmOk())return;const cid=dmCid(id);
+  const ms=await FB.listP(`dm/${cid}/msg`).catch(()=>[]);
+  for(let i=0;i<ms.length;i+=400)await FB.batchP(ms.slice(i,i+400).map(m=>["del",`dm/${cid}/msg/${m.id}`]));
+  await FB.delP(`dm/${cid}`).catch(()=>{});await FB.delP(`users/${u.uid}/dmrd/${cid}`).catch(()=>{});delete DM.convs[cid];delete DM.rd[cid]}
+/** 刪除雲端紀錄時：刪掉所有對話、已讀紀錄和封鎖名單 */
+async function dmWipe(){const u=CL.user;if(!dmOk())return;
+  await dmStart();for(let i=0;i<20&&!DM.ready;i++)await new Promise(r=>setTimeout(r,150));
+  for(const c of Object.values(DM.convs))await dmDelete(dmOther(c)).catch(()=>{});
+  for(const k of ["dmrd","blk"])for(const d of await FB.listP(`users/${u.uid}/${k}`).catch(()=>[]))await FB.delP(`users/${u.uid}/${k}/${d.id}`).catch(()=>{})}
+/** 檢舉：送到站長的「聯絡我」表單（附最近 20 則訊息） */
+async function dmReport(form){
+  const f=dmFr(DM.who),u=CL.user;if(!f||!u)return;const btn=form.querySelector("button[type=submit]");btn.disabled=true;
+  const why=(document.getElementById("dmRep").value||"").trim(),blk=document.getElementById("dmRepBlk").checked;
+  const log=(DM.msgs||[]).slice(-20).map(m=>`[${new Date(m.at||Date.now()).toISOString().slice(0,16)}] ${m.from===u.uid?"檢舉人":"被檢舉人"}：${m.k==="s"?"（貼圖 "+m.x+"）":m.k==="e"?"（推薦集數 "+m.x+"）":m.x}`).join("\n");
+  const fd=new FormData();
+  fd.append("_subject",`闖關島私訊檢舉：${String(f.n||"").slice(0,40)}`);fd.append("類型","私訊檢舉");
+  fd.append("檢舉人",`${nameOf()}（${u.uid}）`);fd.append("被檢舉人",`${f.n||""}（${f.id}）`);fd.append("說明",why||"（沒填）");fd.append("最近的訊息",log||"（沒有訊息）");
+  try{const r=await fetch(APPEAL_URL,{method:"POST",body:fd,headers:{Accept:"application/json"}});if(!r.ok)throw 0;
+    if(blk&&!DM.blk[f.id]){DM.blk[f.id]=1;FB.setP(`users/${u.uid}/blk/${f.id}`,{at:Date.now()}).catch(()=>{})}
+    DM.menu="";dmUI();dmBadges();toast(blk?"檢舉送出了，也封鎖了對方的訊息":"檢舉送出了，站長會盡快處理")}
+  catch(e){btn.disabled=false;toast("檢舉沒有送出去，請檢查網路後再試")}
+}
+/** 小飛機：勾選要推薦給哪幾位島友、哪幾個小組，再一次送出（不是群發，要自己選） */
+function dmRecSheet(epId){
+  const e=EP(epId);if(!e||!dmCanRec()){friendsSheet();return}
+  if(!dmHeard(epId)){toast("只能推薦自己聽過或聽到一半的集數");return}
+  DM.sel=new Set();DM.selEp=epId;openSheet(`<div id="recSheet">${dmRecInner()}</div>`);
+}
+function dmRecInner(){
+  const e=EP(DM.selEp),n=DM.sel.size,fr=SOC.fr.filter(f=>!DM.blk[f.id]);
+  const box=(key,on,dis)=>`<span class="recbox ${on?"on":""}" aria-hidden="true">${on?ic("check",2.6):""}</span>`;
+  const row=(key,av,name,sub,dis)=>{const on=DM.sel.has(key);return `<button class="q recrow ${on?"on":""}" data-act="dm-sel" data-v="${key}" type="button" role="checkbox" aria-checked="${on}" ${dis?"disabled":""}>${av}<div><b>${name}</b><small>${sub}</small></div>${dis?`<span class="mute" style="font-size:12.5px">已推薦過</span>`:box(key,on)}</button>`};
+  return `<div class="qhead"><b style="font-size:19px;font-weight:600">推薦給誰？</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+    <div class="dmep" style="max-width:none"><div class="dmepi">${img(e.show)}<div><b>${esc(e.title)}</b><small>${esc(SHOW[e.show].name)}・<span class="num">${e.min} 分</span></small></div></div></div>
+    ${fr.length?`<h3 class="frh">島友 <span class="mute" style="font-weight:400">會出現在你們的對話裡</span></h3><div class="pod">${fr.map(f=>row("f:"+f.id,socAv(f),esc(f.n||"島友"),`Lv.${f.lv||1}・${SOC_TXT[socSt(f)]}`)).join("")}</div>`:""}
+    ${SOC.grps.length?`<h3 class="frh">小組 <span class="mute" style="font-weight:400">全組都看得到</span></h3><div class="pod">${SOC.grps.map(g=>row("g:"+g.id,`<span class="frav">${ic("users",1.8)}</span>`,esc(g.name),`${g.m.length} 人`,g.rec.some(r=>r.x===e.id))).join("")}</div>`:""}
+    <div class="recgo"><button class="btn dark" data-act="dm-rec-go" type="button" ${n?"":"disabled"}>${ic("send",1.8)}${n?`傳送給 ${n} 個對象`:"先勾選要傳給誰"}</button></div>`;
+}
+async function dmRecGo(btn){
+  const ep=DM.selEp,keys=[...DM.sel];if(!keys.length||!ep)return;btn.disabled=true;btn.innerHTML="傳送中…";let ok=0;
+  for(const k of keys){const id=k.slice(2);
+    if(k[0]==="f"){if(await dmSend("e",ep,id,true))ok++}
+    else{try{await grecSend(id,ep);ok++}catch(e){console.warn("grec",e);if(e&&e.msg)toast(e.msg)}}}
+  if(ok){closeSheet();toast(ok===keys.length?`已推薦給 ${ok} 個對象`:`已推薦給 ${ok} 個對象，有 ${keys.length-ok} 個沒傳成功`);if(keys.some(k=>k[0]==="g")){SOC.at=0;socLoad()}}
+  else{const el=document.getElementById("recSheet");if(el)el.innerHTML=dmRecInner()}
 }
 
 /* ---------- 跨裝置接著聽：只在闖關島網站播放器裡播放時有效。最後按播放的裝置是主控 ----------
@@ -2328,6 +2575,7 @@ function nextQ(){
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
       <button class="btn dark" data-act="quick" type="button">${ic("bolt")}再來一關</button>
       <a class="btn" href="#play" data-act="close">看挖掘地圖</a>
+      ${Q.meta.ep?sendBtn(Q.meta.ep,"btn","推薦給島友"):""}
       <button class="btn" data-act="close" type="button">先休息</button></div></div>`);
   if(c===n){sfx("fanfare");setTimeout(burst,350)}
 }
@@ -2458,7 +2706,7 @@ function dockSwap(nx){ // keep the same embed when we can, so the next episode c
 function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
   return `<div class="dockhd"><div class="dockt" title="按住這裡拖曳，可移到四個角落"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
    ${txBtn(e,"sm",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
-   <button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
+   ${sendBtn(e.id,"ib sm-ib")}<button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
 async function dockPlay(id,at){
   const e=EP(id);if(!e||!canDock(id))return false;const box=document.getElementById("dock");
@@ -2543,15 +2791,16 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
-const TABBAR=["home","shows","play","history"];
-const MORE=["words","stats","wish","install","backup","support"];
+/* 手機底部第五格是單字本；「更多」是右上角的 ☰（#moreBtn），深淺色和音效開關也收在「更多」裡（Erwin 2026-12-10 選 A） */
+const TABBAR=["home","shows","play","history","words"];
+const MORE=["stats","wish","install","backup","support"];
 let route="home",entering=true;
 let filt={len:"all",acc:"all",lv:"all",tx:false};
 let lib={tab:"eps",cat:"all",sort:"new",isle:"",lv:"all",show:"",tx:false};
 let hist={tab:"log"};
 let stat={tab:"ov"};
 let chartMode="7d";
-let wordFilt={q:"",miss:false,hide:false};
+let wordFilt={q:"",miss:false,hide:false,fav:false};
 
 /* ---------- player state ---------- */
 const PL_KEY="podcast-quest-player";
@@ -2699,15 +2948,17 @@ function ringSvg(pct,label,id=""){
 const minsOn=k=>{const d=S.days[k];if(d&&d.s!=null)return Math.floor(d.s/60);return S.listens.filter(l=>l.date===k).reduce((a,l)=>a+(l.min||0),0)};
 const goal=()=>S.goal||30;
 
+function bellCount(){const b=document.getElementById("bellN");if(b)b.textContent=(S.pending.length+(window.pqNewVer?1:0)+dmUnread().length+(CL.user?SOC.rq.length+grecNew().length:0))||""}
 function render(){
   try{cloudUI()}catch(e){}
   route=(location.hash||"#home").slice(1);if(!ROUTES.some(r=>r[0]===route))route="home";
   const pend=S.pending.length;
   document.getElementById("sideNav").innerHTML=ROUTES.map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}${r[0]==="play"&&pend?`<span class="cnt">${pend}</span>`:`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`}</a>`).join("");
-  document.getElementById("tabBar").innerHTML=ROUTES.filter(r=>TABBAR.includes(r[0])).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}</a>`).join("")+`<a role="button" tabindex="0" data-act="more" class="${MORE.includes(route)?"on":""}" style="cursor:pointer">${ic("spark",1.8)}更多</a>`;
+  document.getElementById("tabBar").innerHTML=ROUTES.filter(r=>TABBAR.includes(r[0])).map(r=>`<a href="#${r[0]}" class="${route===r[0]?"on":""}">${ic(r[2],1.8)}${r[1]}</a>`).join("");
+  {const mb=document.getElementById("moreBtn");if(mb)mb.classList.toggle("on",MORE.includes(route))}
   const R=ROUTES.find(r=>r[0]===route);
   document.getElementById("crumb").innerHTML=`<span>Podcast 闖關島</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><b>${R[1]}</b>`;
-  document.getElementById("bellN").textContent=(pend+(window.pqNewVer?1:0))||"";
+  bellCount();
   const L=lvl();
   document.getElementById("avatarTxt").textContent="Lv"+L.n;{const ab=document.getElementById("avatarBtn");if(ab){ab.title=lvTip(L);ab.setAttribute("aria-label",lvTip(L))}}
   {const p=L.into/L.need;const av=document.getElementById("avatarBtn");av.style.setProperty("--p",(p*100).toFixed(1)+"%");
@@ -2757,7 +3008,7 @@ function renderPlayer(){
   if(!e){box.hidden=true;return}box.hidden=false;
   const sh=SHOW[e.show];const el=elapsed(),tot=total();
   box.classList.toggle("playing",playing());
-  box.innerHTML=`<div class="np"><div class="art">${img(e.show)}</div><div style="min-width:0"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button><button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button></div>
+  box.innerHTML=`<div class="np"><div class="art">${img(e.show)}</div><div style="min-width:0"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button></div>
   <div class="ctl"><div class="btns">
     <button class="tb opt-m" data-act="pshuffle" type="button" aria-label="隨機換一集">${ic("shuffle",1.8)}</button>
     <button class="tb" data-act="prev" type="button" aria-label="上一集">${ic("prev",1.8)}</button>
@@ -2765,7 +3016,7 @@ function renderPlayer(){
     <button class="tb" data-act="next-ep" type="button" aria-label="下一集">${ic("next",1.8)}</button>
   </div>
   <div class="prog"><span id="pNow" class="num">${mmss(el)}</span><div class="track"><i id="pTrack" style="width:${(el/tot*100).toFixed(2)}%"></i></div><span class="num">${mmss(tot)}</span></div></div>
-  <div class="rt">${badgesFor(e,1)}${txBtn(e,"sm")}${simFor(e.id,1).length?`<button class="btn sm ghost simbtn" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}相似集數</button>`:""}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
+  <div class="rt">${badgesFor(e,1)}${txBtn(e,"sm")}${simFor(e.id,1).length?`<button class="btn sm ghost simbtn" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}相似集數</button>`:""}${sendBtn(e.id,"btn sm ghost","推薦給島友")}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
 }
 
 /* ---------- HOME ---------- */
@@ -2808,7 +3059,7 @@ function vHome(){
           <button class="btn ghost" data-act="pshuffle" type="button">${ic("shuffle",1.8)}換一集</button>
           <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
         </div>
-        <div class="txrow">${nowHeart(e)}${simFor(e.id,1).length?`<button class="hfav simhero" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}<span>相似集數</span></button>`:""}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
+        <div class="txrow">${nowHeart(e)}${simFor(e.id,1).length?`<button class="hfav simhero" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}<span>相似集數</span></button>`:""}${sendBtn(e.id,"hfav simhero","<span>推薦給島友</span>")}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
         <button class="goal" data-act="goal-open" type="button" aria-label="每日目標 ${goal()} 分鐘，點一下修改" title="點一下改每日目標">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?"・達成！":""}<span class="ged">${ic("edit",2)}</span></small></div></button>
       </div>
       <div class="vinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
@@ -2865,7 +3116,7 @@ function coverCard(e,hist){
     <div class="ov">${hist===true?heartBtn(e.id,"hb"):""}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
     <b class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</b>
     <small><span class="pill">${sh.accent}</span>${lvPill(e)}${esc(sh.name)}・<span class="num">${e.min} 分</span></small>
-    <div class="row">${hist===true?`${listened(e.id)||S.listens.some(l=>l.ep===e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}<button class="btn sm ${listened(e.id)||S.listens.some(l=>l.ep===e.id)?"ghost":""}" data-act="cue" data-id="${e.id}" type="button">放進播放器</button>`:`<a class="btn sm" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}">${ic("play",2)}立即播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>`}</div>
+    <div class="row">${hist===true?`${listened(e.id)||S.listens.some(l=>l.ep===e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}<button class="btn sm ${listened(e.id)||S.listens.some(l=>l.ep===e.id)?"ghost":""}" data-act="cue" data-id="${e.id}" type="button">放進播放器</button>${sendBtn(e.id,"btn sm icon")}`:`<a class="btn sm" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}">${ic("play",2)}立即播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>`}</div>
   </article>`;
 }
 function listenChart(){
@@ -3004,7 +3255,7 @@ function vShows(){
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n"><a class="btn sm icon tplay${now?" on":""}" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="播放第 ${k+1} 集">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:ic("play",2)}</a></td>
       <td><div class="t"><a class="tpl" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-hidden="true" tabindex="-1">${img(e.show)}</a><div style="min-width:0"><a class="tpl" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" title="播放這集"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b></a><small>${esc(sh.name)}・${sh.accent}</small>${lib.cat==="all"?isleTag(e.show,"show-m"):""}${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
       <td class="hide-m mute">${esc(sh.name)}</td>${lib.cat==="all"?`<td class="hide-m">${isleTag(e.show)}</td>`:""}<td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
-      <td><div class="acts">${queueBtn(e.id)}${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:""}</div></td></tr>`}).join("")}
+      <td><div class="acts">${sendBtn(e.id,"heart")}${queueBtn(e.id)}${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:""}</div></td></tr>`}).join("")}
   </tbody></table></section>`;
 }
 
@@ -3936,7 +4187,7 @@ function vHistory(){
       <td><div class="acts">${/^m/.test(l.ep)?"":`<a class="btn sm" href="${SP(l.ep)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${l.ep}" aria-label="接著聽">${ic("play",2)}接著聽</a>`}</div></td></tr>`}
     const qs=S.qlog.filter(q=>q.ep===l.ep);const last=qs[qs.length-1];
     return `<tr><td><div class="t">${img(l.show)}<div style="min-width:0"><b>${esc(l.title)}</b><small>${esc(sh.name)}・${l.min||"?"} 分${l.ts?`・<span class="num">${md(l.ts)} ${hm(l.ts)}</span> 聽完`:`・${esc(l.date||"")}`}</small></div></div></td><td class="hide-m">${last?`<span class="pill ${last.c===last.n?"gold":""}">最近 ${last.c}/${last.n}</span>`:`<span class="pill soft">還沒挑戰</span>`}</td>
-      <td><div class="acts"><button class="btn sm ghost" data-act="unlisten" data-v="${l.ts}" type="button" title="其實沒聽完？收回這次打卡">改成未聽完</button>${heartBtn(l.ep)}${/^m/.test(l.ep)?"":`<a class="btn sm icon" href="${SP(l.ep)}" target="_blank" rel="noopener" aria-label="再聽">${ic("play",2)}</a>`}<button class="btn sm dark" data-act="quiz-ep" data-id="${l.ep}" type="button">再考</button></div></td></tr>`};
+      <td><div class="acts"><button class="btn sm ghost" data-act="unlisten" data-v="${l.ts}" type="button" title="其實沒聽完？收回這次打卡">改成未聽完</button>${heartBtn(l.ep)}${sendBtn(l.ep,"heart")}${/^m/.test(l.ep)?"":`<a class="btn sm icon" href="${SP(l.ep)}" target="_blank" rel="noopener" aria-label="再聽">${ic("play",2)}</a>`}<button class="btn sm dark" data-act="quiz-ep" data-id="${l.ep}" type="button">再考</button></div></td></tr>`};
   const cnt=a=>{const d=a.filter(x=>x.done).length,u=a.length-d;return [d?`聽完 ${d} 集`:"",u?`未聽完 ${u} 集`:""].filter(Boolean).join("・")};
   return head+(days.length?days.map(k=>`<section class="card rise" ${I()} style="padding:10px 14px"><div style="padding:8px 10px;font-weight:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="gold-t" style="width:18px;height:18px;display:inline-grid">${paw()}</span>${dLabel(k)}<span class="mute" style="font-weight:400;font-size:13px">・${cnt(byDay[k])}</span></div>
     <table class="tbl logtbl"><tbody>${byDay[k].map(row).join("")}</tbody></table></section>`).join("")
@@ -4385,16 +4636,18 @@ function vWords(){
   let ws=Object.entries(S.words).sort((a,b)=>b[1].t-a[1].t);
   if(wordFilt.q){const q=wordFilt.q.toLowerCase();ws=ws.filter(([k,w])=>k.toLowerCase().includes(q)||(w.zh||"").includes(wordFilt.q))}
   if(wordFilt.miss)ws=ws.filter(([,w])=>w.x>w.r);
-  const n=Object.keys(S.words).length,miss=Object.values(S.words).filter(w=>w.x>w.r).length;
+  if(wordFilt.fav)ws=ws.filter(([,w])=>w.f).sort((a,b)=>b[1].f-a[1].f);
+  const n=Object.keys(S.words).length,miss=Object.values(S.words).filter(w=>w.x>w.r).length,nf=Object.values(S.words).filter(w=>w.f).length;
   let i=0;const I=()=>`style="--i:${i++}"`;
-  return `<div class="top rise" ${I()}><div><h1>單字本</h1><p>共 ${n} 個・待加強 ${miss} 個。開「遮住中文」可以自己考自己，滑過去才顯示。</p></div>
+  return `<div class="top rise" ${I()}><div><h1>單字本</h1><p>共 ${n} 個・收藏 ${nf} 個・待加強 ${miss} 個。喜歡的字按愛心收藏；開「遮住中文」可以自己考自己，滑過去才顯示。</p></div>
    <div class="chips"><input class="input" id="wq" value="${esc(wordFilt.q)}" placeholder="搜尋英文或中文" aria-label="搜尋單字">
+   <button class="chip ${wordFilt.fav?"on":""}" data-act="wfavonly" type="button" aria-pressed="${wordFilt.fav}"><span class="hc">${ic("heart",1.8)}</span>只看收藏${nf?` ${nf}`:""}</button>
    <button class="chip ${wordFilt.miss?"on":""}" data-act="wmiss" type="button">只看待加強</button>
    <button class="chip ${wordFilt.hide?"on":""}" data-act="whide" type="button">遮住中文</button>
    ${miss?`<button class="btn sm gold" data-act="mode" data-v="review" type="button">複習錯題</button>`:""}</div></div>
-  ${ws.length?`<div class="words">${ws.map(([k,w],j)=>`<div class="word rise ${w.x>w.r?"miss":""} ${wordFilt.hide?"flip":""}" style="--i:${Math.min(j,12)}" data-act="wcard" data-k="${esc(k)}" tabindex="0"><button class="wdel" data-act="wdel" data-k="${esc(k)}" type="button" aria-label="刪除 ${esc(k)}" title="刪除這張字卡">${ic("trash",1.8)}</button><b>${esc(k)}</b><div class="zh">${esc(w.zh)}</div>
+  ${ws.length?`<div class="words">${ws.map(([k,w],j)=>`<div class="word rise ${w.x>w.r?"miss":""} ${w.f?"fav":""} ${wordFilt.hide?"flip":""}" style="--i:${Math.min(j,12)}" data-act="wcard" data-k="${esc(k)}" tabindex="0">${wFavBtn(k,w)}<button class="wdel" data-act="wdel" data-k="${esc(k)}" type="button" aria-label="刪除 ${esc(k)}" title="刪除這張字卡">${ic("trash",1.8)}</button><b>${esc(k)}</b><div class="zh">${esc(w.zh)}</div>
      <div class="wm">${w.ac&&w.ac!=="ALL"?`<span class="pill">${w.ac}</span>`:""}<span class="num">答對 ${w.r}・答錯 ${w.x}</span></div></div>`).join("")}</div>`
-   :`<section class="card rise" ${I()}><div class="mascot">${animal("owl")}<div class="bubble">${n?"沒有符合的單字":"單字本還是空的。答一題就會收進第一個字！"}</div></div><div style="margin-top:14px"><button class="btn dark" data-act="quick" type="button">${ic("bolt",1.8)}來 3 題</button></div></section>`}`;
+   :`<section class="card rise" ${I()}><div class="mascot">${animal("owl")}<div class="bubble">${wordFilt.fav&&!nf?"還沒有收藏的字。看到喜歡的字，按字卡右上角的愛心就會收進這裡！":n?"沒有符合的單字":"單字本還是空的。答一題就會收進第一個字！"}</div></div>${wordFilt.fav&&!nf&&n?`<div style="margin-top:14px"><button class="btn" data-act="wfavonly" type="button">看全部單字</button></div>`:`<div style="margin-top:14px"><button class="btn dark" data-act="quick" type="button">${ic("bolt",1.8)}來 3 題</button></div>`}</section>`}`;
 }
 
 /* ---------- search ---------- */
@@ -4434,11 +4687,17 @@ function potCard(){
    ${ex?`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">例句</div><div class="en">${ex.html}</div></div>`:`<div class="potex"><div class="mute" style="font-size:12.5px;margin-bottom:4px">情境</div><div class="en">${esc(q.q||"")}</div><div class="mute" style="margin-top:6px">答案：<b>${esc(q.type==="mc"?(q.opts||[])[q.a]:q.a)}</b></div></div>`}
    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${canSay?`<button class="btn sm" data-act="pot-say" type="button">${ic("sound",1.8)}聽發音</button>${ex?`<button class="btn sm" data-act="pot-say" data-full="1" type="button">${ic("sound",1.8)}唸例句</button>`:""}`:""}<button class="btn sm ${have?"":"dark"}" data-act="pot-save" type="button" ${have?"disabled":""}>${ic(have?"check":"plus",2)}${have?"已在單字本":"加入單字本"}</button></div>
    <div class="mute" style="font-size:12px;margin-top:12px">解釋和例句由 AI 產生，發音用的是裝置內建朗讀；發現錯誤歡迎回報。</div>`)}
+const wFavBtn=(k,w)=>`<button class="wfav ${w.f?"on":""}" data-act="wfav" data-k="${esc(k)}" type="button" aria-pressed="${!!w.f}" aria-label="${w.f?"取消收藏":"收藏"} ${esc(k)}" title="${w.f?"已收藏，再按一下取消":"喜歡這個字？按愛心收藏"}">${ic("heart",1.8)}</button>`;
+/* 收藏字卡：存在字卡自己的 f（收藏時間），跟著單字本一起同步、匯出；取消就刪掉 f */
+function toggleWordFav(k){const w=S.words[k];if(!w)return;if(w.f)delete w.f;else w.f=Date.now();save();
+  const sheet=document.getElementById("veil").classList.contains("on");if(sheet)wordCard(k,true);if(route==="words")render();
+  requestAnimationFrame(()=>document.querySelectorAll(`[data-act="wfav"][data-k="${CSS.escape(k)}"]`).forEach(b=>b.classList.add("pop")));
+  toast(w.f?`已收藏「${k}」`:`已取消收藏「${k}」`)}
 function wordCard(k){const w=S.words[k];if(!w)return;
   openSheet(`<div class="qhead"><b style="font-size:24px;font-weight:600">${esc(k)}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div style="font-size:17px">${esc(w.zh)}</div>${w.ex?`<div class="fb"><div class="w">${esc(w.ex)}</div></div>`:""}
    <div class="mute" style="font-size:13px">${w.ac&&w.ac!=="ALL"?ACC[w.ac]+"・":""}${w.show&&SHOW[w.show]?esc(SHOW[w.show].name)+"・":""}答對 ${w.r} 次、答錯 ${w.x} 次</div>
-   <div><button class="btn sm ghost" data-act="wdel" data-k="${esc(k)}" type="button">${ic("trash",1.8)}刪除這張字卡</button></div>`)}
+   <div class="wsheet-acts"><button class="hfav ${w.f?"on":""}" data-act="wfav" data-k="${esc(k)}" type="button" aria-pressed="${!!w.f}" title="${w.f?"已收藏，再按一下取消":"喜歡這個字？收藏起來"}">${ic("heart",1.8)}<span>${w.f?"已收藏":"收藏"}</span></button><button class="btn sm ghost" data-act="wdel" data-k="${esc(k)}" type="button">${ic("trash",1.8)}刪除這張字卡</button></div>`)}
 
 /* ---------- theme (one-tap light / dark with a circular reveal) ---------- */
 /* 預設跟隨裝置的系統深淺色；按過切換鈕才記住自己的選擇（MODE_PICK），之後不再被系統設定蓋掉 */
@@ -4467,10 +4726,11 @@ let lastFocus=null;
 function openSheet(html){
   const v=document.getElementById("veil");
   if(!v.classList.contains("on"))lastFocus=document.activeElement;
+  dmClose();
   document.getElementById("sheet").innerHTML=html;v.classList.add("on");
   const f=document.querySelector("#sheet button, #sheet input, #sheet textarea");if(f&&!document.getElementById("fillIn"))f.focus();
 }
-function closeSheet(){if(tourOn)tourDone("skip");if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
+function closeSheet(){dmClose();if(tourOn)tourDone("skip");if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
 let tt=null;
 function toast(t){const el=document.getElementById("toast");clearTimeout(undoT);el.classList.remove("act");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
 /* ---------- sound effects (synthesised with Web Audio, no files) ---------- */
@@ -4528,7 +4788,7 @@ function burst(){
    Events
    ========================================================= */
 document.addEventListener("pointerdown",ev=>{
-  if(ev.target.closest("button,a,.chip,.opt,[data-act],label.drop")&&!ev.target.closest('[data-act="sfx"]'))sfx("click");
+  if(ev.target.closest("button,a,.chip,.opt,[data-act],label.drop")&&!ev.target.closest('[data-act="sfx"],[data-act="sfx-row"]'))sfx("click");
   const b=ev.target.closest(".btn");if(!b||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height);
   const sp=document.createElement("span");sp.className="rip";sp.style.cssText=`width:${s}px;height:${s}px;left:${ev.clientX-r.left-s/2}px;top:${ev.clientY-r.top-s/2}px`;
@@ -4595,15 +4855,17 @@ document.addEventListener("click",ev=>{
     const pend=S.pending.map(x=>EP(x)||(()=>{const l=S.listens.find(y=>y.ep===x);return l?{id:x,show:l.show,title:l.title}:null})()).filter(Boolean).reverse();
     const ready=allEps().filter(e=>DBP[e.id]&&!listened(e.id)).slice(0,5);
     openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">通知</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-      <div class="pod">${window.pqNewVer?`<div class="q"><span class="lvav" style="color:var(--ink)">${ic("download",1.8)}</span><div><b>闖關島有新版本</b><small>${playing()?"等你暫停播放後會自動更新，也可以現在更新":"點一下換成新版"}</small></div><button class="btn sm dark" data-act="app-update" type="button">立即更新</button></div>`:""}${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>聽完了，還沒挑戰</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}
+      <div class="pod">${CL.user?dmUnread().map(c=>{const f=dmFr(dmOther(c));return `<div class="q">${socAv(f)}<div><b>${esc(f.n||"島友")} 傳了訊息給你</b><small class="dmpv">${esc(dmPv(c))}</small></div><button class="btn sm dark" data-act="dm-open" data-v="${f.id}" type="button">看訊息</button></div>`}).join("")+grecNew().slice(0,5).map(({g,r})=>`<div class="q">${img(EP(r.x).show)}<div><b>${esc(EP(r.x).title)}</b><small>${esc(r.n||"同學")} 推薦給「${esc(g.name)}」</small></div><button class="btn sm dark" data-act="friends" type="button">看看</button></div>`).join("")+SOC.rq.map(r=>`<div class="q">${socAv(r)}<div><b>${esc(r.n||"島友")} 想加你為島友</b><small>接受後可以互看打卡、互傳訊息</small></div><button class="btn sm dark" data-act="rq-yes" data-v="${r.id}" type="button">接受</button></div>`).join(""):""}${window.pqNewVer?`<div class="q"><span class="lvav" style="color:var(--ink)">${ic("download",1.8)}</span><div><b>闖關島有新版本</b><small>${playing()?"等你暫停播放後會自動更新，也可以現在更新":"點一下換成新版"}</small></div><button class="btn sm dark" data-act="app-update" type="button">立即更新</button></div>`:""}${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>聽完了，還沒挑戰</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}
       ${ready.map(e=>`<div class="q">${img(e.show)}<div><b>${esc(e.title)}</b><small>專屬題組已備好</small></div><button class="btn sm" data-act="cue" data-id="${e.id}" type="button">放進播放器</button></div>`).join("")}</div>
-      ${!pend.length&&!ready.length&&!window.pqNewVer?`<p class="empty">目前沒有新通知。</p>`:""}`);return}
+      ${!pend.length&&!ready.length&&!window.pqNewVer&&!(CL.user&&(dmUnread().length||SOC.rq.length||grecNew().length))?`<p class="empty">目前沒有新通知。</p>`:""}`);return}
   if(a==="app-update"){try{sessionStorage.setItem("pq-updated","1")}catch(e){}if(playing()&&DK.id)dockClose();location.reload();return}
   if(a==="go-pack"){const e=allEps().find(x=>DBP[x.id]&&!listened(x.id));if(e){setEp(e.id);location.hash="#home"}return}
   if(a==="play"){startPlay();return}
   if(a==="embed"){embedSheet(id);return}
   if(a==="more"){openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">更多</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a></div>`);return}
+    <div class="pod">${ROUTES.filter(r=>MORE.includes(r[0])).map(r=>`<a class="q" href="#${r[0]}" data-act="close" style="text-decoration:none;color:inherit"><span class="lvav" style="color:var(--ink)">${ic(r[2],1.8)}</span><div><b>${r[1]}</b><small>${{words:"答過的單字和片語",stats:"收聽時間、連續天數",wish:"推薦想練的 Podcast",install:"裝到手機或電腦",backup:"不登入時，用檔案搬家",support:"請站長喝杯咖啡"}[r[0]]}</small></div></a>`).join("")}<a class="q" role="button" tabindex="0" data-act="tour" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("globe",1.8)}</span><div><b>新手導覽</b><small>重看介紹和畫面提示</small></div></a>${`<a class="q" role="button" tabindex="0" data-act="mode-row" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic("moon",1.8)}</span><div><b>${document.documentElement.dataset.mode==="dark"?"深色模式：開":"深色模式：關"}</b><small>點一下切換淺色／深色</small></div></a><a class="q" role="button" tabindex="0" data-act="sfx-row" style="cursor:pointer"><span class="lvav" style="color:var(--ink)">${ic(sfxOn?"vol":"mute",1.8)}</span><div><b>音效：${sfxOn?"開":"關"}</b><small>答對、升級時的小聲音，點一下切換</small></div></a>`}</div>`);return}
+  if(a==="mode-row"){applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark",1);const b=t.querySelector("b");if(b)b.textContent=document.documentElement.dataset.mode==="dark"?"深色模式：開":"深色模式：關";return}
+  if(a==="sfx-row"){setSfx(!sfxOn);const b=t.querySelector("b");if(b)b.textContent="音效："+(sfxOn?"開":"關");const sp=t.querySelector(".lvav");if(sp)sp.innerHTML=ic(sfxOn?"vol":"mute",1.8);return}
   if(a==="install-now"){installNow();return}
   if(a==="remind-on"){rmTurnOn();return}
   if(a==="remind-off"){rmTurnOff();return}
@@ -4617,7 +4879,29 @@ document.addEventListener("click",ev=>{
   if(a==="fr-ask"){SOC.ask=v;socUI();return}
   if(a==="fr-inv"||a==="fr-newinv"){ev.preventDefault();socDo(socNewInvite,a==="fr-newinv"?"換好了，舊連結已失效":"");return}
   if(a==="fr-copy"){const link=t.dataset.v;if(navigator.share){navigator.share({title:"Podcast 闖關島",text:"來當我的島友，一起每天聽英文 podcast 打卡！",url:link}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("連結複製好了，貼到 LINE 傳給朋友吧"),()=>toast("請長按連結自己複製"))}return}
-  if(a==="fr-del"){const id=v;socDo(()=>FB.batchP([["del",`pub/${CL.user.uid}/f/${id}`],["del",`pub/${id}/f/${CL.user.uid}`]]),"已解除島友");return}
+  if(a==="fr-del"){const id=v;socDo(async()=>{await dmDelete(id).catch(()=>{});await FB.batchP([["del",`pub/${CL.user.uid}/f/${id}`],["del",`pub/${id}/f/${CL.user.uid}`]])},"已解除島友");return}
+  if(a==="rq-send"){socDo(()=>socRequest(v),"邀請送出了，對方接受後就是島友");return}
+  if(a==="rq-yes"){const inBell=!document.getElementById("frSheet");socDo(()=>socRqAccept(v),"成為島友了！可以互傳訊息了").then(()=>{if(inBell)friendsSheet()});return}
+  if(a==="rq-no"){socDo(()=>FB.delP(`pub/${CL.user.uid}/rq/${v}`));return}
+  if(a==="grec-new"){grecPickSheet(v);return}
+  if(a==="grec-more"){SOC.more=v;socUI();return}
+  if(a==="grec-q"){qToggle(id);socUI();return}
+  if(a==="grec-del"){socDo(()=>FB.delP(`grp/${v}/rec/${id}`),"推薦刪掉了");return}
+  if(a==="grec-ep"){t.disabled=true;socDo(()=>grecSend(v,id),"已推薦給全組").then(()=>friendsSheet());return}
+  if(a==="dm-open"){dmOpen(v);return}
+  if(a==="dm-menu"){DM.menu=DM.menu===v?"":v;DM.tray="";dmUI();return}
+  if(a==="dm-tray"){DM.pa=["dm-ep",""];DM.tray=DM.tray===v?"":v;DM.menu="";DM.q="";dmUI();if(DM.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
+  if(a==="dm-stk"){DM.tray="";dmUI();dmSend("s",v);return}
+  if(a==="dm-ep"){DM.tray="";dmUI();dmSend("e",id);return}
+  if(a==="dm-q"){qToggle(id);dmList(true);return}
+  if(a==="dm-play"){if(inQ(id)){S.queue=S.queue.filter(x=>x!==id);save()}
+    if(canDock(id)){ev.preventDefault();closeSheet();if(P.ep!==id){P={ep:id,acc:0,since:null};savePlayer();nudged=false;render()}dockPlay(id)}else{closeSheet();setEp(id)}return}
+  if(a==="dm-blk"){const id=DM.who;DM.blk[id]=1;DM.menu="";dmUI();FB.setP(`users/${CL.user.uid}/blk/${id}`,{at:Date.now()}).then(()=>toast("已封鎖，對方不能再傳訊息給你"),()=>{delete DM.blk[id];dmUI();toast("沒有成功，請稍後再試")});dmBadges();return}
+  if(a==="dm-unblk"){ev.preventDefault();const id=DM.who;delete DM.blk[id];dmUI();FB.delP(`users/${CL.user.uid}/blk/${id}`).then(()=>toast("已解除封鎖"),()=>{DM.blk[id]=1;dmUI()});return}
+  if(a==="dm-del"){const id=DM.who;closeSheet();dmDelete(id).then(()=>toast("對話刪掉了"),()=>toast("沒有成功，請稍後再試"));return}
+  if(a==="dm-rec"){dmRecSheet(id);return}
+  if(a==="dm-sel"){DM.sel.has(v)?DM.sel.delete(v):DM.sel.add(v);const el=document.getElementById("recSheet"),top=document.getElementById("sheet").scrollTop;if(el){el.innerHTML=dmRecInner();document.getElementById("sheet").scrollTop=top;const b=el.querySelector(`[data-v="${v}"]`);if(b)b.focus()}return}
+  if(a==="dm-rec-go"){dmRecGo(t);return}
   if(a==="grp-leave"){const g=v;socDo(()=>FB.batchP([["del",`grp/${g}/m/${CL.user.uid}`],["del",`users/${CL.user.uid}/grps/${g}`]]),"已退出小組");return}
   if(a==="grp-del"){socDo(()=>socDelGrp(v),"小組刪掉了");return}
   if(a==="grp-kick"){const g=v,id=t.dataset.id;socDo(()=>FB.delP(`grp/${g}/m/${id}`),"已移出小組");return}
@@ -4679,6 +4963,8 @@ document.addEventListener("click",ev=>{
   if(a==="next"){nextQ();return}
   if(a==="mode"){if(v==="quick")quickQuiz();else modeQuiz(v);return}
   if(a==="wmiss"){wordFilt.miss=!wordFilt.miss;render();return}
+  if(a==="wfavonly"){wordFilt.fav=!wordFilt.fav;render();return}
+  if(a==="wfav"){ev.stopPropagation();toggleWordFav(t.dataset.k);return}
   if(a==="whide"){wordFilt.hide=!wordFilt.hide;render();return}
   if(a==="wdel"){ev.stopPropagation();const k=t.dataset.k;if(!S.words[k])return;
     const card=t.closest(".word");if(card)card.classList.add("bye");
@@ -4693,6 +4979,8 @@ document.addEventListener("submit",ev=>{
   const f=ev.target.closest("form");if(!f)return;ev.preventDefault();
   if(f.dataset.form==="wish"){sendWish(f);return}
   if(f.dataset.form==="appeal"){const r=document.getElementById("apIn").value.trim();if(r){f.querySelector("button").disabled=true;submitAppeal(r)}return}
+  if(f.dataset.form==="dm-send"){const i=document.getElementById("dmIn"),x=(i.value||"").trim().slice(0,300);if(!x)return;i.value="";dmSend("t",x).then(ok=>{if(!ok&&!i.value)i.value=x});return}
+  if(f.dataset.form==="dm-report"){dmReport(f);return}
   if(f.dataset.form==="grp-new"){const n=document.getElementById("grpName").value.trim().slice(0,30);if(n)socDo(()=>socNewGrp(n),"小組建好了，把連結貼到班群吧");return}
   if(f.dataset.form==="name"){S.name=document.getElementById("nameIn").value.trim().slice(0,24);save();closeSheet();render();toast(S.name?`Hi, ${S.name}!`:"已改回預設名字");return}
   if(f.dataset.form==="fill"){const i=document.getElementById("fillIn");if(i&&i.value.trim())answer(null,i.value)}
@@ -4745,7 +5033,7 @@ const TOURP=(()=>{
   const card=(x,y,w,h,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#FFFFFF" stroke="${LINE}"/>`;
   const cover=(x,y,s,k=0)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.24}" fill="${["#DDDFE3","#E9DFC4","#D5D8DE","#E6E2DA"][k%4]}"/><path d="M${x+s*.4} ${y+s*.32} v${s*.36} l${s*.3} -${s*.18}Z" fill="rgba(23,24,27,.55)"/>`;
   const bars=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="#C9CACF"/><rect x="${x}" y="${y+11}" width="${w*.6}" height="5" rx="2.5" fill="#E2E3E6"/>`;
-  const tabs=(on,hl)=>{const L=["首頁","節目庫","挑戰","回味","更多"];return `<rect x="24" y="322" width="172" height="38" rx="15" fill="#FFFFFF" stroke="${LINE}"/>`+L.map((t,k)=>{const cx=41.2+k*34.4;return `${k===on?`<rect x="${cx-15}" y="326" width="30" height="30" rx="11" fill="#16171A"/>`:""}<circle cx="${cx}" cy="337" r="3.6" fill="none" stroke="${k===on?"#F6F4EF":MUTE}" stroke-width="1.3"/>${tx(cx,351,t,{s:7,c:k===on?"#F6F4EF":MUTE,a:"middle"})}${k===hl?tap(cx,340,15):""}`}).join("")};
+  const tabs=(on,hl)=>{const L=["首頁","節目庫","挑戰","回味","單字本"],W=172/L.length;return `<rect x="24" y="322" width="172" height="38" rx="15" fill="#FFFFFF" stroke="${LINE}"/>`+L.map((t,k)=>{const cx=24+W/2+k*W;return `${k===on?`<rect x="${cx-15}" y="326" width="30" height="30" rx="11" fill="#16171A"/>`:""}<circle cx="${cx}" cy="337" r="3.6" fill="none" stroke="${k===on?"#F6F4EF":MUTE}" stroke-width="1.3"/>${tx(cx,351,t,{s:7,c:k===on?"#F6F4EF":MUTE,a:"middle"})}${k===hl?tap(cx,340,15):""}`}).join("")};
   const phone=inner=>`<svg viewBox="0 0 220 380" class="tutart" aria-hidden="true"><rect x="8" y="4" width="204" height="372" rx="30" fill="#1B1C1F"/><rect x="16" y="12" width="188" height="356" rx="23" fill="#F2F2F0"/><rect x="84" y="18" width="52" height="12" rx="6" fill="#1B1C1F"/>${inner}</svg>`;
   const pawd=(cx,cy,g)=>`<g fill="${g?"url(#goldG)":"#3A3B40"}"><ellipse cx="${cx}" cy="${cy+2}" rx="4" ry="3.2"/><ellipse cx="${cx-4.6}" cy="${cy-2}" rx="1.4" ry="2.1" transform="rotate(-28 ${cx-4.6} ${cy-2})"/><ellipse cx="${cx-1.7}" cy="${cy-4.6}" rx="1.4" ry="2.2" transform="rotate(-8 ${cx-1.7} ${cy-4.6})"/><ellipse cx="${cx+1.7}" cy="${cy-4.6}" rx="1.4" ry="2.2" transform="rotate(8 ${cx+1.7} ${cy-4.6})"/><ellipse cx="${cx+4.6}" cy="${cy-2}" rx="1.4" ry="2.1" transform="rotate(28 ${cx+4.6} ${cy-2})"/></g>`;
   const home=phone(`${tx(28,54,"Good morning",{s:14,w:600})}${tx(28,68,"連續 0 天・已聽 0 集",{s:8,c:MUTE})}
@@ -4772,7 +5060,7 @@ const TOURP=(()=>{
   const more=phone(`${[30,56,82,108].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}${pill(130,45,64,"G 登入","gold")}<rect x="127" y="42" width="70" height="28" rx="14" fill="none" stroke="#C9A35A" stroke-width="1.4" stroke-dasharray="3 2.5"/>
     ${card(24,96,172,74,16)}${tx(36,117,"手機和電腦一起玩",{s:11,w:600})}${tx(36,131,"按右上角登入 Google 帳號",{s:8,c:MUTE})}${tx(36,143,"兩邊的進度會自動合併",{s:8,c:MUTE})}${tx(36,159,"不想登入：更多 → 備份檔",{s:8,c:MUTE})}
     <rect x="16" y="196" width="188" height="172" rx="23" fill="rgba(20,20,24,.18)"/><rect x="22" y="204" width="176" height="158" rx="18" fill="#FFFFFF"/>${tx(36,224,"更多",{s:11.5,w:600})}
-    ${["單字本","安裝 App","備份檔","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
+    ${["統計","安裝 App","備份檔","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
   const pals=phone(`${[30,56,82,108,134].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}<circle cx="178" cy="56" r="12" fill="url(#goldG)"/>${tx(178,60,"A",{s:10,w:600,c:"#2A2210",a:"middle"})}
     ${card(24,80,172,128,16)}${tx(36,101,"島友昨天",{s:11.5,w:600})}${tx(36,115,"6 位島友，昨天有 4 位打卡",{s:7.5,c:MUTE})}
     ${[1,1,0,1,2,1].map((st,k)=>{const x=40+(k%4)*39,y=138+Math.floor(k/4)*46;return `<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="9" fill="#FFFFFF" stroke="${LINE}"/><circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="${INK}" stroke-width="1.3"/><circle cx="${x-2.2}" cy="${y-.6}" r=".9" fill="${INK}"/><circle cx="${x+2.2}" cy="${y-.6}" r=".9" fill="${INK}"/><circle cx="${x+11}" cy="${y+11}" r="7" fill="#FFFFFF" stroke="${st===1?"#C9A35A":LINE}" ${st===0?'stroke-dasharray="2 2"':""}/>`+(st===1?`<g transform="translate(${x+11} ${y+11}) scale(.6) translate(${-(x+11)} ${-(y+11)})">${pawd(x+11,y+12,1)}</g>`:st===2?`<rect x="${x+7.5}" y="${y+8.5}" width="7" height="5" rx="1.4" fill="none" stroke="${MUTE}" stroke-width="1"/>`:"")}).join("")}
@@ -4820,8 +5108,8 @@ const COACH=[
   {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"這一頁是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。每次的分數記在這頁的「挑戰成績」。"},
   {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
   {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數和收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
-  {r:"home",when:coachPhone,sel:['#tabBar [data-act="more"]'],h:"更多",p:"單字本、統計、許願池、安裝 App 都收在這裡。接下來帶你看其中兩頁。"},
-  {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。可以搜尋，也可以遮住中文自己考自己。"},
+  {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。喜歡的字按愛心收藏，可以搜尋，也可以遮住中文自己考自己。"},
+  {r:"home",when:coachPhone,sel:["#moreBtn",'#tabBar [data-act="more"]'],h:"更多",p:"統計、許願池、安裝 App、備份檔"+"，還有深色模式和音效開關，"+"都收在這裡。"},
   {r:"stats",sel:["main .top"],h:"統計",p:"收聽時間、連續天數和答對率都在這一頁，聽得越多，圖表越完整。"},
   {r:"home",when:()=>!coachPhone(),sel:["#helpBtn"],h:"想再看一次",p:"點這個問號，隨時重看這份導覽。"}
 ];

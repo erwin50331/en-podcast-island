@@ -2,6 +2,7 @@ rules_version = '2';
 // Podcast 闖關島的 Firestore 規則（貼到 Firebase 主控台 → Firestore → 規則）。
 // users/…：只有本人讀寫（完整進度、接著聽、自己加入的小組清單）。
 // pub/、inv/、grp/：島友功能。別人最多只看得到名字、等級動物、最近幾天有沒有打卡。
+// dm/：島友私訊。只有對話的兩個人讀得到；要互為島友、而且沒被對方封鎖才能傳。
 service cloud.firestore {
   match /databases/{database}/documents {
     function me() { return request.auth != null ? request.auth.uid : null; }
@@ -35,9 +36,24 @@ service cloud.firestore {
         allow create: if signedIn() && request.resource.data.keys().hasOnly(['at', 'via'])
           && (me() == uid
               || (me() == fid && request.resource.data.via is string
-                  && get(/databases/$(database)/documents/inv/$(request.resource.data.via)).data.from == uid));
+                  && get(/databases/$(database)/documents/inv/$(request.resource.data.via)).data.from == uid)
+              // 或是對方（同小組的同學）先送了島友邀請給我，我按接受
+              || (me() == fid && exists(/databases/$(database)/documents/pub/$(me())/rq/$(uid))));
         allow delete: if me() == uid || me() == fid;
       }
+    }
+
+    // 小組同學一鍵加島友：pub/{收到邀請的人}/rq/{發出邀請的人}。兩人要在同一個小組（g）才能送
+    match /pub/{uid}/rq/{from} {
+      allow read, delete: if me() == uid || me() == from;
+      allow create: if me() == from && from != uid
+        && request.resource.data.keys().hasOnly(['n', 'an', 'lv', 'g', 'at'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24
+        && request.resource.data.an is string && request.resource.data.an.size() <= 12
+        && request.resource.data.lv is int && request.resource.data.at is int
+        && request.resource.data.g is string
+        && exists(/databases/$(database)/documents/grp/$(request.resource.data.g)/m/$(me()))
+        && exists(/databases/$(database)/documents/grp/$(request.resource.data.g)/m/$(uid));
     }
 
     // 個人邀請碼：知道碼的人才讀得到（不能列出），只有發出的人能建立、刪除
@@ -61,6 +77,57 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/grp/$(gid));
         // 自己退出，或組長移除成員（組長刪除小組時也會用到）
         allow delete: if me() == uid || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+      }
+      // 小組推薦集數：只有成員看得到、能推薦；內容只能是一個集數代號（不能打字）。本人或組長可以刪
+      match /rec/{rid} {
+        allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
+        allow create: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()))
+          && request.resource.data.keys().hasOnly(['from', 'n', 'x', 'at'])
+          && request.resource.data.from == me()
+          && request.resource.data.n is string && request.resource.data.n.size() <= 24
+          && request.resource.data.x is string && request.resource.data.x.matches('^[A-Za-z0-9_-]{1,40}$')
+          && request.resource.data.at is int;
+        allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+      }
+    }
+
+    // ---------- 島友私訊 ----------
+    // dm/{cid}：cid＝兩人的 uid 依字母順序用底線接起來。文件本身是對話摘要（最後一則是誰、什麼時候、預覽）。
+    // dm/{cid}/msg/{id}：每一則訊息 {from, k: t 文字 / s 貼圖 / e 推薦集數, x: 內容, at}
+    // users/{uid}/blk/{對方}：我封鎖的人（只有本人讀寫，走上面 users 的規則）；存在＝對方不能再傳訊息給我
+    function pair(cid) { return cid.split('_'); }
+    function inPair(cid) { return signedIn() && pair(cid).size() == 2 && pair(cid)[0] < pair(cid)[1] && me() in pair(cid); }
+    function other(cid) { return pair(cid)[0] == me() ? pair(cid)[1] : pair(cid)[0]; }
+    function canSend(cid) {
+      return inPair(cid)
+        && exists(/databases/$(database)/documents/pub/$(me())/f/$(other(cid)))
+        && exists(/databases/$(database)/documents/pub/$(other(cid))/f/$(me()))
+        && !exists(/databases/$(database)/documents/users/$(other(cid))/blk/$(me()));
+    }
+    // 時間一律用伺服器時間，不相信裝置的時鐘
+    function okTime(t) { return t == request.time; }
+    function okMsg(x) {
+      return x.keys().hasOnly(['from', 'k', 'x', 'at']) && x.from == me()
+        && x.k in ['t', 's', 'e'] && x.x is string && x.x.size() >= 1
+        && (x.k == 't' ? x.x.size() <= 300 : x.x.size() <= 40)
+        && okTime(x.at);
+    }
+    match /dm/{cid} {
+      // 用「u 包含我」查詢自己的所有對話；也可以直接讀某一個（還不存在時也行）
+      allow list: if signedIn() && me() in resource.data.u;
+      allow get: if inPair(cid);
+      allow create, update: if canSend(cid)
+        && request.resource.data.keys().hasOnly(['u', 'from', 'k', 'pv', 'at'])
+        && request.resource.data.u == pair(cid)
+        && request.resource.data.from == me()
+        && request.resource.data.k in ['t', 's', 'e']
+        && request.resource.data.pv is string && request.resource.data.pv.size() <= 60
+        && okTime(request.resource.data.at);
+      // 任一方都可以刪掉整段對話（解除島友、刪除雲端紀錄時也會用到）
+      allow delete: if inPair(cid);
+      match /msg/{mid} {
+        allow read, delete: if inPair(cid);
+        allow create: if canSend(cid) && okMsg(request.resource.data);
       }
     }
   }
