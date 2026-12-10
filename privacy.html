@@ -47,7 +47,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
 <header><div class="in"><a class="brand" href="./"><img src="icons/icon-192.png" alt="">Podcast 闖關島</a><a class="back" href="./">回到闖關島</a></div></header>
 <main>
   <h1>隱私權政策</h1>
-  <p class="meta">生效日期：2026 年 12 月 10 日　｜　最後更新：2026 年 12 月 10 日</p>
+  <p class="meta">生效日期：2026 年 12 月 10 日　｜　最後更新：2026 年 12 月 11 日</p>
   <p class="intro">本隱私權政策說明 Podcast 闖關島（網址 https://podcast-island.pages.dev，以下稱「本網站」）在你使用網站與可安裝的網頁應用程式（以下合稱「本服務」）時，會蒐集哪些資料、如何使用與保存，以及你可以行使的權利。本服務不需註冊即可使用；Google 帳號登入為選擇性功能。</p>
 
   <nav class="toc" aria-label="目錄"><b>目錄</b><ol>
@@ -72,7 +72,8 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <tr><td>帳號資料</td><td>Google 提供的帳號識別碼、電子郵件地址、顯示名稱及大頭貼網址</td></tr>
     <tr><td>學習進度</td><td>上述儲存在裝置中的學習紀錄，以及最後一次同步的裝置類型（例如「Android App」「Windows 瀏覽器」）與同步時間</td></tr>
     <tr><td>播放狀態</td><td>使用本服務內建播放器時，目前播放的集數、播放位置、是否正在播放、裝置類型及更新時間；僅保留最新一筆</td></tr>
-    <tr><td>島友（選用）</td><td>使用島友功能時：你的名字（遊戲內暱稱）、等級與等級動物、最近 8 天每天是否打卡或請假；以及你的島友名單、你發出的邀請連結代碼、你建立或加入的小組名稱與成員名單</td></tr>
+    <tr><td>島友（選用）</td><td>使用島友功能時：你的名字（遊戲內暱稱）、等級與等級動物、最近 8 天每天是否打卡或請假；以及你的島友名單、你發出的邀請連結代碼、你建立或加入的小組名稱與成員名單、你送出或收到的島友邀請、你在小組中推薦的集數</td></tr>
+    <tr><td>島友訊息（選用）</td><td>你和島友互傳的訊息內容（文字、打氣貼圖、推薦的集數）、傳送時間、每段對話讀到哪裡，以及你封鎖訊息的對象名單</td></tr>
   </table>
   <p>本服務僅向 Google 取得登入所需的基本資料，不會存取你的 Gmail、聯絡人、雲端硬碟或其他 Google 服務的資料。</p>
   <h3>3. 你主動提交的資料</h3>
@@ -80,6 +81,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>許願池：節目名稱、節目連結、留言內容，以及選填的電子郵件地址。</li>
     <li>聯絡表單：名稱、電子郵件地址及留言內容。</li>
     <li>題目回報與上訴：該題的題目、選項、正確答案、你的作答、集數名稱，以及你寫的理由；不含帳號或電子郵件地址。</li>
+    <li>訊息檢舉：你在對話中按下「檢舉」時，你填寫的說明、該段對話最近 20 則訊息、你與對方的名字（遊戲內暱稱）及帳號識別碼。</li>
   </ul>
   <h3 id="push">4. 開啟每日提醒時（選用，預設關閉）</h3>
   <p>每日提醒可以在未登入的情況下使用。開啟後，下列資料會傳送至提醒服務：</p>
@@ -98,7 +100,8 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>帳號資料：辨識你的身分，並在同步面板中顯示你登入的帳號。</li>
     <li>學習進度：在你登入的多台裝置之間備份與合併進度。</li>
     <li>播放狀態：讓你在另一台裝置從相同位置繼續收聽，並在新裝置開始播放時暫停原裝置。</li>
-    <li>島友：讓你和你邀請或接受的島友、同一小組的成員，互相看到彼此的名字、等級動物及前一天是否打卡。</li>
+    <li>島友：讓你和你邀請或接受的島友、同一小組的成員，互相看到彼此的名字、等級動物及前一天是否打卡；讓同一小組的成員看到彼此推薦的集數。</li>
+    <li>島友訊息：在你和島友之間傳遞訊息、顯示未讀提醒，以及依你的設定阻擋特定對象的訊息。網站管理者不會主動查看訊息內容，僅在收到檢舉或依法律規定須配合時，才會檢視相關對話。</li>
     <li>表單資料：處理節目建議、回覆問題與錯誤回報。</li>
     <li>每日提醒：在你選擇的時間傳送提醒通知、判斷當天是否已打卡或請假而不傳送，以及挑選通知的文字內容。</li>
   </ul>
@@ -109,6 +112,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>登入驗證使用 Google Firebase Authentication；學習進度與播放狀態儲存在 Google Cloud Firestore，資料中心位於台灣（asia-east1）。</li>
     <li>資料庫存取規則設定為僅限已登入的本人讀寫自己的學習進度與播放狀態，其他使用者無法讀取。</li>
     <li>島友功能的公開小卡（名字、等級動物、最近幾天是否打卡）只有雙方都同意的島友，以及同一小組的成員能讀取；其他使用者無法讀取。島友看不到你的電子郵件、大頭貼、收聽集數、答題紀錄或其他學習進度。</li>
+    <li>島友訊息只有對話的雙方能讀取，其他使用者（包含同一小組的成員）無法讀取。只有互為島友的兩人才能互傳訊息；同一小組但尚未成為島友的成員之間只能在小組中推薦集數，不能傳送文字。訊息內容以 Firestore 的標準方式加密儲存，並非端對端加密。</li>
     <li>每日提醒的資料儲存在 Cloudflare D1 資料庫，只有提醒服務本身能讀取。通知內容在傳送前會依 Web Push 標準加密，只有你的裝置能解開。</li>
     <li>網站全程使用 HTTPS 加密連線。</li>
     <li>網站管理者具有 Firebase 管理後台權限，技術上可檢視儲存的資料；僅在你回報問題並需要協助，或處理刪除請求時查看。</li>
@@ -121,7 +125,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <tr><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Firebase</a></td><td>Google 帳號登入、學習進度與播放狀態的雲端儲存</td></tr>
     <tr><td><a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener">Spotify</a></td><td>內嵌播放器，播放節目時載入</td></tr>
     <tr><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">YouTube</a></td><td>內嵌播放器（youtube-nocookie.com），部分節目播放時載入</td></tr>
-    <tr><td><a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener">Formspree</a></td><td>接收許願池、聯絡表單與題目回報的內容</td></tr>
+    <tr><td><a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener">Formspree</a></td><td>接收許願池、聯絡表單、題目回報與訊息檢舉的內容</td></tr>
     <tr><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Fonts</a></td><td>載入網站字型</td></tr>
     <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Pages</a></td><td>網站代管；會產生一般的連線紀錄</td></tr>
     <tr><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Workers 與 D1</a></td><td>每日提醒的排程、資料儲存與通知傳送</td></tr>
@@ -142,6 +146,7 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li>雲端學習進度：保存至你刪除雲端紀錄或提出刪除請求為止。</li>
     <li>播放狀態：僅保留最新一筆，每次播放時覆蓋；刪除雲端紀錄時一併刪除。</li>
     <li>島友資料：保存至你解除島友、退出或刪除小組，或刪除雲端紀錄為止。</li>
+    <li>島友訊息：保存至對話任一方刪除該段對話、雙方解除島友，或任一方刪除雲端紀錄為止；刪除時雙方的訊息會一併刪除。</li>
     <li>每日提醒資料：保存至你關閉提醒為止，關閉時立即刪除；連續 30 天未開啟本服務，或推播服務回報通知位址已失效時，也會自動刪除。</li>
     <li>Google 登入紀錄：保存至你提出刪除請求為止。</li>
     <li>表單內容：保存在 Formspree 與網站管理者的電子郵件信箱中，你可以要求刪除。</li>
@@ -153,7 +158,8 @@ footer .in{max-width:760px;margin:0 auto;padding:18px 24px}
     <li><b>查詢、閱覽與取得副本</b>：在「備份檔」頁面匯出完整的學習紀錄檔案。</li>
     <li><b>停止同步</b>：點選右上角的帳號頭像，選擇「登出」，之後不會再上傳資料。</li>
     <li><b>解除島友、退出小組</b>：在「島友」頁面隨時解除任一位島友或退出小組，對方將無法再看到你的公開小卡。</li>
-    <li><b>刪除雲端資料</b>：點選右上角的帳號頭像，選擇「刪除雲端紀錄」，雲端的學習進度、播放狀態及島友資料（公開小卡、島友名單、邀請連結、小組成員資格；你建立的小組會一併刪除）會立即刪除並登出；裝置中的紀錄會保留。</li>
+    <li><b>封鎖、檢舉與刪除訊息</b>：在對話右上角的選單中，可以隨時封鎖對方的訊息（對方不會收到通知）、向網站管理者檢舉，或刪除整段對話。</li>
+    <li><b>刪除雲端資料</b>：點選右上角的帳號頭像，選擇「刪除雲端紀錄」，雲端的學習進度、播放狀態及島友資料（公開小卡、島友名單、邀請連結、小組成員資格、島友訊息與封鎖名單；你建立的小組會一併刪除）會立即刪除並登出；裝置中的紀錄會保留。</li>
     <li><b>關閉每日提醒</b>：在首頁最下面的「每日蓋島提醒」關閉開關，提醒服務中的資料會立即刪除；也可以在瀏覽器或手機設定中關閉本網站的通知。</li>
     <li><b>刪除帳號紀錄</b>：透過<a href="intro.html#contact">聯絡表單</a>提供你登入使用的電子郵件地址，網站管理者會刪除你的 Google 登入紀錄及其他相關資料。</li>
     <li><b>更正或刪除表單內容</b>：透過聯絡表單提出請求。</li>

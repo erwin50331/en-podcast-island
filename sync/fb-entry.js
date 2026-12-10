@@ -3,7 +3,7 @@
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver,
   GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut as fbSignOut } from "firebase/auth";
-import { getFirestore, doc, collection, getDoc, getDocs, writeBatch, runTransaction, deleteDoc, serverTimestamp, setDoc, onSnapshot } from "firebase/firestore";
+import { getFirestore, doc, collection, getDoc, getDocs, writeBatch, runTransaction, deleteDoc, serverTimestamp, setDoc, onSnapshot, query, where, orderBy, limitToLast } from "firebase/firestore";
 
 let auth = null, db = null;
 export function start(config) {
@@ -57,6 +57,17 @@ export const delP = (p) => deleteDoc(doc(db, p));
 /** 一次寫多筆：ops = [["set", 路徑, 資料] 或 ["del", 路徑]] */
 export function batchP(ops) {
   const b = writeBatch(db);
-  for (const o of ops) o[0] === "del" ? b.delete(doc(db, o[1])) : b.set(doc(db, o[1]), o[2]);
+  for (const o of ops) o[0] === "del" ? b.delete(doc(db, o[1])) : b.set(doc(db, o[1]), now(o[2]));
   return b.commit();
+}
+/* at: "$now" 會換成伺服器時間（私訊用，免得裝置時鐘不準）；讀回來時再轉成毫秒 */
+const now = (d) => (d && d.at === "$now" ? Object.assign({}, d, { at: serverTimestamp() }) : d);
+const ms = (o) => { if (o.at && typeof o.at.toMillis === "function") o.at = o.at.toMillis(); return o; };
+/* 島友私訊：即時訂閱一個集合。o.has=[欄位, 值]（陣列包含）、o.by=排序欄位、o.last=只要最後幾筆。回傳取消訂閱函式 */
+export function watchList(p, o, cb, onErr) {
+  const c = [];
+  if (o && o.has) c.push(where(o.has[0], "array-contains", o.has[1]));
+  if (o && o.by) c.push(orderBy(o.by));
+  if (o && o.last) c.push(limitToLast(o.last));
+  return onSnapshot(query(collection(db, p), ...c), (s) => cb(s.docs.map((d) => ms(Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" }))))), onErr);
 }
