@@ -1211,6 +1211,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 .gcnote{font-size:12px;line-height:1.5;color:var(--mute);text-align:center;margin:2px 8px 6px}.gcmuted{flex:1;min-width:0;font-size:13px;color:var(--mute);margin:0}
 .gcmem .rk{margin-top:0;padding-top:0;border-top:0}.dmhd .ib.on{border-color:var(--gold);color:var(--gold-ink)}
 .gcmem{flex:1;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:18px;padding:12px;background:var(--panel2)}
+.gcban{margin-top:10px;font-size:13px;color:var(--mute)}.gcban summary{cursor:pointer;padding:4px 0}.gcban .gcblk{padding:4px 0;justify-content:space-between}
 .gcblk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
 .dmbtn{position:relative;flex:none}.dmbtn svg{width:16px;height:16px}.frp{position:relative}
 .dmdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--panel)}.frp .dmdot{right:6px;top:-4px}
@@ -1912,7 +1913,8 @@ async function socLoad(){
       let m=[];try{m=await FB.listP(`grp/${g.id}/m`)}catch(e){m=[]}
       if(!m.some(x=>x.id===u.uid)){FB.delP(`users/${u.uid}/grps/${g.id}`).catch(()=>{});continue} // 被移出小組
       let rec=[];try{rec=await FB.listP(`grp/${g.id}/rec`)}catch(e){rec=[]}
-      grps.push({id:g.id,name:info.name,owner:info.owner,at:info.at||0,mute:false,m:m.sort((a,b)=>(a.n||"").localeCompare(b.n||"")),rec:rec.filter(r=>epOn(r.x)).sort((a,b)=>(b.at||0)-(a.at||0))});
+      const kc=await FB.getP(`grp/${g.id}/k/code`).catch(()=>null),ban=info.owner===u.uid?await FB.listP(`grp/${g.id}/ban`).catch(()=>[]):[];
+      grps.push({id:g.id,name:info.name,owner:info.owner,at:info.at||0,mute:false,code:(kc&&kc.c)||"",ban,m:m.sort((a,b)=>(a.n||"").localeCompare(b.n||"")),rec:rec.filter(r=>epOn(r.x)).sort((a,b)=>(b.at||0)-(a.at||0))});
     }
     SOC.fr=fr.sort((a,b)=>(a.n||"").localeCompare(b.n||""));SOC.grps=grps;SOC.loaded=true;SOC.at=Date.now();
     SOC.rq=rq.filter(r=>!fr.some(f=>f.id===r.id)).sort((a,b)=>(b.at||0)-(a.at||0));dmStart();
@@ -1961,10 +1963,12 @@ function vFriendsCard(I){
     <div class="frrow">${ord.slice(0,14).map(c=>dmFr(c.id)&&dmOk()?`<button class="frp" data-act="dm-open" data-v="${c.id}" type="button" title="${esc(c.n)}・${SOC_TXT[socSt(c)]}・點一下傳訊息" aria-label="傳訊息給 ${esc(c.n||"島友")}${dmNew(c.id)?"（有新訊息）":""}">${socAv(c)}${dmNew(c.id)?`<i class="dmdot"></i>`:""}<span>${esc(c.n||"島友")}</span></button>`:`<button class="frp" data-act="friends" type="button" title="${esc(c.n)}・${SOC_TXT[socSt(c)]}">${socAv(c)}<span>${esc(c.n||"島友")}</span></button>`).join("")}${ppl.length>14?`<button class="frp more" data-act="friends" type="button"><span class="frav">+${ppl.length-14}</span><span>更多</span></button>`:""}</div></section>`;
 }
 /* key：點名字展開「解除／移除」（不直接放在列上，免得誤按）。x＝[按鈕文字, 確定文字, 確定的 data-act 屬性] */
-const socRow=(c,btn,sub,key,x)=>`<div class="q${key?" qx":""}">${key?`<div class="qtap" data-act="fr-ask" data-v="o${key}" role="button" tabindex="0" aria-expanded="${SOC.ask==="o"+key||SOC.ask===key}">`:""}${socAv(c)}<div><b>${esc(c.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${c.lv||1}</span></b>${sub||`<small class="${socSt(c)===1?"gold-t":""}">${SOC_TXT[socSt(c)]}</small>`}</div>${key?"</div>":""}${btn||""}${key&&SOC.ask===key?`<div class="qmore"><button class="btn sm dark" ${x[2]} type="button">${x[1]}</button><button class="btn sm" data-act="fr-ask" data-v="" type="button">取消</button></div>`:key&&SOC.ask==="o"+key?`<div class="qmore"><button class="btn sm ghost" data-act="fr-ask" data-v="${key}" type="button">${x[0]}</button></div>`:""}</div>`;
+const socRow=(c,btn,sub,key,x)=>`<div class="q${key?" qx":""}">${key?`<div class="qtap" data-act="fr-ask" data-v="o${key}" role="button" tabindex="0" aria-expanded="${SOC.ask==="o"+key||SOC.ask===key}">`:""}${socAv(c)}<div><b>${esc(c.n||"島友")}<span class="mute" style="font-weight:400"> ・Lv.${c.lv||1}</span></b>${sub||`<small class="${socSt(c)===1?"gold-t":""}">${SOC_TXT[socSt(c)]}</small>`}</div>${key?"</div>":""}${btn||""}${key&&SOC.ask===key?`<div class="qmore"><button class="btn sm dark" ${x[2]} type="button">${x[1]}</button>${x[3]||""}<button class="btn sm" data-act="fr-ask" data-v="" type="button">取消</button></div>`:key&&SOC.ask==="o"+key?`<div class="qmore"><button class="btn sm ghost" data-act="fr-ask" data-v="${key}" type="button">${x[0]}</button></div>`:""}</div>`;
 /** 島友列上的對話按鈕（有新訊息時變金點） */
 const dmBtn=c=>dmOk()?`<button class="btn sm icon dmbtn ${dmNew(c.id)?"dark":""}" data-act="dm-open" data-v="${c.id}" type="button" aria-label="傳訊息給 ${esc(c.n||"島友")}${dmNew(c.id)?"（有新訊息）":""}" title="傳訊息">${ic("chat",1.8)}${dmNew(c.id)?`<i class="dmdot"></i>`:""}</button>`:"";
 /** 小組同學列上的按鈕：已是島友＝不放按鈕（私訊在上面的島友名單，小組用群聊）；對方邀請我＝接受；不然＝加島友 */
+/** 小組連結：有邀請碼的小組要帶 &k=碼（組長換新連結＝換一個碼，舊連結失效） */
+const grpLink=g=>socBase()+"?grp="+g.id+(g.code?"&k="+g.code:"");
 function grpBtn(c){
   if(dmFr(c.id))return "";
   if(SOC.rq.some(r=>r.id===c.id))return `<button class="btn sm dark" data-act="rq-yes" data-v="${c.id}" type="button">接受島友</button>`;
@@ -1984,7 +1988,7 @@ function socInner(){
   <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length} 位</span></h3>
   ${SOC.fr.length?`<div class="pod">${SOC.fr.slice().sort((a,b)=>((DM.convs[dmCid(b.id)]||{}).at||0)-((DM.convs[dmCid(a.id)]||{}).at||0)).map(c=>socRow(c,dmBtn(c),dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:DM.convs[dmCid(c.id)]?`<small class="dmpv">${DM.convs[dmCid(c.id)].from===u.uid?"你：":""}${esc(dmPv(DM.convs[dmCid(c.id)],DM.convs[dmCid(c.id)].from===u.uid))}・${SOC_TXT[socSt(c)]}</small>`:"",...(dmOk()?[]:["f"+c.id,["解除島友","確定解除島友",`data-act="fr-del" data-v="${c.id}"`]])).replace(dmOk()?'<div class="q">':"\u0000",`<div class="q qgo" data-act="dm-open" data-v="${c.id}">`)).join("")}</div>`:inv}
   <h3 class="frh">小組 <span class="mute" style="font-weight:400">例如一個班、一個讀書會</span></h3>
-  ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
+  ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=grpLink(g);return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
     ${gcRow(g)}
     <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(gl)}" data-id="${esc(g.name)}" type="button">QR Code</button></div>
     ${g.m.length<2?`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`:""}</div>`}).join("")}
@@ -2037,19 +2041,22 @@ async function socAccept(code){const u=CL.user;
   const t=Date.now();SOCL.has=true;socW();
   await FB.batchP([["set",`pub/${inv.from}/f/${u.uid}`,{at:t,via:code}],["set",`pub/${u.uid}/f/${inv.from}`,{at:t,via:code}],["set",`pub/${u.uid}`,myCard()]]);
   SOCL.sig="";socW()}
-async function socJoinGrp(gid){const u=CL.user;
+async function socJoinGrp(gid,code){const u=CL.user;
   const g=await FB.getP(`grp/${gid}`);if(!g)throw socErr("這個小組已經不存在了");
   if(SOC.grps.some(x=>x.id===gid))throw socErr(`你已經在「${g.name}」裡了`);
   if(SOC.grps.length>=GRPS_MAX)throw socErr(`最多加入 ${GRPS_MAX} 個小組`);
-  await FB.setP(`grp/${gid}/m/${u.uid}`,myCard());
+  // 成員小卡和「我加入的小組」（記下連結上的邀請碼）同一批寫入；碼不對、連結換過，或被組長設成不能再加入，都會被雲端規則擋下
+  try{await FB.batchP([["set",`grp/${gid}/m/${u.uid}`,myCard()],["set",`users/${u.uid}/grps/${gid}`,{at:Date.now(),c:/^[a-z0-9]{8,20}$/.test(code||"")?code:""}]])}
+  catch(e){if(e&&e.code==="permission-denied")throw socErr(`加入不了「${g.name}」：這個連結已經失效，請跟組長要新的連結`);throw e}
   const m=await FB.listP(`grp/${gid}/m`);
-  if(m.length>GRP_MAX){await FB.delP(`grp/${gid}/m/${u.uid}`);throw socErr(`「${g.name}」已經滿 ${GRP_MAX} 人了`)}
-  await FB.setP(`users/${u.uid}/grps/${gid}`,{at:Date.now()});SOCL.has=true;SOCL.sig="";socW()}
+  if(m.length>GRP_MAX){await FB.batchP([["del",`grp/${gid}/m/${u.uid}`],["del",`users/${u.uid}/grps/${gid}`]]);throw socErr(`「${g.name}」已經滿 ${GRP_MAX} 人了`)}
+  SOCL.has=true;SOCL.sig="";socW()}
 async function socNewGrp(name){const u=CL.user,gid=rid(14);
   await FB.setP(`grp/${gid}`,{name,owner:u.uid,at:Date.now()});
   await FB.setP(`grp/${gid}/m/${u.uid}`,myCard());
   await FB.setP(`users/${u.uid}/grps/${gid}`,{at:Date.now()});SOCL.has=true;SOCL.sig="";socW();
-  SOC.grps.push({id:gid,name,owner:u.uid,at:Date.now(),mute:false,m:[Object.assign({id:u.uid},myCard())],rec:[]});return gid}
+  const code=rid(12);await FB.setP(`grp/${gid}/k/code`,{c:code,at:Date.now()}).catch(()=>{}); // 邀請碼：之後組長可以換新的，讓舊連結失效
+  SOC.grps.push({id:gid,name,owner:u.uid,at:Date.now(),mute:false,code,ban:[],m:[Object.assign({id:u.uid},myCard())],rec:[]});return gid}
 /* 建小組時（或之後）直接把島友加進小組：寫對方的成員小卡 grp/{gid}/m/{島友}（複製對方的公開小卡）＋通知 pub/{島友}/ga/{gid}。
    對方下次打開時把小組放進自己的清單；不想參加可以按「退出小組」。另外傳一則私訊讓對方知道（也會跳通知） */
 const giPicker=(fr,title)=>`<div class="gipick"><small>${title}</small><div class="gichips">${fr.map(f=>`<button class="gichip" data-act="gi-tog" data-v="${f.id}" type="button" aria-pressed="false"><span class="frav">${animal(f.an||"turtle")}</span>${esc(f.n||"島友")}<i>${ic("check",2.4)}</i></button>`).join("")}</div><p class="note-s">選到的島友會直接加進小組，並收到一則私訊；不想參加可以自己退出。</p></div>`;
@@ -2058,7 +2065,7 @@ async function grpAdd(gid,name,ids){const u=CL.user,me=myCard();
   const g=SOC.grps.find(x=>x.id===gid),room=GRP_MAX-(g?g.m.length:1);if(ids.length>room)throw socErr(`小組最多 ${GRP_MAX} 人，只能再加 ${room} 位`);
   let ok=0;for(const id of ids){if(!dmFr(id)||(g&&g.m.some(c=>c.id===id)))continue;
     try{const card=await FB.getP(`pub/${id}`);if(!card)continue;
-      await FB.batchP([["set",`grp/${gid}/m/${id}`,card],["set",`pub/${id}/ga/${gid}`,{by:u.uid,n:me.n,g:name,at:Date.now()}]]);ok++;
+      await FB.batchP([["set",`grp/${gid}/m/${id}`,card],["set",`pub/${id}/ga/${gid}`,{by:u.uid,n:me.n,g:name,at:Date.now()}]].concat(g&&g.owner===u.uid&&(g.ban||[]).some(x=>x.id===id)?[["del",`grp/${gid}/ban/${id}`]]:[]));ok++;
       dmSend("t",`嗨！我把你拉進「${name}」了，一起打卡吧 🙌（沒興趣的話，隨時可以退出喔）`,id,true)}catch(e){console.warn("grp add",e)}}
   return ok}
 function giSheet(gid){const g=SOC.grps.find(x=>x.id===gid);if(!g)return;const fr=SOC.fr.filter(f=>!g.m.some(c=>c.id===f.id));
@@ -2081,7 +2088,14 @@ async function socDelGrp(gid){const u=CL.user,g=SOC.grps.find(x=>x.id===gid);
    本人可以收回自己的訊息，組長可以刪任何一則。只有組長能刪除小組，組員只能退出。（暫停聊天功能 12/11 已拿掉，規則裡的 mute 欄位不再使用）
    我讀到哪：users/{uid}/dmrd/g_{gid}（和私訊的已讀放一起）。封鎖沿用私訊的封鎖名單：被我封鎖的人，在小組裡的訊息我也看不到。
    以前的「小組推薦集數」（grp/{gid}/rec）會照時間排進聊天裡，當成推薦集數的訊息。 */
-const GC={who:null,msgs:null,unsub:null,subs:{},last:{},init:{},tAt:{},tray:"",menu:"",sel:"",only:false,lastT:0};
+const GC={who:null,msgs:null,unsub:null,subs:{},last:{},init:{},tAt:{},hist:{},tray:"",menu:"",sel:"",only:false,lastT:0};
+/* 防洗版、防詐騙：每則至少隔 2 秒（雲端規則也會擋）、每分鐘最多 10 則；文字不能有網址（和 firestore.rules 的 hasLink 同一套） */
+const GC_GAP=2100,GC_PER_MIN=10,GC_LINK=/(https?:|www\.|t\.me\/|\.(com|net|org|tw|cc|io|ly|gg|xyz|top|app|link|site|shop|vip)([^a-z]|$))/i;
+/** 組長換新的小組連結：換一個邀請碼，舊連結和舊 QR Code 馬上失效 */
+async function gcNewLink(){const g=gcG(GC.who);if(!g||g.owner!==CL.user.uid)return;const c=rid(12);GC.menu="";
+  try{await FB.setP(`grp/${g.id}/k/code`,{c,at:Date.now()});g.code=c;toast("換好了，舊連結已經失效。新連結在島友頁的小組卡上")}
+  catch(e){console.warn("gc link",e);toast("沒有成功，請稍後再試")}
+  gcUI();socUI()}
 const gcG=gid=>SOC.grps.find(g=>g.id===gid);
 const gcKey=gid=>"g_"+gid;
 const gcWho=(g,m)=>{const me=CL.user&&CL.user.uid;if(m.from===me)return Object.assign({id:me},myCard());return g.m.find(c=>c.id===m.from)||{id:m.from,n:m.n||"同學",an:"turtle",gone:true}};
@@ -2127,14 +2141,15 @@ function gcUI(){
   const rm=m==="rep"?gcAll(g).find(x=>x.id===GC.sel):null;
   let body;
   if(m==="mem"){const others=g.m.filter(c=>c.id!==me);
-    body=`<div class="gcmem"><div class="frgh"><b>成員名單</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・點名字可以移出小組":""}</span></div><div class="pod">${others.map(c=>socRow(c,grpBtn(c),c.id===g.owner?`<small class="gold-t">組長・${SOC_TXT[socSt(c)]}</small>`:"",own?"k"+g.id+c.id:"",["移出小組","確定移出小組",`data-act="grp-kick" data-v="${g.id}" data-id="${c.id}"`])).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。</p>`}</div></div><div class="dmrow" style="flex:none;justify-content:flex-end"><button class="btn sm" data-act="gc-menu" data-v="" type="button">回到聊天</button></div>`}
+    body=`<div class="gcmem"><div class="frgh"><b>成員名單</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・點名字可以移出小組":""}</span></div><div class="pod">${others.map(c=>socRow(c,grpBtn(c),c.id===g.owner?`<small class="gold-t">組長・${SOC_TXT[socSt(c)]}</small>`:"",own?"k"+g.id+c.id:"",["移出小組","只移出",`data-act="grp-kick" data-v="${g.id}" data-id="${c.id}" title="之後還能用連結再加入"`,`<button class="btn sm dark" data-act="grp-ban" data-v="${g.id}" data-id="${c.id}" type="button">移出，並且不能再加入</button>`])).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。</p>`}</div>${own&&(g.ban||[]).length?`<details class="gcban"${SOC.banOpen?" open":""}><summary>不能再加入的名單（${g.ban.length}）</summary>${g.ban.map(x=>`<div class="gcblk"><span>${esc(x.n||"同學")}</span><button class="btn sm" data-act="grp-unban" data-v="${g.id}" data-id="${esc(x.id)}" type="button">解除</button></div>`).join("")}</details>`:""}</div><div class="dmrow" style="flex:none;justify-content:flex-end"><button class="btn sm" data-act="gc-menu" data-v="" type="button">回到聊天</button></div>`}
+  else if(m==="lnk")body=`<div class="dmpanel"><b>換一個新的小組連結？</b><p>換了之後，舊的連結和舊的 QR Code 馬上失效，拿著舊連結的人進不來。已經在小組裡的人不受影響。</p><div class="dmrow"><button class="btn sm dark" data-act="gc-newlink" type="button">換新連結</button>${cancel}</div></div>`;
   else if(m==="rk")body=`<div class="gcmem">${grpRank(g,true)||`<div class="frgh"><b>連續打卡</b></div><p class="empty" style="margin:0">還沒有人連續打卡。今天聽一集，明天就上榜！</p>`}</div><div class="dmrow" style="flex:none;justify-content:flex-end"><button class="btn sm" data-act="gc-menu" data-v="" type="button">回到聊天</button></div>`;
   else if(m==="del")body=`<div class="dmpanel"><b>${own?`刪除小組「${gn}」？`:`退出小組「${gn}」？`}</b><p>${own?"全組的成員名單和小組聊天都會一起刪掉，刪了就救不回來。":"退出後就看不到這個小組的聊天和成員；你之前傳的訊息會留在小組裡。之後可以用小組連結再加入。"}</p><div class="dmrow"><button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>${cancel}</div></div>`;
   else if(rm){const w=gcWho(g,rm);
     body=`<form class="dmpanel" data-form="gc-report"><b>檢舉 ${esc(w.n||"同學")} 的訊息</b><p>看到騷擾、不舒服或不當的訊息，請告訴站長。送出時會附上這則訊息、小組最近 20 則訊息，以及你和對方的暱稱。</p><div class="dmb" style="align-self:flex-start">${rm.k==="t"?esc(rm.x):rm.k==="s"?"（貼圖）":"（推薦集數）"}</div><textarea id="gcRep" class="input" maxlength="500" rows="3" placeholder="發生了什麼事？（選填）" aria-label="檢舉說明"></textarea><label class="dmchk"><input type="checkbox" id="gcRepBlk" checked> 同時封鎖這個人的訊息</label><div class="dmrow"><button class="btn sm dark" type="submit">送出檢舉</button>${cancel}</div></form>`}
   else{
     const blk=g.m.filter(c=>c.id!==me&&DM.blk[c.id]);
-    const menu=m==="m"?`<div class="dmpanel"><div class="dmrow"><button class="btn sm" data-act="gc-only" type="button">${GC.only?"看全部訊息":"只看推薦集數"}</button><button class="btn sm" data-act="gc-menu" data-v="mem" type="button">成員名單</button>${SOC.fr.some(f=>!g.m.some(c=>c.id===f.id))&&g.m.length<GRP_MAX?`<button class="btn sm" data-act="gi-open" data-v="${g.id}" type="button">${ic("plus",2)}加島友進來</button>`:""}<button class="btn sm" data-act="gc-menu" data-v="del" type="button">${own?"刪除小組":"退出小組"}</button>${cancel}</div><p>${own?"你是組長：按訊息旁的「⋯」可以刪除任何一則訊息；只有你可以刪除小組。":"看到不舒服的訊息，按訊息旁的「⋯」可以檢舉，或封鎖那個人的訊息。"}</p>${blk.map(c=>`<div class="gcblk"><span>已封鎖 ${esc(c.n||"同學")} 的訊息</span><button class="btn sm" data-act="gc-unblk" data-v="${c.id}" type="button">解除封鎖</button></div>`).join("")}</div>`:"";
+    const menu=m==="m"?`<div class="dmpanel"><div class="dmrow"><button class="btn sm" data-act="gc-only" type="button">${GC.only?"看全部訊息":"只看推薦集數"}</button><button class="btn sm" data-act="gc-menu" data-v="mem" type="button">成員名單</button>${SOC.fr.some(f=>!g.m.some(c=>c.id===f.id))&&g.m.length<GRP_MAX?`<button class="btn sm" data-act="gi-open" data-v="${g.id}" type="button">${ic("plus",2)}加島友進來</button>`:""}${own?`<button class="btn sm" data-act="gc-menu" data-v="lnk" type="button">換新連結</button>`:""}<button class="btn sm" data-act="gc-menu" data-v="del" type="button">${own?"刪除小組":"退出小組"}</button>${cancel}</div><p>${own?"你是組長：按訊息旁的「⋯」可以刪除任何一則訊息；只有你可以刪除小組。有陌生人拿到連結時，按「換新連結」讓舊連結失效。":"看到不舒服的訊息，按訊息旁的「⋯」可以檢舉，或封鎖那個人的訊息。"}</p>${blk.map(c=>`<div class="gcblk"><span>已封鎖 ${esc(c.n||"同學")} 的訊息</span><button class="btn sm" data-act="gc-unblk" data-v="${c.id}" type="button">解除封鎖</button></div>`).join("")}</div>`:"";
     const tray=GC.tray==="s"&&!g.mute?`<div class="dmtray dmstks">${stkTray()}</div>`
       :GC.tray==="e"?`<div class="dmtray"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl">${dmPickRows("")}</div></div>`:"";
     const epBtn=`<button class="ib ${GC.tray==="e"?"on":""}" data-act="gc-tray" data-v="e" type="button" aria-label="推薦集數" title="推薦集數">${ic("head",1.8)}</button>`;
@@ -2163,11 +2178,14 @@ function gcList(keep){
 async function gcSend(k,x,gid,bulk){
   const u=CL.user;gid=gid||GC.who;const g=gcG(gid);if(!dmOk()||!g||!x)return false;
   if(k==="e"&&!dmHeard(x)){toast("只能推薦自己聽過或聽到一半的集數");return false}
-  if(k!=="e"&&g.mute){toast("組長暫停了聊天，現在只能推薦集數");return false}
-  if(!bulk){if(Date.now()-GC.lastT<1000){toast("慢一點，一則一則來");return false}GC.lastT=Date.now()}
+  if(k==="t"&&GC_LINK.test(x)){toast("小組聊天不能貼網址（防詐騙連結）。想分享集數，按耳機按鈕推薦");return false}
+  const nowT=Date.now(),hist=(GC.hist[gid]=(GC.hist[gid]||[]).filter(t=>nowT-t<60000));
+  if(nowT-(hist[hist.length-1]||0)<GC_GAP){toast("慢一點，一則一則來");return false}
+  if(hist.length>=GC_PER_MIN){toast(`傳太快了，休息一下：每分鐘最多 ${GC_PER_MIN} 則`);return false}
+  hist.push(nowT);
   const re=!bulk&&gid===GC.who&&GC.re&&/^[a-z0-9.]{1,40}$/.test(GC.re)?GC.re:"";if(re){GC.re="";gcUI()}
-  try{await FB.batchP([["set",`grp/${gid}/msg/${Date.now().toString(36)+rid(6)}`,Object.assign({from:u.uid,n:nameOf().slice(0,24),k,x,at:"$now"},re?{r:re}:{})]]);return true}
-  catch(e){console.warn("gc send",e);const pd=e&&e.code==="permission-denied";toast(pd?"傳不出去：你可能已經不在這個小組了":"沒有傳出去，請檢查網路後再試");
+  try{await FB.batchP([["set",`grp/${gid}/msg/${Date.now().toString(36)+rid(6)}`,Object.assign({from:u.uid,n:nameOf().slice(0,24),k,x,at:"$now"},re?{r:re}:{})],["set",`grp/${gid}/rl/${u.uid}`,{at:"$now"}]]);return true}
+  catch(e){console.warn("gc send",e);const pd=e&&e.code==="permission-denied";hist.pop();toast(pd?"傳不出去，等幾秒再試一次；一直不行的話，可能是你已經不在這個小組了":"沒有傳出去，請檢查網路後再試");
     if(pd){SOC.at=0;socLoad().then(()=>{if(GC.who)gcUI()})}return false}
 }
 /** 收回自己的訊息；組長可以刪任何一則（以前的小組推薦也一樣） */
@@ -2196,6 +2214,9 @@ async function gcReport(form){
 }
 /** 刪掉小組的群聊訊息：only＝只刪某個人傳的（刪除雲端紀錄時），不給＝全部（組長刪除小組時） */
 async function gcPurge(gid,only){let ms=await FB.listP(`grp/${gid}/msg`).catch(()=>[]);if(only)ms=ms.filter(m=>m.from===only);
+  if(only)await FB.delP(`grp/${gid}/rl/${only}`).catch(()=>{});
+  else{const ex=[["del",`grp/${gid}/k/code`]];for(const k of ["ban","rl"])for(const d of await FB.listP(`grp/${gid}/${k}`).catch(()=>[]))ex.push(["del",`grp/${gid}/${k}/${d.id}`]);
+    for(let i=0;i<ex.length;i+=400)await FB.batchP(ex.slice(i,i+400)).catch(()=>{})}
   for(let i=0;i<ms.length;i+=400)await FB.batchP(ms.slice(i,i+400).map(m=>["del",`grp/${gid}/msg/${m.id}`])).catch(()=>{})}
 /** 刪除雲端紀錄時一併清掉島友資料：解除所有島友、退出小組（自己建的小組整個刪掉）、刪邀請碼和公開小卡 */
 async function socWipe(){const u=CL.user;if(!socOk())return;try{await dnTurnOff(true)}catch(e){}
@@ -2212,8 +2233,8 @@ async function socWipe(){const u=CL.user;if(!socOk())return;try{await dnTurnOff(
   SOCL={};socW();SOC.loaded=false;SOC.fr=[];SOC.grps=[];SOC.rq=[];dmStop();gcStop()}
 /** 打開邀請連結：?join=碼（個人）或 ?grp=小組 */
 (function socBoot(){try{const q=new URLSearchParams(location.search),j=q.get("join"),g=q.get("grp");
-  if(!(j||g)||!/^[a-z0-9]{8,20}$/.test(j||g))return;
-  SOCL.pend={k:j?"p":"g",c:j||g};socW();history.replaceState(null,"",location.pathname+"#home")}catch(e){}})();
+  if(!(j||g)||!/^[a-z0-9]{8,20}$/.test(j||g))return;const k=q.get("k")||"";
+  SOCL.pend={k:j?"p":"g",c:j||g,j:!j&&/^[a-z0-9]{8,20}$/.test(k)?k:""};socW();history.replaceState(null,"",location.pathname+"#home")}catch(e){}})();
 async function socJoinSheet(){
   const p=SOCL.pend;if(!p)return;
   const head=`<div class="qhead"><b style="font-size:19px;font-weight:600">${p.k==="p"?"島友邀請":"加入小組"}</b><button class="btn sm icon ghost" data-act="fr-no" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
@@ -5504,11 +5525,14 @@ document.addEventListener("click",ev=>{
   if(a==="dm-rec"){dmRecSheet(id);return}
   if(a==="dm-sel"){DM.sel.has(v)?DM.sel.delete(v):DM.sel.add(v);const el=document.getElementById("recSheet"),top=document.getElementById("sheet").scrollTop;if(el){el.innerHTML=dmRecInner();document.getElementById("sheet").scrollTop=top;const b=el.querySelector(`[data-v="${v}"]`);if(b)b.focus()}return}
   if(a==="dm-rec-go"){dmRecGo(t);return}
-  if(a==="grp-leave"){const g=v;socDo(()=>FB.batchP([["del",`grp/${g}/m/${CL.user.uid}`],["del",`users/${CL.user.uid}/grps/${g}`]]),"已退出小組");return}
+  if(a==="grp-leave"){const g=v;socDo(()=>FB.batchP([["del",`grp/${g}/m/${CL.user.uid}`],["del",`users/${CL.user.uid}/grps/${g}`],["del",`grp/${g}/rl/${CL.user.uid}`]]),"已退出小組");return}
   if(a==="grp-del"){socDo(()=>socDelGrp(v),"小組刪掉了");return}
-  if(a==="grp-kick"){const g=v,id=t.dataset.id;socDo(()=>FB.delP(`grp/${g}/m/${id}`),"已移出小組");return}
+  if(a==="grp-kick"){const g=v,id=t.dataset.id;socDo(()=>FB.delP(`grp/${g}/m/${id}`),"已移出小組，對方還能用連結再加入");return}
+  if(a==="grp-ban"){const g=v,id=t.dataset.id,gg=gcG(g),c=gg&&gg.m.find(x=>x.id===id);socDo(()=>FB.batchP([["del",`grp/${g}/m/${id}`],["set",`grp/${g}/ban/${id}`,{n:String((c&&c.n)||"同學").slice(0,24),at:Date.now()}]]),"已移出，對方不能再加入這個小組");return}
+  if(a==="grp-unban"){const g=v,id=t.dataset.id;socDo(()=>FB.delP(`grp/${g}/ban/${id}`),"解除了，對方可以再用連結加入");return}
+  if(a==="gc-newlink"){gcNewLink();return}
   if(a==="fr-no"){delete SOCL.pend;socW();closeSheet();return}
-  if(a==="fr-yes"){const p=SOCL.pend;delete SOCL.pend;socW();if(!p)return;closeSheet();socDo(()=>p.k==="p"?socAccept(p.c):socJoinGrp(p.c),p.k==="p"?"成為島友了！明天起可以看到彼此有沒有打卡":"加入小組了！").then(()=>{if(route==="home")render()});return}
+  if(a==="fr-yes"){const p=SOCL.pend;delete SOCL.pend;socW();if(!p)return;closeSheet();socDo(()=>p.k==="p"?socAccept(p.c):socJoinGrp(p.c,p.j),p.k==="p"?"成為島友了！明天起可以看到彼此有沒有打卡":"加入小組了！").then(()=>{if(route==="home")render()});return}
   if(a==="cloud-in"){ev.preventDefault();cloudSignIn();return}
   if(a==="cloud-out"){cloudSignOut();return}
   if(a==="cloud-now"){cloudSync(undefined,true);return}

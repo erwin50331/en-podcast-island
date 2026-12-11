@@ -9,6 +9,10 @@ service cloud.firestore {
     function me() { return request.auth != null ? request.auth.uid : null; }
     function signedIn() { return request.auth != null; }
     // 回覆某一則訊息：r＝被回覆那一則的代號（可省略），只能是代號、不能夾帶文字
+    // 小組聊天不能貼網址（防詐騙連結）：http(s)、www.、常見網域結尾、短網址
+    function hasLink(t) {
+      return t.lower().matches('[\\s\\S]*(https?:|www\\.|t\\.me/|\\.(com|net|org|tw|cc|io|ly|gg|xyz|top|app|link|site|shop|vip)([^a-z]|$))[\\s\\S]*');
+    }
     function okReply(x) { return !('r' in x) || (x.r is string && x.r.matches('^[a-z0-9.]{1,40}$')); }
     // 公開小卡只能有這幾個欄位：n 名字、lv 等級、an 動物、d 最近幾天 {日期: 1 打卡 / 2 請假}、st 目前連續打卡天數（可省略）、at 更新時間
     function okCard(x) {
@@ -92,16 +96,47 @@ service cloud.firestore {
       allow delete: if resource.data.owner == me();
       match /m/{uid} {
         allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
-        allow create, update: if me() == uid && okCard(request.resource.data)
-          && exists(/databases/$(database)/documents/grp/$(gid));
+        // 自己更新自己的成員小卡
+        allow update: if me() == uid && okCard(request.resource.data);
+        // 用小組連結自己加入：沒被組長擋在門外；小組有邀請碼時（k/code），要同一批寫入把正確的碼記在自己的 users/{uid}/grps/{gid}.c
+        allow create: if me() == uid && okCard(request.resource.data)
+          && exists(/databases/$(database)/documents/grp/$(gid))
+          && !exists(/databases/$(database)/documents/grp/$(gid)/ban/$(uid))
+          && (!exists(/databases/$(database)/documents/grp/$(gid)/k/code)
+              || getAfter(/databases/$(database)/documents/users/$(uid)/grps/$(gid)).data.c
+                 == get(/databases/$(database)/documents/grp/$(gid)/k/code).data.c);
         // 成員可以把自己的島友直接加進小組：要互為島友、沒被對方封鎖，小卡必須是對方公開小卡的原樣（對方可以自己退出）
         allow create: if signedIn() && me() != uid && okCard(request.resource.data)
           && exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()))
           && exists(/databases/$(database)/documents/pub/$(me())/f/$(uid))
           && exists(/databases/$(database)/documents/pub/$(uid)/f/$(me()))
           && !exists(/databases/$(database)/documents/users/$(uid)/blk/$(me()))
+          && !existsAfter(/databases/$(database)/documents/grp/$(gid)/ban/$(uid))
           && request.resource.data == get(/databases/$(database)/documents/pub/$(uid)).data;
         // 自己退出，或組長移除成員（組長刪除小組時也會用到）
+        allow delete: if me() == uid || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+      }
+      // 小組邀請碼：grp/{gid}/k/code {c, at}。連結是 ?grp=小組&k=碼；組長換新的碼，舊連結就失效。只有成員讀得到，只有組長能改
+      match /k/{kid} {
+        allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
+        allow write: if kid == 'code' && get(/databases/$(database)/documents/grp/$(gid)).data.owner == me()
+          && request.resource.data.keys().hasOnly(['c', 'at'])
+          && request.resource.data.c is string && request.resource.data.c.matches('^[a-z0-9]{8,20}$');
+        allow delete: if get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+      }
+      // 不能再加入的名單：grp/{gid}/ban/{uid} {n, at}。組長移出成員時可以選擇加進來；只有組長讀寫
+      match /ban/{uid} {
+        allow read, delete: if get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+        allow create, update: if get(/databases/$(database)/documents/grp/$(gid)).data.owner == me() && uid != me()
+          && request.resource.data.keys().hasOnly(['n', 'at'])
+          && request.resource.data.n is string && request.resource.data.n.size() <= 24;
+      }
+      // 發言限速：grp/{gid}/rl/{uid} {at}。每傳一則訊息要同一批把 at 更新成現在，而且離上一次至少 2 秒
+      match /rl/{uid} {
+        allow read: if me() == uid || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+        allow create, update: if me() == uid
+          && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+          && (resource == null || request.time >= resource.data.at + duration.value(2, 's'));
         allow delete: if me() == uid || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
       }
       // 小組推薦集數：只有成員看得到、能推薦；內容只能是一個集數代號（不能打字）。本人或組長可以刪
@@ -116,7 +151,7 @@ service cloud.firestore {
         allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
       }
       // 小組群聊：grp/{gid}/msg/{id} {from, n 暱稱, k: t 文字 / s 貼圖 / e 推薦集數, x: 內容, at, r: 回覆哪一則（可省略）}。
-      // 只有成員讀得到、能傳；被移出小組就讀不到。文字最多 300 字，不能傳照片。時間用伺服器時間。
+      // 只有成員讀得到、能傳；被移出小組就讀不到。文字最多 300 字，不能傳照片、不能貼網址。時間用伺服器時間。每人至少隔 2 秒才能再傳（見 rl）。
       // 組長暫停聊天（mute）時只能推薦集數。本人可以收回自己的訊息，組長可以刪任何一則。
       match /msg/{mid} {
         allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
@@ -126,7 +161,8 @@ service cloud.firestore {
           && request.resource.data.n is string && request.resource.data.n.size() <= 24
           && request.resource.data.k in ['t', 's', 'e']
           && request.resource.data.x is string && request.resource.data.x.size() >= 1
-          && (request.resource.data.k == 't' ? request.resource.data.x.size() <= 300 : request.resource.data.x.matches('^[A-Za-z0-9_-]{1,40}$'))
+          && (request.resource.data.k == 't' ? (request.resource.data.x.size() <= 300 && !hasLink(request.resource.data.x)) : request.resource.data.x.matches('^[A-Za-z0-9_-]{1,40}$'))
+          && getAfter(/databases/$(database)/documents/grp/$(gid)/rl/$(me())).data.at == request.time
           && request.resource.data.at == request.time
           && okReply(request.resource.data)
           && (request.resource.data.k == 'e' || get(/databases/$(database)/documents/grp/$(gid)).data.get('mute', false) != true);
