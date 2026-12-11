@@ -4387,7 +4387,7 @@ function vHistory(){
 const PACKS_URL="data/packs.json",PK_KEY="pq-packs-known";
 let packsAt=0;
 /* ---------- SIMILAR EPISODES: data/similar.json, worked out ahead of time by scripts/similar.py (the site itself never calls an AI) ---------- */
-let SIM={};const SIM_MIN=58; // below this score the match is too loose to show
+let SIM={};const SIM_MIN=60; // 12/11 Erwin：不夠相近就不列（舊做法 58）
 async function loadSim(){
   try{const r=await fetch("data/similar.json",{cache:"no-cache"});if(!r.ok)return;const d=await r.json();
     if(!Array.isArray(d.ids)||!Array.isArray(d.top))return;const m={};

@@ -18,7 +18,7 @@ import argparse, hashlib, json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODEL = "BAAI/bge-m3"   # open-source, multilingual (the data mixes English and Chinese)
 TOP_K = 10              # neighbours kept per episode (the site shows up to 6)
-SAME_SHOW_CAP = 1       # at most this many of the K come from the episode's own show (Erwin: spread across shows)
+SAME_SHOW_CAP = 2       # at most this many of the K come from the episode's own show (Erwin 12/11: same show first, max 2)
 
 ISLES = {"uk": "英倫小鎮", "us": "美國公路", "au": "紐澳海岸", "work": "職場英文", "know": "知識森林"}
 ISLE_EN = {"uk": "British Town", "us": "American Road", "au": "AU / NZ Coast",
@@ -49,18 +49,18 @@ def show_meta(index_html=ROOT / "index.html"):
     return out
 
 
+TEXT_RECIPE = "topic-v2"  # 2026-12-11: topic text only (the word lists made every episode look alike)
+
+
 def episode_text(p):
-    """The text that gets embedded. Only fields already published in packs.json."""
+    """The text that gets embedded: what the episode is about. Only fields already published in packs.json.
+
+    Title, the episode description and the "story" questions (which ask what the episode says).
+    The usage questions and word lists are left out on purpose: they are mostly general English
+    phrases, so they pulled unrelated episodes together (tested 2026-12-11).
+    """
     parts = [p.get("title", ""), p.get("desc", "")]
-    for q in p.get("questions", []):
-        word = q.get("word", "")
-        zh = q.get("zh", "")
-        if word:
-            parts.append(f"{word}（{zh}）" if zh else word)
-        if q.get("ex"):
-            parts.append(q["ex"])
-        if q.get("kind") == "story":      # story questions say what the episode is about
-            parts.append(q["q"])
+    parts += [q["q"] for q in p.get("questions", []) if q.get("kind") == "story"]
     return "\n".join(s.strip() for s in parts if s and s.strip())
 
 
@@ -101,7 +101,7 @@ def top_similar(vectors, packs, k=TOP_K, same_show_cap=SAME_SHOW_CAP):
 def source_hash(packs):
     """Changes whenever any embedded text changes, so --check can spot a stale file."""
     h = hashlib.sha256()
-    h.update(f"k{TOP_K}c{SAME_SHOW_CAP}".encode())   # changing the settings also marks the file stale
+    h.update(f"k{TOP_K}c{SAME_SHOW_CAP}{TEXT_RECIPE}".encode())   # changing the settings also marks the file stale
     for p in packs:
         h.update(p["id"].encode())
         h.update(episode_text(p).encode("utf8"))
