@@ -1908,10 +1908,11 @@ async function socLoad(){
     for(const g of gl){
       const info=await FB.getP(`grp/${g.id}`).catch(()=>null);
       if(!info){FB.delP(`users/${u.uid}/grps/${g.id}`).catch(()=>{});continue} // 組長刪掉了
+      if(info.mute===true&&info.owner===u.uid)FB.setP(`grp/${g.id}`,{name:info.name,owner:info.owner,at:info.at||Date.now()}).catch(()=>{}); // 暫停聊天功能已拿掉：以前暫停過的小組自動恢復
       let m=[];try{m=await FB.listP(`grp/${g.id}/m`)}catch(e){m=[]}
       if(!m.some(x=>x.id===u.uid)){FB.delP(`users/${u.uid}/grps/${g.id}`).catch(()=>{});continue} // 被移出小組
       let rec=[];try{rec=await FB.listP(`grp/${g.id}/rec`)}catch(e){rec=[]}
-      grps.push({id:g.id,name:info.name,owner:info.owner,at:info.at||0,mute:info.mute===true,m:m.sort((a,b)=>(a.n||"").localeCompare(b.n||"")),rec:rec.filter(r=>epOn(r.x)).sort((a,b)=>(b.at||0)-(a.at||0))});
+      grps.push({id:g.id,name:info.name,owner:info.owner,at:info.at||0,mute:false,m:m.sort((a,b)=>(a.n||"").localeCompare(b.n||"")),rec:rec.filter(r=>epOn(r.x)).sort((a,b)=>(b.at||0)-(a.at||0))});
     }
     SOC.fr=fr.sort((a,b)=>(a.n||"").localeCompare(b.n||""));SOC.grps=grps;SOC.loaded=true;SOC.at=Date.now();
     SOC.rq=rq.filter(r=>!fr.some(f=>f.id===r.id)).sort((a,b)=>(b.at||0)-(a.at||0));dmStart();
@@ -2077,7 +2078,7 @@ async function socDelGrp(gid){const u=CL.user,g=SOC.grps.find(x=>x.id===gid);
   await FB.batchP((g?g.rec:[]).map(r=>["del",`grp/${gid}/rec/${r.id}`]).concat((g?g.m:[]).map(c=>["del",`grp/${gid}/m/${c.id}`])).concat([["del",`grp/${gid}`],["del",`users/${u.uid}/grps/${gid}`]]))}
 /* ---------- 小組群聊：全組一起聊天（打字、打氣貼圖、推薦集數；不能傳照片）----------
    Firestore（規則見 firestore.rules）：grp/{gid}/msg/{id}＝{from,n 暱稱,k:t 文字/s 貼圖/e 推薦集數,x,at 伺服器時間}。只有成員讀得到。
-   本人可以收回自己的訊息，組長可以刪任何一則；組長可以暫停聊天（grp.mute，暫停時只能推薦集數）。
+   本人可以收回自己的訊息，組長可以刪任何一則。只有組長能刪除小組，組員只能退出。（暫停聊天功能 12/11 已拿掉，規則裡的 mute 欄位不再使用）
    我讀到哪：users/{uid}/dmrd/g_{gid}（和私訊的已讀放一起）。封鎖沿用私訊的封鎖名單：被我封鎖的人，在小組裡的訊息我也看不到。
    以前的「小組推薦集數」（grp/{gid}/rec）會照時間排進聊天裡，當成推薦集數的訊息。 */
 const GC={who:null,msgs:null,unsub:null,subs:{},last:{},init:{},tAt:{},tray:"",menu:"",sel:"",only:false,lastT:0};
@@ -2089,7 +2090,7 @@ const gcUnread=()=>CL.user&&SOC.loaded?SOC.grps.filter(gcNew):[];
 const gcPv=(g,l)=>{if(!l)return "";const me=CL.user.uid,w=l.from===me?"你":(gcWho(g,l).n||"同學");return w+"："+(l.k==="s"?"貼圖 "+((dmStk(l.x)||[])[2]||""):l.k==="e"?"推薦了一集":l.x||"")};
 /** 島友頁小組卡上的「小組聊天」入口（有新訊息時金框＋金點） */
 function gcRow(g){const l=GC.last[g.id],nw=gcNew(g),hid=l&&DM.blk[l.from];
-  return `<button class="gcrow ${nw?"new":""}" data-act="gc-open" data-v="${g.id}" type="button" aria-label="打開「${esc(g.name)}」的小組聊天${nw?"（有新訊息）":""}"><i>${ic("chat",1.8)}${nw?`<u class="dmdot"></u>`:""}</i><span><b>小組聊天</b><small>${g.mute?"聊天暫停中，現在只能推薦集數":l&&!hid?esc(gcPv(g,l)):"全組一起聊天、送貼圖、推薦集數"}</small></span>${ic("arrow",2)}</button>`}
+  return `<button class="gcrow ${nw?"new":""}" data-act="gc-open" data-v="${g.id}" type="button" aria-label="打開「${esc(g.name)}」的小組聊天${nw?"（有新訊息）":""}"><i>${ic("chat",1.8)}${nw?`<u class="dmdot"></u>`:""}</i><span><b>小組聊天</b><small>${l&&!hid?esc(gcPv(g,l)):"全組一起聊天、送貼圖、推薦集數"}</small></span>${ic("arrow",2)}</button>`}
 /** 每個小組各訂閱「最後一則訊息」，用來顯示預覽和新訊息金點 */
 function gcWatch(){if(!dmOk())return;const ids=new Set(SOC.grps.map(g=>g.id));
   for(const id of Object.keys(GC.subs))if(!ids.has(id)){try{GC.subs[id]()}catch(e){}delete GC.subs[id];delete GC.last[id];delete GC.init[id];if(GC.who===id)dmExit()}
@@ -2121,7 +2122,7 @@ const gcAll=g=>(g.rec||[]).map(r=>({id:"r."+r.id,from:r.from,n:r.n,k:"e",x:r.x,a
 function gcUI(){
   const sh=document.getElementById(DM.pane?"dmPane":"dmSheet"),g=gcG(GC.who);if(!sh)return;if(!g){dmExit();return}
   const me=CL.user.uid,own=g.owner===me,inp=document.getElementById("gcIn"),val=inp?inp.value:"",foc=inp&&document.activeElement===inp,m=GC.menu,gn=esc(g.name);
-  const head=`<div class="dmhd"><button class="ib" data-act="friends" type="button" aria-label="回到島友">${ic("back",2)}</button><span class="frav">${ic("users",1.8)}</span><div class="grow"><b>${gn}</b><small>${g.m.length} 人的小組聊天${g.mute?"・聊天暫停中":""}${GC.only?"・只看推薦集數":""}</small></div>${g.m.length>1?`<button class="ib ${m==="rk"?"on":""}" data-act="gc-menu" data-v="rk" type="button" aria-label="連續打卡排行" title="連續打卡排行" aria-expanded="${m==="rk"}">${ic("fire",1.8)}</button>`:""}<button class="ib" data-act="gc-menu" data-v="m" type="button" aria-label="更多：成員名單、只看推薦集數${own?"、暫停聊天、刪除小組":"、退出小組"}" aria-expanded="${m==="m"}">${ic("dots",3)}</button><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
+  const head=`<div class="dmhd"><button class="ib" data-act="friends" type="button" aria-label="回到島友">${ic("back",2)}</button><span class="frav">${ic("users",1.8)}</span><div class="grow"><b>${gn}</b><small>${g.m.length} 人的小組聊天${GC.only?"・只看推薦集數":""}</small></div>${g.m.length>1?`<button class="ib ${m==="rk"?"on":""}" data-act="gc-menu" data-v="rk" type="button" aria-label="連續打卡排行" title="連續打卡排行" aria-expanded="${m==="rk"}">${ic("fire",1.8)}</button>`:""}<button class="ib" data-act="gc-menu" data-v="m" type="button" aria-label="更多：成員名單、只看推薦集數${own?"、刪除小組":"、退出小組"}" aria-expanded="${m==="m"}">${ic("dots",3)}</button><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
   const cancel=`<button class="btn sm" data-act="gc-menu" data-v="" type="button">取消</button>`;
   const rm=m==="rep"?gcAll(g).find(x=>x.id===GC.sel):null;
   let body;
@@ -2133,7 +2134,7 @@ function gcUI(){
     body=`<form class="dmpanel" data-form="gc-report"><b>檢舉 ${esc(w.n||"同學")} 的訊息</b><p>看到騷擾、不舒服或不當的訊息，請告訴站長。送出時會附上這則訊息、小組最近 20 則訊息，以及你和對方的暱稱。</p><div class="dmb" style="align-self:flex-start">${rm.k==="t"?esc(rm.x):rm.k==="s"?"（貼圖）":"（推薦集數）"}</div><textarea id="gcRep" class="input" maxlength="500" rows="3" placeholder="發生了什麼事？（選填）" aria-label="檢舉說明"></textarea><label class="dmchk"><input type="checkbox" id="gcRepBlk" checked> 同時封鎖這個人的訊息</label><div class="dmrow"><button class="btn sm dark" type="submit">送出檢舉</button>${cancel}</div></form>`}
   else{
     const blk=g.m.filter(c=>c.id!==me&&DM.blk[c.id]);
-    const menu=m==="m"?`<div class="dmpanel"><div class="dmrow"><button class="btn sm" data-act="gc-only" type="button">${GC.only?"看全部訊息":"只看推薦集數"}</button><button class="btn sm" data-act="gc-menu" data-v="mem" type="button">成員名單</button>${SOC.fr.some(f=>!g.m.some(c=>c.id===f.id))&&g.m.length<GRP_MAX?`<button class="btn sm" data-act="gi-open" data-v="${g.id}" type="button">${ic("plus",2)}加島友進來</button>`:""}${own?`<button class="btn sm" data-act="gc-mute" type="button">${g.mute?"恢復聊天":"暫停聊天"}</button>`:""}<button class="btn sm" data-act="gc-menu" data-v="del" type="button">${own?"刪除小組":"退出小組"}</button>${cancel}</div><p>${own?"你是組長：按訊息旁的「⋯」可以刪除任何一則訊息。暫停聊天後，全組只能推薦集數，不能打字或傳貼圖。":"看到不舒服的訊息，按訊息旁的「⋯」可以檢舉，或封鎖那個人的訊息。"}</p>${blk.map(c=>`<div class="gcblk"><span>已封鎖 ${esc(c.n||"同學")} 的訊息</span><button class="btn sm" data-act="gc-unblk" data-v="${c.id}" type="button">解除封鎖</button></div>`).join("")}</div>`:"";
+    const menu=m==="m"?`<div class="dmpanel"><div class="dmrow"><button class="btn sm" data-act="gc-only" type="button">${GC.only?"看全部訊息":"只看推薦集數"}</button><button class="btn sm" data-act="gc-menu" data-v="mem" type="button">成員名單</button>${SOC.fr.some(f=>!g.m.some(c=>c.id===f.id))&&g.m.length<GRP_MAX?`<button class="btn sm" data-act="gi-open" data-v="${g.id}" type="button">${ic("plus",2)}加島友進來</button>`:""}<button class="btn sm" data-act="gc-menu" data-v="del" type="button">${own?"刪除小組":"退出小組"}</button>${cancel}</div><p>${own?"你是組長：按訊息旁的「⋯」可以刪除任何一則訊息；只有你可以刪除小組。":"看到不舒服的訊息，按訊息旁的「⋯」可以檢舉，或封鎖那個人的訊息。"}</p>${blk.map(c=>`<div class="gcblk"><span>已封鎖 ${esc(c.n||"同學")} 的訊息</span><button class="btn sm" data-act="gc-unblk" data-v="${c.id}" type="button">解除封鎖</button></div>`).join("")}</div>`:"";
     const tray=GC.tray==="s"&&!g.mute?`<div class="dmtray dmstks">${stkTray()}</div>`
       :GC.tray==="e"?`<div class="dmtray"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl">${dmPickRows("")}</div></div>`:"";
     const epBtn=`<button class="ib ${GC.tray==="e"?"on":""}" data-act="gc-tray" data-v="e" type="button" aria-label="推薦集數" title="推薦集數">${ic("head",1.8)}</button>`;
@@ -2166,7 +2167,7 @@ async function gcSend(k,x,gid,bulk){
   if(!bulk){if(Date.now()-GC.lastT<1000){toast("慢一點，一則一則來");return false}GC.lastT=Date.now()}
   const re=!bulk&&gid===GC.who&&GC.re&&/^[a-z0-9.]{1,40}$/.test(GC.re)?GC.re:"";if(re){GC.re="";gcUI()}
   try{await FB.batchP([["set",`grp/${gid}/msg/${Date.now().toString(36)+rid(6)}`,Object.assign({from:u.uid,n:nameOf().slice(0,24),k,x,at:"$now"},re?{r:re}:{})]]);return true}
-  catch(e){console.warn("gc send",e);const pd=e&&e.code==="permission-denied";toast(pd?"傳不出去：你可能已經不在這個小組，或組長暫停了聊天":"沒有傳出去，請檢查網路後再試");
+  catch(e){console.warn("gc send",e);const pd=e&&e.code==="permission-denied";toast(pd?"傳不出去：你可能已經不在這個小組了":"沒有傳出去，請檢查網路後再試");
     if(pd){SOC.at=0;socLoad().then(()=>{if(GC.who)gcUI()})}return false}
 }
 /** 收回自己的訊息；組長可以刪任何一則（以前的小組推薦也一樣） */
@@ -2178,11 +2179,6 @@ function gcBlock(id,on){const u=CL.user;if(!u||!id)return;GC.sel="";GC.menu="";
   if(on){DM.blk[id]=1;FB.setP(`users/${u.uid}/blk/${id}`,{at:Date.now()}).then(()=>toast("已封鎖：你不會再看到這個人在小組的訊息，對方也不能私訊你"),()=>{delete DM.blk[id];gcUI();toast("沒有成功，請稍後再試")})}
   else{delete DM.blk[id];FB.delP(`users/${u.uid}/blk/${id}`).then(()=>toast("已解除封鎖"),()=>{DM.blk[id]=1;gcUI()})}
   gcUI();dmBadges()}
-/** 組長暫停／恢復聊天：暫停時全組只能推薦集數 */
-async function gcMute(){const g=gcG(GC.who);if(!g||g.owner!==CL.user.uid)return;const v=!g.mute;GC.menu="";GC.tray="";
-  try{await FB.setP(`grp/${g.id}`,{name:g.name,owner:g.owner,at:g.at||Date.now(),mute:v});g.mute=v;toast(v?"聊天暫停了，全組現在只能推薦集數":"聊天恢復了")}
-  catch(e){console.warn("gc mute",e);toast("沒有成功，請稍後再試")}
-  gcUI();socUI()}
 /** 檢舉小組裡的一則訊息：送到站長的「聯絡我」表單（附這則訊息和最近 20 則） */
 async function gcReport(form){
   const g=gcG(GC.who),u=CL.user;if(!g||!u)return;const all=gcAll(g),m=all.find(x=>x.id===GC.sel);if(!m)return;
@@ -5489,7 +5485,6 @@ document.addEventListener("click",ev=>{
   if(a==="gc-rep"){GC.sel=v;GC.menu="rep";GC.tray="";gcUI();return}
   if(a==="gc-blk"){gcBlock(v,true);return}
   if(a==="gc-unblk"){gcBlock(v,false);return}
-  if(a==="gc-mute"){gcMute();return}
   if(a==="dm-menu"){DM.menu=DM.menu===v?"":v;DM.tray="";dmUI();return}
   if(a==="ph-pick"){const i=document.getElementById("phFile");if(i)i.click();return}
   if(a==="ph-send"){phSend();return}
