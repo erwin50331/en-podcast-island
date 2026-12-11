@@ -3371,6 +3371,9 @@ function vHome(){
       <button class="tile lift rise tbtn" ${I()} data-act="t-quiz" type="button" aria-label="答對題數，點開看最近的挑戰"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("check",2)}</div><div class="lab">答對題數</div><div class="big">${cnt(S.stats.correct)}</div><div class="note">正確率 <b>${pct}%</b>・共 ${S.stats.answered} 題</div></button>
       <button class="tile lift rise tbtn" ${I()} data-act="t-words" type="button" aria-label="單字本，點開看最近收集的單字"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("words",2)}</div><div class="lab">單字本</div><div class="big">${cnt(Object.keys(S.words).length)}</div><div class="note"><b>+${td.w}</b> 今天</div></button>
     </div>`;
+  /* 手機版：打卡腳印和口音組成對調（Erwin 2026-12-11），電腦版不變 */
+  const pawHtml=()=>`<section class="card rise" id="pawCard" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽滿目標或聽完一集就踩一腳，今日任務全完成變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${pawToggle()}<button class="btn sm lvbtn" data-act="leave" type="button">${suitcase()}請假</button></div></section>`;
+  const accHtml=()=>`<section class="card rise" ${I()}>${accentMix()}</section>`;
   const misHtml=()=>`<section class="card rise" id="misCard" ${I()}><div class="hd"><div><h2>今日任務</h2><div class="sub">全部完成就拿到今天的金色腳印</div></div>${mis.every(m=>m[0])?`<span class="pill gold">完成</span>`:""}</div>
       <div class="missions">${mis.map(m=>`<div class="mis ${m[0]?"done":""}"><span class="box">${m[0]?ic("check",2.4):""}</span><span class="t">${m[1]}</span><span class="c num">${m[2]}</span></div>`).join("")}</div>
       <button class="btn dark" data-act="quick" type="button" style="width:100%;margin-top:14px">${ic("bolt",1.8)}現在就來 3 題</button></section>`;
@@ -3404,12 +3407,12 @@ function vHome(){
 
   <div class="split2">
     <section class="card rise" ${I()}>${listenChart()}</section>
-    <section class="card rise" ${I()}>${accentMix()}</section>
+    ${misPhone?pawHtml():accHtml()}
   </div>
 
   <div class="split">
     ${misPhone?"":misHtml()}
-    <section class="card rise" id="pawCard" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽滿目標或聽完一集就踩一腳，今日任務全完成變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${pawToggle()}<button class="btn sm lvbtn" data-act="leave" type="button">${suitcase()}請假</button></div></section>
+    ${misPhone?accHtml():pawHtml()}
     <section class="card rise" ${I()}><div class="hd"><div><h2>待挑戰</h2><div class="sub">聽完還沒考的集數</div></div></div>
       ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集，這裡就會出現待挑戰的集數。</p>`}
     </section>
