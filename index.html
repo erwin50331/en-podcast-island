@@ -5493,13 +5493,23 @@ const TOURP=(()=>{
     ${card(24,96,172,74,16)}${tx(36,117,"手機和電腦一起玩",{s:11,w:600})}${tx(36,131,"按右上角登入 Google 帳號",{s:8,c:MUTE})}${tx(36,143,"兩邊的進度會自動合併",{s:8,c:MUTE})}${tx(36,159,"不想登入：更多 → 備份檔",{s:8,c:MUTE})}
     <rect x="16" y="196" width="188" height="172" rx="23" fill="rgba(20,20,24,.18)"/><rect x="22" y="204" width="176" height="158" rx="18" fill="#FFFFFF"/>${tx(36,224,"更多",{s:11.5,w:600})}
     ${["統計","安裝 App","備份檔","新手導覽"].map((t,k)=>{const y=232+k*31;return `<rect x="32" y="${y}" width="156" height="26" rx="10" fill="${k===3?"#FBF6E8":"#F7F7F5"}" stroke="${k===3?"#C9A35A":LINE}" stroke-width="${k===3?1.6:1}"/><rect x="38" y="${y+5}" width="16" height="16" rx="5" fill="#FFFFFF" stroke="${LINE}"/>${tx(62,y+17,t,{s:9.5,w:k===3?600:400})}`}).join("")}`);
-  const pals=phone(`${[30,56,82,108,134].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}<circle cx="178" cy="56" r="12" fill="url(#goldG)"/>${tx(178,60,"A",{s:10,w:600,c:"#2A2210",a:"middle"})}
+  const pals=phone(`${[58,84,110].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}<circle cx="140" cy="56" r="11" fill="#FBF6E8" stroke="#C9A35A" stroke-width="1.6"/><path d="M134.5 51.5h11v7.4h-6.4l-3 2.5v-2.5h-1.6z" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/><circle cx="178" cy="56" r="12" fill="url(#goldG)"/>${tx(178,60,"A",{s:10,w:600,c:"#2A2210",a:"middle"})}
     ${card(24,80,172,128,16)}${tx(36,101,"島友昨天",{s:11.5,w:600})}${tx(36,115,"6 位島友，昨天有 4 位打卡",{s:7.5,c:MUTE})}
     ${[1,1,0,1,2,1].map((st,k)=>{const x=40+(k%4)*39,y=138+Math.floor(k/4)*46;return `<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="9" fill="#FFFFFF" stroke="${LINE}"/><circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="${INK}" stroke-width="1.3"/><circle cx="${x-2.2}" cy="${y-.6}" r=".9" fill="${INK}"/><circle cx="${x+2.2}" cy="${y-.6}" r=".9" fill="${INK}"/><circle cx="${x+11}" cy="${y+11}" r="7" fill="#FFFFFF" stroke="${st===1?"#C9A35A":LINE}" ${st===0?'stroke-dasharray="2 2"':""}/>`+(st===1?`<g transform="translate(${x+11} ${y+11}) scale(.6) translate(${-(x+11)} ${-(y+11)})">${pawd(x+11,y+12,1)}</g>`:st===2?`<rect x="${x+7.5}" y="${y+8.5}" width="7" height="5" rx="1.4" fill="none" stroke="${MUTE}" stroke-width="1"/>`:"")}).join("")}
     ${card(24,220,172,92,16)}${tx(36,240,"三年二班",{s:11,w:600})}${tx(186,240,"32/40 人",{s:7.5,c:MUTE,a:"end"})}
     <rect x="36" y="250" width="78" height="22" rx="11" fill="#F7F7F5" stroke="${LINE}"/>${tx(75,265,"小組連結",{s:8.5,c:MUTE,a:"middle"})}${pill(120,250,64,"QR Code","dark")}
     ${tx(36,296,"老師投影，全班掃一下就加入",{s:8,c:MUTE})}
-    ${tap(178,56,15)}`);
+    ${tap(140,56,15)}`);
+  const face=(x,y,r=6.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" stroke="${INK}" stroke-width="1.3"/><circle cx="${x-r*.34}" cy="${y-r*.1}" r="${r*.14}" fill="${INK}"/><circle cx="${x+r*.34}" cy="${y-r*.1}" r="${r*.14}" fill="${INK}"/><path d="M${x-r*.3} ${y+r*.34} q${r*.3} ${r*.3} ${r*.6} 0" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>`;
+  const chat=phone(`<path d="M32 50 l-5 5 5 5" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>${face(50,55,9)}${tx(66,53,"Leo",{s:11.5,w:600})}${tx(66,64,"Lv.5・昨天有打卡",{s:7.5,c:MUTE})}<path d="M24 74h172" stroke="${LINE}"/>
+    <rect x="24" y="84" width="104" height="24" rx="12" fill="#FFFFFF" stroke="${LINE}"/>${tx(36,100,"今天聽了哪一集？",{s:9.5})}
+    <rect x="100" y="114" width="96" height="24" rx="12" fill="#16171A"/>${tx(112,130,"這集，推薦給你",{s:9.5,c:"#F6F4EF"})}
+    ${card(72,144,124,50,13)}${cover(79,151,36,1)}${bars(122,155,48)}${pill(122,168,50,"▶ 播放","gold")}
+    <rect x="24" y="202" width="62" height="62" rx="14" fill="#FBF6E8" stroke="#C9A35A" stroke-width="1.4"/>${face(55,226,12)}${tx(55,256,"Well done!",{s:8,w:600,a:"middle"})}
+    <rect x="118" y="202" width="78" height="62" rx="12" fill="#DDDFE3"/><path d="M124 256 l20 -24 13 15 9 -9 24 18z" fill="#B9BCC3"/><circle cx="176" cy="218" r="6" fill="#F2F2F0"/>
+    ${tx(110,288,"打字・貼圖・照片・推薦集數",{s:8,c:MUTE,a:"middle"})}
+    <rect x="24" y="304" width="172" height="40" rx="16" fill="#FFFFFF" stroke="${LINE}"/>${face(42,324,7)}<rect x="56" y="317" width="15" height="13" rx="3" fill="none" stroke="${INK}" stroke-width="1.3"/><path d="M58 328 l4 -5 3 3 2 -2 3 4" fill="none" stroke="${INK}" stroke-width="1"/><rect x="78" y="313" width="78" height="22" rx="11" fill="#F7F7F5" stroke="${LINE}"/>${tx(88,328,"說點什麼",{s:8.5,c:MUTE})}<circle cx="176" cy="324" r="12" fill="#16171A"/><path d="M171 324 l11 -5 -4 11 -2 -5z" fill="#F6F4EF"/>
+    ${tap(42,324,13)}`);
   const hello=`<div class="tourhello"><img src="icons/icon-512.png" alt="" width="132" height="132"><b>Podcast 闖關島</b><span>聽一集・答幾題・收單字</span></div>`;
   return [
     {art:hello,h:"歡迎來到 Podcast 闖關島",p:"這裡把聽英文 Podcast 變成每天一小關：<b>聽一集</b>，回答幾題和這集有關的英文用法，遇到的單字會自動收起來。<br><span class=\"tournote\">題目是 AI 依官方逐字稿或節目說明產生的，不是人工逐題出題，偶爾會有不夠好的題目。</span>"},
@@ -5508,7 +5518,8 @@ const TOURP=(()=>{
     {art:quiz,h:"聽完，再來答題",p:"聽過的集數會出現<b>「考我」</b>，每次 3 題，考的是這集出現的英文用法。「挑戰」裡的每座島，也要<b>先聽過島上的節目</b>才會開放。答對的題目會幫小島蓋東西，會長成什麼樣子，留給你自己發現。"},
     {art:cal,h:"每天踩一個腳印",p:"聽一集就踩下當天的腳印，再答滿 3 題，腳印會變成<b>金色</b>。首頁的「今日任務」會告訴你今天還差什麼。"},
     {art:more,h:"手機和電腦一起玩",p:(cloudOk()?"不用註冊也能玩，進度會存在這台裝置。想在手機和電腦之間同步，按右上角的<b>「登入」</b>用 Google 帳號，兩邊的進度會自動合併。不想登入的話，也可以在<b>「更多 → 備份檔」</b>用檔案搬家。":"不用註冊帳號，進度只存在這台裝置。換手機或清除瀏覽器資料前，記得到<b>「更多 → 備份檔」</b>匯出。")+(cloudOk()?"":"這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。")},
-    ...(cloudOk()?[{art:pals,h:"和島友一起打卡",p:"登入後點右上角的頭像，選<b>「島友」</b>。傳邀請連結給朋友，對方按「接受」就成為島友；老師可以建立<b>班級小組</b>，用 QR Code 讓全班一起加入。每天都看得到彼此<b>昨天有沒有打卡</b>，其他紀錄都看不到。這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。"}]:[])
+    ...(cloudOk()?[{art:pals,h:"和島友一起打卡",p:"用 Google 登入後，點<b>「島友」</b>（手機在右上角，電腦在左邊選單）。傳邀請連結給朋友，對方接受就成為島友；老師可以建<b>班級小組</b>，全班掃 QR Code 加入。彼此只看得到<b>昨天有沒有打卡</b>。"},
+      {art:chat,h:"傳訊息幫島友打氣",p:"點島友旁邊的對話按鈕就能聊天：<b>打字</b>、<b>打氣貼圖</b>、<b>照片</b>，也能把聽過的集數<b>推薦</b>給對方，對方點了就能播。升級會解鎖更多貼圖。<br>這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。"}]:[])
   ];
 })();
 let tourOn=false;
@@ -5542,6 +5553,7 @@ const COACH=[
   {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"島下面就是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。每次的分數記在這頁的「挑戰成績」。"},
   {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數和收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
   {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。喜歡的字按愛心收藏，可以搜尋，也可以遮住中文自己考自己。"},
+  {r:"home",when:cloudOk,sel:["#frBtn",'#sideNav a[href="#friends"]'],h:"島友",p:"用 Google 登入後，邀請朋友當島友，互相看昨天有沒有打卡，還能傳訊息、貼圖、照片和推薦集數。"},
   {r:"home",when:coachPhone,sel:["#moreBtn",'#tabBar [data-act="more"]'],h:"更多",p:"統計、許願池、安裝 App、備份檔"+"，還有深色模式和音效開關，"+"都收在這裡。"},
   {r:"stats",sel:["main .top"],h:"統計",p:"收聽時間、連續天數和答對率都在這一頁，聽得越多，圖表越完整。"},
   {r:"home",when:()=>!coachPhone(),sel:["#helpBtn"],h:"想再看一次",p:"點這個問號，隨時重看這份導覽。"}
