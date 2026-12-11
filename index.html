@@ -2504,7 +2504,7 @@ function markListened(epId,manual,quiet){
   if(manual&&!S.extraEps.some(e=>e.id===ep.id))S.extraEps.push(ep);
   day().l++;S.xp+=gain;
   if(!S.pending.includes(ep.id))S.pending.push(ep.id);
-  save();render();
+  save();render();checkGoal();
   if(quiet)return;
   burst();
   askQuizAfter(ep,gain);
@@ -2578,7 +2578,7 @@ const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dkey(d)};
 const tHead=t=>`<div class="qhead"><b style="font-size:20px;font-weight:600">${t}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>`;
 const tSum=a=>`<div class="tsum">${a.map(([n,l])=>`<div><b class="num">${n}</b><small>${l}</small></div>`).join("")}</div>`;
 function goalSheet(){
-  openSheet(`<div class="gsheet">${tHead("每日目標")}<p class="mute" style="margin:4px 0 14px">每天想聽幾分鐘？</p>
+  openSheet(`<div class="gsheet">${tHead("每日目標")}<p class="mute" style="margin:4px 0 14px">每天想聽幾分鐘？每天第一次達成，送你目標三分之一的 XP（30 分鐘＝10 XP）。</p>
    <div class="goalset">${[15,20,30,45,60].map(g=>`<button class="chip ${goal()===g?"on":""}" data-act="setgoal" data-v="${g}" type="button">${g} 分鐘</button>`).join("")}</div></div>`);
 }
 function streakSheet(){
@@ -3168,7 +3168,17 @@ setInterval(()=>{
   liveToday();
   if(el>=tot&&!listened(e.id)&&!autoDone.has(e.id)){autoDone.add(e.id);pausePlay();markListened(e.id);}
 },1000);
+/* 每日目標獎勵：今天第一次聽滿目標分鐘數，給一次經驗值（目標的三分之一，30 分鐘＝10 XP；Erwin 2026-12-11）。d.g 記已領，一天只給一次 */
+const goalXp=g=>Math.max(5,Math.round((g||30)/3));
+function checkGoal(){
+  if(DEMO)return;const k=today(),d=S.days[k];if(!d||d.g)return;
+  if(minsOn(k)<goal())return;
+  const x=goalXp(goal());d.g=x;S.xp+=x;save();
+  toast(`今天達成每日目標 ${goal()} 分鐘！+${x} XP`);
+  setTimeout(()=>{try{render()}catch(e){}},2700);
+}
 function liveToday(){
+  checkGoal();
   const m=minsOn(today()),g=goal(),p=Math.min(1,m/g);
   const t=document.getElementById("todayMin");if(t)t.textContent=`今天 ${m} 分鐘`;
   const r=document.getElementById("todayRing");if(r){const c=Number(r.getAttribute("stroke-dasharray"));r.style.strokeDashoffset=(c*(1-p)).toFixed(1);const s=r.closest(".ring").querySelector("span");if(s)s.textContent=Math.round(p*100)+"%"}
@@ -3378,7 +3388,7 @@ function vHome(){
           <button class="btn ghost" data-act="q-open" type="button" title="看佇列清單，挑一集播放">${ic("qadd",1.8)}佇列${S.queue.length?` <span class="num">${S.queue.length}</span>`:""}</button>
         </div>
         <div class="txrow">${nowHeart(e)}${simFor(e.id,1).length?`<button class="hfav simhero" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}<span>相似集數</span></button>`:""}${sendBtn(e.id,"hfav simhero","<span>推薦給島友</span>")}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
-        <button class="goal" data-act="goal-open" type="button" aria-label="每日目標 ${goal()} 分鐘，點一下修改" title="點一下改每日目標">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?"・達成！":""}<span class="ged">${ic("edit",2)}</span></small></div></button>
+        <button class="goal" data-act="goal-open" type="button" aria-label="每日目標 ${goal()} 分鐘，點一下修改" title="點一下改每日目標">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?`・達成！${(day().g)?` +${day().g} XP`:""}`:`・達成 +${goalXp(goal())} XP`}<span class="ged">${ic("edit",2)}</span></small></div></button>
       </div>
       <div class="vinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
         <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armG)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armG)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></div>
@@ -4454,7 +4464,7 @@ function vStats(){
       <div style="margin-top:16px">${pawToggle()}</div><div style="margin-top:12px">${calendar(63)}</div><h2 style="margin:22px 0 4px;font-size:17px">我的連續紀錄排行</h2><div class="mute" style="font-size:12.5px;margin-bottom:2px">自己和自己比，每一段都能做成有日期的分享卡。</div>${stkRows(10)}</section>
      <section class="card rise" ${I()}><div class="hd"><div><h2>每日收聽目標</h2><div class="sub">首頁的圓環和長條圖虛線會跟著改</div></div></div>
       <div class="goalset">${[15,20,30,45,60].map(g=>`<button class="chip ${goal()===g?"on":""}" data-act="setgoal" data-v="${g}" type="button">${g} 分鐘</button>`).join("")}</div>
-      <div class="goal" style="margin-top:22px">${ringSvg(minsOn(today())/goal(),Math.min(100,Math.round(minsOn(today())/goal()*100))+"%")}<div><b>今天 ${minsOn(today())} / ${goal()} 分鐘</b><small>${goalHint(goal())}</small></div></div></section></div>`;
+      <div class="goal" style="margin-top:22px">${ringSvg(minsOn(today())/goal(),Math.min(100,Math.round(minsOn(today())/goal()*100))+"%")}<div><b>今天 ${minsOn(today())} / ${goal()} 分鐘</b><small>${goalHint(goal())}・每天第一次達成 +${goalXp(goal())} XP</small></div></div></section></div>`;
   }
   // 9-week area
   const pts=[];for(let w=8;w>=0;w--){let v=0;for(let j=0;j<7;j++){const d=new Date();d.setDate(d.getDate()-w*7-j);v+=minsOn(dkey(d))}const d=new Date();d.setDate(d.getDate()-w*7);pts.push({v,lab:`${d.getMonth()+1}/${d.getDate()}`})}
@@ -5390,7 +5400,7 @@ document.addEventListener("click",ev=>{
   if(a==="qlogmore"){qlogAll=!qlogAll;render();return}
   if(a==="stattab"){stat.tab=v;entering=true;render();return}
   if(a==="goal-open"){goalSheet();return}
-  if(a==="setgoal"){S.goal=Number(v)||30;save();if(t.closest("#sheet")){closeSheet();toast(`每日目標改成 ${S.goal} 分鐘`)}render();return}
+  if(a==="setgoal"){S.goal=Number(v)||30;save();setTimeout(checkGoal,2800);if(t.closest("#sheet")){closeSheet();toast(`每日目標改成 ${S.goal} 分鐘`)}render();return}
   if(a==="ans"){answer(t.dataset.k);return}
   if(a==="hint"){if(!Q||Q.answered)return;const q=Q.qs[Q.i];const b=document.getElementById("hintBox");if(b&&q)b.innerHTML=`提示：第一個字母是 <b style="color:var(--gold-ink);font-size:16px;letter-spacing:2px">${esc(hintText(q.a))}</b>`;const f=document.getElementById("fillIn");if(f)f.focus();return}
   if(a==="next"){nextQ();return}
@@ -5625,7 +5635,7 @@ function tourBoot(){
   setTimeout(()=>{if(document.getElementById("veil").classList.contains("on"))return;if(isStandalone())tourSheet(0);else tourAsk()},1700);
 }
 
-render();
+render();setTimeout(()=>{try{checkGoal()}catch(e){}},2500);
 testBar();
 setSfx(sfxOn,true);
 /* 介紹頁「隨機來一集」連到 ./?ep=<id>：題組載入後把那一集放進首頁播放器 */
