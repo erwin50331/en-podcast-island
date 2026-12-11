@@ -1969,9 +1969,9 @@ function socInner(){
   ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span>${SOC.fr.some(f=>!g.m.some(c=>c.id===f.id))&&dmOk()&&g.m.length<GRP_MAX?`<button class="btn sm" data-act="gi-open" data-v="${g.id}" type="button" style="margin-left:auto">${ic("plus",2)}加島友進來</button>`:""}</div>
     ${g.m.length>1||g.rec.length||GC.last[g.id]?gcRow(g):""}
     <div class="frlink"><input class="input" readonly value="${esc(gl)}" aria-label="小組連結" onclick="this.select()"><button class="btn sm" data-act="fr-copy" data-v="${esc(gl)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(gl)}" data-id="${esc(g.name)}" type="button">QR Code</button></div>
-    <div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,grpBtn(c),"",own?"k"+g.id+c.id:"",["移出小組","確定移出小組",`data-act="grp-kick" data-v="${g.id}" data-id="${c.id}"`])).join("")||`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`}</div>
+    ${g.m.length<2?`<p class="empty" style="margin:0">還沒有其他人加入。把小組連結貼到班群吧！</p>`:SOC.mem===g.id?`<div class="pod">${g.m.filter(c=>c.id!==u.uid).map(c=>socRow(c,grpBtn(c),"",own?"k"+g.id+c.id:"",["移出小組","確定移出小組",`data-act="grp-kick" data-v="${g.id}" data-id="${c.id}"`])).join("")}</div>`:""}
     ${grpRank(g)}
-    <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
+    <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${g.m.length>1?`<button class="btn sm" data-act="grp-mem" data-v="${g.id}" type="button" aria-expanded="${SOC.mem===g.id}">${ic("users",1.8)}${SOC.mem===g.id?"收起成員名單":`看成員名單${g.m.some(c=>SOC.rq.some(r=>r.id===c.id))?"（有島友邀請）":""}`}${ic(SOC.mem===g.id?"up":"down",2)}</button>`:"<span></span>"}${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
   ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new"><div class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></div>${SOC.fr.length&&dmOk()?giPicker(SOC.fr,"一起邀請島友（選填）"):""}</form>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
   ${SOC.fr.length?`<h3 class="frh">邀請一位朋友</h3>`+inv:""}
   ${SOC.fr.length||SOC.grps.length||DNF.on?dnRow():""}
@@ -5432,6 +5432,7 @@ document.addEventListener("click",ev=>{
   if(a==="gi-send"){const ids=giSel(document.getElementById("giBox")),g=SOC.grps.find(x=>x.id===v);if(!ids.length){toast("先點選要加進小組的島友");return}if(!g)return;closeSheet();socDo(async()=>{const n=await grpAdd(v,g.name,ids);toast(n?`已把 ${n} 位島友加進「${g.name}」`:"沒有加成功，請稍後再試")});return}
   if(a==="dm-open"){dmOpen(v);return}
   if(a==="gc-open"){gcOpen(v);return}
+  if(a==="grp-mem"){SOC.mem=SOC.mem===v?"":v;SOC.ask="";socUI();return}
   if(a==="gc-menu"){GC.menu=GC.menu===v?"":v;GC.tray="";if(!GC.menu||GC.menu==="m")GC.sel="";gcUI();return}
   if(a==="gc-tray"){DM.pa=["gc-ep",""];GC.tray=GC.tray===v?"":v;GC.menu="";DM.q="";gcUI();if(GC.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
   if(a==="gc-ep"){GC.tray="";gcUI();gcSend("e",id);return}
