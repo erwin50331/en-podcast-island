@@ -1678,7 +1678,9 @@ const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>dkey(new Date());
 function day(k=today()){return S.days[k]||(S.days[k]={l:0,q:0,c:0,w:0})}
 /* 打卡＝當天聽完一集、答過題，或聽滿每日目標（d.g）；和月曆腳印同一個標準，只聽一下下不算（Erwin 2026-12-11） */
-function active(k){const d=S.days[k];return !!d&&(d.l>0||d.q>0||d.g>0)}
+function active(k){const d=S.days[k];return !!d&&(d.l>0||d.q>0||goalMet(k))}
+/* 當天有沒有聽滿每日目標：領過獎勵（d.g）或分鐘數夠（舊紀錄沒有 d.g） */
+function goalMet(k){const d=S.days[k];if(!d)return false;if(d.g>0)return true;try{return minsOn(k)>=goal()}catch(e){return false}}
 /* 請假：leave days are frozen. They neither add to nor break the streak. */
 const LEAVE_MIN_STREAK=30,LEAVE_MAX_DAYS=14,LEAVE_GAP_DAYS=182;
 const onLeave=k=>(S.leaves||[]).some(l=>k>=l.from&&k<=l.to);
@@ -3349,7 +3351,7 @@ function vHome(){
   const gp=todayMin/goal();
   const pot=BANK[Math.floor(new Date(today()).getTime()/864e5)%BANK.length];
   const atRisk=st>0&&!active(today())&&!onLeave(today());const resting=onLeave(today());
-  const mis=[[td.l>=1,"聽完 1 集",`${Math.min(td.l,1)}/1`],[td.q>=3,"答 3 題（對錯都算）",`${Math.min(td.q,3)}/3`],[td.w>=2,"收集 2 個新單字",`${Math.min(td.w,2)}/2`]];
+  const mis=[[goalMet(today()),`聽滿 ${goal()} 分鐘`,`${Math.min(minsOn(today()),goal())}/${goal()}`],[td.l>=1,"聽完 1 集",`${Math.min(td.l,1)}/1`],[td.q>=3,"答 3 題（對錯都算）",`${Math.min(td.q,3)}/3`],[td.w>=2,"收集 2 個新單字",`${Math.min(td.w,2)}/2`]];
   const pend=S.pending.map(id=>EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})()).filter(Boolean).slice(-3).reverse();
   const lens={all:"全部",s:"15 分內",m:"15–30 分",l:"30 分以上"};
   let list=allEps().filter(x=>{
@@ -3374,7 +3376,7 @@ function vHome(){
       <button class="btn dark" data-act="quick" type="button" style="width:100%;margin-top:14px">${ic("bolt",1.8)}現在就來 3 題</button></section>`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
-   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`<button class="potw" data-act="pot" type="button" title="點開看解釋和例句">今日單字：<b>${esc(pot.word)}</b>　${esc(pot.zh)}<span class="potm">看例句 ›</span></button>`}</div></div></div>
+   <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:mis.every(m=>m[0])?"今天的任務都完成了，明天見。":`<button class="potw" data-act="pot" type="button" title="點開看解釋和例句">今日單字：<b>${esc(pot.word)}</b>　${esc(pot.zh)}<span class="potm">看例句 ›</span></button>`}</div></div></div>
 
   <div class="grid-home">
     <section class="card hero rise ${playing()?"playing":""}" data-playing ${I()} aria-label="正在推薦">
@@ -3407,7 +3409,7 @@ function vHome(){
 
   <div class="split">
     ${misPhone?"":misHtml()}
-    <section class="card rise" id="pawCard" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽滿目標或聽完一集就踩一腳，答滿 3 題變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${pawToggle()}<button class="btn sm lvbtn" data-act="leave" type="button">${suitcase()}請假</button></div></section>
+    <section class="card rise" id="pawCard" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽滿目標或聽完一集就踩一腳，今日任務全完成變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${pawToggle()}<button class="btn sm lvbtn" data-act="leave" type="button">${suitcase()}請假</button></div></section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>待挑戰</h2><div class="sub">聽完還沒考的集數</div></div></div>
       ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集，這裡就會出現待挑戰的集數。</p>`}
     </section>
@@ -3504,9 +3506,10 @@ function calendar(nDays){
   let cal=["一","二","三","四","五","六","日"].map(d=>`<div class="dow">${d}</div>`).join("");
   for(let i=0;i<weeks*7;i++){
     const d=new Date(start);d.setDate(start.getDate()+i);const k=dkey(d);const x=S.days[k];
-    const sc=x?Math.max((x.l?2:0)+(x.q>=3?1:x.q?0.5:0),x.g?1:0):0;
+    /* 金色＝今日任務三項全完成（聽完 1 集、答 3 題、收 2 個新單字，Erwin 2026-12-11）；聽完一集＝一般腳印；只聽滿目標或只答題＝淺色 */
+    const gm=goalMet(k);const sc=x?(gm&&x.l&&x.q>=3&&(x.w||0)>=2?3:x.l?2:(gm||x.q)?1:0):0;
     const lv=onLeave(k);const cls=lv?"leave":d>now&&k!==today()?"fut":sc>=2.5?"l3":sc>=1.5?"l2":sc>0?"l1":"";
-    cal+=`<div class="d ${cls} ${k===today()?"today":""}" title="${k}${lv?"：請假（連續天數凍結）":x?`：聽 ${x.l} 集、答 ${x.q} 題${x.g?"、達成每日目標":""}`:""}">${lv?suitcase():sc>0?paw():""}</div>`;
+    cal+=`<div class="d ${cls} ${k===today()?"today":""}" title="${k}${lv?"：請假（連續天數凍結）":x?`：聽 ${x.l} 集、答 ${x.q} 題${goalMet(k)?"、聽滿每日目標":""}`:""}">${lv?suitcase():sc>0?paw():""}</div>`;
   }
   return `<div class="cal">${cal}</div>`;
 }
@@ -5500,10 +5503,10 @@ const TOURP=(()=>{
     ${tx(36,116,"“call it a day” 的意思",{s:12.5,w:600})}${tx(36,132,"最接近哪一個？",{s:12.5,w:600})}
     ${["今天就到這裡","打電話預約","取個名字","過了很久"].map((t,k)=>{const y=148+k*40;return `<rect x="36" y="${y}" width="148" height="32" rx="11" fill="${k===0?"#FBF6E8":"#F7F7F5"}" stroke="${k===0?"#C9A35A":LINE}" stroke-width="${k===0?1.6:1}"/><circle cx="50" cy="${y+16}" r="7" fill="${k===0?"url(#goldG)":"#FFFFFF"}" stroke="${k===0?"none":"#CFCFCA"}"/>${tx(50,y+19,k+1,{s:8,w:600,a:"middle",c:k===0?"#2A2210":MUTE})}${tx(64,y+20,t,{s:10.5,w:k===0?600:400})}`}).join("")}
     ${tx(110,330,"答對拿 XP，單字自動收進單字本",{s:8,c:MUTE,a:"middle"})}${tap(150,166,15)}`);
-  const cal=phone(`${tx(28,54,"打卡腳印",{s:15,w:600})}${tx(28,68,"聽一集踩一腳，再答滿 3 題變金色",{s:8,c:MUTE})}
+  const cal=phone(`${tx(28,54,"打卡腳印",{s:15,w:600})}${tx(28,68,"聽完一集踩一腳，任務全完成變金色",{s:8,c:MUTE})}
     ${card(24,78,172,112,16)}${(()=>{let g="";const st=[1,1,2,1,0,2,2,1,2,0,1,2,2,3,0,0,0,0,0,0,0];for(let k=0;k<21;k++){const cx=42+(k%7)*22.6,cy=98+Math.floor(k/7)*30;g+=`<circle cx="${cx}" cy="${cy}" r="9.5" fill="${st[k]===3?"#FBF6E8":"#F7F7F5"}" stroke="${st[k]===3?"#C9A35A":LINE}" ${st[k]===3?'stroke-width="1.6"':""}/>`+(st[k]===1?pawd(cx,cy+1,0):st[k]>=2?pawd(cx,cy+1,1):"")}return g})()}
     ${tx(28,212,"今日任務",{s:11,w:600})}
-    ${[["聽完 1 集","1/1",1],["答 3 題（對錯都算）","1/3",0],["收集 2 個新單字","0/2",0]].map((t,k)=>{const y=220+k*31;return card(24,y,172,26,10)+`<rect x="32" y="${y+7}" width="12" height="12" rx="4" fill="${t[2]?"url(#goldG)":"#FFFFFF"}" stroke="${t[2]?"none":"#CFCFCA"}"/>${t[2]?`<path d="M35 ${y+13} l2.4 2.4 4.2 -4.6" fill="none" stroke="#2A2210" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`:""}${tx(52,y+17,t[0],{s:9.5})}${tx(188,y+17,t[1],{s:9,c:MUTE,a:"end"})}`}).join("")}
+    ${[["聽滿 30 分鐘","30/30",1],["聽完 1 集","1/1",1],["答 3 題（對錯都算）","1/3",0],["收集 2 個新單字","0/2",0]].map((t,k)=>{const y=218+k*25;return card(24,y,172,21,9)+`<rect x="32" y="${y+4.5}" width="12" height="12" rx="4" fill="${t[2]?"url(#goldG)":"#FFFFFF"}" stroke="${t[2]?"none":"#CFCFCA"}"/>${t[2]?`<path d="M35 ${y+10.5} l2.4 2.4 4.2 -4.6" fill="none" stroke="#2A2210" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`:""}${tx(52,y+14.5,t[0],{s:9.5})}${tx(188,y+14.5,t[1],{s:9,c:MUTE,a:"end"})}`}).join("")}
     ${tabs(0)}`);
   const more=phone(`${[30,56,82,108].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#FFFFFF" stroke="${LINE}"/>`).join("")}${pill(130,45,64,"G 登入","gold")}<rect x="127" y="42" width="70" height="28" rx="14" fill="none" stroke="#C9A35A" stroke-width="1.4" stroke-dasharray="3 2.5"/>
     ${card(24,96,172,74,16)}${tx(36,117,"手機和電腦一起玩",{s:11,w:600})}${tx(36,131,"按右上角登入 Google 帳號",{s:8,c:MUTE})}${tx(36,143,"兩邊的進度會自動合併",{s:8,c:MUTE})}${tx(36,159,"不想登入：更多 → 備份檔",{s:8,c:MUTE})}
@@ -5532,7 +5535,7 @@ const TOURP=(()=>{
     {art:home,h:"先從播放鍵開始",p:"首頁每天會推薦一集。按<b>「播放」</b>就在網站裡聽，播完會自動打卡。不想聽這集就按<b>「換一集」</b>；<b>「佇列」</b>是你排好要聽的清單。"},
     {art:lib,h:"到節目庫挑想聽的",p:"看到有興趣的集數，按<b>「加入佇列」</b>排進清單，一集播完會自動接下一集。在 Spotify App、YouTube 或官網聽完的，到<b>「補登記」</b>記一筆就算數。"},
     {art:quiz,h:"聽完，再來答題",p:"聽過的集數會出現<b>「考我」</b>，每次 3 題，考的是這集出現的英文用法。「挑戰」裡的每座島，也要<b>先聽過島上的節目</b>才會開放。答對的題目會幫小島蓋東西，會長成什麼樣子，留給你自己發現。"},
-    {art:cal,h:"每天踩一個腳印",p:"聽完一集或聽滿每日目標，就踩下當天的腳印，再答滿 3 題，腳印會變成<b>金色</b>。首頁的「今日任務」會告訴你今天還差什麼。"},
+    {art:cal,h:"每天踩一個腳印",p:"聽完一集或聽滿每日目標，就踩下當天的腳印；今日任務（聽滿每日目標、聽完 1 集、答 3 題、收 2 個新單字）全部完成，腳印會變成<b>金色</b>。首頁的「今日任務」會告訴你今天還差什麼。"},
     {art:more,h:"手機和電腦一起玩",p:(cloudOk()?"不用註冊也能玩，進度會存在這台裝置。想在手機和電腦之間同步，按右上角的<b>「登入」</b>用 Google 帳號，兩邊的進度會自動合併。不想登入的話，也可以在<b>「更多 → 備份檔」</b>用檔案搬家。":"不用註冊帳號，進度只存在這台裝置。換手機或清除瀏覽器資料前，記得到<b>「更多 → 備份檔」</b>匯出。")+(cloudOk()?"":"這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。")},
     ...(cloudOk()?[{art:pals,h:"和島友一起打卡",p:"用 Google 登入後，點<b>「島友」</b>（手機在右上角，電腦在左邊選單）。傳邀請連結給朋友，對方接受就成為島友；老師可以建<b>班級小組</b>，全班掃 QR Code 加入。彼此只看得到<b>昨天有沒有打卡</b>。"},
       {art:chat,h:"傳訊息幫島友打氣",p:"點島友旁邊的對話按鈕就能聊天：<b>打字</b>、<b>打氣貼圖</b>、<b>照片</b>，也能把聽過的集數<b>推薦</b>給對方，對方點了就能播。升級會解鎖更多貼圖。<br>這份導覽之後可以從<b>「更多 → 新手導覽」</b>重看。"}]:[])
@@ -5561,7 +5564,7 @@ try{matchMedia("(max-width:820px)").addEventListener("change",()=>{if(route==="h
 const COACH=[
   {r:"home",sel:["#heroPlay"],h:"先聽一集",p:"按這顆播放鍵開始聽。在網站裡播完的集數會自動打卡。旁邊的「換一集」可以換別的推薦。"},
   {r:"home",sel:['.hero [data-act="q-open"]'],h:"佇列",p:"你排好要聽的清單。一集播完，會自動接佇列裡的下一集。"},
-  {r:"home",sel:["#misCard"],h:"今日任務",p:"每天的小目標：聽 1 集、答 3 題、收 2 個新單字。"},
+  {r:"home",sel:["#misCard"],h:"今日任務",p:"每天的小目標：聽滿每日目標、聽完 1 集、答 3 題、收 2 個新單字。"},
   {r:"home",sel:['#pawCard [data-act="leave"]'],h:"請假",p:"想休息幾天可以先請假，連續天數會幫你保留。"},
   {r:"shows",pre:()=>{lib.tab="eps"},sel:['main [data-act="q-add"]'],h:"加入佇列",p:"這裡是節目庫。看到想聽的集數，按這個小按鈕排進佇列。"},
   {r:"shows",pre:()=>{lib.tab="log"},sel:['main .tabs a[data-v="log"]'],h:"補登記",p:"不是在這個網站聽、但你自己已經聽完的集數，到這個分頁記一筆，一樣算打卡。"},
