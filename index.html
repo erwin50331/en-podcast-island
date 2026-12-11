@@ -859,6 +859,11 @@ html[data-mode="dark"][data-accent="platinum"]{--gold-ink:#C3CAD6;--gold-soft:rg
 html[data-mode="dark"][data-accent="obsidian"]{--gold-ink:#D2BE8E;--gold-soft:rgba(138,116,72,.16)}
 html.halo .avatar,html.halo .me .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #D2B06A,0 0 16px rgba(210,176,106,.6)}
 .avatar.lvup{animation:lvup 1s var(--ease) 3}
+/* 帳號＋等級合併的頭像：照片在圈內，Lv 標在右下角，同步狀態小圓點在右上角 */
+.avatar{position:relative}.avatar .avph{display:none}.avatar .dot{position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;background:#3BB273;border:2px solid var(--bg);padding:0}.avatar .dot[hidden]{display:none}.avatar .dot.busy{background:#E0A93B}.avatar .dot.err{background:#D9534F}
+.avatar.me{overflow:visible}.avatar.me .avph{display:grid;overflow:hidden;background:var(--gold);color:#2A2210;font-size:15px}.avatar.me .avph img{width:100%;height:100%;object-fit:cover;display:block}.avatar.me .avph b{font-weight:600}
+.avatar.me #avatarTxt{position:absolute;width:auto;height:auto;right:-7px;bottom:-6px;padding:1px 5px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:9.5px;font-weight:700;line-height:1.35;border:1.5px solid var(--bg);letter-spacing:.2px}
+.lvacct:empty{display:none}.lvacct{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin:4px 0 6px;background:var(--panel2)}.lvsec{display:block;font-size:15px;font-weight:600;margin-bottom:8px}
 @keyframes lvup{50%{transform:scale(1.25) rotate(-8deg)}}
 .lvisle{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(180deg,#EEF1FA 0%,#F7F2E6 70%,var(--panel2) 100%);display:flex;flex-direction:column;gap:10px}
 html[data-mode="dark"] .lvisle{background:linear-gradient(180deg,#141827 0%,#1C1B24 70%,var(--panel2) 100%)}
@@ -1216,8 +1221,8 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
       <button class="ib helpib" id="helpBtn" data-act="tour" type="button" aria-label="新手導覽" title="新手導覽">?</button>
       <button class="ib" data-act="bell" type="button" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><span class="badge" id="bellN"></span></button>
       <button class="ib frib" id="frBtn" data-act="friends" type="button" aria-label="島友" title="島友"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11h-9.5L6 20v-3.5H4z"/></svg><span class="badge" id="frN"></span></button>
-      <button class="avatar" id="avatarBtn" data-act="level" type="button" aria-label="等級與升級獎勵"><span id="avatarTxt">Lv1</span></button>
       <button class="acct" id="acctBtn" data-act="acct" type="button" hidden></button>
+      <button class="avatar" id="avatarBtn" data-act="level" type="button" aria-label="等級與帳號"><span class="avph" id="avatarPh"></span><span id="avatarTxt">Lv1</span><i class="dot" id="avatarDot" hidden></i></button>
     </header>
     <main id="main" tabindex="-1"></main>
   </div>
@@ -1776,17 +1781,27 @@ async function cloudDelete(){
 const agoTxt=t=>{if(!t)return "還沒同步";const s=(Date.now()-t)/1000;return s<60?"剛剛同步":s<3600?`${Math.floor(s/60)} 分鐘前同步`:s<86400?`${Math.floor(s/3600)} 小時前同步`:new Date(t).toLocaleString("zh-TW")+" 同步"};
 function renderAcct(){
   const b=document.getElementById("acctBtn");if(!b)return;
-  if(!cloudOk()){b.hidden=true;return}
-  b.hidden=false;const u=CL.user;
+  const av=document.getElementById("avatarBtn"),ph=document.getElementById("avatarPh"),dot=document.getElementById("avatarDot");
+  const u=cloudOk()?CL.user:null;
+  /* 登入後：帳號和等級合併成一顆（頭像＋外圈升級進度＋右下角 Lv），所以隱藏原本的帳號按鈕 */
+  if(av&&ph&&dot){av.classList.toggle("me",!!u);dot.hidden=!u;
+    if(u){const ini=esc(((u.displayName||u.email||"?").trim()[0]||"?").toUpperCase());const html=u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<b>${ini}</b>'">`:`<b>${ini}</b>`;
+      if(ph.dataset.k!==(u.photoURL||ini)){ph.dataset.k=u.photoURL||ini;ph.innerHTML=html}
+      dot.className="dot "+(CL.err?"err":CL.busy?"busy":"");
+      const t=CL.err?CL.err:CL.busy?"同步中…":agoTxt(CL.at||SY.at);av.dataset.sync=`${u.email||"Google 帳號"}・${t}`}
+    else{ph.innerHTML="";ph.dataset.k="";av.dataset.sync=""}}
+  if(!cloudOk()||u){b.hidden=true;return}
+  b.hidden=false;
   if(!u){b.className="acct";b.innerHTML=`<span class="g">${GLOGO.replace('style="background:#fff;border-radius:50%;padding:2px"',"")}</span><span class="t">${CL.busy?"連線中…":"登入"}</span>`;b.title="用 Google 登入，同步手機和電腦的進度";b.setAttribute("aria-label","用 Google 登入同步進度");return}
   const ini=esc(((u.displayName||u.email||"?").trim()[0]||"?").toUpperCase());
   b.className="acct in";b.innerHTML=(u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=ini>${ini}</span>'">`:`<span class="ini">${ini}</span>`)+`<span class="dot ${CL.err?"err":CL.busy?"busy":""}"></span>`;
   const t=CL.err?CL.err:CL.busy?"同步中…":agoTxt(CL.at||SY.at);b.title=`${u.email||"Google 帳號"}・${t}`;b.setAttribute("aria-label","雲端同步："+t);
 }
 function cloudUI(){renderAcct();const sh=document.getElementById("acctSheet");if(sh)sh.innerHTML=acctInner()}
-const acctInner=()=>`<div class="qhead"><b style="font-size:19px;font-weight:600">雲端同步</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>${vCloud(()=>"",true)}`;
+const acctInner=()=>cloudOk()?`<b class="lvsec">帳號與雲端同步</b>${vCloud(()=>"",true)}`:"";
+/* 帳號和等級是同一個畫面（levelSheet）；從「登入」按鈕進來時直接捲到帳號那一段 */
 function acctSheet(){
-  openSheet(`<div id="acctSheet">${acctInner()}</div>`);
+  levelSheet();setTimeout(()=>{const e=document.getElementById("acctSheet");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},60);
 }
 function vCloud(I,bare){
   if(!cloudOk())return "";
@@ -3178,7 +3193,7 @@ function renderNow(){
   document.getElementById("crumb").innerHTML=`<span>Podcast 闖關島</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><b>${R[1]}</b>`;
   bellCount();
   const L=lvl();
-  document.getElementById("avatarTxt").textContent="Lv"+L.n;{const ab=document.getElementById("avatarBtn");if(ab){ab.title=lvTip(L);ab.setAttribute("aria-label",lvTip(L))}}
+  document.getElementById("avatarTxt").textContent="Lv"+L.n;{const ab=document.getElementById("avatarBtn");if(ab){const sy=ab.dataset.sync?"・"+ab.dataset.sync:"";ab.title=lvTip(L)+sy;ab.setAttribute("aria-label",lvTip(L)+sy)}}
   {const p=L.into/L.need;const av=document.getElementById("avatarBtn");av.style.setProperty("--p",(p*100).toFixed(1)+"%");
 }
   migrateBadges();syncBadges();checkStreakCard();setTimeout(flushCards,1300);
@@ -4214,9 +4229,10 @@ function levelSheet(){
   const road=Array.from({length:MAXLV},(_,k)=>{const n=k+1,lv=LEVELS[k],rw=REWARDS[n],got=L.n>=n,next=n===L.n+1;
     return `<div class="lvrow ${got?"got":""} ${next?"next":""}"><span class="lvav" title="${AZH[lv[1]]||""}">${animal(lv[1])}</span><div style="flex:1;min-width:0"><b>Lv.${n} ${lv[0]} <span class="azh">${AZH[lv[1]]||""}</span></b><small>${n===1?"0 XP":`累積 ${base(n)} XP`}・${esc(rw.t)}</small></div><span class="pill ${got?"gold":next?"dark":"soft"}">${got?"已解鎖":next?`還差 ${L.need-L.into} XP`:"未解鎖"}</span></div>`}).join("");
   const pick=(list,cur,act)=>list.map(([v,t,need])=>{const ok=L.n>=need;return `<button class="chip ${cur===v?"on":""}" data-act="${act}" data-v="${v}" type="button" ${ok?"":"disabled"} title="${ok?"":"Lv."+need+" 解鎖"}">${t}${ok?"":` <i>Lv.${need}</i>`}</button>`}).join("");
-  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">等級</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">等級與帳號</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="lvhero"><span class="lvbig" title="${AZH[L.animal]||""}">${animal(L.animal)}</span><div style="flex:1"><div class="mute" style="font-size:12px;letter-spacing:1px">LEVEL ${L.n}</div><b style="font-size:22px;font-weight:600">${L.name} <span class="azh">${AZH[L.animal]||""}</span></b>
      <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="mute num" style="font-size:12.5px">${L.max?`已經是最高級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・總共 ${S.xp} XP・每升一級，下一級門檻多 20%`}</div>${L.max||S.skyOpen?`<button class="btn sm dark" style="margin-top:10px" data-act="card" type="button">${ic("star",1.8)}看我的通關卡</button>`:""}</div></div>
+   <div id="acctSheet" class="lvacct">${acctInner()}</div>
    ${lvIsles()}
    <details class="lvfold" data-f="what" ${LVOPEN.has("what")?"open":""}><summary><b>XP 可以做什麼</b><span>升級、換頭像</span>${ic("arrow",2)}</summary><div class="w">累積 XP 就會升級。每升一級，頭像會換成新的小動物，還會解鎖主題色、彩帶樣式等獎勵。</div></details>
    <details class="lvfold" data-f="from" ${LVOPEN.has("from")?"open":""}><summary><b>你的 XP 從哪裡來</b><span class="num">總共 ${S.xp} XP</span>${ic("arrow",2)}</summary><div class="xpt">${rows.map(r=>`<div><span>${r[0]}<small>${r[2]}</small></span><b class="num">${r[1]}</b></div>`).join("")}</div></details>
