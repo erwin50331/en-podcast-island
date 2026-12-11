@@ -1676,7 +1676,8 @@ const pad=n=>String(n).padStart(2,"0");
 const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>dkey(new Date());
 function day(k=today()){return S.days[k]||(S.days[k]={l:0,q:0,c:0,w:0})}
-function active(k){const d=S.days[k];return d&&(d.l>0||d.q>0||(d.s||0)>=60)}
+/* 打卡＝當天聽完一集或答過題（和月曆腳印同一個標準；只聽一部分不算，Erwin 2026-12-11） */
+function active(k){const d=S.days[k];return !!d&&(d.l>0||d.q>0)}
 /* 請假：leave days are frozen. They neither add to nor break the streak. */
 const LEAVE_MIN_STREAK=30,LEAVE_MAX_DAYS=14,LEAVE_GAP_DAYS=182;
 const onLeave=k=>(S.leaves||[]).some(l=>k>=l.from&&k<=l.to);
