@@ -2,6 +2,7 @@ rules_version = '2';
 // Podcast 闖關島的 Firestore 規則（貼到 Firebase 主控台 → Firestore → 規則）。
 // users/…：只有本人讀寫（完整進度、接著聽、自己加入的小組清單）。
 // pub/、inv/、grp/：島友功能。別人最多只看得到名字、等級動物、最近幾天有沒有打卡。
+// grp/{gid}/msg：小組群聊，只有小組成員讀得到。
 // dm/：島友私訊。只有對話的兩個人讀得到；要互為島友、而且沒被對方封鎖才能傳。
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -82,8 +83,10 @@ service cloud.firestore {
       allow get: if signedIn();
       allow create: if request.resource.data.owner == me() && request.resource.data.keys().hasOnly(['name', 'owner', 'at'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+      // mute＝組長暫停聊天（暫停時小組裡只能推薦集數）
       allow update: if resource.data.owner == me() && request.resource.data.owner == me()
-        && request.resource.data.keys().hasOnly(['name', 'owner', 'at']) && request.resource.data.name.size() <= 30;
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'at', 'mute']) && request.resource.data.name.size() <= 30
+        && (!('mute' in request.resource.data) || request.resource.data.mute is bool);
       allow delete: if resource.data.owner == me();
       match /m/{uid} {
         allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
@@ -108,6 +111,22 @@ service cloud.firestore {
           && request.resource.data.n is string && request.resource.data.n.size() <= 24
           && request.resource.data.x is string && request.resource.data.x.matches('^[A-Za-z0-9_-]{1,40}$')
           && request.resource.data.at is int;
+        allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+      }
+      // 小組群聊：grp/{gid}/msg/{id} {from, n 暱稱, k: t 文字 / s 貼圖 / e 推薦集數, x: 內容, at}。
+      // 只有成員讀得到、能傳；被移出小組就讀不到。文字最多 300 字，不能傳照片。時間用伺服器時間。
+      // 組長暫停聊天（mute）時只能推薦集數。本人可以收回自己的訊息，組長可以刪任何一則。
+      match /msg/{mid} {
+        allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
+        allow create: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()))
+          && request.resource.data.keys().hasOnly(['from', 'n', 'k', 'x', 'at'])
+          && request.resource.data.from == me()
+          && request.resource.data.n is string && request.resource.data.n.size() <= 24
+          && request.resource.data.k in ['t', 's', 'e']
+          && request.resource.data.x is string && request.resource.data.x.size() >= 1
+          && (request.resource.data.k == 't' ? request.resource.data.x.size() <= 300 : request.resource.data.x.matches('^[A-Za-z0-9_-]{1,40}$'))
+          && request.resource.data.at == request.time
+          && (request.resource.data.k == 'e' || get(/databases/$(database)/documents/grp/$(gid)).data.get('mute', false) != true);
         allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
       }
     }
