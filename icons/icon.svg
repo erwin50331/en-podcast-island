@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><clipPath id="rr"><rect width="1024" height="1024" rx="236"/></clipPath><g clip-path="url(#rr)"><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><clipPath id="rr"><rect width="1024" height="1024" rx="236"/></clipPath><g clip-path="url(#rr)"><defs>
 <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4E5BA"/><stop offset=".45" stop-color="#D2B06A"/><stop offset=".68" stop-color="#EFDCA6"/><stop offset="1" stop-color="#B8914A"/></linearGradient>
 <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF0CC"/><stop offset=".5" stop-color="#D9B463"/><stop offset="1" stop-color="#A97F35"/></linearGradient>
 <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C79D4C"/><stop offset=".35" stop-color="#FBF0CC"/><stop offset=".6" stop-color="#DDBB6E"/><stop offset="1" stop-color="#A97F35"/></linearGradient>
