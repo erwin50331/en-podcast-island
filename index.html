@@ -255,6 +255,7 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .rmsw i{position:absolute;top:2.5px;left:2.5px;width:20px;height:20px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .rmsw.on{background:var(--gold);border-color:transparent}.rmsw.on i{transform:translateX(19px);background:#fff}
 .rmsw:disabled{opacity:.45;cursor:not-allowed}
+.dnrow{padding:12px 0 0;margin-top:14px;border-top:1px dashed var(--line);flex-wrap:nowrap!important}.dnrow .rmsw{order:0!important}
 @media (max-width:560px){.rmrow{flex-wrap:wrap}.rmsw{order:2}.rmsel{order:3;flex-basis:100%;margin-left:46px}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px;box-shadow:var(--shadow);position:relative}
 .card h2{font-size:17px;font-weight:500;display:flex;align-items:center;gap:8px}
@@ -1693,6 +1694,7 @@ async function cloudSignIn(){
   catch(e){CL.err=authMsg(e);render()}
 }
 async function cloudSignOut(){
+  try{await dnTurnOff(true)}catch(e){}
   try{await (await fbLoad()).signOut()}catch(e){}
   liveOff();SY.on=false;SY.out=true;syWrite();CL.user=null;cloud="local";CL.err="";render();toast("已登出。這台裝置的進度還在，之後登入會再合併")}
 const progOf=s=>{const keep=S;S=normalize(JSON.parse(JSON.stringify(s)));const L=lvl(),r={n:L.n,name:L.name,xp:S.xp,l:S.listens.length,q:S.stats.answered,w:Object.keys(S.words).length};S=keep;return r};
@@ -1837,7 +1839,7 @@ async function socLoad(){
     SOC.fr=fr.sort((a,b)=>(a.n||"").localeCompare(b.n||""));SOC.grps=grps;SOC.loaded=true;SOC.at=Date.now();
     SOC.rq=rq.filter(r=>!fr.some(f=>f.id===r.id)).sort((a,b)=>(b.at||0)-(a.at||0));dmStart();
     SOCL.g=grps.map(g=>g.id);SOCL.has=!!(fr.length||grps.length||SOCL.inv);SOCL.n=fr.length+grps.reduce((a,g)=>a+g.m.length-1,0);socW();
-    socPublish();
+    socPublish();dnSync(false);dnDeep();
   }catch(e){SOC.err=(e&&e.code==="permission-denied")?"島友資料還沒開放（雲端規則還沒更新）":"讀不到島友資料，請稍後再試";console.warn("soc load",e)}
   SOC.busy=false;socUI();if(route==="home")render();else bellCount();
 }
@@ -1901,6 +1903,7 @@ function socInner(){
     <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
   ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
   ${SOC.fr.length?`<h3 class="frh">邀請一位朋友</h3>`+inv:""}
+  ${SOC.fr.length||SOC.grps.length||DNF.on?dnRow():""}
   ${note}`;
 }
 /** QR Code：老師投影在教室，學生用手機相機掃描就能加入（sync/qrcode.js，MIT） */
@@ -1976,7 +1979,7 @@ function grecPickSheet(gid){const g=SOC.grps.find(x=>x.id===gid);if(!g)return;DM
     <div class="dmtray" style="border:0;padding:0"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl" style="max-height:min(52vh,420px)">${dmPickRows("")}</div></div>
     <p class="note-s">全組 ${g.m.length} 個人都看得到，點了可以直接播放或加入佇列。只能推薦你聽過或聽到一半的集數；小組裡不能打字。</p>`)}
 /** 刪除雲端紀錄時一併清掉島友資料：解除所有島友、退出小組（自己建的小組整個刪掉）、刪邀請碼和公開小卡 */
-async function socWipe(){const u=CL.user;if(!socOk())return;
+async function socWipe(){const u=CL.user;if(!socOk())return;try{await dnTurnOff(true)}catch(e){}
   try{if(!SOC.loaded)await socLoad();
     for(const g of SOC.grps){if(g.owner===u.uid)await socDelGrp(g.id).catch(()=>{});else await FB.batchP((g.rec||[]).filter(r=>r.from===u.uid).map(r=>["del",`grp/${g.id}/rec/${r.id}`]).concat([["del",`grp/${g.id}/m/${u.uid}`],["del",`users/${u.uid}/grps/${g.id}`]])).catch(()=>{})}
     const fl=await FB.listP(`pub/${u.uid}/f`).catch(()=>[]);
@@ -2010,7 +2013,7 @@ async function socRequest(id){const u=CL.user,c=myCard(),g=SOC.grps.find(x=>x.m.
   if(!g)throw socErr("你們不在同一個小組了");
   if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
   await FB.setP(`pub/${id}/rq/${u.uid}`,{n:c.n,an:c.an,lv:c.lv,g:g.id,at:Date.now()});
-  SOCL.rqs=Object.assign({},SOCL.rqs,{[id]:Date.now()});SOCL.has=true;socW();await socPublish(true)}
+  SOCL.rqs=Object.assign({},SOCL.rqs,{[id]:Date.now()});SOCL.has=true;socW();dnPing(id,true);await socPublish(true)}
 async function socRqAccept(id){const u=CL.user,t=Date.now();
   if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
   SOCL.has=true;socW();
@@ -2126,7 +2129,7 @@ async function dmSend(k,x,to,bulk){
   if(k==="e"&&!dmHeard(x)){toast("只能推薦自己聽過或聽到一半的集數");return false}
   if(!bulk){if(Date.now()-DM.last<600){toast("慢一點，一則一則來");return false}DM.last=Date.now()}
   const cid=dmCid(id),mid=Date.now().toString(36)+rid(6);
-  try{await FB.batchP([["set",`dm/${cid}/msg/${mid}`,{from:u.uid,k,x,at:"$now"}],["set",`dm/${cid}`,{u:cid.split("_"),from:u.uid,k,pv:k==="t"?x.slice(0,60):x,at:"$now"}]]);return true}
+  try{await FB.batchP([["set",`dm/${cid}/msg/${mid}`,{from:u.uid,k,x,at:"$now"}],["set",`dm/${cid}`,{u:cid.split("_"),from:u.uid,k,pv:k==="t"?x.slice(0,60):x,at:"$now"}]]);dnPing(id);return true}
   catch(e){console.warn("dm send",e);toast(e&&e.code==="permission-denied"?"傳不出去：你們可能已經不是島友，或對方目前不接收訊息":"沒有傳出去，請檢查網路後再試");return false}
 }
 /** 刪掉我和某人的整段對話（兩邊一起消失） */
@@ -4618,7 +4621,7 @@ async function rmTurnOn(){
 }
 async function rmTurnOff(){
   RM.on=false;RM.last="";rmSave();render();
-  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
+  try{if(!DNF.on){const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}else dnSync(true)}catch(e){}
   try{if(RM.id)await rmPost("/off",{id:RM.id})}catch(e){}
   toast("已關閉每日提醒");
 }
@@ -4639,6 +4642,55 @@ function rmRow(I){
   return `<section class="card rise rmrow" ${I()}><span class="rmic">${ic("bell",1.8)}</span><div class="rmtx"><b>每日蓋島提醒</b><small>${sub}</small></div>
     ${on?`<span class="rmsel"><select id="rmH" aria-label="幾點">${hrs}</select><b>:</b><select id="rmM" aria-label="幾分">${mins}</select></span>`:""}
     <button class="rmsw ${on?"on":""}" data-act="${on?"remind-off":"remind-on"}" type="button" role="switch" aria-checked="${on}" aria-label="每日蓋島提醒" ${st==="ok"?"":"disabled"}><i></i></button></section>`;
+}
+/* ---------- 島友新訊息通知：島友傳訊息、貼圖、推薦集數或想加島友時，手機跳通知（不含訊息內容）。
+   和每日提醒共用同一個推播訂閱與 Worker（push/worker.js 的 /dm-sub、/dm-off、/dm）。開關在島友頁最下面，每台裝置各自設定。 ---------- */
+const DN_KEY="podcast-quest-dmnotify";
+let DNF={on:false,id:"",uid:"",ep:"",at:0};try{DNF={...DNF,...JSON.parse(localStorage.getItem(DN_KEY)||"{}")}}catch(e){}
+const dnSave=()=>{try{localStorage.setItem(DN_KEY,JSON.stringify(DNF))}catch(e){}};
+async function dnPost(path,body,auth){
+  const h={"Content-Type":"application/json"};
+  if(auth){const t=FB&&FB.idToken?await FB.idToken():"";if(!t)throw new Error("auth");h.Authorization="Bearer "+t}
+  const r=await fetch(PUSH.api.replace(/\/$/,"")+path,{method:"POST",headers:h,body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j.error||("HTTP "+r.status)),{status:r.status});return j}
+/* 登記這台裝置（帳號或推播位址有變、或超過 12 小時才重送） */
+async function dnSync(force){
+  if(!DNF.on||!DNF.id||!CL.user||rmState()!=="ok"||DEMO)return;
+  try{const sub=await rmSub();
+    if(!force&&DNF.uid===CL.user.uid&&DNF.ep===sub.endpoint&&Date.now()-DNF.at<12*3600e3)return;
+    await dnPost("/dm-sub",{id:DNF.id,sub:sub.toJSON()},true);DNF.uid=CL.user.uid;DNF.ep=sub.endpoint;DNF.at=Date.now();dnSave();
+  }catch(e){console.warn("dm notify sync",e)}
+}
+async function dnTurnOn(){
+  if(rmState()!=="ok"||!CL.user){socUI();return}
+  let p=Notification.permission;
+  if(p!=="granted"){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p!=="granted"){toast(p==="denied"?"通知被封鎖了，要到瀏覽器設定打開":"沒有開啟通知");socUI();return}
+  if(!DNF.id){const a=new Uint8Array(16);crypto.getRandomValues(a);DNF.id=[...a].map(b=>b.toString(16).padStart(2,"0")).join("")}
+  DNF.on=true;DNF.at=0;dnSave();socUI();
+  await dnSync(true);
+  if(DNF.at)toast("開好了！島友傳訊息來會通知你 🐾");else{DNF.on=false;dnSave();socUI();toast("連不上通知服務，等一下再試試")}
+}
+async function dnTurnOff(quiet){
+  if(!DNF.on&&!DNF.id)return;
+  DNF.on=false;DNF.at=0;DNF.uid="";DNF.ep="";dnSave();if(!quiet)socUI();
+  try{if(DNF.id&&PUSH.api)await dnPost("/dm-off",{id:DNF.id})}catch(e){}
+  try{if(!RM.on){const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}}catch(e){}
+  if(!quiet)toast("已關閉新訊息通知");
+}
+/* 訊息或島友邀請寫進雲端之後，請 Worker 通知對方（Worker 會自己去雲端查證，查不到就不發） */
+function dnPing(to,rq){if(!PUSH.api||DEMO||!CL.user||!to)return;dnPost("/dm",rq?{to,rq:1}:{to},true).catch(()=>{})}
+/* 從通知點進來（網址帶 ?dm=對方）：島友資料讀好後直接打開那段對話 */
+let dnOpenId="";try{const q=new URLSearchParams(location.search).get("dm");if(q&&/^[A-Za-z0-9]{20,40}$/.test(q)){dnOpenId=q;history.replaceState(null,"",location.pathname+"#friends")}}catch(e){}
+function dnDeep(){const id=dnOpenId;if(!id)return;dnOpenId="";if(!SOC.fr.some(f=>f.id===id))return;if(route!=="friends")location.hash="#friends";setTimeout(()=>dmOpen(id),350)}
+function dnRow(){
+  const st=rmState();if(st==="soon"||!CL.user)return "";
+  const on=DNF.on&&st==="ok";
+  const sub={ios:`iPhone 要先<a href="#" data-act="remind-tut">加入主畫面</a>，從圖示打開才能收通知`,nosupport:"這個瀏覽器不支援通知",
+    denied:rmIOS()?"通知被關掉了，到 iPhone「設定 → 通知 → Podcast 闖關島」打開":"通知被封鎖了，到瀏覽器網址列左邊的設定改成「允許」",
+    ok:"島友傳訊息或邀請時通知你，通知上不顯示訊息內容"}[st];
+  return `<div class="rmrow dnrow"><span class="rmic">${ic("bell",1.8)}</span><div class="rmtx"><b>新訊息通知</b><small>${sub}</small></div>
+    <button class="rmsw ${on?"on":""}" data-act="${on?"dn-off":"dn-on"}" type="button" role="switch" aria-checked="${on}" aria-label="新訊息通知" ${st==="ok"?"":"disabled"}><i></i></button></div>`;
 }
 /* ---------- INSTALL: PWA guide ---------- */
 let deferredPrompt=null;
@@ -5056,6 +5108,8 @@ document.addEventListener("click",ev=>{
   if(a==="sfx-row"){setSfx(!sfxOn);const b=t.querySelector("b");if(b)b.textContent="音效："+(sfxOn?"開":"關");const sp=t.querySelector(".lvav");if(sp)sp.innerHTML=ic(sfxOn?"vol":"mute",1.8);return}
   if(a==="install-now"){installNow();return}
   if(a==="remind-on"){rmTurnOn();return}
+  if(a==="dn-on"){dnTurnOn();return}
+  if(a==="dn-off"){dnTurnOff();return}
   if(a==="remind-off"){rmTurnOff();return}
   if(a==="remind-test"){ev.preventDefault();rmTest();return}
   if(a==="remind-tut"){ev.preventDefault();tutSheet("ios");return}
