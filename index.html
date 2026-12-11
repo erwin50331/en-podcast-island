@@ -4393,26 +4393,26 @@ async function loadSim(){
     if(!Array.isArray(d.ids)||!Array.isArray(d.top))return;const m={};
     d.ids.forEach((id,i)=>{m[id]=(d.top[i]||[]).map(x=>[d.ids[x[0]],x[1]])});SIM=m}catch(e){}
 }
-/* 先挑其他節目、每個節目各一集（分散節目），不夠才補同節目的 */
-function simFor(epId,n=3){const c=(SIM[epId]||[]).filter(([id,s])=>s>=SIM_MIN&&epOn(id)&&!(DBP[id]&&DBP[id].noSp)&&!listened(id)).map(([id])=>EP(id)).filter(Boolean);
-  const be=EP(epId),seen=new Set(be?[be.show]:[]),a=[],b=[];c.forEach(e=>{(seen.has(e.show)?b:a).push(e);seen.add(e.show)});return a.concat(b).slice(0,n)}
+/* 同節目最多 2 集排最上面（同節目本來就最相近），其他節目照相近度排；不夠相近（SIM_MIN）就不硬湊 */
+function simFor(epId,n=3){const be=EP(epId),c=(SIM[epId]||[]).filter(([id,s])=>s>=SIM_MIN&&epOn(id)&&!(DBP[id]&&DBP[id].noSp)&&!listened(id)).map(([id])=>EP(id)).filter(Boolean);
+  const same=c.filter(e=>be&&e.show===be.show).slice(0,2),other=c.filter(e=>!be||e.show!==be.show);return same.concat(other).slice(0,n)}
 const SIMNOTE="程式依主題相近度算的，不是人工推薦";
 /* 首頁「和這集相似」的基準：正在推薦的這集；它沒有相似集數時，改用最近聽完的一集 */
 function simBase(){const e=curEp();if(e&&simFor(e.id,1).length)return {e,how:"正在聽"};
   for(let i=S.listens.length-1;i>=Math.max(0,S.listens.length-8);i--){const x=EP(S.listens[i].ep);if(x&&simFor(x.id,1).length)return {e:x,how:"剛聽完"}}return null}
 function vSimCard(I){const b=simBase();if(!b)return "";const eps=simFor(b.e.id,4);
-  return `<section class="card rise simhome" ${I()}><div class="hd"><div><h2>${ic("sim",1.8)} 和這集相似</h2><div class="sub">和你${b.how}的《${esc(b.e.title)}》主題相近，盡量挑不同節目・${SIMNOTE}</div></div></div>
+  return `<section class="card rise simhome" ${I()}><div class="hd"><div><h2>${ic("sim",1.8)} 和這集相似</h2><div class="sub">和你${b.how}的《${esc(b.e.title)}》主題相近・${SIMNOTE}</div></div></div>
     <div class="covers simcovers">${eps.map(coverCard).join("")}</div></section>`}
 function simSheet(id){const e=EP(id);if(!e)return;const eps=simFor(id,6);
   openSheet(`<div class="simsheet"><div class="sh-hd"><h2>${ic("sim",1.8)} 和這集相似</h2><button class="ib" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-  <p class="mute" style="margin:0 0 6px">和《${esc(e.title)}》主題相近的集數，盡量挑不同節目。${SIMNOTE}。</p>
+  <p class="mute" style="margin:0 0 6px">和《${esc(e.title)}》主題相近的集數，同節目的排前面。${SIMNOTE}，不夠相近的不列。</p>
   ${eps.length?simRows(eps):`<p class="empty">這集暫時找不到夠相近、你還沒聽過的集數。</p>`}</div>`)}
 function simBtn(id){return `<button class="btn sm ${inQ(id)?"":"ghost"}" data-act="sim-add" data-id="${id}" type="button" aria-label="${inQ(id)?"已在佇列（再按一下移除）":"加入佇列"}" aria-pressed="${inQ(id)}">${ic(inQ(id)?"qon":"qadd",1.8)}<span class="sbt">${inQ(id)?"已在佇列":"加入佇列"}</span></button>`}
 function simRows(eps){return eps.map(e=>{const sh=SHOW[e.show];return `<div class="trow">${img(e.show,"simcv")}<div class="grow"><b title="${esc(e.title)}">${esc(e.title)}</b><small>${esc(sh.name)}・<span class="num">${e.min} 分</span></small></div><a class="ib simplay" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="立即播放" title="立即播放">${ic("play",2)}</a>${simBtn(e.id)}</div>`}).join("")}
 function simBlock(epId){const eps=simFor(epId);if(!eps.length)return "";
   return `<div class="simbox"><div class="tsec">${ic("sim",1.8)} 接下來你可能會有興趣</div>
     ${simRows(eps)}
-    <small class="mute simnote">${SIMNOTE}，盡量挑不同節目。</small></div>`}
+    <small class="mute simnote">${SIMNOTE}。</small></div>`}
 async function loadPacks(){
   packsAt=Date.now();loadSim();
   let data=null;
