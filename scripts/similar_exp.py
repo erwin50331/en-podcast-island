@@ -20,3 +20,4 @@ for name, fn in [("cur", similar.episode_text), ("topic", topic), ("topicex", to
     v = similar.embed([fn(p) for p in packs])
     np.save(out / f"{name}.npy", v.astype(np.float16))
     print(name, v.shape)
+# rerun
