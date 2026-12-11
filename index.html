@@ -3261,6 +3261,18 @@ function vHome(){
   }).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""));
   list=spreadShows(list).slice(0,REC_MAX);
   let i=0;const I=()=>`style="--i:${i++}"`;
+  /* 今日任務：手機版放在首頁播放卡正下方（Erwin 2026-12-11），電腦版維持在打卡腳印旁 */
+  const misPhone=matchMedia("(max-width:820px)").matches;
+  /* 四張統計小卡：手機版移到每日提醒上面（Erwin 2026-12-11） */
+  const tilesHtml=()=>`<div class="tiles">
+      <button class="tile lift rise tbtn" ${I()} data-act="t-streak" type="button" aria-label="連續打卡，點開看月曆"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("fire",2)}</div><div class="lab">連續打卡</div><div class="big">${cnt(st)}<small>天</small></div><div class="note">最佳紀錄 ${Math.max(S.best||0,st)} 天</div></button>
+      <button class="tile lift rise tbtn" ${I()} data-act="undo-list" type="button" aria-label="已聽集數，點開看紀錄"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("head",2)}</div><div class="lab">已聽集數</div><div class="big">${cnt(S.listens.length)}</div><div class="note"><b>+${wk}</b> 這 7 天・共 ${totalMin} 分</div></button>
+      <button class="tile lift rise tbtn" ${I()} data-act="t-quiz" type="button" aria-label="答對題數，點開看最近的挑戰"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("check",2)}</div><div class="lab">答對題數</div><div class="big">${cnt(S.stats.correct)}</div><div class="note">正確率 <b>${pct}%</b>・共 ${S.stats.answered} 題</div></button>
+      <button class="tile lift rise tbtn" ${I()} data-act="t-words" type="button" aria-label="單字本，點開看最近收集的單字"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("words",2)}</div><div class="lab">單字本</div><div class="big">${cnt(Object.keys(S.words).length)}</div><div class="note"><b>+${td.w}</b> 今天</div></button>
+    </div>`;
+  const misHtml=()=>`<section class="card rise" id="misCard" ${I()}><div class="hd"><div><h2>今日任務</h2><div class="sub">全部完成就拿到今天的金色腳印</div></div>${mis.every(m=>m[0])?`<span class="pill gold">完成</span>`:""}</div>
+      <div class="missions">${mis.map(m=>`<div class="mis ${m[0]?"done":""}"><span class="box">${m[0]?ic("check",2.4):""}</span><span class="t">${m[1]}</span><span class="c num">${m[2]}</span></div>`).join("")}</div>
+      <button class="btn dark" data-act="quick" type="button" style="width:100%;margin-top:14px">${ic("bolt",1.8)}現在就來 3 題</button></section>`;
   return `
   <div class="top rise" ${I()}><div><h1>${hi}, <span class="hl" data-act="name" style="cursor:pointer" title="點一下改名字">${esc(nameOf())}</span>${S.name?"":`<button class="namechip" data-act="name" type="button">${ic("plus",2)}取個名字</button>`}</h1><p>${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"})}・連續 ${st} 天・已聽 ${S.listens.length} 集・收藏 ${Object.keys(S.fav).length} 集</p></div>
    <div class="mascot">${animal(lvl().animal)}<div class="bubble">${resting?`請假中，連續 <b>${st} 天</b>幫你凍結著。好好休息，回來再繼續。`:atRisk?`今天還沒打卡，<b>${st} 天</b>的紀錄等你守住。`:td.l&&td.q>=3?"今天的任務都完成了，明天見。":`<button class="potw" data-act="pot" type="button" title="點開看解釋和例句">今日單字：<b>${esc(pot.word)}</b>　${esc(pot.zh)}<span class="potm">看例句 ›</span></button>`}</div></div></div>
@@ -3283,12 +3295,8 @@ function vHome(){
       <div class="vinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
         <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armG)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armG)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></div>
     </section>
-    <div class="tiles">
-      <button class="tile lift rise tbtn" ${I()} data-act="t-streak" type="button" aria-label="連續打卡，點開看月曆"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("fire",2)}</div><div class="lab">連續打卡</div><div class="big">${cnt(st)}<small>天</small></div><div class="note">最佳紀錄 ${Math.max(S.best||0,st)} 天</div></button>
-      <button class="tile lift rise tbtn" ${I()} data-act="undo-list" type="button" aria-label="已聽集數，點開看紀錄"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("head",2)}</div><div class="lab">已聽集數</div><div class="big">${cnt(S.listens.length)}</div><div class="note"><b>+${wk}</b> 這 7 天・共 ${totalMin} 分</div></button>
-      <button class="tile lift rise tbtn" ${I()} data-act="t-quiz" type="button" aria-label="答對題數，點開看最近的挑戰"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("check",2)}</div><div class="lab">答對題數</div><div class="big">${cnt(S.stats.correct)}</div><div class="note">正確率 <b>${pct}%</b>・共 ${S.stats.answered} 題</div></button>
-      <button class="tile lift rise tbtn" ${I()} data-act="t-words" type="button" aria-label="單字本，點開看最近收集的單字"><span class="tgo">${ic("arrow",2)}</span><div class="ic">${ic("words",2)}</div><div class="lab">單字本</div><div class="big">${cnt(Object.keys(S.words).length)}</div><div class="note"><b>+${td.w}</b> 今天</div></button>
-    </div>
+    ${misPhone?misHtml():""}
+    ${misPhone?"":tilesHtml()}
   </div>
 
   ${vSimCard(I)}
@@ -3299,9 +3307,7 @@ function vHome(){
   </div>
 
   <div class="split">
-    <section class="card rise" id="misCard" ${I()}><div class="hd"><div><h2>今日任務</h2><div class="sub">全部完成就拿到今天的金色腳印</div></div>${mis.every(m=>m[0])?`<span class="pill gold">完成</span>`:""}</div>
-      <div class="missions">${mis.map(m=>`<div class="mis ${m[0]?"done":""}"><span class="box">${m[0]?ic("check",2.4):""}</span><span class="t">${m[1]}</span><span class="c num">${m[2]}</span></div>`).join("")}</div>
-      <button class="btn dark" data-act="quick" type="button" style="width:100%;margin-top:14px">${ic("bolt",1.8)}現在就來 3 題</button></section>
+    ${misPhone?"":misHtml()}
     <section class="card rise" id="pawCard" ${I()}><div class="hd"><div><h2>打卡腳印</h2><div class="sub">聽一集踩一腳，再答滿 3 題變金色</div></div><a class="link" href="#stats">統計${ic("arrow",2)}</a></div>${calendar(35)}<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${pawToggle()}<button class="btn sm lvbtn" data-act="leave" type="button">${suitcase()}請假</button></div></section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>待挑戰</h2><div class="sub">聽完還沒考的集數</div></div></div>
       ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集，這裡就會出現待挑戰的集數。</p>`}
@@ -3318,7 +3324,7 @@ function vHome(){
       <div class="seg lvseg" style="--n:4;--i:${["all","1","2","3"].indexOf(filt.lv)}" aria-label="難度（程式估算）">${[["all","全部"],["1","初級"],["2","中級"],["3","進階"]].map(([k,v])=>`<button class="${filt.lv===k?"on":""}" data-act="flv" data-v="${k}" type="button">${k==="all"?"":lvBars(+k)}${v}</button>`).join("")}</div>
     </div>
     ${list.length?`<div class="covers" id="recCovers">${list.map(coverCard).join("")}</div>`:`<p class="empty">這個條件下沒有集數，換個篩選看看。</p>`}
-  </section>${rmRow(I)}`;
+  </section>${misPhone?tilesHtml():""}${rmRow(I)}`;
 }
 /* 推薦集數：依當下欄數決定顯示幾集，每排排滿（至少約 10 集，取欄數的倍數） */
 const REC_MAX=40;let recRO=null;
@@ -5433,6 +5439,7 @@ function tourSheet(i=0){
 function tourDone(v,quiet){const first=!tourSeen();tourOn=false;tourMark(v);if(first&&!quiet)toast(matchMedia("(max-width:820px)").matches?"之後可以從「更多 → 新手導覽」重看":"之後可以點右上角的問號重看導覽")}
 /* ---------- coach marks: a spotlight on the real buttons, one at a time ---------- */
 const coachPhone=()=>matchMedia("(max-width:820px)").matches;
+try{matchMedia("(max-width:820px)").addEventListener("change",()=>{if(route==="home")render()})}catch(e){}
 const COACH=[
   {r:"home",sel:["#heroPlay"],h:"先聽一集",p:"按這顆播放鍵開始聽。在網站裡播完的集數會自動打卡。旁邊的「換一集」可以換別的推薦。"},
   {r:"home",sel:['.hero [data-act="q-open"]'],h:"佇列",p:"你排好要聽的清單。一集播完，會自動接佇列裡的下一集。"},
