@@ -1190,7 +1190,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 .recgo{position:sticky;bottom:-26px;margin:0 -6px -6px;padding:12px 6px 6px;background:linear-gradient(transparent,var(--panel) 28%);display:flex;justify-content:center}.recgo .btn{min-width:220px;justify-content:center}.recgo .btn[disabled]{opacity:.5}
 .psend svg,.heart[data-act=dm-rec] svg{width:17px;height:17px}@media(max-width:760px){.player .psend{display:none}.recgo{bottom:-20px}}
 .frpage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}.frlist .frh:first-child{margin-top:0}.frchat{display:none}
-@media(min-width:1000px){.frpage{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.frchat{display:block;position:sticky;top:84px}.frchat .dm{height:calc(100vh - 170px);min-height:420px}.frchat .dmhd [data-act=friends],.frchat .dmhd [data-act=close]{display:none}}
+@media(min-width:1000px){.frpage{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.frchat{display:block;position:sticky;top:84px}.frchat .dm{height:var(--dmh,calc(100vh - 400px));min-height:300px}.frchat .dmhd [data-act=friends],.frchat .dmhd [data-act=close]{display:none}}
 .frib{display:none}.frib .badge{background:var(--gold)}
 @media(max-width:820px){.frib.show{display:grid}.frib.on{background:var(--primary);color:var(--on-primary);border-color:transparent}}
 .rk{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.rkrow{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.rkrow:first-of-type{border-top:0}
@@ -1977,10 +1977,14 @@ async function socQR(link,gname){
 function socUI(){const sh=document.getElementById("frSheet");if(sh)sh.innerHTML=socInner()}
 /** 打開島友頁（以前是彈出視窗，現在是獨立一頁 #friends） */
 function friendsSheet(){if(!cloudOk())return;SOC.ask="";SOC.more="";const v=document.getElementById("veil");if(v&&v.classList.contains("on"))closeSheet();if(route==="friends"){socUI();scrollTo({top:0,behavior:"smooth"})}else location.hash="#friends"}
+function frFit(){const c=document.querySelector(".frchat");if(!c||!c.offsetWidth)return;const d=c.querySelector(".dm"),pl=document.getElementById("player"),cs=getComputedStyle(c);
+  const top=Math.max(84,c.getBoundingClientRect().top+scrollY),pr=pl&&pl.getClientRects().length?pl.getBoundingClientRect():null,bot=pr&&pr.top>innerHeight/2?pr.top:innerHeight;
+  d.style.setProperty("--dmh",Math.max(300,Math.floor(bot-14-top-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2))+"px")}
+addEventListener("resize",()=>{if(route==="friends")frFit()});
 function dmPaneEmpty(){return `<div class="dmempty">${animal("penguin")}<p>${CL.user&&SOC.fr.length?"點左邊島友旁的對話按鈕，開始聊天。":"成為島友之後，就能在這裡傳訊息、送打氣貼圖、推薦集數。"}</p></div>`}
 function vFriends(){
   let i=0;const I=()=>`style="--i:${i++}"`;
-  setTimeout(()=>{if(route!=="friends")return;if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad().then(grecSeen);else grecSeen();if(DM.pane&&DM.who)dmUI()},0);
+  setTimeout(()=>{if(route!=="friends")return;if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad().then(grecSeen);else grecSeen();if(DM.pane&&DM.who)dmUI();frFit();setTimeout(frFit,700)},0);
   return `<div class="top rise" ${I()}><div><h1>島友</h1><p>和朋友、同學一起打卡。互為島友可以傳訊息、送打氣貼圖、推薦集數。</p></div></div>
   <div class="frpage"><section class="card rise frlist" ${I()}><div id="frSheet">${socInner()}</div></section>
   <section class="card rise frchat" ${I()} aria-label="對話"><div id="dmPane" class="dm">${dmPaneEmpty()}</div></section></div>`;
