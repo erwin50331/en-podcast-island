@@ -5008,8 +5008,12 @@ function burst(){
 /* =========================================================
    Events
    ========================================================= */
-document.addEventListener("pointerdown",ev=>{
+// 點擊音效綁在 click（手指滑動捲動畫面時不會觸發），capture 階段先播，免得後面重畫畫面
+document.addEventListener("click",ev=>{
+  if(ev.target.matches("input,select,textarea"))return;
   if(ev.target.closest("button,a,.chip,.opt,[data-act],label.drop")&&!ev.target.closest('[data-act="sfx"],[data-act="sfx-row"]'))sfx("click");
+},true);
+document.addEventListener("pointerdown",ev=>{
   const b=ev.target.closest(".btn");if(!b||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height);
   const sp=document.createElement("span");sp.className="rip";sp.style.cssText=`width:${s}px;height:${s}px;left:${ev.clientX-r.left-s/2}px;top:${ev.clientY-r.top-s/2}px`;
