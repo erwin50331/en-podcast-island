@@ -3247,11 +3247,9 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("seekto",d=>{if(!d||d.seekTime==null||!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.seek(d.seekTime):DK.ctl.seekTo(d.seekTime,true)}catch(err){}DK.pos=d.seekTime;DK.posAt=Date.now();msPos()});
   h("nexttrack",()=>{if(!DK.id||!hasNext())return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
   h("stop",()=>dockClose())}
-function resumeAsk(id,r){const e=EP(id),sh=SHOW[e.show];
-  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">接著聽，還是從頭聽？</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-    <div class="pod"><div class="q">${img(e.show)}<div><b>${esc(e.title)}</b><small>${esc(sh.name)}・<span class="num">${e.min} 分</span></small></div></div></div>
-    <div class="bubble">上次聽到 <b class="num">${mmss(r.pos)}</b>。<br>接著聽：之前聽的時間照算。<br>從頭聽：這集要重新聽完，才算聽完。<br>今天聽的分鐘數，兩種都照算。</div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="res-go" data-id="${id}" data-v="cont" type="button">${ic("play",2)}接著聽（${mmss(r.pos)}）</button><button class="btn" data-act="res-go" data-id="${id}" data-v="start" type="button">從頭聽</button></div>`)}
+function resumeAsk(id,r){
+  openSheet(`<div class="qhead"><div><b style="font-size:19px;font-weight:600">接著聽，還是從頭聽？</b><div class="mute" style="font-size:13px">上次聽到 <span class="num">${mmss(r.pos)}</span></div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="res-go" data-id="${id}" data-v="cont" type="button">${ic("play",2)}接著聽</button><button class="btn" data-act="res-go" data-id="${id}" data-v="start" type="button">從頭聽</button></div>`)}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["friends","島友","users"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 /* 手機底部第五格是單字本；「更多」是右上角的 ☰（#moreBtn），深淺色和音效開關也收在「更多」裡（Erwin 2026-12-10 選 A） */
@@ -5441,7 +5439,7 @@ document.addEventListener("click",ev=>{
   if(a==="live-go"){const v=liveView();if(!v)return;const id=v.ep;P={ep:id,acc:(RES[id]||{}).acc||(P.ep===id?P.acc:0),since:null};savePlayer();nudged=false;render();dockPlay(id,Math.max(0,v.pos-3));return}
   if(a==="res-go"){const r=resumeOf(id)||{pos:0,acc:0},fresh=v==="start";closeSheet();
     if(fresh)resDrop(id);P={ep:id,acc:fresh?0:r.acc,since:null};savePlayer();nudged=false;render();
-    dockPlay(id,fresh?0:Math.max(0,r.pos-3));if(fresh)toast("從頭開始，這集要重新聽完才算聽完");return}
+    dockPlay(id,fresh?0:Math.max(0,r.pos-3));return}
   if(a==="tour"){tourSheet(0);return}
   if(a==="tour-go"){tourSheet(Number(v));return}
   if(a==="tour-skip"){tourDone("skip");closeSheet();return}
