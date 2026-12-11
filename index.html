@@ -2055,7 +2055,7 @@ async function grpAdd(gid,name,ids){const u=CL.user,me=myCard();
   let ok=0;for(const id of ids){if(!dmFr(id)||(g&&g.m.some(c=>c.id===id)))continue;
     try{const card=await FB.getP(`pub/${id}`);if(!card)continue;
       await FB.batchP([["set",`grp/${gid}/m/${id}`,card],["set",`pub/${id}/ga/${gid}`,{by:u.uid,n:me.n,g:name,at:Date.now()}]]);ok++;
-      dmSend("t",`我把你加進小組「${name}」了！不想參加可以在島友頁按「退出小組」。`,id,true)}catch(e){console.warn("grp add",e)}}
+      dmSend("t",`嗨！我把你拉進「${name}」了，一起打卡吧 🙌（沒興趣的話，隨時可以退出喔）`,id,true)}catch(e){console.warn("grp add",e)}}
   return ok}
 function giSheet(gid){const g=SOC.grps.find(x=>x.id===gid);if(!g)return;const fr=SOC.fr.filter(f=>!g.m.some(c=>c.id===f.id));
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">把島友加進「${esc(g.name)}」</b><button class="btn sm icon ghost" data-act="friends" type="button" aria-label="回到島友">${ic("x",2)}</button></div>
