@@ -729,7 +729,7 @@ html[data-mode="dark"] .grid i.dug{background:linear-gradient(145deg,#D9C38A,#B8
 /* floating islands */
 .skycard{position:relative;overflow:hidden;background:linear-gradient(180deg,#EEF1FA 0%,#F7F2E6 62%,#FFFFFF 100%)}
 html[data-mode="dark"] .skycard{background:linear-gradient(180deg,#141827 0%,#1C1B24 60%,#17181B 100%)}
-.skycard>.hd,.skycard>.isles,.skycard>.skycity{position:relative;z-index:1}
+.skycard>.hd,.skycard>.isles,.skycard>.skycity,.skycard>.isrule{position:relative;z-index:1}.isrule{margin:14px 0 12px}
 .skycity{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0 2px;padding:10px 14px;border-radius:20px;border:1px dashed var(--line2);background:rgba(255,255,255,.55);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .skycity.open{border:1.5px solid #D2B06A;background:linear-gradient(135deg,rgba(255,246,222,.9),rgba(241,223,178,.7))}
 html[data-mode="dark"] .skycity{background:rgba(255,255,255,.04)}
@@ -860,6 +860,24 @@ html[data-mode="dark"][data-accent="obsidian"]{--gold-ink:#D2BE8E;--gold-soft:rg
 html.halo .avatar,html.halo .me .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #D2B06A,0 0 16px rgba(210,176,106,.6)}
 .avatar.lvup{animation:lvup 1s var(--ease) 3}
 @keyframes lvup{50%{transform:scale(1.25) rotate(-8deg)}}
+.lvisle{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(180deg,#EEF1FA 0%,#F7F2E6 70%,var(--panel2) 100%);display:flex;flex-direction:column;gap:10px}
+html[data-mode="dark"] .lvisle{background:linear-gradient(180deg,#141827 0%,#1C1B24 70%,var(--panel2) 100%)}
+.lvih{display:flex;justify-content:space-between;align-items:center;gap:10px}.lvih b{font-size:15px}
+.lvis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.lvis button{position:relative;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.25;transition:transform .3s var(--ease)}
+.lvis button:hover{transform:translateY(-2px)}
+.lvis .isvg{width:100%;height:auto;max-width:96px;aspect-ratio:232/262}
+.lvis b{font-size:12px;font-weight:600;white-space:nowrap}.lvis small{font-size:11px;color:var(--gold-ink);font-weight:600}
+.lvis .locked .isvg{filter:grayscale(1) brightness(1.12) contrast(.6);opacity:.75}.lvis .locked small{color:var(--mute)}
+.lvis .ilk{position:absolute;top:28%;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;border:1.5px dashed var(--mute);background:var(--panel);display:grid;place-items:center;color:var(--mute)}.lvis .ilk svg{width:13px;height:13px}
+.lvtip{font-size:13px;color:var(--ink2)}.lvtip b{color:var(--gold-ink)}
+.lvisle>.btn{align-self:flex-start}
+.lvfold{border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+.lvfold summary{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer}
+.lvfold summary b{font-size:15px;font-weight:600}.lvfold summary span{margin-left:auto;font-size:12.5px;color:var(--mute)}
+.lvfold summary svg{width:16px;height:16px;flex:none;transform:rotate(90deg);transition:transform .25s var(--ease);opacity:.6}
+.lvfold[open] summary svg{transform:rotate(-90deg)}
+.lvfold>div{padding:0 16px 14px}.lvfold>.w{font-size:14px;line-height:1.6}.lvfold .xpt{margin-top:0}.lvfold .xpt div{background:var(--panel)}
 .lvhero{display:flex;gap:16px;align-items:center}
 .lvbig{width:72px;height:72px;border-radius:22px;background:var(--gold);display:grid;place-items:center;flex:none;box-shadow:0 10px 24px rgba(0,0,0,.15)}
 .lvbig svg{width:60px;height:60px}
@@ -4071,9 +4089,10 @@ function islesCard(){
   const built=REG.reduce((a,r)=>a+isleInfo(r.id).built,0),all=REG.length*6;
   const heaven=skyInfo().open,night=!heaven&&lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
   return `<section class="card rise skycard ${night?"night":""} ${heaven?"heaven":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
-    <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每座島蓋 6 棟，蓋滿後每 30 格再換一個島主獎勵。</div>${growPath()}</div>
+    <div class="hd"><div><h2>夢幻島群</h2><div class="sub">點一座島，看它蓋到哪裡。</div></div>
     <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span></div></div>
-    ${skyBlock()}<div class="isles ${heaven?"joined":""}">${isl}</div></section>`;
+    ${heaven?skyBlock():""}<div class="isles ${heaven?"joined":""}">${isl}</div>
+    <div class="isrule"><div class="sub">每座島蓋 6 棟，蓋滿後每 30 格再換一個島主獎勵。</div>${growPath()}</div>${heaven?"":skyBlock()}</section>`;
 }
 function isleSheet(id){
   const r=REG.find(x=>x.id===id),I=isleInfo(id);
@@ -4154,6 +4173,19 @@ function xpBreakdown(){
   let gems=0,layers=0;Object.values(S.dig||{}).forEach(n=>{for(let c=0;c<n;c++){const i=c%DN;if(GEMS.includes(i))gems++;if(i===DN-1)layers++}});
   return [["聽完打卡",listen,"每集 20，再加長度÷3（最多 +20）"],["答對",correct,"每題 +10"],["答錯也有",wrong,"每題 +2，鼓勵你多試"],["全對獎勵",perfect,"一輪全對 +15"],["挖到寶石",gems*10,"每顆 +10"],["挖滿 30 格",layers*40,"每次 +40"]];
 }
+/* 等級面板裡的「我的島」：島的現況，點島看詳細，按鈕直接到挑戰頁的島（2026-12-11） */
+const LVOPEN=new Set();
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("lvfold")){LVOPEN[d.open?"add":"delete"](d.dataset.f)}},true);
+function lvIsles(){
+  const info=REG.map(r=>({r,I:isleInfo(r.id),lk:!heardIsle(r.id)&&!digCount(r.id)}));
+  const built=info.reduce((a,x)=>a+x.I.built,0),all=REG.length*6;
+  const open=info.filter(x=>!x.lk),cur=open.sort((a,b)=>b.I.n-a.I.n)[0];
+  const tip=!cur?"聽完第一集，那座島就會打開，答對一題蓋一格。":cur.I.next?`${cur.r.t}・第 ${cur.I.built+1} 棟「${cur.I.next.t}」還差 <b class="num">${DN-cur.I.inL}</b> 格`:cur.I.gift?`${cur.r.t}・下一個獎勵「${cur.I.gift.t}」還差 <b class="num">${DN-cur.I.inL}</b> 格`:`${cur.r.t}已經蓋滿了`;
+  return `<section class="lvisle"><div class="lvih"><b>我的島</b><span class="pill gold num">已蓋 ${built} / ${all} 棟</span></div>
+    <div class="lvis">${info.map(({r,I,lk})=>`<button class="${lk?"locked":""}" data-act="isle" data-v="${r.id}" type="button" aria-label="${r.t}，${lk?"還沒解鎖":`已蓋 ${I.built} 棟`}">${isleSVG(r.id)}${lk?`<i class="ilk">${ic("lock",2)}</i>`:""}<b>${r.t}</b><small class="num">${lk?"未解鎖":`${I.built} 棟`}</small></button>`).join("")}</div>
+    <div class="lvtip">${tip}</div>
+    <button class="btn sm dark" data-act="go-isles" type="button">去挑戰頁看我的島</button></section>`;
+}
 function levelSheet(){
   const L=lvl();applyLook();
   const rows=xpBreakdown();
@@ -4163,9 +4195,10 @@ function levelSheet(){
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">等級</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="lvhero"><span class="lvbig" title="${AZH[L.animal]||""}">${animal(L.animal)}</span><div style="flex:1"><div class="mute" style="font-size:12px;letter-spacing:1px">LEVEL ${L.n}</div><b style="font-size:22px;font-weight:600">${L.name} <span class="azh">${AZH[L.animal]||""}</span></b>
      <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="mute num" style="font-size:12.5px">${L.max?`已經是最高級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・總共 ${S.xp} XP・每升一級，下一級門檻多 20%`}</div>${L.max||S.skyOpen?`<button class="btn sm dark" style="margin-top:10px" data-act="card" type="button">${ic("star",1.8)}看我的通關卡</button>`:""}</div></div>
-   <div class="fb"><b style="font-size:15px">XP 可以做什麼</b><div class="w">累積 XP 就會升級。每升一級，頭像會換成新的小動物，還會解鎖主題色、彩帶樣式等獎勵。</div></div>
-   <div><b style="font-size:15px">你的 XP 從哪裡來</b><div class="xpt">${rows.map(r=>`<div><span>${r[0]}<small>${r[2]}</small></span><b class="num">${r[1]}</b></div>`).join("")}</div></div>
-   <div><b style="font-size:15px">升級路線</b><div class="lvroad">${road}</div><div class="mute" style="font-size:12px;margin-top:6px">Lv.20 Podcast Legend 是最高級，大約和天空城同時達成。升到 Lv.20 會拿到皇冠頭像、煙火彩帶和一張可以分享的通關卡。</div></div>
+   ${lvIsles()}
+   <details class="lvfold" data-f="what" ${LVOPEN.has("what")?"open":""}><summary><b>XP 可以做什麼</b><span>升級、換頭像</span>${ic("arrow",2)}</summary><div class="w">累積 XP 就會升級。每升一級，頭像會換成新的小動物，還會解鎖主題色、彩帶樣式等獎勵。</div></details>
+   <details class="lvfold" data-f="from" ${LVOPEN.has("from")?"open":""}><summary><b>你的 XP 從哪裡來</b><span class="num">總共 ${S.xp} XP</span>${ic("arrow",2)}</summary><div class="xpt">${rows.map(r=>`<div><span>${r[0]}<small>${r[2]}</small></span><b class="num">${r[1]}</b></div>`).join("")}</div></details>
+   <details class="lvfold" data-f="road" ${LVOPEN.has("road")?"open":""}><summary><b>升級路線</b><span>${L.max?"已經是最高級":`下一級 Lv.${L.n+1} ${AZH[LEVELS[L.n%LEVELS.length][1]]||""}`}</span>${ic("arrow",2)}</summary><div class="lvroad">${road}</div><div class="mute" style="font-size:12px;margin-top:6px">Lv.20 Podcast Legend 是最高級，大約和天空城同時達成。升到 Lv.20 會拿到皇冠頭像、煙火彩帶和一張可以分享的通關卡。</div></details>
    <div><b style="font-size:15px">套用獎勵</b>
      <div class="mute" style="font-size:12.5px;margin:6px 0 4px">主題色</div><div class="chips">${pick(ACCENTS,S.accent||"gold","accent")}</div>
      <div class="mute" style="font-size:12.5px;margin:10px 0 4px">彩帶樣式</div><div class="chips">${pick(CONFETTI,S.confetti||"classic","confetti")}</div>
@@ -4204,11 +4237,11 @@ function vPlay(){
   const best=Math.max(S.best||0,streak());
   const badges=badgeList();
   let i=0;const I=()=>`style="--i:${i++}"`;
-  return `<div class="top rise" ${I()}><div><h1>挑戰場</h1><p>題目都從你聽完的集數出。每座島要先聽一集那座島的節目才會解鎖；每答對一題，就在那座島挖開一格。</p></div><a class="btn gold" href="#wish">${ic("spark",1.8)}許願想聽的節目</a></div>
+  return `<div class="top rise" ${I()}><div><h1>挑戰場</h1><p>你的島就在下面。題目都從你聽完的集數出，答對一題，就幫那座島蓋一格。</p></div><a class="btn gold" href="#wish">${ic("spark",1.8)}許願想聽的節目</a></div>
 
+  ${islesCard()}
   <section class="modes">${modes.filter(m=>m[0]!=="boss"||isleOpen().length).map(m=>{const iid={UK:"uk",US:"us",AU:"au",work:"work",know:"know"}[m[0]];const lk=iid?!heardIsle(iid):m[0]==="review"?!reviewQs().length:m[0]==="quick"&&!isleOpen().length;
     return `<button class="mode rise ${m[0]==="boss"?"boss":""} ${lk?"locked":""}" ${I()} data-act="mode" data-v="${m[0]}" type="button"><span class="mi">${animal(m[3])}${lk?`<i class="mlock">${ic("lock",2)}</i>`:""}</span><b>${m[1]}</b><span>${lk?(iid?`聽一集${ISLE_HINT[iid]}的節目就解鎖`:m[0]==="review"?"答錯過題目就解鎖":"聽完第一集就解鎖"):m[2]}</span></button>`}).join("")}</section>
-  ${islesCard()}
   ${digCard()}
   ${qlogCard(I)}
   <div class="split2">
@@ -5067,6 +5100,7 @@ document.addEventListener("click",ev=>{
   if(a==="coach-skip"){coachEnd(false);return}
   if(a==="close"){closeSheet();return}
   if(a==="isle"){isleSheet(v);return}
+  if(a==="go-isles"){closeSheet();if(route!=="play")location.hash="#play";setTimeout(()=>scrollTo({top:0,behavior:"smooth"}),route==="play"?0:350);return}
   if(a==="quick"){quickQuiz();return}
   if(a==="theme"){toggleMode(ev);return}
   if(a==="level"){levelSheet();return}
@@ -5384,8 +5418,8 @@ const COACH=[
   {r:"home",sel:['#pawCard [data-act="leave"]'],h:"請假",p:"想休息幾天可以先請假，連續天數會幫你保留。"},
   {r:"shows",pre:()=>{lib.tab="eps"},sel:['main [data-act="q-add"]'],h:"加入佇列",p:"這裡是節目庫。看到想聽的集數，按這個小按鈕排進佇列。"},
   {r:"shows",pre:()=>{lib.tab="log"},sel:['main .tabs a[data-v="log"]'],h:"補登記",p:"不是在這個網站聽、但你自己已經聽完的集數，到這個分頁記一筆，一樣算打卡。"},
-  {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"這一頁是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。每次的分數記在這頁的「挑戰成績」。"},
-  {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
+  {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"挑戰頁最上面就是你的島。每座島對應一類節目，先聽一集那座島的節目就會開放，答對一題蓋一格。點右上角的等級也看得到島的現況。"},
+  {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"島下面就是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。每次的分數記在這頁的「挑戰成績」。"},
   {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數和收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
   {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。喜歡的字按愛心收藏，可以搜尋，也可以遮住中文自己考自己。"},
   {r:"home",when:coachPhone,sel:["#moreBtn",'#tabBar [data-act="more"]'],h:"更多",p:"統計、許願池、安裝 App、備份檔"+"，還有深色模式和音效開關，"+"都收在這裡。"},
