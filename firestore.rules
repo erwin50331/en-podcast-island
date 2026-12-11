@@ -8,6 +8,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function me() { return request.auth != null ? request.auth.uid : null; }
     function signedIn() { return request.auth != null; }
+    // 回覆某一則訊息：r＝被回覆那一則的代號（可省略），只能是代號、不能夾帶文字
+    function okReply(x) { return !('r' in x) || (x.r is string && x.r.matches('^[a-z0-9.]{1,40}$')); }
     // 公開小卡只能有這幾個欄位：n 名字、lv 等級、an 動物、d 最近幾天 {日期: 1 打卡 / 2 請假}、st 目前連續打卡天數（可省略）、at 更新時間
     function okCard(x) {
       return x.keys().hasOnly(['n', 'lv', 'an', 'd', 'st', 'at'])
@@ -113,19 +115,20 @@ service cloud.firestore {
           && request.resource.data.at is int;
         allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
       }
-      // 小組群聊：grp/{gid}/msg/{id} {from, n 暱稱, k: t 文字 / s 貼圖 / e 推薦集數, x: 內容, at}。
+      // 小組群聊：grp/{gid}/msg/{id} {from, n 暱稱, k: t 文字 / s 貼圖 / e 推薦集數, x: 內容, at, r: 回覆哪一則（可省略）}。
       // 只有成員讀得到、能傳；被移出小組就讀不到。文字最多 300 字，不能傳照片。時間用伺服器時間。
       // 組長暫停聊天（mute）時只能推薦集數。本人可以收回自己的訊息，組長可以刪任何一則。
       match /msg/{mid} {
         allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
         allow create: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()))
-          && request.resource.data.keys().hasOnly(['from', 'n', 'k', 'x', 'at'])
+          && request.resource.data.keys().hasOnly(['from', 'n', 'k', 'x', 'at', 'r'])
           && request.resource.data.from == me()
           && request.resource.data.n is string && request.resource.data.n.size() <= 24
           && request.resource.data.k in ['t', 's', 'e']
           && request.resource.data.x is string && request.resource.data.x.size() >= 1
           && (request.resource.data.k == 't' ? request.resource.data.x.size() <= 300 : request.resource.data.x.matches('^[A-Za-z0-9_-]{1,40}$'))
           && request.resource.data.at == request.time
+          && okReply(request.resource.data)
           && (request.resource.data.k == 'e' || get(/databases/$(database)/documents/grp/$(gid)).data.get('mute', false) != true);
         allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
       }
@@ -148,10 +151,10 @@ service cloud.firestore {
     // 時間一律用伺服器時間，不相信裝置的時鐘
     function okTime(t) { return t == request.time; }
     function okMsg(x) {
-      return x.keys().hasOnly(['from', 'k', 'x', 'at']) && x.from == me()
+      return x.keys().hasOnly(['from', 'k', 'x', 'at', 'r']) && x.from == me()
         && x.k in ['t', 's', 'e', 'p'] && x.x is string && x.x.size() >= 1
         && (x.k == 't' ? x.x.size() <= 300 : x.x.size() <= 40)
-        && okTime(x.at);
+        && okTime(x.at) && okReply(x);
     }
     match /dm/{cid} {
       // 用「u 包含我」查詢自己的所有對話；也可以直接讀某一個（還不存在時也行）
