@@ -2690,7 +2690,7 @@ function markListened(epId,manual,quiet){
   if(!manual&&listened(ep.id)){toast("這集已經打過卡囉");return}
   const gain=20+Math.min(20,Math.round((ep.min||10)/3));
   const credit=Math.max(0,(ep.min||0)*60-((S.epSec||{})[ep.id]||0));
-  S.listens.push({ep:ep.id,show:ep.show,title:ep.title,min:ep.min||0,date:today(),ts:Date.now(),gain,credit});stBump("c");
+  S.listens.push({ep:ep.id,show:ep.show,title:ep.title,min:ep.min||0,date:today(),ts:Date.now(),gain,credit});stBump("c");resDrop(ep.id);
   {const d=day();d.s=(d.s||0)+credit;}
   if(manual&&!S.extraEps.some(e=>e.id===ep.id))S.extraEps.push(ep);
   day().l++;S.xp+=gain;
@@ -3160,7 +3160,7 @@ function dockSwap(nx){ // keep the same embed when we can, so the next episode c
     const y=ytOf(e);
     if(DK.live&&DK.ctl&&DK.kind==="yt"&&!isSpot(nx)&&y&&y.v){DK.id=nx;DK.ctl.loadVideoById(y.v);const hd=box.querySelector(".dockhd");if(hd)hd.outerHTML=dockHead(e);return}
   }catch(err){console.warn("dock swap",err)}
-  if(!dockPlay(nx))renderPlayer()}
+  if(!dockPlay(nx,0))renderPlayer()}
 function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
   return `<div class="dockhd"><div class="dockt" title="按住這裡拖曳，可移到四個角落"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
    ${txBtn(e,"sm",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
@@ -3168,7 +3168,7 @@ function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
 async function dockPlay(id,at){
   const e=EP(id);if(!e||!canDock(id))return false;const box=document.getElementById("dock");
-  if(at==null){const v=liveView();if(v&&v.ep===id&&!v.fresh)at=Math.max(0,v.pos-3)} // 上次聽到一半：從那裡接著
+  if(at==null&&!(DK.id===id&&!box.hidden)){const r=resumeOf(id);if(r){resumeAsk(id,r);return true}} // 上次聽到一半：問要接著聽還是從頭聽
   if(DK.id===id&&!box.hidden){dockMin(false);if(DK.ctl&&DK.live){try{if(at!=null)DK.kind==="sp"?DK.ctl.seek(at):DK.ctl.seekTo(at,true);DK.kind==="sp"?DK.ctl.resume():DK.ctl.playVideo()}catch(err){}}return true}
   dockClose(true);DK={id,kind:isSpot(id)?"sp":"yt",ctl:null,live:false,min:false,seek:at>5?Math.round(at):null,pos:null,dur:0,posAt:0};
   if(P.ep!==id){P={ep:id,acc:0,since:null};savePlayer()}
@@ -3247,6 +3247,11 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("seekto",d=>{if(!d||d.seekTime==null||!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.seek(d.seekTime):DK.ctl.seekTo(d.seekTime,true)}catch(err){}DK.pos=d.seekTime;DK.posAt=Date.now();msPos()});
   h("nexttrack",()=>{if(!DK.id||!hasNext())return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
   h("stop",()=>dockClose())}
+function resumeAsk(id,r){const e=EP(id),sh=SHOW[e.show];
+  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">接著聽，還是從頭聽？</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+    <div class="pod"><div class="q">${img(e.show)}<div><b>${esc(e.title)}</b><small>${esc(sh.name)}・<span class="num">${e.min} 分</span></small></div></div></div>
+    <div class="bubble">上次聽到 <b class="num">${mmss(r.pos)}</b>。<br>接著聽：之前聽的時間照算。<br>從頭聽：這集要重新聽完，才算聽完。<br>今天聽的分鐘數，兩種都照算。</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="res-go" data-id="${id}" data-v="cont" type="button">${ic("play",2)}接著聽（${mmss(r.pos)}）</button><button class="btn" data-act="res-go" data-id="${id}" data-v="start" type="button">從頭聽</button></div>`)}
 function embedSheet(id){dockPlay(id)}
 const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["friends","島友","users"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 /* 手機底部第五格是單字本；「更多」是右上角的 ☰（#moreBtn），深淺色和音效開關也收在「更多」裡（Erwin 2026-12-10 選 A） */
@@ -3267,6 +3272,27 @@ try{const r=localStorage.getItem(PL_KEY);if(r)P=Object.assign(P,JSON.parse(r))}c
 /* one-time fix: older builds saved the automatic pick without marking it; an unplayed pick from then is treated as automatic */
 if(P.ep&&!P.since&&!(P.acc>0)&&!("auto" in P)&&!S.listens.length)P.auto=1;
 const savePlayer=()=>{try{localStorage.setItem(PL_KEY,JSON.stringify(P))}catch(e){}};
+/* 每集上次聽到哪裡（Erwin 2026-12-12）：重新打開沒聽完的集數時，問「接著聽／從頭聽」。
+   pos＝播放器位置（秒，用來跳回去）；acc＝這集累計的計時（判斷聽完用）。選從頭聽只把這集的 acc 歸零，今天的分鐘數和打卡照算。 */
+const RES_KEY="podcast-quest-resume";
+let RES={};try{RES=JSON.parse(localStorage.getItem(RES_KEY)||"{}")||{}}catch(e){RES={}}
+let resAt=0;
+const accNow=()=>P.acc+(P.since?(Date.now()-P.since)/1000:0);
+function resWrite(){const ks=Object.keys(RES).sort((a,b)=>(RES[b].t||0)-(RES[a].t||0));ks.slice(40).forEach(k=>delete RES[k]);try{localStorage.setItem(RES_KEY,JSON.stringify(RES))}catch(e){}}
+function resKeep(id,force){if(!id||P.ep!==id)return;
+  const p=DK.id===id?dockPos():null,acc=accNow(),pos=p&&p.pos>0?p.pos:acc;
+  if(!(pos>0||acc>0))return;RES[id]={pos:Math.round(pos),acc:Math.round(acc),t:Date.now()};
+  const now=Date.now();if(!force&&now-resAt<5000)return;resAt=now;resWrite()}
+function resDrop(id){if(RES[id]){delete RES[id];resWrite()}}
+function resumeOf(id){
+  if(!id||listened(id))return null;const e=EP(id);if(!e)return null;
+  const r=RES[id]||{};let pos=r.pos||0,acc=r.acc||0;
+  try{const v=liveView();if(v&&v.ep===id&&!v.fresh&&v.pos>pos)pos=v.pos}catch(x){} // 另一台裝置聽到更後面
+  if(P.ep===id&&P.acc>acc)acc=P.acc; // 舊版只把計時記在 P
+  if(!(pos>0))pos=acc;
+  if(pos<60&&acc<60)return null; // 不到 1 分鐘：直接從頭，不用問
+  return {pos,acc}}
+addEventListener("pagehide",()=>{try{if(P.ep)resKeep(P.ep,true)}catch(e){}});
 /* ---------- live sync with the user's Spotify (connector: get_currently_playing) ---------- */
 let SPN={state:"off",id:null,title:"",show:null,prog:0,dur:0,playing:false,at:0};
 const URI2SHOW=Object.fromEntries(SHOWS.map(s=>[s.uri,s.id]));
@@ -3337,7 +3363,7 @@ const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.flo
 function queue(){return allEps().filter(e=>!listened(e.id)&&playOk(e.id)).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""))}
 function setEp(id){if(P.ep===id)return;P={ep:id,acc:0,since:null};savePlayer();render()}
 function startPlay(){if(!P.since){P.since=Date.now();savePlayer();syncPlaying()}}
-function pausePlay(){if(P.since){P.acc+= (Date.now()-P.since)/1000;P.since=null;savePlayer();syncPlaying()}}
+function pausePlay(){if(P.since){resKeep(P.ep,true);P.acc+= (Date.now()-P.since)/1000;P.since=null;savePlayer();syncPlaying()}}
 function step(d){if(d>0&&hasNext()){const nx=qNext();if(nx){setEp(nx);if(DK.id)dockPlay(nx);return}}const q=queue();const e=curEp();let i=q.findIndex(x=>x.id===(e&&e.id));i=(i+d+q.length)%q.length;if(q[i])setEp(q[i].id)}
 function syncPlaying(){
   const on=playing();
@@ -3353,7 +3379,7 @@ setInterval(()=>{
   if(!playing())return;
   const e=curEp();if(!e)return;const el=elapsed(),tot=total();
   // count real listening time for today and for this episode
-  if(el<tot){const d=day();d.s=(d.s||0)+dt;S.epSec=S.epSec||{};S.epSec[e.id]=(S.epSec[e.id]||0)+dt;S.epAt=S.epAt||{};S.epAt[e.id]=now;sinceSave+=dt;if(sinceSave>=20){sinceSave=0;save()}}
+  if(el<tot){const d=day();d.s=(d.s||0)+dt;S.epSec=S.epSec||{};S.epSec[e.id]=(S.epSec[e.id]||0)+dt;S.epAt=S.epAt||{};S.epAt[e.id]=now;sinceSave+=dt;if(sinceSave>=20){sinceSave=0;save()}resKeep(e.id)}
   const t=document.getElementById("pTrack"),a=document.getElementById("pNow");
   if(t)t.style.width=(el/tot*100).toFixed(2)+"%";if(a)a.textContent=mmss(el);
   liveToday();
@@ -5412,7 +5438,10 @@ document.addEventListener("click",ev=>{
   if(a==="q-play"){S.queue=S.queue.filter(x=>x!==id);save();closeSheet();P={ep:id,acc:0,since:null};savePlayer();render();if(canDock(id))dockPlay(id);else{renderPlayer();window.open(SP(id),"_blank","noopener")}return}
   if(a==="dock-min"){dockMin(!DK.min);return}
   if(a==="dock-x"){dockClose();return}
-  if(a==="live-go"){const v=liveView();if(!v)return;const id=v.ep;P={ep:id,acc:0,since:null};savePlayer();nudged=false;render();dockPlay(id,Math.max(0,v.pos-3));return}
+  if(a==="live-go"){const v=liveView();if(!v)return;const id=v.ep;P={ep:id,acc:(RES[id]||{}).acc||(P.ep===id?P.acc:0),since:null};savePlayer();nudged=false;render();dockPlay(id,Math.max(0,v.pos-3));return}
+  if(a==="res-go"){const r=resumeOf(id)||{pos:0,acc:0},fresh=v==="start";closeSheet();
+    if(fresh)resDrop(id);P={ep:id,acc:fresh?0:r.acc,since:null};savePlayer();nudged=false;render();
+    dockPlay(id,fresh?0:Math.max(0,r.pos-3));if(fresh)toast("從頭開始，這集要重新聽完才算聽完");return}
   if(a==="tour"){tourSheet(0);return}
   if(a==="tour-go"){tourSheet(Number(v));return}
   if(a==="tour-skip"){tourDone("skip");closeSheet();return}
