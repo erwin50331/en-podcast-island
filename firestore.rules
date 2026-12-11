@@ -94,7 +94,8 @@ service cloud.firestore {
 
     // ---------- 島友私訊 ----------
     // dm/{cid}：cid＝兩人的 uid 依字母順序用底線接起來。文件本身是對話摘要（最後一則是誰、什麼時候、預覽）。
-    // dm/{cid}/msg/{id}：每一則訊息 {from, k: t 文字 / s 貼圖 / e 推薦集數, x: 內容, at}
+    // dm/{cid}/msg/{id}：每一則訊息 {from, k: t 文字 / s 貼圖 / e 推薦集數 / p 照片, x: 內容, at}
+    // dm/{cid}/img/{iid}：照片本身（在裝置上縮小後的 JPEG，base64，約 0.3 MB 以內）{from, d, w, h, at}
     // users/{uid}/blk/{對方}：我封鎖的人（只有本人讀寫，走上面 users 的規則）；存在＝對方不能再傳訊息給我
     function pair(cid) { return cid.split('_'); }
     function inPair(cid) { return signedIn() && pair(cid).size() == 2 && pair(cid)[0] < pair(cid)[1] && me() in pair(cid); }
@@ -109,7 +110,7 @@ service cloud.firestore {
     function okTime(t) { return t == request.time; }
     function okMsg(x) {
       return x.keys().hasOnly(['from', 'k', 'x', 'at']) && x.from == me()
-        && x.k in ['t', 's', 'e'] && x.x is string && x.x.size() >= 1
+        && x.k in ['t', 's', 'e', 'p'] && x.x is string && x.x.size() >= 1
         && (x.k == 't' ? x.x.size() <= 300 : x.x.size() <= 40)
         && okTime(x.at);
     }
@@ -121,7 +122,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['u', 'from', 'k', 'pv', 'at'])
         && request.resource.data.u == pair(cid)
         && request.resource.data.from == me()
-        && request.resource.data.k in ['t', 's', 'e']
+        && request.resource.data.k in ['t', 's', 'e', 'p']
         && request.resource.data.pv is string && request.resource.data.pv.size() <= 60
         && okTime(request.resource.data.at);
       // 任一方都可以刪掉整段對話（解除島友、刪除雲端紀錄時也會用到）
@@ -129,6 +130,15 @@ service cloud.firestore {
       match /msg/{mid} {
         allow read, delete: if inPair(cid);
         allow create: if canSend(cid) && okMsg(request.resource.data);
+      }
+      match /img/{iid} {
+        allow read, delete: if inPair(cid);
+        allow create: if canSend(cid)
+          && request.resource.data.keys().hasOnly(['from', 'd', 'w', 'h', 'at'])
+          && request.resource.data.from == me()
+          && request.resource.data.d is string && request.resource.data.d.size() >= 100 && request.resource.data.d.size() <= 400000
+          && request.resource.data.w is int && request.resource.data.h is int
+          && okTime(request.resource.data.at);
       }
     }
   }

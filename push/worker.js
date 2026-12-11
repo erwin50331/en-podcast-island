@@ -365,7 +365,7 @@ async function statApi(req, env, path) {
    通知不含訊息內容，只說「誰傳了訊息／貼圖／推薦了一集／想加你為島友」。同一段對話 15 秒內只發一則。 */
 const UID_RE = /^[A-Za-z0-9]{20,40}$/;
 const DM_FRESH = 3 * 60e3, DM_GAP = 15e3, RQ_GAP = 12 * 3600e3, DM_STALE_DAYS = 60;
-const DM_BODY = { t: "傳了訊息給你 💬", s: "送你一張打氣貼圖 🐾", e: "推薦了一集給你 🎧", rq: "想加你為島友 🤝" };
+const DM_BODY = { t: "傳了訊息給你 💬", s: "送你一張打氣貼圖 🐾", e: "推薦了一集給你 🎧", p: "傳了一張照片給你 📷", rq: "想加你為島友 🤝" };
 let DM_READY = false;
 async function dmTables(env) {
   if (DM_READY) return;

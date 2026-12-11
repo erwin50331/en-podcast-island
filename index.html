@@ -1171,6 +1171,9 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 @keyframes stkBeat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(.98)}32%{transform:scale(1.09)}}
 @keyframes stkTada{0%,55%,100%{transform:scale(1) rotate(0)}8%{transform:scale(.9) rotate(-4deg)}18%,34%{transform:scale(1.12) rotate(5deg)}26%,42%{transform:scale(1.12) rotate(-5deg)}}
 @media (prefers-reduced-motion:reduce){.stka>svg,.stka u{animation:none!important}.stka u{opacity:.9}}
+.dmph{display:block;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);width:220px;max-width:100%;max-height:300px;cursor:zoom-in;flex:none}.dmph img{display:block;width:100%;height:100%;object-fit:cover}.dmph[data-ph],.dmph:empty{background:linear-gradient(100deg,var(--panel) 30%,var(--panel2) 50%,var(--panel) 70%)}
+.dmphp{display:flex;gap:12px;align-items:center}.dmphp img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none}.dmphp b{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.dmphp .btn svg{width:14px;height:14px}
+#phView{position:fixed;inset:0;z-index:3000;background:rgba(10,10,12,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}#phView img{max-width:100%;max-height:calc(100dvh - 32px);border-radius:10px;object-fit:contain}#phView .ib{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px}
 .dmtray .input{width:100%;min-width:0;margin-bottom:8px;font-size:16px}.dmepl{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .dmpick{display:flex;align-items:center;gap:10px;padding:6px;border:0;border-radius:12px;background:none;cursor:pointer;color:var(--ink);font:inherit;text-align:left;min-width:0}.dmpick:hover,.dmpick:focus-visible{background:var(--panel2)}.dmpick img{width:38px;height:38px;border-radius:8px;flex:none;object-fit:cover}.dmpick span{flex:1;min-width:0}.dmpick b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpick small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpick>svg{width:17px;height:17px;flex:none;color:var(--mute)}
 .dmbar{display:flex;align-items:center;gap:6px;flex:none}.dmbar .input{flex:1;min-width:0;font-size:16px;padding:9px 15px}.dmbar .ib{width:38px;height:38px;flex:none;box-shadow:none}.dmbar .ib svg{width:19px;height:19px}.dmbar .ib.on{border-color:var(--gold);color:var(--gold-ink)}.dmgo{width:40px;height:40px;flex:none}.dmgo svg{width:18px;height:18px}
@@ -1576,6 +1579,7 @@ function pawToggle(){const c=S.paw==="cat";return `<div class="chips pawsw" role
 const IC={
   chat:'<path d="M4 5.5h16v11h-9.5L6 20v-3.5H4z"/>',
   send:'<path d="M4.5 12 20 4.5l-4.5 15-3.6-6z"/><path d="M11.9 13.5 20 4.5"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 15.5l-4.8-4.8L7 20"/>',
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8.3 14.3c1 1.5 2.3 2.2 3.7 2.2s2.7-.7 3.7-2.2"/><path d="M9 9.6v.6M15 9.6v.6"/>',
   dots:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>',
   vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
@@ -2061,7 +2065,7 @@ const dmFr=id=>SOC.fr.find(f=>f.id===id);
 const dmUnread=()=>{const m=CL.user&&CL.user.uid;if(!m||!DM.ready)return [];return Object.values(DM.convs).filter(c=>c.from!==m&&(c.at||0)>(DM.rd[c.id]||0)&&!DM.blk[dmOther(c)]&&dmFr(dmOther(c))).sort((a,b)=>b.at-a.at)};
 const dmNew=id=>dmUnread().some(c=>dmOther(c)===id);
 const dmStk=id=>DM_STK.find(s=>s[0]===id);
-const dmPv=(c,mine)=>!c?"":c.k==="s"?"貼圖 "+((dmStk(c.pv)||[])[2]||""):c.k==="e"?(mine?"推薦了一集":"推薦了一集給你"):c.pv||"";
+const dmPv=(c,mine)=>!c?"":c.k==="p"?(mine?"傳了一張照片":"傳了一張照片給你"):c.k==="s"?"貼圖 "+((dmStk(c.pv)||[])[2]||""):c.k==="e"?(mine?"推薦了一集":"推薦了一集給你"):c.pv||"";
 /** 只能推薦自己聽過的集數：打過卡，或聽到一半（至少 30 秒） */
 const dmHeard=id=>epOn(id)&&(listened(id)||((S.epSec||{})[id]||0)>=30);
 /** 小飛機按鈕：有島友或小組、而且這集聽過才出現 */
@@ -2108,9 +2112,10 @@ function dmUI(){
   else{
     const menu=m==="m"?`<div class="dmrow dmmenu">${blocked?`<button class="btn sm" data-act="dm-unblk" type="button">解除封鎖</button>`:`<button class="btn sm" data-act="dm-menu" data-v="blk" type="button">封鎖訊息</button>`}<button class="btn sm" data-act="dm-menu" data-v="rep" type="button">檢舉</button><button class="btn sm" data-act="dm-menu" data-v="del" type="button">刪除對話</button></div>`:"";
     const tray=DM.tray==="s"?`<div class="dmtray dmstks">${stkTray()}</div>`
+      :DM.tray==="p"&&PHO.pend?`<div class="dmtray dmphp"><img src="data:image/jpeg;base64,${PHO.pend.d}" alt="要傳的照片"><div><b>傳這張照片給 ${n}？</b><div class="dmrow"><button class="btn sm dark" data-act="ph-send" type="button">${ic("send",1.8)}傳送</button><button class="btn sm" data-act="ph-cancel" type="button">取消</button></div></div></div>`
       :DM.tray==="e"?`<div class="dmtray"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl">${dmPickRows("")}</div></div>`:"";
     const bar=blocked?`<p class="note-s dmblk">你已封鎖 ${n} 的訊息。<a href="#" data-act="dm-unblk">解除封鎖</a></p>`
-      :`<form class="dmbar" data-form="dm-send"><button class="ib ${DM.tray==="s"?"on":""}" data-act="dm-tray" data-v="s" type="button" aria-label="打氣貼圖" title="打氣貼圖">${ic("smile",1.8)}</button><button class="ib ${DM.tray==="e"?"on":""}" data-act="dm-tray" data-v="e" type="button" aria-label="推薦集數" title="推薦集數">${ic("head",1.8)}</button><input id="dmIn" class="input" maxlength="300" placeholder="傳訊息給 ${n}" aria-label="訊息" autocomplete="off" enterkeyhint="send"><button class="btn dark icon dmgo" type="submit" aria-label="送出">${ic("send",1.8)}</button></form>`;
+      :`<form class="dmbar" data-form="dm-send"><button class="ib ${DM.tray==="s"?"on":""}" data-act="dm-tray" data-v="s" type="button" aria-label="打氣貼圖" title="打氣貼圖">${ic("smile",1.8)}</button><button class="ib ${DM.tray==="e"?"on":""}" data-act="dm-tray" data-v="e" type="button" aria-label="推薦集數" title="推薦集數">${ic("head",1.8)}</button><button class="ib ${DM.tray==="p"?"on":""}" data-act="ph-pick" type="button" aria-label="傳照片" title="傳照片">${ic("image",1.8)}</button><input id="phFile" type="file" accept="image/*" hidden><input id="dmIn" class="input" maxlength="300" placeholder="傳訊息給 ${n}" aria-label="訊息" autocomplete="off" enterkeyhint="send"><button class="btn dark icon dmgo" type="submit" aria-label="送出">${ic("send",1.8)}</button></form>`;
     body=menu+`<div class="dmlist" id="dmList"></div>`+tray+bar;
   }
   sh.innerHTML=head+body;dmList(true);
@@ -2118,7 +2123,50 @@ function dmUI(){
 }
 const dmDay=t=>{const d=new Date(t),k=dkey(d);return k===daysAgo(0)?"今天":k===daysAgo(1)?"昨天":`${d.getMonth()+1} 月 ${d.getDate()} 日`};
 const dmTime=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
+/* ---------- 私訊照片：在手機上先縮小成 JPEG（長邊最多 1280、約 0.2 MB 以內），存在 dm/{cid}/img/{iid}（和訊息分開，打開對話時才各抓一次）。
+   訊息本身只記「iid.寬x高」。照片保留 30 天，過期後任一方打開對話時會把檔案刪掉。 ---------- */
+const PH_MAX=300000,PH_SIDE=1280,PH_DAYS=30;
+const PHO={cache:new Map(),gone:new Set(),pend:null,busy:false};
+const phParse=x=>{const m=/^([a-z0-9]{6,24})\.(\d{1,4})x(\d{1,4})$/.exec(x||"");return m?{id:m[1],w:+m[2]||1,h:+m[3]||1}:null};
+const phOk=d=>typeof d==="string"&&d.length>=100&&d.length<=400000&&/^[A-Za-z0-9+/]+=*$/.test(d);
+async function phShrink(file){
+  if(!file||!/^image\//.test(file.type))throw new Error("type");
+  let bmp=null;try{if(window.createImageBitmap)bmp=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){}
+  if(!bmp)bmp=await new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("read"))};i.src=u});
+  let side=PH_SIDE,q=.74;
+  for(let n=0;n<8;n++){const r=Math.min(1,side/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*r)),h=Math.max(1,Math.round(bmp.height*r));
+    const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h);
+    const d=(c.toDataURL("image/jpeg",q).split(",")[1]||"");
+    if(d.length>=100&&d.length<=PH_MAX)return {d,w,h};
+    if(q>.5)q-=.12;else side=Math.round(side*.8)}
+  throw new Error("big")}
+async function phPick(file){
+  if(!file||PHO.busy||!DM.who||DM.blk[DM.who])return;PHO.busy=true;
+  try{PHO.pend=await phShrink(file);DM.tray="p";DM.menu="";dmUI()}catch(e){toast(e&&e.message==="type"?"只能傳圖片":"這張圖片讀不了，換一張試試")}
+  PHO.busy=false}
+async function phSend(){
+  const p=PHO.pend,u=CL.user,id=DM.who;if(!p||!id||!dmOk()||PHO.busy)return;PHO.busy=true;
+  const cid=dmCid(id),t=Date.now().toString(36),iid=t+rid(6),mid=t+rid(6),x=`${iid}.${p.w}x${p.h}`;
+  try{await FB.batchP([["set",`dm/${cid}/img/${iid}`,{from:u.uid,d:p.d,w:p.w,h:p.h,at:"$now"}],["set",`dm/${cid}/msg/${mid}`,{from:u.uid,k:"p",x,at:"$now"}],["set",`dm/${cid}`,{u:cid.split("_"),from:u.uid,k:"p",pv:"",at:"$now"}]]);
+    PHO.cache.set(iid,p.d);PHO.pend=null;DM.tray="";dmUI();dnPing(id)}
+  catch(e){console.warn("dm photo",e);toast(e&&e.code==="permission-denied"?"傳不出去：你們可能已經不是島友，或對方目前不接收訊息":"照片沒有傳出去，請檢查網路後再試")}
+  PHO.busy=false}
+const phOld=m=>(m.at||Date.now())<Date.now()-PH_DAYS*864e5;
+function phHtml(m){const p=phParse(m.x);if(!p)return `<div class="dmb mute">（這張照片讀不了）</div>`;
+  if(PHO.gone.has(p.id)||phOld(m))return `<div class="dmb mute">照片已過期（保留 ${PH_DAYS} 天）</div>`;
+  const d=PHO.cache.get(p.id);
+  return `<button class="dmph" type="button" data-act="ph-view" data-v="${p.id}" style="aspect-ratio:${p.w}/${p.h}" aria-label="照片，點一下放大"${d?"":` data-ph="${p.id}"`}>${d?`<img src="data:image/jpeg;base64,${d}" alt="照片">`:""}</button>`}
+/* 畫面上還沒載入的照片各抓一次；過期的順手把檔案刪掉 */
+function phFill(){
+  const cid=DM.who&&dmCid(DM.who);if(!cid)return;
+  (DM.msgs||[]).forEach(m=>{if(m.k!=="p"||!phOld(m))return;const p=phParse(m.x);if(p&&!PHO.gone.has(p.id)){PHO.gone.add(p.id);FB.delP(`dm/${cid}/img/${p.id}`).catch(()=>{})}});
+  document.querySelectorAll("#dmList .dmph[data-ph]").forEach(el=>{const id=el.dataset.ph;el.removeAttribute("data-ph");
+    FB.getP(`dm/${cid}/img/${id}`).then(r=>{if(r&&phOk(r.d)){PHO.cache.set(id,r.d);const b=document.querySelector(`#dmList .dmph[data-v="${id}"]`);if(b&&!b.firstChild){const i=new Image();i.alt="照片";i.src="data:image/jpeg;base64,"+r.d;b.appendChild(i)}}else{PHO.gone.add(id);dmList(true)}}).catch(()=>{})})}
+function phView(id){const d=PHO.cache.get(id);if(!d)return;phClose();const v=document.createElement("div");v.id="phView";v.setAttribute("data-act","ph-close");v.setAttribute("role","dialog");v.setAttribute("aria-label","照片");
+  v.innerHTML=`<img src="data:image/jpeg;base64,${d}" alt="照片"><button class="ib" data-act="ph-close" type="button" aria-label="關閉">${ic("x",2)}</button>`;document.body.appendChild(v)}
+function phClose(){const v=document.getElementById("phView");if(v)v.remove()}
 function dmMsg(m,mine){
+  if(m.k==="p")return phHtml(m);
   if(m.k==="s"){const k=dmStk(m.x);return k?`<div class="dmstk">${stkArt(k)}<b>${k[2]}</b><small>${k[3]}</small></div>`:`<div class="dmb">（這張貼圖要更新闖關島才看得到）</div>`}
   if(m.k==="e"){const e=EP(m.x);if(!e||!epOn(m.x))return `<div class="dmb mute">推薦了一集，但這一集目前不在節目庫裡</div>`;const sh=SHOW[e.show];
     return `<div class="dmep"><small class="dmept">${mine?"你推薦了這一集":"推薦你聽這一集"}</small><div class="dmepi">${img(e.show)}<div><b>${esc(e.title)}</b><small>${esc(sh.name)}・<span class="num">${e.min} 分</span>${listened(e.id)?"・你聽過了":""}</small></div></div><div class="dmrow"><a class="btn sm dark" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="dm-play" data-id="${e.id}">${ic("play",2)}播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="dm-q" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button></div></div>`}
@@ -2133,6 +2181,7 @@ function dmList(keep){
   el.innerHTML=DM.msgs.map(m=>{const t=m.at||Date.now(),dk=dmDay(t),sep=dk!==day?`<div class="dmday">${dk}</div>`:"";day=dk;const mine=m.from===me;
     return sep+`<div class="dmm ${mine?"mine":""} k${m.k}">${dmMsg(m,mine)}<time>${dmTime(t)}</time></div>`}).join("");
   el.scrollTop=keep===true&&!atEnd&&top?top:el.scrollHeight;
+  phFill();
 }
 /** 推薦集數的清單：沒搜尋時＝正在聽的、最近聽過的、我的最愛 */
 function dmPickRows(q){
@@ -2155,6 +2204,7 @@ async function dmSend(k,x,to,bulk){
 /** 刪掉我和某人的整段對話（兩邊一起消失） */
 async function dmDelete(id){const u=CL.user;if(!dmOk())return;const cid=dmCid(id);
   const ms=await FB.listP(`dm/${cid}/msg`).catch(()=>[]);
+  const ph=ms.filter(m=>m.k==="p").map(m=>phParse(m.x)).filter(Boolean);for(let i=0;i<ph.length;i+=400)await FB.batchP(ph.slice(i,i+400).map(x=>["del",`dm/${cid}/img/${x.id}`])).catch(()=>{});
   for(let i=0;i<ms.length;i+=400)await FB.batchP(ms.slice(i,i+400).map(m=>["del",`dm/${cid}/msg/${m.id}`]));
   await FB.delP(`dm/${cid}`).catch(()=>{});await FB.delP(`users/${u.uid}/dmrd/${cid}`).catch(()=>{});delete DM.convs[cid];delete DM.rd[cid]}
 /** 刪除雲端紀錄時：刪掉所有對話、已讀紀錄和封鎖名單 */
@@ -2166,7 +2216,7 @@ async function dmWipe(){const u=CL.user;if(!dmOk())return;
 async function dmReport(form){
   const f=dmFr(DM.who),u=CL.user;if(!f||!u)return;const btn=form.querySelector("button[type=submit]");btn.disabled=true;
   const why=(document.getElementById("dmRep").value||"").trim(),blk=document.getElementById("dmRepBlk").checked;
-  const log=(DM.msgs||[]).slice(-20).map(m=>`[${new Date(m.at||Date.now()).toISOString().slice(0,16)}] ${m.from===u.uid?"檢舉人":"被檢舉人"}：${m.k==="s"?"（貼圖 "+m.x+"）":m.k==="e"?"（推薦集數 "+m.x+"）":m.x}`).join("\n");
+  const log=(DM.msgs||[]).slice(-20).map(m=>`[${new Date(m.at||Date.now()).toISOString().slice(0,16)}] ${m.from===u.uid?"檢舉人":"被檢舉人"}：${m.k==="s"?"（貼圖 "+m.x+"）":m.k==="e"?"（推薦集數 "+m.x+"）":m.k==="p"?"（照片 "+m.x+"，對話代碼 "+dmCid(f.id)+"）":m.x}`).join("\n");
   const fd=new FormData();
   fd.append("_subject",`闖關島私訊檢舉：${String(f.n||"").slice(0,40)}`);fd.append("類型","私訊檢舉");
   fd.append("檢舉人",`${nameOf()}（${u.uid}）`);fd.append("被檢舉人",`${f.n||""}（${f.id}）`);fd.append("說明",why||"（沒填）");fd.append("最近的訊息",log||"（沒有訊息）");
@@ -5192,7 +5242,12 @@ document.addEventListener("click",ev=>{
   if(a==="grec-ep"){t.disabled=true;socDo(()=>grecSend(v,id),"已推薦給全組").then(()=>friendsSheet());return}
   if(a==="dm-open"){dmOpen(v);return}
   if(a==="dm-menu"){DM.menu=DM.menu===v?"":v;DM.tray="";dmUI();return}
-  if(a==="dm-tray"){DM.pa=["dm-ep",""];DM.tray=DM.tray===v?"":v;DM.menu="";DM.q="";dmUI();if(DM.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
+  if(a==="ph-pick"){const i=document.getElementById("phFile");if(i)i.click();return}
+  if(a==="ph-send"){phSend();return}
+  if(a==="ph-cancel"){PHO.pend=null;DM.tray="";dmUI();return}
+  if(a==="ph-view"){phView(v);return}
+  if(a==="ph-close"){phClose();return}
+  if(a==="dm-tray"){PHO.pend=null;DM.pa=["dm-ep",""];DM.tray=DM.tray===v?"":v;DM.menu="";DM.q="";dmUI();if(DM.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
   if(a==="dm-stk"){const k=dmStk(v);if(k&&(k[4]||0)>lvl().n){toast(`升到 Lv.${k[4]} 就能用這張貼圖`);if(k[5]){t.classList.add("peek");setTimeout(()=>t.classList.remove("peek"),3200)}return}DM.tray="";dmUI();dmSend("s",v);return}
   if(a==="dm-ep"){DM.tray="";dmUI();dmSend("e",id);return}
   if(a==="dm-q"){qToggle(id);dmList(true);return}
@@ -5325,7 +5380,9 @@ document.addEventListener("submit",ev=>{
     markListened(null,{id:"m"+Date.now().toString(36),show,title,min,date:today(),desc:""});
   }
 });
-document.addEventListener("change",ev=>{if(ev.target.id==="rmH"||ev.target.id==="rmM"){RM[ev.target.id==="rmH"?"hh":"mm"]=+ev.target.value;rmSave();if(RM.on){rmSync(true).then(()=>toast(`改好了，每天 ${rmTime()} 提醒你`))}return}if(ev.target.id==="mShow"){lib.logShow=ev.target.value;const o=document.getElementById("mEp");if(o)o.innerHTML=logEpOpts(ev.target.value);syncLogForm();return}if(ev.target.id==="mEp"){syncLogForm();return}if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
+document.addEventListener("paste",ev=>{if(!DM.who||!document.getElementById("dmIn"))return;const f=[...((ev.clipboardData&&ev.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){ev.preventDefault();phPick(f)}});
+document.addEventListener("change",ev=>{if(ev.target.id==="phFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";phPick(f);return}
+  if(ev.target.id==="rmH"||ev.target.id==="rmM"){RM[ev.target.id==="rmH"?"hh":"mm"]=+ev.target.value;rmSave();if(RM.on){rmSync(true).then(()=>toast(`改好了，每天 ${rmTime()} 提醒你`))}return}if(ev.target.id==="mShow"){lib.logShow=ev.target.value;const o=document.getElementById("mEp");if(o)o.innerHTML=logEpOpts(ev.target.value);syncLogForm();return}if(ev.target.id==="mEp"){syncLogForm();return}if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
 document.addEventListener("input",ev=>{
   if(ev.target.id==="wq"){wordFilt.q=ev.target.value;const pos=ev.target.selectionStart;render();const n=document.getElementById("wq");if(n){n.focus();n.setSelectionRange(pos,pos)}}
   if(ev.target.id==="q")runSearch(ev.target.value);
