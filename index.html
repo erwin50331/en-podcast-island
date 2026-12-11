@@ -255,6 +255,7 @@ main{padding:8px 28px 140px;max-width:1340px;width:100%;margin:0 auto;display:fl
 .rmsw i{position:absolute;top:2.5px;left:2.5px;width:20px;height:20px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .rmsw.on{background:var(--gold);border-color:transparent}.rmsw.on i{transform:translateX(19px);background:#fff}
 .rmsw:disabled{opacity:.45;cursor:not-allowed}
+.dnrow{padding:12px 0 0;margin-top:14px;border-top:1px dashed var(--line);flex-wrap:nowrap!important}.dnrow .rmsw{order:0!important}
 @media (max-width:560px){.rmrow{flex-wrap:wrap}.rmsw{order:2}.rmsel{order:3;flex-basis:100%;margin-left:46px}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px;box-shadow:var(--shadow);position:relative}
 .card h2{font-size:17px;font-weight:500;display:flex;align-items:center;gap:8px}
@@ -728,7 +729,7 @@ html[data-mode="dark"] .grid i.dug{background:linear-gradient(145deg,#D9C38A,#B8
 /* floating islands */
 .skycard{position:relative;overflow:hidden;background:linear-gradient(180deg,#EEF1FA 0%,#F7F2E6 62%,#FFFFFF 100%)}
 html[data-mode="dark"] .skycard{background:linear-gradient(180deg,#141827 0%,#1C1B24 60%,#17181B 100%)}
-.skycard>.hd,.skycard>.isles,.skycard>.skycity{position:relative;z-index:1}
+.skycard>.hd,.skycard>.isles,.skycard>.skycity,.skycard>.isrule{position:relative;z-index:1}.isrule{margin:14px 0 12px}
 .skycity{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0 2px;padding:10px 14px;border-radius:20px;border:1px dashed var(--line2);background:rgba(255,255,255,.55);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .skycity.open{border:1.5px solid #D2B06A;background:linear-gradient(135deg,rgba(255,246,222,.9),rgba(241,223,178,.7))}
 html[data-mode="dark"] .skycity{background:rgba(255,255,255,.04)}
@@ -859,6 +860,24 @@ html[data-mode="dark"][data-accent="obsidian"]{--gold-ink:#D2BE8E;--gold-soft:rg
 html.halo .avatar,html.halo .me .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #D2B06A,0 0 16px rgba(210,176,106,.6)}
 .avatar.lvup{animation:lvup 1s var(--ease) 3}
 @keyframes lvup{50%{transform:scale(1.25) rotate(-8deg)}}
+.lvisle{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(180deg,#EEF1FA 0%,#F7F2E6 70%,var(--panel2) 100%);display:flex;flex-direction:column;gap:10px}
+html[data-mode="dark"] .lvisle{background:linear-gradient(180deg,#141827 0%,#1C1B24 70%,var(--panel2) 100%)}
+.lvih{display:flex;justify-content:space-between;align-items:center;gap:10px}.lvih b{font-size:15px}
+.lvis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.lvis button{position:relative;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.25;transition:transform .3s var(--ease)}
+.lvis button:hover{transform:translateY(-2px)}
+.lvis .isvg{width:100%;height:auto;max-width:96px;aspect-ratio:232/262}
+.lvis b{font-size:12px;font-weight:600;white-space:nowrap}.lvis small{font-size:11px;color:var(--gold-ink);font-weight:600}
+.lvis .locked .isvg{filter:grayscale(1) brightness(1.12) contrast(.6);opacity:.75}.lvis .locked small{color:var(--mute)}
+.lvis .ilk{position:absolute;top:28%;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;border:1.5px dashed var(--mute);background:var(--panel);display:grid;place-items:center;color:var(--mute)}.lvis .ilk svg{width:13px;height:13px}
+.lvtip{font-size:13px;color:var(--ink2)}.lvtip b{color:var(--gold-ink)}
+.lvisle>.btn{align-self:flex-start}
+.lvfold{border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+.lvfold summary{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer}
+.lvfold summary b{font-size:15px;font-weight:600}.lvfold summary span{margin-left:auto;font-size:12.5px;color:var(--mute)}
+.lvfold summary svg{width:16px;height:16px;flex:none;transform:rotate(90deg);transition:transform .25s var(--ease);opacity:.6}
+.lvfold[open] summary svg{transform:rotate(-90deg)}
+.lvfold>div{padding:0 16px 14px}.lvfold>.w{font-size:14px;line-height:1.6}.lvfold .xpt{margin-top:0}.lvfold .xpt div{background:var(--panel)}
 .lvhero{display:flex;gap:16px;align-items:center}
 .lvbig{width:72px;height:72px;border-radius:22px;background:var(--gold);display:grid;place-items:center;flex:none;box-shadow:0 10px 24px rgba(0,0,0,.15)}
 .lvbig svg{width:60px;height:60px}
@@ -1693,6 +1712,7 @@ async function cloudSignIn(){
   catch(e){CL.err=authMsg(e);render()}
 }
 async function cloudSignOut(){
+  try{await dnTurnOff(true)}catch(e){}
   try{await (await fbLoad()).signOut()}catch(e){}
   liveOff();SY.on=false;SY.out=true;syWrite();CL.user=null;cloud="local";CL.err="";render();toast("已登出。這台裝置的進度還在，之後登入會再合併")}
 const progOf=s=>{const keep=S;S=normalize(JSON.parse(JSON.stringify(s)));const L=lvl(),r={n:L.n,name:L.name,xp:S.xp,l:S.listens.length,q:S.stats.answered,w:Object.keys(S.words).length};S=keep;return r};
@@ -1837,7 +1857,7 @@ async function socLoad(){
     SOC.fr=fr.sort((a,b)=>(a.n||"").localeCompare(b.n||""));SOC.grps=grps;SOC.loaded=true;SOC.at=Date.now();
     SOC.rq=rq.filter(r=>!fr.some(f=>f.id===r.id)).sort((a,b)=>(b.at||0)-(a.at||0));dmStart();
     SOCL.g=grps.map(g=>g.id);SOCL.has=!!(fr.length||grps.length||SOCL.inv);SOCL.n=fr.length+grps.reduce((a,g)=>a+g.m.length-1,0);socW();
-    socPublish();
+    socPublish();dnSync(false);dnDeep();
   }catch(e){SOC.err=(e&&e.code==="permission-denied")?"島友資料還沒開放（雲端規則還沒更新）":"讀不到島友資料，請稍後再試";console.warn("soc load",e)}
   SOC.busy=false;socUI();if(route==="home")render();else bellCount();
 }
@@ -1901,6 +1921,7 @@ function socInner(){
     <div style="margin-top:8px;text-align:right">${ask("g"+g.id)?`<button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>`:`<button class="btn sm ghost" data-act="fr-ask" data-v="g${g.id}" type="button">${own?"刪除小組":"退出小組"}</button>`}</div></div>`}).join("")}
   ${SOC.grps.length<GRPS_MAX?`<form data-form="grp-new" class="frlink"><input id="grpName" class="input" maxlength="30" placeholder="小組名稱，例如：三年二班" aria-label="小組名稱" required><button class="btn sm dark" type="submit">建立小組</button></form>`:`<p class="note-s">最多加入 ${GRPS_MAX} 個小組。</p>`}
   ${SOC.fr.length?`<h3 class="frh">邀請一位朋友</h3>`+inv:""}
+  ${SOC.fr.length||SOC.grps.length||DNF.on?dnRow():""}
   ${note}`;
 }
 /** QR Code：老師投影在教室，學生用手機相機掃描就能加入（sync/qrcode.js，MIT） */
@@ -1976,7 +1997,7 @@ function grecPickSheet(gid){const g=SOC.grps.find(x=>x.id===gid);if(!g)return;DM
     <div class="dmtray" style="border:0;padding:0"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl" style="max-height:min(52vh,420px)">${dmPickRows("")}</div></div>
     <p class="note-s">全組 ${g.m.length} 個人都看得到，點了可以直接播放或加入佇列。只能推薦你聽過或聽到一半的集數；小組裡不能打字。</p>`)}
 /** 刪除雲端紀錄時一併清掉島友資料：解除所有島友、退出小組（自己建的小組整個刪掉）、刪邀請碼和公開小卡 */
-async function socWipe(){const u=CL.user;if(!socOk())return;
+async function socWipe(){const u=CL.user;if(!socOk())return;try{await dnTurnOff(true)}catch(e){}
   try{if(!SOC.loaded)await socLoad();
     for(const g of SOC.grps){if(g.owner===u.uid)await socDelGrp(g.id).catch(()=>{});else await FB.batchP((g.rec||[]).filter(r=>r.from===u.uid).map(r=>["del",`grp/${g.id}/rec/${r.id}`]).concat([["del",`grp/${g.id}/m/${u.uid}`],["del",`users/${u.uid}/grps/${g.id}`]])).catch(()=>{})}
     const fl=await FB.listP(`pub/${u.uid}/f`).catch(()=>[]);
@@ -2010,7 +2031,7 @@ async function socRequest(id){const u=CL.user,c=myCard(),g=SOC.grps.find(x=>x.m.
   if(!g)throw socErr("你們不在同一個小組了");
   if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
   await FB.setP(`pub/${id}/rq/${u.uid}`,{n:c.n,an:c.an,lv:c.lv,g:g.id,at:Date.now()});
-  SOCL.rqs=Object.assign({},SOCL.rqs,{[id]:Date.now()});SOCL.has=true;socW();await socPublish(true)}
+  SOCL.rqs=Object.assign({},SOCL.rqs,{[id]:Date.now()});SOCL.has=true;socW();dnPing(id,true);await socPublish(true)}
 async function socRqAccept(id){const u=CL.user,t=Date.now();
   if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
   SOCL.has=true;socW();
@@ -2126,7 +2147,7 @@ async function dmSend(k,x,to,bulk){
   if(k==="e"&&!dmHeard(x)){toast("只能推薦自己聽過或聽到一半的集數");return false}
   if(!bulk){if(Date.now()-DM.last<600){toast("慢一點，一則一則來");return false}DM.last=Date.now()}
   const cid=dmCid(id),mid=Date.now().toString(36)+rid(6);
-  try{await FB.batchP([["set",`dm/${cid}/msg/${mid}`,{from:u.uid,k,x,at:"$now"}],["set",`dm/${cid}`,{u:cid.split("_"),from:u.uid,k,pv:k==="t"?x.slice(0,60):x,at:"$now"}]]);return true}
+  try{await FB.batchP([["set",`dm/${cid}/msg/${mid}`,{from:u.uid,k,x,at:"$now"}],["set",`dm/${cid}`,{u:cid.split("_"),from:u.uid,k,pv:k==="t"?x.slice(0,60):x,at:"$now"}]]);dnPing(id);return true}
   catch(e){console.warn("dm send",e);toast(e&&e.code==="permission-denied"?"傳不出去：你們可能已經不是島友，或對方目前不接收訊息":"沒有傳出去，請檢查網路後再試");return false}
 }
 /** 刪掉我和某人的整段對話（兩邊一起消失） */
@@ -4088,9 +4109,10 @@ function islesCard(){
   const built=REG.reduce((a,r)=>a+isleInfo(r.id).built,0),all=REG.length*6;
   const heaven=skyInfo().open,night=!heaven&&lvl().n>=9&&S.night!==false,meteor=night&&lvl().n>=18;
   return `<section class="card rise skycard ${night?"night":""} ${heaven?"heaven":""}" style="--i:2"><div class="sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="st"></i>${meteor?`<i class="mt m1"></i><i class="mt m2"></i>`:""}</div>
-    <div class="hd"><div><h2>夢幻島群</h2><div class="sub">每座島蓋 6 棟，蓋滿後每 30 格再換一個島主獎勵。</div>${growPath()}</div>
+    <div class="hd"><div><h2>夢幻島群</h2><div class="sub">點一座島，看它蓋到哪裡。</div></div>
     <div class="chips"><span class="pill gold">已蓋 ${built} / ${all} 棟</span></div></div>
-    ${skyBlock()}<div class="isles ${heaven?"joined":""}">${isl}</div></section>`;
+    ${heaven?skyBlock():""}<div class="isles ${heaven?"joined":""}">${isl}</div>
+    <div class="isrule"><div class="sub">每座島蓋 6 棟，蓋滿後每 30 格再換一個島主獎勵。</div>${growPath()}</div>${heaven?"":skyBlock()}</section>`;
 }
 function isleSheet(id){
   const r=REG.find(x=>x.id===id),I=isleInfo(id);
@@ -4171,6 +4193,19 @@ function xpBreakdown(){
   let gems=0,layers=0;Object.values(S.dig||{}).forEach(n=>{for(let c=0;c<n;c++){const i=c%DN;if(GEMS.includes(i))gems++;if(i===DN-1)layers++}});
   return [["聽完打卡",listen,"每集 20，再加長度÷3（最多 +20）"],["答對",correct,"每題 +10"],["答錯也有",wrong,"每題 +2，鼓勵你多試"],["全對獎勵",perfect,"一輪全對 +15"],["挖到寶石",gems*10,"每顆 +10"],["挖滿 30 格",layers*40,"每次 +40"]];
 }
+/* 等級面板裡的「我的島」：島的現況，點島看詳細，按鈕直接到挑戰頁的島（2026-12-11） */
+const LVOPEN=new Set();
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("lvfold")){LVOPEN[d.open?"add":"delete"](d.dataset.f)}},true);
+function lvIsles(){
+  const info=REG.map(r=>({r,I:isleInfo(r.id),lk:!heardIsle(r.id)&&!digCount(r.id)}));
+  const built=info.reduce((a,x)=>a+x.I.built,0),all=REG.length*6;
+  const open=info.filter(x=>!x.lk),cur=open.sort((a,b)=>b.I.n-a.I.n)[0];
+  const tip=!cur?"聽完第一集，那座島就會打開，答對一題蓋一格。":cur.I.next?`${cur.r.t}・第 ${cur.I.built+1} 棟「${cur.I.next.t}」還差 <b class="num">${DN-cur.I.inL}</b> 格`:cur.I.gift?`${cur.r.t}・下一個獎勵「${cur.I.gift.t}」還差 <b class="num">${DN-cur.I.inL}</b> 格`:`${cur.r.t}已經蓋滿了`;
+  return `<section class="lvisle"><div class="lvih"><b>我的島</b><span class="pill gold num">已蓋 ${built} / ${all} 棟</span></div>
+    <div class="lvis">${info.map(({r,I,lk})=>`<button class="${lk?"locked":""}" data-act="isle" data-v="${r.id}" type="button" aria-label="${r.t}，${lk?"還沒解鎖":`已蓋 ${I.built} 棟`}">${isleSVG(r.id)}${lk?`<i class="ilk">${ic("lock",2)}</i>`:""}<b>${r.t}</b><small class="num">${lk?"未解鎖":`${I.built} 棟`}</small></button>`).join("")}</div>
+    <div class="lvtip">${tip}</div>
+    <button class="btn sm dark" data-act="go-isles" type="button">去挑戰頁看我的島</button></section>`;
+}
 function levelSheet(){
   const L=lvl();applyLook();
   const rows=xpBreakdown();
@@ -4180,9 +4215,10 @@ function levelSheet(){
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">等級</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="lvhero"><span class="lvbig" title="${AZH[L.animal]||""}">${animal(L.animal)}</span><div style="flex:1"><div class="mute" style="font-size:12px;letter-spacing:1px">LEVEL ${L.n}</div><b style="font-size:22px;font-weight:600">${L.name} <span class="azh">${AZH[L.animal]||""}</span></b>
      <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="mute num" style="font-size:12.5px">${L.max?`已經是最高級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・總共 ${S.xp} XP・每升一級，下一級門檻多 20%`}</div>${L.max||S.skyOpen?`<button class="btn sm dark" style="margin-top:10px" data-act="card" type="button">${ic("star",1.8)}看我的通關卡</button>`:""}</div></div>
-   <div class="fb"><b style="font-size:15px">XP 可以做什麼</b><div class="w">累積 XP 就會升級。每升一級，頭像會換成新的小動物，還會解鎖主題色、彩帶樣式等獎勵。</div></div>
-   <div><b style="font-size:15px">你的 XP 從哪裡來</b><div class="xpt">${rows.map(r=>`<div><span>${r[0]}<small>${r[2]}</small></span><b class="num">${r[1]}</b></div>`).join("")}</div></div>
-   <div><b style="font-size:15px">升級路線</b><div class="lvroad">${road}</div><div class="mute" style="font-size:12px;margin-top:6px">Lv.20 Podcast Legend 是最高級，大約和天空城同時達成。升到 Lv.20 會拿到皇冠頭像、煙火彩帶和一張可以分享的通關卡。</div></div>
+   ${lvIsles()}
+   <details class="lvfold" data-f="what" ${LVOPEN.has("what")?"open":""}><summary><b>XP 可以做什麼</b><span>升級、換頭像</span>${ic("arrow",2)}</summary><div class="w">累積 XP 就會升級。每升一級，頭像會換成新的小動物，還會解鎖主題色、彩帶樣式等獎勵。</div></details>
+   <details class="lvfold" data-f="from" ${LVOPEN.has("from")?"open":""}><summary><b>你的 XP 從哪裡來</b><span class="num">總共 ${S.xp} XP</span>${ic("arrow",2)}</summary><div class="xpt">${rows.map(r=>`<div><span>${r[0]}<small>${r[2]}</small></span><b class="num">${r[1]}</b></div>`).join("")}</div></details>
+   <details class="lvfold" data-f="road" ${LVOPEN.has("road")?"open":""}><summary><b>升級路線</b><span>${L.max?"已經是最高級":`下一級 Lv.${L.n+1} ${AZH[LEVELS[L.n%LEVELS.length][1]]||""}`}</span>${ic("arrow",2)}</summary><div class="lvroad">${road}</div><div class="mute" style="font-size:12px;margin-top:6px">Lv.20 Podcast Legend 是最高級，大約和天空城同時達成。升到 Lv.20 會拿到皇冠頭像、煙火彩帶和一張可以分享的通關卡。</div></details>
    <div><b style="font-size:15px">套用獎勵</b>
      <div class="mute" style="font-size:12.5px;margin:6px 0 4px">主題色</div><div class="chips">${pick(ACCENTS,S.accent||"gold","accent")}</div>
      <div class="mute" style="font-size:12.5px;margin:10px 0 4px">彩帶樣式</div><div class="chips">${pick(CONFETTI,S.confetti||"classic","confetti")}</div>
@@ -4221,11 +4257,11 @@ function vPlay(){
   const best=Math.max(S.best||0,streak());
   const badges=badgeList();
   let i=0;const I=()=>`style="--i:${i++}"`;
-  return `<div class="top rise" ${I()}><div><h1>挑戰場</h1><p>題目都從你聽完的集數出。每座島要先聽一集那座島的節目才會解鎖；每答對一題，就在那座島挖開一格。</p></div><a class="btn gold" href="#wish">${ic("spark",1.8)}許願想聽的節目</a></div>
+  return `<div class="top rise" ${I()}><div><h1>挑戰場</h1><p>你的島就在下面。題目都從你聽完的集數出，答對一題，就幫那座島蓋一格。</p></div><a class="btn gold" href="#wish">${ic("spark",1.8)}許願想聽的節目</a></div>
 
+  ${islesCard()}
   <section class="modes">${modes.filter(m=>m[0]!=="boss"||isleOpen().length).map(m=>{const iid={UK:"uk",US:"us",AU:"au",work:"work",know:"know"}[m[0]];const lk=iid?!heardIsle(iid):m[0]==="review"?!reviewQs().length:m[0]==="quick"&&!isleOpen().length;
     return `<button class="mode rise ${m[0]==="boss"?"boss":""} ${lk?"locked":""}" ${I()} data-act="mode" data-v="${m[0]}" type="button"><span class="mi">${animal(m[3])}${lk?`<i class="mlock">${ic("lock",2)}</i>`:""}</span><b>${m[1]}</b><span>${lk?(iid?`聽一集${ISLE_HINT[iid]}的節目就解鎖`:m[0]==="review"?"答錯過題目就解鎖":"聽完第一集就解鎖"):m[2]}</span></button>`}).join("")}</section>
-  ${islesCard()}
   ${digCard()}
   ${qlogCard(I)}
   <div class="split2">
@@ -4638,7 +4674,7 @@ async function rmTurnOn(){
 }
 async function rmTurnOff(){
   RM.on=false;RM.last="";rmSave();render();
-  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
+  try{if(!DNF.on){const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}else dnSync(true)}catch(e){}
   try{if(RM.id)await rmPost("/off",{id:RM.id})}catch(e){}
   toast("已關閉每日提醒");
 }
@@ -4659,6 +4695,55 @@ function rmRow(I){
   return `<section class="card rise rmrow" ${I()}><span class="rmic">${ic("bell",1.8)}</span><div class="rmtx"><b>每日蓋島提醒</b><small>${sub}</small></div>
     ${on?`<span class="rmsel"><select id="rmH" aria-label="幾點">${hrs}</select><b>:</b><select id="rmM" aria-label="幾分">${mins}</select></span>`:""}
     <button class="rmsw ${on?"on":""}" data-act="${on?"remind-off":"remind-on"}" type="button" role="switch" aria-checked="${on}" aria-label="每日蓋島提醒" ${st==="ok"?"":"disabled"}><i></i></button></section>`;
+}
+/* ---------- 島友新訊息通知：島友傳訊息、貼圖、推薦集數或想加島友時，手機跳通知（不含訊息內容）。
+   和每日提醒共用同一個推播訂閱與 Worker（push/worker.js 的 /dm-sub、/dm-off、/dm）。開關在島友頁最下面，每台裝置各自設定。 ---------- */
+const DN_KEY="podcast-quest-dmnotify";
+let DNF={on:false,id:"",uid:"",ep:"",at:0};try{DNF={...DNF,...JSON.parse(localStorage.getItem(DN_KEY)||"{}")}}catch(e){}
+const dnSave=()=>{try{localStorage.setItem(DN_KEY,JSON.stringify(DNF))}catch(e){}};
+async function dnPost(path,body,auth){
+  const h={"Content-Type":"application/json"};
+  if(auth){const t=FB&&FB.idToken?await FB.idToken():"";if(!t)throw new Error("auth");h.Authorization="Bearer "+t}
+  const r=await fetch(PUSH.api.replace(/\/$/,"")+path,{method:"POST",headers:h,body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j.error||("HTTP "+r.status)),{status:r.status});return j}
+/* 登記這台裝置（帳號或推播位址有變、或超過 12 小時才重送） */
+async function dnSync(force){
+  if(!DNF.on||!DNF.id||!CL.user||rmState()!=="ok"||DEMO)return;
+  try{const sub=await rmSub();
+    if(!force&&DNF.uid===CL.user.uid&&DNF.ep===sub.endpoint&&Date.now()-DNF.at<12*3600e3)return;
+    await dnPost("/dm-sub",{id:DNF.id,sub:sub.toJSON()},true);DNF.uid=CL.user.uid;DNF.ep=sub.endpoint;DNF.at=Date.now();dnSave();
+  }catch(e){console.warn("dm notify sync",e)}
+}
+async function dnTurnOn(){
+  if(rmState()!=="ok"||!CL.user){socUI();return}
+  let p=Notification.permission;
+  if(p!=="granted"){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p!=="granted"){toast(p==="denied"?"通知被封鎖了，要到瀏覽器設定打開":"沒有開啟通知");socUI();return}
+  if(!DNF.id){const a=new Uint8Array(16);crypto.getRandomValues(a);DNF.id=[...a].map(b=>b.toString(16).padStart(2,"0")).join("")}
+  DNF.on=true;DNF.at=0;dnSave();socUI();
+  await dnSync(true);
+  if(DNF.at)toast("開好了！島友傳訊息來會通知你 🐾");else{DNF.on=false;dnSave();socUI();toast("連不上通知服務，等一下再試試")}
+}
+async function dnTurnOff(quiet){
+  if(!DNF.on&&!DNF.id)return;
+  DNF.on=false;DNF.at=0;DNF.uid="";DNF.ep="";dnSave();if(!quiet)socUI();
+  try{if(DNF.id&&PUSH.api)await dnPost("/dm-off",{id:DNF.id})}catch(e){}
+  try{if(!RM.on){const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}}catch(e){}
+  if(!quiet)toast("已關閉新訊息通知");
+}
+/* 訊息或島友邀請寫進雲端之後，請 Worker 通知對方（Worker 會自己去雲端查證，查不到就不發） */
+function dnPing(to,rq){if(!PUSH.api||DEMO||!CL.user||!to)return;dnPost("/dm",rq?{to,rq:1}:{to},true).catch(()=>{})}
+/* 從通知點進來（網址帶 ?dm=對方）：島友資料讀好後直接打開那段對話 */
+let dnOpenId="";try{const q=new URLSearchParams(location.search).get("dm");if(q&&/^[A-Za-z0-9]{20,40}$/.test(q)){dnOpenId=q;history.replaceState(null,"",location.pathname+"#friends")}}catch(e){}
+function dnDeep(){const id=dnOpenId;if(!id)return;dnOpenId="";if(!SOC.fr.some(f=>f.id===id))return;if(route!=="friends")location.hash="#friends";setTimeout(()=>dmOpen(id),350)}
+function dnRow(){
+  const st=rmState();if(st==="soon"||!CL.user)return "";
+  const on=DNF.on&&st==="ok";
+  const sub={ios:`iPhone 要先<a href="#" data-act="remind-tut">加入主畫面</a>，從圖示打開才能收通知`,nosupport:"這個瀏覽器不支援通知",
+    denied:rmIOS()?"通知被關掉了，到 iPhone「設定 → 通知 → Podcast 闖關島」打開":"通知被封鎖了，到瀏覽器網址列左邊的設定改成「允許」",
+    ok:"島友傳訊息或邀請時通知你，通知上不顯示訊息內容"}[st];
+  return `<div class="rmrow dnrow"><span class="rmic">${ic("bell",1.8)}</span><div class="rmtx"><b>新訊息通知</b><small>${sub}</small></div>
+    <button class="rmsw ${on?"on":""}" data-act="${on?"dn-off":"dn-on"}" type="button" role="switch" aria-checked="${on}" aria-label="新訊息通知" ${st==="ok"?"":"disabled"}><i></i></button></div>`;
 }
 /* ---------- INSTALL: PWA guide ---------- */
 let deferredPrompt=null;
@@ -4995,8 +5080,12 @@ function burst(){
 /* =========================================================
    Events
    ========================================================= */
-document.addEventListener("pointerdown",ev=>{
+// 點擊音效綁在 click（手指滑動捲動畫面時不會觸發），capture 階段先播，免得後面重畫畫面
+document.addEventListener("click",ev=>{
+  if(ev.target.matches("input,select,textarea"))return;
   if(ev.target.closest("button,a,.chip,.opt,[data-act],label.drop")&&!ev.target.closest('[data-act="sfx"],[data-act="sfx-row"]'))sfx("click");
+},true);
+document.addEventListener("pointerdown",ev=>{
   const b=ev.target.closest(".btn");if(!b||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height);
   const sp=document.createElement("span");sp.className="rip";sp.style.cssText=`width:${s}px;height:${s}px;left:${ev.clientX-r.left-s/2}px;top:${ev.clientY-r.top-s/2}px`;
@@ -5031,6 +5120,7 @@ document.addEventListener("click",ev=>{
   if(a==="coach-skip"){coachEnd(false);return}
   if(a==="close"){closeSheet();return}
   if(a==="isle"){isleSheet(v);return}
+  if(a==="go-isles"){closeSheet();if(route!=="play")location.hash="#play";setTimeout(()=>scrollTo({top:0,behavior:"smooth"}),route==="play"?0:350);return}
   if(a==="quick"){quickQuiz();return}
   if(a==="theme"){toggleMode(ev);return}
   if(a==="level"){levelSheet();return}
@@ -5076,6 +5166,8 @@ document.addEventListener("click",ev=>{
   if(a==="sfx-row"){setSfx(!sfxOn);const b=t.querySelector("b");if(b)b.textContent="音效："+(sfxOn?"開":"關");const sp=t.querySelector(".lvav");if(sp)sp.innerHTML=ic(sfxOn?"vol":"mute",1.8);return}
   if(a==="install-now"){installNow();return}
   if(a==="remind-on"){rmTurnOn();return}
+  if(a==="dn-on"){dnTurnOn();return}
+  if(a==="dn-off"){dnTurnOff();return}
   if(a==="remind-off"){rmTurnOff();return}
   if(a==="remind-test"){ev.preventDefault();rmTest();return}
   if(a==="remind-tut"){ev.preventDefault();tutSheet("ios");return}
@@ -5346,8 +5438,8 @@ const COACH=[
   {r:"home",sel:['#pawCard [data-act="leave"]'],h:"請假",p:"想休息幾天可以先請假，連續天數會幫你保留。"},
   {r:"shows",pre:()=>{lib.tab="eps"},sel:['main [data-act="q-add"]'],h:"加入佇列",p:"這裡是節目庫。看到想聽的集數，按這個小按鈕排進佇列。"},
   {r:"shows",pre:()=>{lib.tab="log"},sel:['main .tabs a[data-v="log"]'],h:"補登記",p:"不是在這個網站聽、但你自己已經聽完的集數，到這個分頁記一筆，一樣算打卡。"},
-  {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"這一頁是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。每次的分數記在這頁的「挑戰成績」。"},
-  {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"每座島對應一類節目，要先聽一集那座島的節目才會開放。答對的題目會幫小島蓋東西。"},
+  {r:"play",sel:["main .isles .isle"],h:"你的小島",p:"挑戰頁最上面就是你的島。每座島對應一類節目，先聽一集那座島的節目就會開放，答對一題蓋一格。點右上角的等級也看得到島的現況。"},
+  {r:"play",sel:["main .modes .mode"],h:"挑戰",p:"島下面就是答題的地方，題目由 AI 產生，只會考你聽過的集數。上鎖的關卡，聽過對應的節目就會打開。每次的分數記在這頁的「挑戰成績」。"},
   {r:"history",pre:()=>{hist.tab="log"},sel:["main .tabs"],h:"回味",p:"聽過的集數和收藏都留在這裡。"+(cloudOk()?"想讓手機和電腦的紀錄同步，按右上角「登入」。":"")},
   {r:"words",sel:["main .top"],h:"單字本",p:"答題時遇到的單字和片語會自動收進來。喜歡的字按愛心收藏，可以搜尋，也可以遮住中文自己考自己。"},
   {r:"home",when:coachPhone,sel:["#moreBtn",'#tabBar [data-act="more"]'],h:"更多",p:"統計、許願池、安裝 App、備份檔"+"，還有深色模式和音效開關，"+"都收在這裡。"},

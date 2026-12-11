@@ -27,6 +27,8 @@ export async function signIn(preferRedirect) {
   }
 }
 export const signOut = () => fbSignOut(auth);
+// 登入憑證：呼叫通知服務時用來證明「我是誰」（Worker 用 Google 公鑰驗證）
+export const idToken = () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(""));
 /** 在交易裡讀雲端進度 → fn(雲端進度或 null) 算出合併結果 → 寫回。回傳合併結果。 */
 export function sync(uid, fn, dev) {
   const ref = doc(db, "users", uid);

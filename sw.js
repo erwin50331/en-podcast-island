@@ -3,7 +3,7 @@
      (data/packs.json) and new versions of the site as soon as they are online.
    - Icons and other static files are cache-first.
    - Offline, everything falls back to the last copy in the cache. */
-const VERSION = "2026-12-11-31";
+const VERSION = "2026-12-11-21";
 const STATIC = "pq-static-" + VERSION;
 const DATA = "pq-data";
 const SHELL = [
@@ -94,7 +94,8 @@ self.addEventListener("push", (event) => {
       body: d.body || "小島在等你喔，今天聽一集嗎？🐶",
       icon: "icons/icon-192.png",
       badge: "icons/badge-96.png",
-      tag: "daily-island",
+      tag: d.tag || "daily-island", // 島友訊息通知用「dm-對方」當 tag：同一個人的新通知會取代舊的
+      renotify: !!d.tag,
       data: { url: d.url || "./#home" },
     })
   );
