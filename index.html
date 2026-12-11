@@ -2366,9 +2366,20 @@ function dmList(keep){
   if(!DM.msgs.length){el.innerHTML=`<div class="dmempty">${animal(f.an||"turtle")}<p>和 ${esc(f.n||"島友")} 打聲招呼吧！<br>傳一張打氣貼圖，或推薦一集你喜歡的。</p></div>`;return}
   let day="";
   el.innerHTML=DM.msgs.map(m=>{const t=m.at||Date.now(),dk=dmDay(t),sep=dk!==day?`<div class="dmday">${dk}</div>`:"";day=dk;const mine=m.from===me;
-    return sep+`<div class="dmm ${mine?"mine":""} k${m.k}">${dmMsg(m,mine)}<time>${dmTime(t)}</time></div>`}).join("");
+    if(!mine)return sep+`<div class="dmm k${m.k}">${dmMsg(m,mine)}<time>${dmTime(t)}</time></div>`;
+    const sel=DM.sel===m.id;
+    return sep+`<div class="dmm gm mine k${m.k}"><div class="gcb">${dmMsg(m,mine)}${sel?`<div class="gcact"><button class="btn sm" data-act="dm-recall" data-v="${m.id}" type="button">收回這則訊息</button></div>`:""}</div><time>${dmTime(t)}</time><button class="gcmore" data-act="dm-msg" data-v="${m.id}" type="button" aria-label="這則訊息的選項" aria-expanded="${sel}">${ic("dots",3)}</button></div>`}).join("");
   el.scrollTop=keep===true&&!atEnd&&top?top:el.scrollHeight;
   phFill();
+}
+/** 收回自己傳的一則訊息：兩邊一起消失（照片本身也刪掉）。收回的是最後一則時，島友名單上的預覽改成「收回了一則訊息」 */
+async function dmRecall(mid){
+  const u=CL.user,id=DM.who;if(!dmOk()||!id||!DM.msgs)return;const m=DM.msgs.find(x=>x.id===mid);DM.sel="";if(!m||m.from!==u.uid){dmList(true);return}
+  const cid=dmCid(id),ops=[["del",`dm/${cid}/msg/${mid}`]],ph=m.k==="p"&&phParse(m.x);if(ph)ops.push(["del",`dm/${cid}/img/${ph.id}`]);
+  const last=DM.msgs[DM.msgs.length-1].id===mid,meta=["set",`dm/${cid}`,{u:cid.split("_"),from:u.uid,k:"t",pv:"收回了一則訊息",at:"$now"}];
+  try{try{await FB.batchP(last?[...ops,meta]:ops)}catch(e){if(!last||!e||e.code!=="permission-denied")throw e;await FB.batchP(ops)}
+    if(ph)PHO.cache.delete(ph.id);toast("訊息收回了，對方那邊也看不到了")}
+  catch(e){console.warn("dm recall",e);toast("沒有收回成功，請檢查網路後再試");dmList(true)}
 }
 /** 推薦集數的清單：沒搜尋時＝正在聽的、最近聽過的、我的最愛 */
 function dmPickRows(q){
@@ -5453,6 +5464,8 @@ document.addEventListener("click",ev=>{
   if(a==="gc-tray"){DM.pa=["gc-ep",""];GC.tray=GC.tray===v?"":v;GC.menu="";DM.q="";gcUI();if(GC.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
   if(a==="gc-ep"){GC.tray="";gcUI();gcSend("e",id);return}
   if(a==="gc-only"){GC.only=!GC.only;GC.menu="";gcUI();return}
+  if(a==="dm-msg"){DM.sel=DM.sel===v?"":v;dmList(true);return}
+  if(a==="dm-recall"){dmRecall(v);return}
   if(a==="gc-msg"){GC.sel=GC.sel===v?"":v;gcList(true);return}
   if(a==="gc-del"){gcDel(v);return}
   if(a==="gc-rep"){GC.sel=v;GC.menu="rep";GC.tray="";gcUI();return}
