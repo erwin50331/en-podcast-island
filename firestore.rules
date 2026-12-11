@@ -57,6 +57,19 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/grp/$(request.resource.data.g)/m/$(uid));
     }
 
+    // 被島友加進小組的通知：pub/{被加的人}/ga/{gid}。加的人必須是組員，而且被加的人的成員小卡已經寫好（同一批寫入）
+    match /pub/{uid}/ga/{gid} {
+      allow read, delete: if me() == uid;
+      allow create: if signedIn() && me() != uid
+        && request.resource.data.keys().hasOnly(['by', 'n', 'g', 'at'])
+        && request.resource.data.by == me()
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24
+        && request.resource.data.g is string && request.resource.data.g.size() <= 30
+        && request.resource.data.at is int
+        && exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()))
+        && existsAfter(/databases/$(database)/documents/grp/$(gid)/m/$(uid));
+    }
+
     // 個人邀請碼：知道碼的人才讀得到（不能列出），只有發出的人能建立、刪除
     match /inv/{code} {
       allow get: if signedIn();
@@ -76,6 +89,13 @@ service cloud.firestore {
         allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
         allow create, update: if me() == uid && okCard(request.resource.data)
           && exists(/databases/$(database)/documents/grp/$(gid));
+        // 成員可以把自己的島友直接加進小組：要互為島友、沒被對方封鎖，小卡必須是對方公開小卡的原樣（對方可以自己退出）
+        allow create: if signedIn() && me() != uid && okCard(request.resource.data)
+          && exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()))
+          && exists(/databases/$(database)/documents/pub/$(me())/f/$(uid))
+          && exists(/databases/$(database)/documents/pub/$(uid)/f/$(me()))
+          && !exists(/databases/$(database)/documents/users/$(uid)/blk/$(me()))
+          && request.resource.data == get(/databases/$(database)/documents/pub/$(uid)).data;
         // 自己退出，或組長移除成員（組長刪除小組時也會用到）
         allow delete: if me() == uid || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
       }
