@@ -1197,6 +1197,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 @media(max-width:820px){.frib.show{display:grid}.frib.on{background:var(--primary);color:var(--on-primary);border-color:transparent}}
 .rk{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.rkrow{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.rkrow:first-of-type{border-top:0}
 .rkn{flex:none;width:74px;font-size:13px;color:var(--mute);padding-top:4px}.rkn b{font-size:20px;font-weight:600;color:var(--gold-ink)}.rkp{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.rkmore{margin-top:6px}
 .rkc{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:13px}.rkc i{width:24px;height:24px;display:grid;place-items:center}.rkc svg{width:24px;height:24px}.rkc.me{border-color:var(--gold);font-weight:600}
 .gcrow{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative;min-width:0}.gcrow:hover,.gcrow:focus-visible{border-color:var(--gold)}.gcrow.new{border-color:var(--gold)}
 .gcrow>i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);flex:none;position:relative}.gcrow>i svg{width:18px;height:18px}.gcrow>span{flex:1;min-width:0}.gcrow b{display:block;font-size:14.5px;font-weight:600}.gcrow small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gcrow.new small{color:var(--gold-ink)}.gcrow>svg{width:16px;height:16px;flex:none;color:var(--mute)}.gcrow .dmdot{top:-2px;right:-2px}
@@ -1926,10 +1927,21 @@ const socAv=c=>`<span class="frav">${animal(c.an||"turtle")}${socBadge(socSt(c))
 /** 目前連續打卡幾天：小卡上的 st，但要昨天或今天有打卡／請假才算還在連續（太久沒更新的小卡當 0） */
 const socStreak=c=>{const d=(c&&c.d)||{};return (d[daysAgo(0)]||d[daysAgo(1)])?Math.max(0,c.st|0):0};
 /** 小組的連續打卡：同樣天數的人排在同一行、照名字排，不寫名次 */
+const RK_TOP=5;
 function grpRank(g){const me=CL.user.uid,mine=Object.assign({id:me},myCard()),tiers={};
   for(const c of g.m.map(c=>c.id===me?mine:c)){const k=socStreak(c);(tiers[k]=tiers[k]||[]).push(c)}
   const keys=Object.keys(tiers).map(Number).sort((a,b)=>b-a);if(g.m.length<2||!keys.some(k=>k>0))return "";
-  return `<div class="rk"><div class="frgh"><b>連續打卡</b><span class="mute">同樣天數排在一起</span></div>${keys.map(k=>`<div class="rkrow"><span class="rkn">${k?`<b class="num">${k}</b> 天`:"準備出發"}</span><div class="rkp">${tiers[k].sort((a,b)=>(a.n||"").localeCompare(b.n||"")).map(c=>`<span class="rkc ${c.id===me?"me":""}"><i>${animal(c.an||"turtle")}</i>${c.id===me?"你":esc(c.n||"同學")}</span>`).join("")}</div></div>`).join("")}</div>`}
+  /* 人多的小組只先顯示前幾名（照天數由多到少、湊滿 RK_TOP 個人為止），自己不在裡面就另外補一行；點「看完整名單」才全部列出 */
+  const all=SOC.rk===g.id||g.m.length<=RK_TOP+1,chip=c=>`<span class="rkc ${c.id===me?"me":""}"><i>${animal(c.an||"turtle")}</i>${c.id===me?"你":esc(c.n||"同學")}</span>`;
+  const row=(k,cs)=>`<div class="rkrow"><span class="rkn">${k?`<b class="num">${k}</b> 天`:"準備出發"}</span><div class="rkp">${cs.map(chip).join("")}</div></div>`;
+  let left=RK_TOP,seen=false,out="";
+  for(const k of keys){const cs=tiers[k].sort((a,b)=>(a.n||"").localeCompare(b.n||""));
+    if(all){out+=row(k,cs);continue}
+    if(left<=0||(!k&&left<RK_TOP))break;
+    const mi=cs.findIndex(c=>c.id===me),show=cs.length<=left?cs:mi>=0?[cs[mi]].concat(cs.filter(c=>c.id!==me).slice(0,left-1)):cs.slice(0,left);
+    if(show.some(c=>c.id===me))seen=true;left-=show.length;out+=row(k,show)}
+  if(!all&&!seen)out+=row(socStreak(mine),[mine]);
+  return `<div class="rk"><div class="frgh"><b>連續打卡</b><span class="mute">${all?"同樣天數排在一起":"前幾名"}</span></div>${out}${g.m.length>RK_TOP+1?`<button class="btn sm ghost rkmore" data-act="grp-rk" data-v="${g.id}" type="button" aria-expanded="${all}">${all?"只看前幾名":`看全部 ${g.m.length} 人的連續打卡`}${ic(all?"up":"down",2)}</button>`:""}</div>`}
 /** 首頁小卡用：所有島友和同組的人（不重複、不含自己） */
 function socPeople(){const me=CL.user&&CL.user.uid,seen=new Set([me]),out=[];
   for(const c of SOC.fr)if(!seen.has(c.id)){seen.add(c.id);out.push(c)}
@@ -5432,6 +5444,7 @@ document.addEventListener("click",ev=>{
   if(a==="gi-send"){const ids=giSel(document.getElementById("giBox")),g=SOC.grps.find(x=>x.id===v);if(!ids.length){toast("先點選要加進小組的島友");return}if(!g)return;closeSheet();socDo(async()=>{const n=await grpAdd(v,g.name,ids);toast(n?`已把 ${n} 位島友加進「${g.name}」`:"沒有加成功，請稍後再試")});return}
   if(a==="dm-open"){dmOpen(v);return}
   if(a==="gc-open"){gcOpen(v);return}
+  if(a==="grp-rk"){SOC.rk=SOC.rk===v?"":v;socUI();return}
   if(a==="grp-mem"){SOC.mem=SOC.mem===v?"":v;SOC.ask="";socUI();return}
   if(a==="gc-menu"){GC.menu=GC.menu===v?"":v;GC.tray="";if(!GC.menu||GC.menu==="m")GC.sel="";gcUI();return}
   if(a==="gc-tray"){DM.pa=["gc-ep",""];GC.tray=GC.tray===v?"":v;GC.menu="";DM.q="";gcUI();if(GC.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
