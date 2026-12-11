@@ -2342,10 +2342,10 @@ function pickSheet(id,mode){const e=EP(id)||(S.fav[id]&&{id,title:S.fav[id].titl
 function pickKeep(){const t=document.getElementById("fnote-pop"),n=document.getElementById("pickNew");return {note:t?t.value:"",nw:n?n.value:""}}
 function pickRedraw(k){if(!PICK)return;pickSheet(PICK.id,PICK.mode);const t=document.getElementById("fnote-pop");if(t&&k){t.value=k.note;const c=document.querySelector('[data-notecnt="pop"]');if(c)c.textContent=[...k.note].length+"/"+NOTE_MAX}}
 function lsRemove(lid,id){const m=lsMap(lid),f=m[id];if(!f)return;delete m[id];if(noteEd===nk(lid,id))noteEd=null;
-  if(f.note){UNDO={ls:lid,id,f};save();render();const el=document.getElementById("toast");clearTimeout(tt);clearTimeout(undoT);
-    el.innerHTML=`<span>${lid==="fav"?"已取消收藏":"已移出「"+esc(lsName(lid))+"」"}，這集的備註也一併刪除</span><button class="undo" data-act="undo-ls" type="button">復原</button>`;el.classList.add("on","act");
-    undoT=setTimeout(()=>{el.classList.remove("on","act");UNDO=null},8000);return true}
-  toast(lid==="fav"?"已從收藏移除":"已移出「"+lsName(lid)+"」");return false}
+  // 每次取消都給「復原」（Erwin 2026-12-10：可能只是按錯）；有備註時多提醒一句
+  UNDO={ls:lid,id,f};save();render();const el=document.getElementById("toast");clearTimeout(tt);clearTimeout(undoT);
+  el.innerHTML=`<span>${lid==="fav"?"已取消收藏":"已移出「"+esc(lsName(lid))+"」"}${f.note?"，備註也一併刪除":""}</span><button class="undo" data-act="undo-ls" type="button">復原</button>`;el.classList.add("on","act");
+  undoT=setTimeout(()=>{el.classList.remove("on","act");if(UNDO&&UNDO.ls===lid&&UNDO.id===id)UNDO=null},f.note?6000:4000);return true}
 function toggleFav(id,now){ // now: 首頁大卡／下方播放器的愛心，正在播的這集聽到一半也能收藏
   if(S.fav[id]){if(lsRemove("fav",id))return}
   else if(!now&&!listened(id)){toast("聽完這集才能加入最愛");return}
@@ -2946,7 +2946,7 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("nexttrack",()=>{if(!DK.id||!hasNext())return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
   h("stop",()=>dockClose())}
 function embedSheet(id){dockPlay(id)}
-const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["friends","島友","users"],["words","單字本","words"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
+const ROUTES=[["home","首頁","home"],["shows","節目庫","shows"],["play","挑戰","play"],["stats","統計","chart"],["history","回味","heart"],["words","單字本","words"],["friends","島友","users"],["wish","許願池","spark"],["install","安裝 App","download"],["backup","備份檔","upload"],["support","贊助","coffee"]];
 /* 手機底部第五格是單字本；「更多」是右上角的 ☰（#moreBtn），深淺色和音效開關也收在「更多」裡（Erwin 2026-12-10 選 A） */
 const TABBAR=["home","shows","play","history","words"];
 const MORE=["stats","wish","install","backup","support"];
@@ -4372,7 +4372,7 @@ function vHistory(){
     const md=ts=>{const d=new Date(ts);return (d.getMonth()+1)+"/"+d.getDate()};
     const lrow=e=>{const sh=SHOW[e.show]||SHOWS[0],f=lsMap(lid)[e.id]||{},heard=listened(e.id)||S.listens.some(l=>l.ep===e.id);
       return `<tr><td><div class="t">${img(e.show)}<div style="min-width:0;flex:1"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${e.min||"?"} 分${f.ts?`・<span class="num">${md(f.ts)}</span> 加入`:""}</small>${noteBox(lid,e.id)}</div></div></td>
-      <td><div class="acts">${lid==="fav"?heartBtn(e.id):`<button class="heart" data-act="ls-rm" data-id="${e.id}" data-v="${esc(lid)}" type="button" aria-label="移出這個清單" title="移出這個清單">${ic("x",2)}</button>`}${sendBtn(e.id,"heart")}${/^m/.test(e.id)||!EP(e.id)?"":`<a class="btn sm icon" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="fav-play" data-id="${e.id}" aria-label="播放">${ic("play",2)}</a>`}${heard?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">再考</button>`:""}</div></td></tr>`};
+      <td><div class="acts">${lid==="fav"?heartBtn(e.id):`<button class="heart" data-act="ls-rm" data-id="${e.id}" data-v="${esc(lid)}" type="button" aria-label="移出這個清單" title="移出這個清單">${ic("x",2)}</button>${heard||isFav(e.id)?heartBtn(e.id):""}`}${lsBtn(e.id,"heart")}${sendBtn(e.id,"heart")}${/^m/.test(e.id)||!EP(e.id)?"":`<a class="btn sm icon" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="fav-play" data-id="${e.id}" aria-label="播放">${ic("play",2)}</a>`}${heard?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">再考</button>`:""}</div></td></tr>`};
     const tbl=`<section class="card rise lstbl" ${I()} style="padding:10px 14px"><table class="tbl logtbl"><tbody>${items.map(lrow).join("")}</tbody></table></section>`;
     if(lid!=="fav")return head+bar+(items.length?tbl:`<section class="card rise" ${I()}><p class="empty">這個清單還是空的。在節目庫集數旁按 ${ic("lists",1.8)}，或收藏時勾這個清單，就能加進來。沒聽過的集數也可以先放進來。</p></section>`);
     return head+bar+(items.length?tbl:`<section class="card rise" ${I()}><p class="empty">還沒有收藏。正在播的那集，可以在首頁大卡或下方播放器按愛心；聽完的集數也能在「收聽紀錄」按愛心。之後想複習就從這裡開，也可以替每集寫一點備註；上面可以新增自己的播放清單。</p></section>`);
