@@ -1877,7 +1877,7 @@ function cloudBoot(){
    Firestore（規則見 firestore.rules）：
    pub/{uid}＝公開小卡 {n,lv,an,d:{日期:1 打卡/2 請假},at}；pub/{uid}/f/{島友}＝誰可以看我的小卡（雙方各一筆）
    inv/{碼}＝個人邀請 {from,n,an,lv,at}；grp/{gid}＝小組 {name,owner,at}；grp/{gid}/m/{uid}＝成員小卡；users/{uid}/grps/{gid}＝我加入的小組 */
-const SOC_KEY="podcast-quest-soc",FR_MAX=30,GRP_MAX=40,GRPS_MAX=5;
+const SOC_KEY="podcast-quest-soc",FR_MAX=100,GRP_MAX=40,GRPS_MAX=5;
 let SOCL={};try{SOCL=JSON.parse(localStorage.getItem(SOC_KEY)||"{}")||{}}catch(e){SOCL={}}
 const socW=()=>{try{localStorage.setItem(SOC_KEY,JSON.stringify(SOCL))}catch(e){}};
 const SOC={loaded:false,busy:false,err:"",fr:[],grps:[],rq:[],ask:"",at:0};
@@ -1977,10 +1977,10 @@ function socInner(){
   if(!SOC.loaded)return head+`<p class="mute">${SOC.busy?"讀取島友中…":esc(SOC.err||"")}</p>${SOC.err?`<button class="btn" data-act="fr-reload" type="button">${ic("refresh",1.8)}再試一次</button>`:""}`;
   const link=SOCL.inv?socBase()+"?join="+SOCL.inv:"",full=SOC.fr.length>=FR_MAX;
   const ask=id=>SOC.ask===id;
-  const inv=full?`<p class="mute">島友已經 ${FR_MAX} 位，滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(link)}" type="button">QR Code</button></div><p class="note-s">傳給朋友，對方登入後按「接受」就成為島友。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button>`;
+  const inv=full?`<p class="mute">島友名單滿了。解除一位才能再邀請。</p>`:link?`<div class="frlink"><input class="input" readonly value="${esc(link)}" aria-label="邀請連結" onclick="this.select()"><button class="btn dark sm" data-act="fr-copy" data-v="${esc(link)}" type="button">${navigator.share?"分享":"複製"}</button><button class="btn sm" data-act="fr-qr" data-v="${esc(link)}" type="button">QR Code</button></div><p class="note-s">傳給朋友，對方登入後按「接受」就成為島友。<a href="#" data-act="fr-newinv">換一個新連結</a>（舊連結會失效）</p>`:`<button class="btn dark" data-act="fr-inv" type="button">${ic("plus",2)}產生邀請連結</button>`;
   return head+(SOC.err?`<p class="note-s" style="color:var(--red,#C0392B)">${esc(SOC.err)}</p>`:"")+`
   ${SOC.rq.length?`<h3 class="frh">島友邀請 <span class="mute" style="font-weight:400">${SOC.rq.length}</span></h3><div class="pod">${SOC.rq.map(r=>socRow(r,`<button class="btn sm dark" data-act="rq-yes" data-v="${r.id}" type="button">接受</button><button class="btn sm ghost" data-act="rq-no" data-v="${r.id}" type="button">不用了</button>`,`<small>想加你為島友</small>`)).join("")}</div>`:""}
-  <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length}/${FR_MAX}</span></h3>
+  <h3 class="frh">我的島友 <span class="mute" style="font-weight:400">${SOC.fr.length} 位</span></h3>
   ${SOC.fr.length?`<div class="pod">${SOC.fr.slice().sort((a,b)=>((DM.convs[dmCid(b.id)]||{}).at||0)-((DM.convs[dmCid(a.id)]||{}).at||0)).map(c=>socRow(c,dmBtn(c),dmNew(c.id)?`<small class="gold-t dmpv">新訊息：${esc(dmPv(DM.convs[dmCid(c.id)]))}</small>`:DM.blk[c.id]?`<small>已封鎖對方的訊息</small>`:DM.convs[dmCid(c.id)]?`<small class="dmpv">${DM.convs[dmCid(c.id)].from===u.uid?"你：":""}${esc(dmPv(DM.convs[dmCid(c.id)],DM.convs[dmCid(c.id)].from===u.uid))}・${SOC_TXT[socSt(c)]}</small>`:"",...(dmOk()?[]:["f"+c.id,["解除島友","確定解除島友",`data-act="fr-del" data-v="${c.id}"`]])).replace(dmOk()?'<div class="q">':"\u0000",`<div class="q qgo" data-act="dm-open" data-v="${c.id}">`)).join("")}</div>`:inv}
   <h3 class="frh">小組 <span class="mute" style="font-weight:400">例如一個班、一個讀書會</span></h3>
   ${SOC.grps.map(g=>{const own=g.owner===u.uid,gl=socBase()+"?grp="+g.id;return `<div class="frgrp"><div class="frgh"><b>${esc(g.name)}</b><span class="mute">${g.m.length}/${GRP_MAX} 人${own?"・你是組長":""}</span></div>
@@ -2032,7 +2032,7 @@ async function socAccept(code){const u=CL.user;
   const inv=await FB.getP(`inv/${code}`);if(!inv)throw socErr("這個邀請連結已經失效，請朋友重新傳一個");
   if(inv.from===u.uid)throw socErr("這是你自己的邀請連結，傳給朋友吧");
   if(SOC.fr.some(f=>f.id===inv.from))throw socErr(`你和 ${inv.n} 已經是島友了`);
-  if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
+  if(SOC.fr.length>=FR_MAX)throw socErr("島友名單滿了");
   const t=Date.now();SOCL.has=true;socW();
   await FB.batchP([["set",`pub/${inv.from}/f/${u.uid}`,{at:t,via:code}],["set",`pub/${u.uid}/f/${inv.from}`,{at:t,via:code}],["set",`pub/${u.uid}`,myCard()]]);
   SOCL.sig="";socW()}
@@ -2234,11 +2234,11 @@ async function socJoinSheet(){
 /** 小組同學一鍵加島友：寫一筆邀請到對方的 pub/{對方}/rq/{我}，對方按接受才成立 */
 async function socRequest(id){const u=CL.user,c=myCard(),g=SOC.grps.find(x=>x.m.some(m=>m.id===id));
   if(!g)throw socErr("你們不在同一個小組了");
-  if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
+  if(SOC.fr.length>=FR_MAX)throw socErr("島友名單滿了");
   await FB.setP(`pub/${id}/rq/${u.uid}`,{n:c.n,an:c.an,lv:c.lv,g:g.id,at:Date.now()});
   SOCL.rqs=Object.assign({},SOCL.rqs,{[id]:Date.now()});SOCL.has=true;socW();dnPing(id,true);await socPublish(true)}
 async function socRqAccept(id){const u=CL.user,t=Date.now();
-  if(SOC.fr.length>=FR_MAX)throw socErr(`島友已經 ${FR_MAX} 位，滿了`);
+  if(SOC.fr.length>=FR_MAX)throw socErr("島友名單滿了");
   SOCL.has=true;socW();
   await FB.batchP([["set",`pub/${id}/f/${u.uid}`,{at:t}],["set",`pub/${u.uid}/f/${id}`,{at:t}],["set",`pub/${u.uid}`,myCard()],["del",`pub/${u.uid}/rq/${id}`]]);
   SOCL.sig="";socW()}
