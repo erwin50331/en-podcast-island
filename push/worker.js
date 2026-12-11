@@ -114,7 +114,7 @@ export async function encryptPayload(p256dh, auth, text) {
   return cat(salt, rs, new Uint8Array([as.length]), as, ct);
 }
 
-export async function sendPush(env, row, payload, ttl = 2 * 3600) {
+export async function sendPush(env, row, payload, ttl = 2 * 3600, topic = "daily-island") {
   const body = await encryptPayload(row.p256dh, row.auth, JSON.stringify(payload));
   return fetch(row.endpoint, {
     method: "POST",
@@ -124,7 +124,7 @@ export async function sendPush(env, row, payload, ttl = 2 * 3600) {
       "Content-Type": "application/octet-stream",
       TTL: String(ttl),
       Urgency: "normal",
-      Topic: "daily-island",
+      Topic: topic,
     },
     body,
   });
@@ -358,9 +358,103 @@ async function statApi(req, env, path) {
   return json(req, { error: "path" }, 404);
 }
 
+/* ---------- 島友訊息通知（/api/push/dm-*）----------
+   收件人：開啟「新訊息通知」時，帶 Firebase 登入憑證登記這台裝置的推播訂閱（dm_subs：裝置代碼、帳號 uid、推播位址）。
+   寄件人：訊息寫進 Firestore 之後呼叫 /dm。Worker 不相信呼叫的人說的任何內容，而是拿寄件人自己的登入憑證去 Firestore 讀那一筆對話摘要：
+   讀得到、寄件人是他、而且是剛剛寫的，才發通知（Firestore 規則只讓互為島友、沒被封鎖的人寫得進去，所以被封鎖或不是島友的人觸發不了）。
+   通知不含訊息內容，只說「誰傳了訊息／貼圖／推薦了一集／想加你為島友」。同一段對話 15 秒內只發一則。 */
+const UID_RE = /^[A-Za-z0-9]{20,40}$/;
+const DM_FRESH = 3 * 60e3, DM_GAP = 15e3, RQ_GAP = 12 * 3600e3, DM_STALE_DAYS = 60;
+const DM_BODY = { t: "傳了訊息給你 💬", s: "送你一張打氣貼圖 🐾", e: "推薦了一集給你 🎧", p: "傳了一張照片給你 📷", rq: "想加你為島友 🤝" };
+let DM_READY = false;
+async function dmTables(env) {
+  if (DM_READY) return;
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS dm_subs (id TEXT PRIMARY KEY, uid TEXT NOT NULL, endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, updated INTEGER NOT NULL DEFAULT 0)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS dm_subs_uid ON dm_subs(uid)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS dm_last (k TEXT PRIMARY KEY, at INTEGER NOT NULL)"),
+  ]);
+  DM_READY = true;
+}
+async function whoami(req) {
+  const m = /^Bearer (.+)$/.exec(req.headers.get("Authorization") || "");
+  if (!m) return null;
+  try { const c = await verifyIdToken(m[1], await fbKeys()); return c ? { uid: c.sub, token: m[1] } : null; } catch (e) { return null; }
+}
+const FS = `https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/`;
+async function fsGet(path, token, f = fetch) {
+  const r = await f(FS + path, { headers: { Authorization: "Bearer " + token } });
+  if (!r.ok) return null;
+  const j = await r.json(), o = {};
+  for (const [k, v] of Object.entries(j.fields || {})) o[k] = v.stringValue ?? (v.integerValue != null ? Number(v.integerValue) : v.timestampValue ? Date.parse(v.timestampValue) : null);
+  return o;
+}
+const topicOf = async (s) => b64u(await crypto.subtle.digest("SHA-256", enc.encode(s))).slice(0, 30);
+/* 回傳 {title, body, tag, url}，或說明為什麼不發的字串 */
+export async function dmCheck(from, token, b, now = Date.now(), get = fsGet) {
+  const to = str(b.to, 40);
+  if (!UID_RE.test(to) || to === from) return "to";
+  if (b.rq) {
+    const r = await get(`pub/${to}/rq/${from}`, token);
+    if (!r) return "norq";
+    return { kind: "rq", to, title: str(r.n, 24) || "島友", body: DM_BODY.rq, tag: "rq-" + from, url: "./#friends" };
+  }
+  const cid = [from, to].sort().join("_");
+  const m = await get(`dm/${cid}`, token);
+  if (!m || m.from !== from || !DM_BODY[m.k]) return "nomsg";
+  if (!(m.at > now - DM_FRESH && m.at < now + 60e3)) return "old";
+  const me = await get(`pub/${from}`, token);
+  return { kind: m.k, to, title: str(me && me.n, 24) || "島友", body: DM_BODY[m.k], tag: "dm-" + from, url: "./?dm=" + from + "#friends" };
+}
+async function dmApi(req, env, path) {
+  const o = req.headers.get("Origin") || "";
+  if (!ORIGIN_OK.test(o)) return json(req, { error: "origin" }, 403);
+  let b; try { b = await req.json(); } catch (e) { return json(req, { error: "json" }, 400); }
+  await dmTables(env);
+  const now = Date.now();
+  if (path === "/dm-off") {
+    const id = str(b.id, 40);
+    if (!/^[a-f0-9]{32}$/.test(id)) return json(req, { error: "id" }, 400);
+    await env.DB.prepare("DELETE FROM dm_subs WHERE id=?").bind(id).run();
+    return json(req, { ok: true });
+  }
+  const who = await whoami(req);
+  if (!who) return json(req, { error: "auth" }, 401);
+  if (path === "/dm-sub") {
+    const id = str(b.id, 40), s = b.sub || {};
+    if (!/^[a-f0-9]{32}$/.test(id)) return json(req, { error: "id" }, 400);
+    const endpoint = str(s.endpoint, 1000), p256dh = str(s.keys && s.keys.p256dh, 200), auth = str(s.keys && s.keys.auth, 100);
+    if (!/^https:\/\//.test(endpoint) || !p256dh || !auth) return json(req, { error: "sub" }, 400);
+    await env.DB.prepare(`INSERT INTO dm_subs (id, uid, endpoint, p256dh, auth, updated) VALUES (?1,?2,?3,?4,?5,?6)
+      ON CONFLICT(id) DO UPDATE SET uid=?2, endpoint=?3, p256dh=?4, auth=?5, updated=?6`).bind(id, who.uid, endpoint, p256dh, auth, now).run();
+    // 同一個帳號最多留 8 台裝置（留最近用的）
+    await env.DB.prepare("DELETE FROM dm_subs WHERE uid=?1 AND id NOT IN (SELECT id FROM dm_subs WHERE uid=?1 ORDER BY updated DESC LIMIT 8)").bind(who.uid).run();
+    return json(req, { ok: true });
+  }
+  if (path === "/dm") {
+    const n = await dmCheck(who.uid, who.token, b, now);
+    if (typeof n === "string") return json(req, { ok: false, skip: n });
+    const key = n.tag + ">" + n.to, gap = n.kind === "rq" ? RQ_GAP : DM_GAP;
+    const last = await env.DB.prepare("SELECT at FROM dm_last WHERE k=?").bind(key).first();
+    if (last && now - last.at < gap) return json(req, { ok: true, skip: "gap" });
+    await env.DB.prepare("INSERT INTO dm_last (k, at) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?2").bind(key, now).run();
+    const { results } = await env.DB.prepare("SELECT * FROM dm_subs WHERE uid=?").bind(n.to).all();
+    const topic = await topicOf(key);
+    let sent = 0;
+    for (const r of results) {
+      let res; try { res = await sendPush(env, r, { title: n.title, body: n.body, url: n.url, tag: n.tag }, 24 * 3600, topic); } catch (e) { continue; }
+      if (res.status === 404 || res.status === 410) await env.DB.prepare("DELETE FROM dm_subs WHERE id=?").bind(r.id).run();
+      else if (res.ok) sent++;
+    }
+    return json(req, { ok: true, sent });
+  }
+  return json(req, { error: "path" }, 404);
+}
+
 export default {
   async fetch(req, env) {
     const p = new URL(req.url).pathname;
+    if (req.method === "POST" && /^\/api\/push\/dm(-sub|-off)?\/?$/.test(p)) return dmApi(req, env, p.replace(/^\/api\/push/, "").replace(/\/+$/, ""));
     if (p.startsWith("/api/stat")) return statApi(req, env, p.replace(/^\/api\/stat/, "").replace(/\/+$/, "") || "/");
     const path = p.replace(/^\/api\/push/, "").replace(/\/+$/, "") || "/";
     return api(req, env, path);
@@ -369,6 +463,7 @@ export default {
     ctx.waitUntil(runCron(env, new Date(event.scheduledTime)).then((n) => console.log("sent", n)));
     // 每天一次：刪掉超過 400 天的每日使用紀錄
     const t = new Date(event.scheduledTime);
+    if (t.getUTCHours() === 19 && t.getUTCMinutes() < 15) ctx.waitUntil(dmTables(env).then(() => env.DB.batch([env.DB.prepare("DELETE FROM dm_subs WHERE updated < ?").bind(+t - DM_STALE_DAYS * 864e5), env.DB.prepare("DELETE FROM dm_last WHERE at < ?").bind(+t - 2 * 864e5)])).catch((e) => console.log("dm purge", e)));
     if (t.getUTCHours() === 19 && t.getUTCMinutes() < 15) ctx.waitUntil(statTables(env).then(() => env.DB.prepare("DELETE FROM st_day WHERE day < ?").bind(dayAdd(taipeiDay(t), -KEEP_DAYS)).run()).catch((e) => console.log("stat purge", e)));
   },
 };

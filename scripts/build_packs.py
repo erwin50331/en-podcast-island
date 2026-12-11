@@ -21,6 +21,11 @@ already in packs.json are kept instead of the database copy. Packs written to th
 that retyped the text can pick up wrong Chinese characters; the files merged into packs.json are the
 checked originals. To fix a pinned pack, edit packs.json (and the database), not only the database.
 
+Extra questions: data/packs-extra.json ({"<pack id>": [question, ...]}) holds the 5 extra usage questions
+per episode added on 2026-12-11 (Erwin wants 10 per episode so retakes vary). They are appended to the
+pack's questions (skipping any whose text is already there), so a database export never drops them.
+New packs from the weekly task already have 10 questions in the database and need no entry here.
+
 Each pack also gets "lv" (estimated difficulty, see scripts/difficulty.py; needs the
 wordfreq package, which is pip-installed automatically if missing).
 
@@ -130,6 +135,20 @@ def apply_tx_links(packs, path):
     return n
 
 
+def apply_extras(packs, path):
+    extra = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    n = 0
+    for p in packs:
+        have = {q["q"] for q in p["questions"]}
+        for q in extra.get(p["id"], []):
+            cq = clean_q(q)
+            if cq and cq["q"] not in have:
+                p["questions"].append(cq)
+                have.add(cq["q"])
+                n += 1
+    return n
+
+
 def apply_spotify_ids(packs, idmap_path):
     """Set "sp" (real Spotify episode id) or "noSp" on packs listed in data/spotify-ids.json."""
     idmap = json.loads(idmap_path.read_text(encoding="utf-8")) if idmap_path.exists() else {}
@@ -194,6 +213,7 @@ def main():
                         p[k] = o[k]
                 n += 1
         print(f"pinned-packs.json: kept the packs.json text of {n} packs")
+    print(f"packs-extra.json: added {apply_extras(packs, dst.parent / 'packs-extra.json')} extra questions")
     packs.sort(key=lambda p: (p["date"], p["id"]), reverse=True)
     previous = {}
     try:

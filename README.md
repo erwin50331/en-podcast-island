@@ -25,7 +25,7 @@
 <div align="center">
 <a href="https://youtu.be/UxVcHb7mGaU"><img src="docs/readme/video-1.jpg" alt="宣傳片 1：小島長大的樣子（點圖到 YouTube 觀看，41 秒）" width="820"></a>
 <br><br>
-<a href="https://youtu.be/N3yTL_XyKNA"><img src="docs/readme/video-2.jpg" alt="宣傳片 2：40 秒看完怎麼玩（點圖到 YouTube 觀看，40 秒）" width="820"></a>
+<a href="https://youtu.be/eQt9-AsUPZA"><img src="docs/readme/video-2.jpg" alt="宣傳片 2：40 秒看完怎麼玩（點圖到 YouTube 觀看，40 秒）" width="820"></a>
 </div>
 
 **宣傳片 1**是小島慢慢長大的概念短片（41 秒），**宣傳片 2**是實際介面的導覽，40 秒看完怎麼玩。點上面的圖就會到 YouTube 播放，在[介紹頁](https://podcast-island.pages.dev/intro.html#films)也可以直接看。
@@ -89,7 +89,7 @@ Podcast 闖關島想處理的就是這件事。它不另外做教材，用的是
 
 - 題組是事先整理好放進網站的，你在玩的時候，網站不會即時呼叫 AI。
 - AI 偶爾會出錯，或出得不夠精準。遇到怪怪的題目，答題後可以按「這題有問題？回報」或「上訴」。
-- 目前收錄 40 個節目、1000 多集有題組，每週六會再加 7 集新的。
+- 目前收錄 50 個節目、1100 多集有題組，每週六會再加 7 集新的。
 
 ## 特色一覽
 
