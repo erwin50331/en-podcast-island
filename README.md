@@ -25,7 +25,7 @@
 <div align="center">
 <a href="https://youtu.be/UxVcHb7mGaU"><img src="docs/readme/video-1.jpg" alt="宣傳片 1：小島長大的樣子（點圖到 YouTube 觀看，41 秒）" width="820"></a>
 <br><br>
-<a href="https://youtu.be/N3yTL_XyKNA"><img src="docs/readme/video-2.jpg" alt="宣傳片 2：40 秒看完怎麼玩（點圖到 YouTube 觀看，40 秒）" width="820"></a>
+<a href="https://youtu.be/eQt9-AsUPZA"><img src="docs/readme/video-2.jpg" alt="宣傳片 2：40 秒看完怎麼玩（點圖到 YouTube 觀看，40 秒）" width="820"></a>
 </div>
 
 **宣傳片 1**是小島慢慢長大的概念短片（41 秒），**宣傳片 2**是實際介面的導覽，40 秒看完怎麼玩。點上面的圖就會到 YouTube 播放，在[介紹頁](https://podcast-island.pages.dev/intro.html#films)也可以直接看。
