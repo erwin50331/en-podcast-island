@@ -4310,8 +4310,8 @@ function levelSheet(){
   openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">等級與帳號</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
    <div class="lvhero"><span class="lvbig" title="${AZH[L.animal]||""}">${animal(L.animal)}</span><div style="flex:1"><div class="mute" style="font-size:12px;letter-spacing:1px">LEVEL ${L.n}</div><b style="font-size:22px;font-weight:600">${L.name} <span class="azh">${AZH[L.animal]||""}</span></b>
      <div class="bar" style="margin:8px 0 4px;height:8px"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><div class="mute num" style="font-size:12.5px">${L.max?`已經是最高級・總共 ${S.xp} XP`:`${L.into} / ${L.need} XP・總共 ${S.xp} XP・每升一級，下一級門檻多 20%`}</div>${L.max||S.skyOpen?`<button class="btn sm dark" style="margin-top:10px" data-act="card" type="button">${ic("star",1.8)}看我的通關卡</button>`:""}</div></div>
-   <div id="acctSheet" class="lvacct">${acctInner()}</div>
    ${lvIsles()}
+   <div id="acctSheet" class="lvacct">${acctInner()}</div>
    <details class="lvfold" data-f="what" ${LVOPEN.has("what")?"open":""}><summary><b>XP 可以做什麼</b><span>升級、換頭像</span>${ic("arrow",2)}</summary><div class="w">累積 XP 就會升級。每升一級，頭像會換成新的小動物，還會解鎖主題色、彩帶樣式等獎勵。</div></details>
    <details class="lvfold" data-f="from" ${LVOPEN.has("from")?"open":""}><summary><b>你的 XP 從哪裡來</b><span class="num">總共 ${S.xp} XP</span>${ic("arrow",2)}</summary><div class="xpt">${rows.map(r=>`<div><span>${r[0]}<small>${r[2]}</small></span><b class="num">${r[1]}</b></div>`).join("")}</div></details>
    <details class="lvfold" data-f="road" ${LVOPEN.has("road")?"open":""}><summary><b>升級路線</b><span>${L.max?"已經是最高級":`下一級 Lv.${L.n+1} ${AZH[LEVELS[L.n%LEVELS.length][1]]||""}`}</span>${ic("arrow",2)}</summary><div class="lvroad">${road}</div><div class="mute" style="font-size:12px;margin-top:6px">Lv.20 Podcast Legend 是最高級，大約和天空城同時達成。升到 Lv.20 會拿到皇冠頭像、煙火彩帶和一張可以分享的通關卡。</div></details>
