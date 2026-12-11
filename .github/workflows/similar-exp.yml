@@ -26,4 +26,4 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f exp && git commit -qm "實驗向量（暫時）" && git push origin HEAD:claude/project-thread-ix3mfd
+          git add -f exp && git commit -qm "實驗向量（暫時）" && for i in 1 2 3 4 5; do git pull --rebase -q origin claude/project-thread-ix3mfd && git push origin HEAD:claude/project-thread-ix3mfd && break; sleep 5; done

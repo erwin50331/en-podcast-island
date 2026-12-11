@@ -16,7 +16,7 @@ def topic_ex(p):
     return "\n".join(parts)
 out = pathlib.Path("exp"); out.mkdir(exist_ok=True)
 (out / "ids.json").write_text(json.dumps([p["id"] for p in packs]))
-for name, fn in [("cur", similar.episode_text), ("topic", topic), ("topicex", topic_ex), ("title", lambda p: p.get("title", ""))]:
+for name, fn in [("cur", similar.episode_text), ("topic", topic), ("topicex", topic_ex)]:
     v = similar.embed([fn(p) for p in packs])
     np.save(out / f"{name}.npy", v.astype(np.float16))
     print(name, v.shape)
