@@ -237,6 +237,26 @@ def main():
             print(f"  {show} {pid} q{i}: {q}")
     else:
         print("PROMO CHECK: no questions flagged")
+    counts_check(packs, dst.parent / "counts.json")
+
+
+def counts_check(packs, counts_path):
+    """README text/images and promo video 2 use rounded-down numbers ("50+ 個節目・1,000+ 集").
+    "fixed" in data/counts.json (set in scripts/counts.js) is what they say now. When the bank crosses
+    the next step (shows: every 10, episodes: every 500) the weekly task should tell Erwin."""
+    try:
+        fixed = json.loads(counts_path.read_text(encoding="utf-8")).get("fixed") or {}
+    except Exception:
+        fixed = {}
+    fs, fe = fixed.get("shows", 50), fixed.get("eps", 1000)
+    live = [v for v in (packs.values() if isinstance(packs, dict) else packs) if not v.get("noSp")]
+    shows, eps = len({v.get("show") for v in live}), len(live)
+    ns, ne = shows // 10 * 10, eps // 500 * 500
+    if ns > fs or ne > fe:
+        print(f"COUNTS CHECK: 題庫已到約 {shows} 個節目、{eps} 集。README 文字與特色圖、宣傳片 2 字卡目前寫「{fs}+ 個節目・{fe:,}+ 集」，"
+              f"該改成「{ns}+ 個節目・{ne:,}+ 集」。請在最後的回報裡提醒 Erwin（改完要把 scripts/counts.js 的 FIXED 調高）。")
+    else:
+        print(f"COUNTS CHECK: 約 {shows} 個節目、{eps} 集，README／宣傳片寫的「{fs}+・{fe:,}+」還不用改")
 
 
 if __name__ == "__main__":
