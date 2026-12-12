@@ -1113,7 +1113,7 @@ details summary::-webkit-details-marker{display:none}
 @media (min-width:761px) and (max-width:820px){.dock.c-bl,.dock.c-tl{left:28px}}
 /* ---------- 專注聆聽（Erwin 2026-12-12）：全螢幕只留一張黑膠，背景是放大、模糊、淡淡的節目封面。
    滑鼠幾秒不動，字和按鈕淡出；Spotify／YouTube 播放框縮小、變淡放在角落（要留著才播得出聲音） */
-.focus{position:fixed;inset:0;z-index:44;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;overflow:hidden;animation:fo-in .55s var(--ease) both}
+.focus{position:fixed;inset:0;z-index:44;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;overflow:hidden;animation:fo-in .55s var(--ease) backwards;touch-action:none;overscroll-behavior:contain}
 .focus[hidden]{display:none}
 @keyframes fo-in{from{opacity:0}to{opacity:1}}
 .focus .fbg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -1160,9 +1160,27 @@ body.fo-idle .fvinyl{transform:translateY(var(--fshift,0px))}
 body.fo .toast{bottom:auto;top:22px}
 button.vinyl{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:50%;transition:transform .35s var(--ease)}
 button.vinyl:hover{transform:scale(1.03)}button.vinyl:focus-visible{outline:2px solid var(--gold-ink);outline-offset:4px}
-.vinyl .vhint{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,6px);padding:4px 12px;border-radius:99px;background:var(--primary);color:var(--on-primary);font-size:12px;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
-button.vinyl:hover .vhint,button.vinyl:focus-visible .vhint{opacity:1;transform:translate(-50%,0)}
-@media (max-width:760px){.vinyl .vhint,.player .fob{display:none}}
+.vinyl .vhint{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;padding:5px 12px 5px 10px;border-radius:99px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line2);color:var(--ink2);font-size:12px;font-weight:500;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(20,20,25,.35);transition:background .25s,color .25s,border-color .25s;pointer-events:none}
+.vinyl .vhint svg{width:13px;height:13px}
+button.vinyl:hover .vhint,button.vinyl:focus-visible .vhint{background:var(--primary);color:var(--on-primary);border-color:transparent}
+@media (max-width:760px){.vinyl .vhint,.player .fob{display:none}
+  /* 手機：播放列往上展開成整頁；往下滑或按左上角收起。播放框縮成一條放最下面 */
+  .focus{animation:fo-up .42s var(--ease) backwards}
+  .focus .fx{top:calc(10px + env(safe-area-inset-top));right:auto;left:12px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}.focus .fx svg{width:24px;height:24px}
+  .focus i.fgrab{display:block}
+  .focus .fstage{padding:calc(60px + env(safe-area-inset-top)) 26px 6px}
+  .focus .fui{gap:14px;padding:8px 0 calc(116px + env(safe-area-inset-bottom));width:calc(100vw - 48px)}
+  .focus .fmeta b{font-size:19px}
+  .focus .fbtns{gap:34px}.focus .fpp{width:70px;height:70px}.focus .tb{width:52px;height:52px}.focus .tb svg{width:28px;height:28px}
+  .focus .seek .knob{transform:scale(1)}
+  body.fo .dock{left:14px;right:14px;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;max-width:none}
+  body.fo .dock .dockbody.sp{height:80px}body.fo .dock .dockbody.yt{width:160px;margin:0 auto}
+  .player .np .art,.player .np .ptx{cursor:pointer}
+  .player::before{content:"";position:absolute;left:50%;top:4px;width:30px;height:3px;margin-left:-15px;border-radius:9px;background:var(--line2);pointer-events:none}
+}
+@keyframes fo-up{from{transform:translateY(100%)}to{transform:none}}
+.focus .fgrab{display:none;position:absolute;left:50%;top:calc(9px + env(safe-area-inset-top));width:36px;height:4px;margin-left:-18px;border-radius:9px;background:color-mix(in srgb,var(--ink) 22%,transparent);transition:opacity .9s}
+body.fo-idle .focus .fgrab{opacity:0}
 @media (prefers-reduced-motion:reduce){.focus{animation:none}}
 .steps{margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
 .steps b{color:var(--ink);font-weight:600}
@@ -3415,7 +3433,7 @@ function focusRender(){if(!FO.on)return;const box=document.getElementById("focus
   box.classList.toggle("playing",on);
   if(FO.ep!==e.id){FO.ep=e.id;FO.sig="";
     box.innerHTML=`<div class="fbg" aria-hidden="true">${img(e.show)}</div>
-     <button class="fx" data-act="focus-x" type="button" aria-label="離開專注聆聽" title="離開（Esc）">${ic("x",2)}</button>
+     <i class="fgrab" aria-hidden="true"></i><button class="fx" data-act="focus-x" type="button" aria-label="離開專注聆聽" title="離開（Esc）">${ic(innerWidth<=760?"down":"x",2)}</button>
      <div class="fstage"><div class="fvinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
        <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armF)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armF)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></div></div>
      <div class="fui"><div class="fmeta"><b>${esc(e.title)}</b><small>${esc(sh.name||"")}</small></div><div id="fCtl" style="display:contents"></div></div>`}
@@ -3423,18 +3441,32 @@ function focusRender(){if(!FO.on)return;const box=document.getElementById("focus
   if(sig!==FO.sig){FO.sig=sig;const c=document.getElementById("fCtl");if(c)c.innerHTML=focusCtl(e,on,bp);focusWake();focusWl()}
   else barPaint()}
 function focusOpen(){const e=curEp();if(!e||FO.on)return;FO.on=true;FO.ep=null;FO.sig="";FO.done=null;FO.gain=0;
-  const box=document.getElementById("focus");box.hidden=false;document.body.classList.add("fo");focusRender();
+  const box=document.getElementById("focus");box.style.transform=box.style.transition="";box.hidden=false;document.body.classList.add("fo");focusRender();
+  try{history.pushState({pqFocus:1},"");FO.hist=true}catch(err){FO.hist=false}
   if(innerWidth>760){try{const el=document.documentElement,r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
   const x=box.querySelector(".fx");if(x)try{x.focus({preventScroll:true})}catch(err){}}
 function focusClose(){if(!FO.on)return;FO.on=false;clearTimeout(FO.t);const box=document.getElementById("focus");box.hidden=true;box.innerHTML="";box.classList.remove("playing");
   document.body.classList.remove("fo","fo-idle");focusWl();
   if(document.fullscreenElement){try{const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
-  FO.fs=false;setTimeout(()=>{try{flushCards()}catch(err){}},700)}
+  FO.fs=false;if(FO.hist){FO.hist=false;try{history.back()}catch(err){}}
+  setTimeout(()=>{try{flushCards()}catch(err){}},700)}
+addEventListener("popstate",()=>{if(FO.on&&FO.hist){FO.hist=false;focusClose()}});
+/* 手機：整頁往下滑收起；在播放列往上滑展開 */
+(function(){const box=document.getElementById("focus"),bar=document.getElementById("player");if(!box||!bar)return;let g=null,u=null;
+  box.addEventListener("touchstart",ev=>{if(!FO.on||ev.touches.length!==1||ev.target.closest(".seek,.fbtns,button,a"))return;g={y:ev.touches[0].clientY,dy:0}},{passive:true});
+  box.addEventListener("touchmove",ev=>{if(!g)return;g.dy=ev.touches[0].clientY-g.y;if(g.dy>8){box.style.transition="none";box.style.transform=`translateY(${Math.round(g.dy)}px)`}else box.style.transform=""},{passive:true});
+  const end=()=>{if(!g)return;const dy=g.dy;g=null;if(dy<=8){box.style.transform="";return}box.style.transition="transform .26s cubic-bezier(.2,.75,.2,1)";
+    if(dy>110){box.style.transform="translateY(100%)";setTimeout(()=>{focusClose();box.style.transform=box.style.transition=""},250)}
+    else{box.style.transform="";setTimeout(()=>{box.style.transition=""},280)}};
+  box.addEventListener("touchend",end);box.addEventListener("touchcancel",end);
+  bar.addEventListener("touchstart",ev=>{u=ev.touches.length===1&&!ev.target.closest(".seek")?{x:ev.touches[0].clientX,y:ev.touches[0].clientY}:null},{passive:true});
+  bar.addEventListener("touchend",ev=>{if(!u||innerWidth>760)return;const t=ev.changedTouches[0],dx=t.clientX-u.x,dy=t.clientY-u.y;u=null;if(dy<-34&&Math.abs(dy)>Math.abs(dx)*1.5)focusOpen()},{passive:true})})();
 /* 有動作就把按鈕叫回來；播放中 3 秒沒動作才淡出（暫停、拖進度條、有視窗開著時不淡出） */
 function focusWake(){if(!FO.on)return;document.body.classList.remove("fo-idle");clearTimeout(FO.t);
-  FO.t=setTimeout(()=>{if(FO.on&&playing()&&!SK.drag&&!document.getElementById("veil").classList.contains("on")){const box=document.getElementById("focus"),v=box.querySelector(".fvinyl");
+  FO.t=setTimeout(()=>{if(FO.on&&box0()&&playing()&&!SK.drag&&!document.getElementById("veil").classList.contains("on")){const box=document.getElementById("focus"),v=box.querySelector(".fvinyl");
       if(v){const r=v.getBoundingClientRect(),cur=new DOMMatrixReadOnly(getComputedStyle(v).transform).m42||0;box.style.setProperty("--fshift",Math.round(innerHeight/2-(r.top-cur+r.height/2))+"px")}
-      document.body.classList.add("fo-idle")}},3200)}
+      document.body.classList.add("fo-idle")}},matchMedia("(hover:none)").matches?4500:3200)}
+const box0=()=>{const b=document.getElementById("focus");return !b.style.transform||b.style.transform==="none"}; // 手指正在把整頁往下拉時先不淡出
 async function focusWl(){const want=FO.on&&playing()&&document.visibilityState==="visible";
   try{if(want&&!FO.wl&&navigator.wakeLock){const w=await navigator.wakeLock.request("screen");if(FO.wl||!(FO.on&&playing())){w.release().catch(()=>{});return}FO.wl=w;w.addEventListener("release",()=>{if(FO.wl===w)FO.wl=null})}
     else if(!want&&FO.wl){const w=FO.wl;FO.wl=null;await w.release()}}catch(err){}}
@@ -3734,7 +3766,7 @@ function renderPlayer(){
   if(SK.drag){SK.dirty=true;return} // 拖曳中先不重畫，放開再畫
   const sh=SHOW[e.show];const bp=barPos(e),bf=bp.dur?Math.min(1,bp.pos/bp.dur):0;
   box.classList.toggle("playing",playing());
-  box.innerHTML=`<div class="np"><div class="art">${img(e.show)}</div><div style="min-width:0"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button><button class="heart fob" data-act="focus-on" type="button" aria-label="專注聆聽" title="專注聆聽：全螢幕只留黑膠">${ic("focus",1.8)}</button></div>
+  box.innerHTML=`<div class="np"><div class="art" data-act="focus-on" data-v="m">${img(e.show)}</div><div class="ptx" style="min-width:0" data-act="focus-on" data-v="m"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button><button class="heart fob" data-act="focus-on" type="button" aria-label="專注聆聽" title="專注聆聽：全螢幕只留黑膠">${ic("focus",1.8)}</button></div>
   <div class="ctl"><div class="btns">
     <button class="tb opt-m" data-act="pshuffle" type="button" aria-label="隨機換一集">${ic("shuffle",1.8)}</button>
     <button class="tb" data-act="prev" type="button" aria-label="上一集">${ic("prev",1.8)}</button>
@@ -3806,7 +3838,7 @@ function vHome(){
         <div class="txrow">${nowHeart(e)}${simFor(e.id,1).length?`<button class="hfav simhero" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}<span>相似集數</span></button>`:""}${sendBtn(e.id,"hfav simhero","<span>推薦給島友</span>")}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
         <button class="goal" data-act="goal-open" type="button" aria-label="每日目標 ${goal()} 分鐘，點一下修改" title="點一下改每日目標">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?`・達成！${(day().g)?` +${day().g} XP`:""}`:`・達成 +${goalXp(goal())} XP`}<span class="ged">${ic("edit",2)}</span></small></div></button>
       </div>
-      <button class="vinyl" data-act="focus-on" type="button" aria-label="專注聆聽" title="專注聆聽：全螢幕只留黑膠"><div class="disc">${img(e.show)}</div><span class="vhint">專注聆聽</span>
+      <button class="vinyl" data-act="focus-on" type="button" aria-label="專注聆聽" title="專注聆聽：全螢幕只留黑膠"><div class="disc">${img(e.show)}</div><span class="vhint">${ic("focus",2)}專注聆聽</span>
         <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armG)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armG)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></button>
     </section>
     ${misPhone?misHtml():""}
@@ -5642,7 +5674,7 @@ document.addEventListener("click",ev=>{
   if(a==="q-mv"){const i=S.queue.indexOf(id),j=i+Number(v);if(i>=0&&j>=0&&j<S.queue.length){[S.queue[i],S.queue[j]]=[S.queue[j],S.queue[i]];save();queueSheet()}return}
   if(a==="q-clear"){S.queue=[];save();renderPlayer();render();queueSheet();toast("佇列清空了");return}
   if(a==="q-play"){S.queue=S.queue.filter(x=>x!==id);save();closeSheet();P={ep:id,acc:0,since:null};savePlayer();render();if(canDock(id))dockPlay(id);else{renderPlayer();window.open(SP(id),"_blank","noopener")}return}
-  if(a==="focus-on"){focusOpen();return}
+  if(a==="focus-on"){if(v==="m"&&innerWidth>760)return;focusOpen();return} // 播放列的封面和標題只在手機上會展開
   if(a==="focus-x"){focusClose();return}
   if(a==="quiz-ep"&&FO.on)focusClose();
   if(a==="dock-min"){dockMin(!DK.min);return}
