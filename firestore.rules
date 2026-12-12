@@ -14,6 +14,13 @@ service cloud.firestore {
       return t.lower().matches('[\\s\\S]*(https?:|www\\.|t\\.me/|\\.(com|net|org|tw|cc|io|ly|gg|xyz|top|app|link|site|shop|vip)([^a-z]|$))[\\s\\S]*');
     }
     function okReply(x) { return !('r' in x) || (x.r is string && x.r.matches('^[a-z0-9.]{1,40}$')); }
+    // 按表情回應：訊息上多一個 rx {uid: 表情代號}。每個人只能改自己那一格（a～f 其中一個，空字串＝收回），訊息其他內容不能動
+    function okRx() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx'])
+        && request.resource.data.rx is map && request.resource.data.rx.size() <= 60
+        && request.resource.data.rx.diff(resource.data.get('rx', {})).affectedKeys().hasOnly([me()])
+        && request.resource.data.rx.get(me(), '') in ['', 'a', 'b', 'c', 'd', 'e', 'f'];
+    }
     // 公開小卡只能有這幾個欄位：n 名字、lv 等級、an 動物、d 最近幾天 {日期: 1 打卡 / 2 請假}、st 目前連續打卡天數（可省略）、at 更新時間
     function okCard(x) {
       return x.keys().hasOnly(['n', 'lv', 'an', 'd', 'st', 'at'])
@@ -166,6 +173,7 @@ service cloud.firestore {
           && request.resource.data.at == request.time
           && okReply(request.resource.data)
           && (request.resource.data.k == 'e' || get(/databases/$(database)/documents/grp/$(gid)).data.get('mute', false) != true);
+        allow update: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me())) && okRx();
         allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
       }
     }
@@ -208,6 +216,7 @@ service cloud.firestore {
       match /msg/{mid} {
         allow read, delete: if inPair(cid);
         allow create: if canSend(cid) && okMsg(request.resource.data);
+        allow update: if canSend(cid) && okRx();
       }
       match /img/{iid} {
         allow read, delete: if inPair(cid);

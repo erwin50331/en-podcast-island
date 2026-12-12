@@ -1207,6 +1207,8 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 .rq{display:flex;flex-direction:column;gap:1px;max-width:100%;min-width:0;padding:4px 10px;border:0;border-left:3px solid var(--gold);border-radius:8px;background:var(--panel);color:var(--mute);font:inherit;font-size:12px;text-align:left;cursor:pointer}.rq b{font-weight:600;color:var(--gold-ink);font-size:11.5px}.rq span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.rq.gone{cursor:default;font-style:italic}
 .rebar{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;background:var(--panel);font-size:12.5px;color:var(--mute)}.rebar>i{line-height:0;flex:none}.rebar>i svg{width:14px;height:14px}.rebar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rebar b{color:var(--ink);font-weight:600}
 .dmm.flash{animation:reflash 1.4s ease}@keyframes reflash{0%,60%{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:14px}100%{background:transparent}}
+.rxs{display:flex;gap:4px;flex-wrap:wrap;margin-top:-5px;position:relative;z-index:1;padding:0 6px}.rx{display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:13px;line-height:1;padding:3px 7px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.rx .num{font-size:11.5px;color:var(--mute)}.rx.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--bg))}
+.rxp{display:flex;gap:2px;margin-top:4px;padding:3px;border-radius:99px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.08)}.rxp button{border:0;background:none;font-size:20px;line-height:1;padding:5px;border-radius:99px;cursor:pointer;transition:transform .12s}.rxp button:hover,.rxp button:focus-visible{transform:scale(1.2);background:var(--panel)}.rxp button.on{background:color-mix(in srgb,var(--gold) 22%,transparent)}
 .gcact{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}.gcact .btn{font-size:12.5px;padding:4px 11px}
 .gcnote{font-size:12px;line-height:1.5;color:var(--mute);text-align:center;margin:2px 8px 6px}.gcmuted{flex:1;min-width:0;font-size:13px;color:var(--mute);margin:0}
 .gcmem .rk{margin-top:0;padding-top:0;border-top:0}.dmhd .ib.on{border-color:var(--gold);color:var(--gold-ink)}
@@ -2121,6 +2123,28 @@ const reQuote=(m,list,nameOf_)=>{if(!m.r)return "";const o=list.find(x=>x.id===m
   return o?`<button class="rq" data-act="re-jump" data-v="${esc(o.id)}" type="button" aria-label="跳到被回覆的訊息"><b>${esc(nameOf_(o))}</b><span>${esc(rePv(o).slice(0,80))}</span></button>`:`<div class="rq gone"><span>原訊息已經不在了</span></div>`};
 const reBar=(o,name)=>o?`<div class="rebar"><i>${ic("back",2)}</i><span>回覆 <b>${esc(name)}</b>：${esc(rePv(o).slice(0,60))}</span><button class="gcmore" data-act="re-x" type="button" aria-label="取消回覆">${ic("x",2)}</button></div>`:"";
 function reJump(id){const el=document.querySelector(`.dmlist [data-m="${CSS.escape(id)}"]`);if(!el)return;el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
+/* 按表情回應（小組聊天和私訊共用）：訊息上多一個 rx {uid: 代號}，每人一個表情，再按一次同一個就收回。代號對應下面的表情 */
+const RX=[["a","👍"],["b","❤️"],["c","😂"],["d","😮"],["e","😢"],["f","👏"]],RXM=Object.fromEntries(RX);
+/** 訊息下方的小表情（同一個表情合在一起、顯示人數；點一下加入或收回自己的） */
+function rxChips(m,nameOf_){const me=CL.user&&CL.user.uid,by={};
+  for(const [u,c] of Object.entries(m.rx||{}))if(RXM[c]&&!DM.blk[u])(by[c]=by[c]||[]).push(u);
+  const ks=RX.map(r=>r[0]).filter(c=>by[c]);if(!ks.length)return "";
+  return `<div class="rxs">${ks.map(c=>{const us=by[c],on=us.includes(me),who=us.map(u=>u===me?"你":nameOf_(u)).join("、");
+    return `<button class="rx ${on?"on":""}" data-act="rx" data-v="${esc(m.id)}" data-id="${c}" type="button" title="${esc(who)}" aria-label="${RXM[c]} ${us.length} 人：${esc(who)}${on?"（點一下收回）":""}" aria-pressed="${on}">${RXM[c]}${us.length>1?`<span class="num">${us.length}</span>`:""}</button>`}).join("")}</div>`}
+/** 按「⋯」後最上面那一排表情 */
+const rxPick=m=>{const mine=((m.rx||{})[CL.user.uid])||"";return `<div class="rxp" role="group" aria-label="按表情回應">${RX.map(([c,e])=>`<button class="${mine===c?"on":""}" data-act="rx" data-v="${esc(m.id)}" data-id="${c}" type="button" aria-label="回應 ${e}" aria-pressed="${mine===c}">${e}</button>`).join("")}</div>`};
+async function rxSet(mid,c){const u=CL.user;if(!u||!RXM[c]||!dmOk())return;const g=!!GC.who;
+  const list=g?GC.msgs:DM.msgs,m=(list||[]).find(x=>x.id===mid);if(!m||mid.startsWith("r."))return;
+  const path=g?`grp/${GC.who}/msg/${mid}`:`dm/${dmCid(DM.who)}/msg/${mid}`,old=(m.rx||{})[u.uid]||"",nv=old===c?"":c;
+  m.rx=Object.assign({},m.rx,{[u.uid]:nv});if(g){GC.sel="";gcList(true)}else{DM.sel="";dmList(true)}
+  try{await FB.setP(path,{rx:{[u.uid]:nv}},true)}
+  catch(e){console.warn("rx",e);m.rx=Object.assign({},m.rx,{[u.uid]:old});g?gcList(true):dmList(true);toast("沒有成功，請稍後再試")}}
+/* 長按（手機）或按右鍵（電腦）訊息，也能打開表情和選項 */
+let rxT=0;
+function rxHold(el){const id=el&&el.dataset.m;if(!id)return;if(GC.who){GC.sel=id;gcList(true)}else if(DM.who){DM.sel=id;dmList(true)}if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}}
+document.addEventListener("contextmenu",ev=>{const el=ev.target.closest&&ev.target.closest(".dmlist .dmm[data-m]");if(!el||ev.target.closest("a,input,textarea,img"))return;ev.preventDefault();rxHold(el)});
+document.addEventListener("touchstart",ev=>{const el=ev.target.closest&&ev.target.closest(".dmlist .dmm[data-m]");clearTimeout(rxT);if(!el||ev.target.closest("button,a,input"))return;rxT=setTimeout(()=>rxHold(el),480)},{passive:true});
+["touchmove","touchend","touchcancel"].forEach(t=>document.addEventListener(t,()=>clearTimeout(rxT),{passive:true}));
 function gcSeen(){const u=CL.user,gid=GC.who;if(!u||!gid)return;const l=GC.last[gid],k=gcKey(gid);if(!l||(l.at||0)<=(DM.rd[k]||0))return;DM.rd[k]=l.at;FB.setP(`users/${u.uid}/dmrd/${k}`,{at:l.at}).catch(()=>{})}
 function gcOpen(gid){
   const g=gcG(gid);if(!g||!dmOk()){friendsSheet();return}
@@ -2171,8 +2195,8 @@ function gcList(keep){
   el.innerHTML=`<p class="gcnote">這裡的訊息全組 ${g.m.length} 個人都看得到，請友善聊天。看到不舒服的訊息，按旁邊的「⋯」可以檢舉或封鎖。</p>`+list.map(m=>{
     const t=m.at||Date.now(),dk=dmDay(t),sep=dk!==day?`<div class="dmday">${dk}</div>`:"";if(sep)prev="";day=dk;
     const mine=m.from===me,w=gcWho(g,m),cont=prev===m.from,sel=GC.sel===m.id;prev=m.from;
-    const act=sel?`<div class="gcact"><button class="btn sm" data-act="gc-re" data-v="${m.id}" type="button">回覆</button>${mine?`<button class="btn sm" data-act="gc-del" data-v="${m.id}" type="button">收回這則訊息</button>`:`${own?`<button class="btn sm" data-act="gc-del" data-v="${m.id}" type="button">刪除</button>`:""}<button class="btn sm" data-act="gc-rep" data-v="${m.id}" type="button">檢舉</button><button class="btn sm" data-act="gc-blk" data-v="${esc(m.from)}" type="button">封鎖這個人</button>`}</div>`:"";
-    return sep+`<div class="dmm gm ${mine?"mine":""} k${m.k}" data-m="${m.id}">${mine?"":`<i class="gcav${cont?" cont":""}">${animal(w.an||"turtle")}</i>`}<div class="gcb">${mine||cont?"":`<small class="gcn">${esc(w.n||"同學")}${w.id===g.owner?"・<b>組長</b>":""}${w.gone?"（已退出）":""}</small>`}${reQuote(m,all,o=>o.from===me?"你":gcWho(g,o).n||"同學")}${dmMsg(m,mine)}${act}</div><time>${dmTime(t)}</time><button class="gcmore" data-act="gc-msg" data-v="${m.id}" type="button" aria-label="這則訊息的選項" aria-expanded="${sel}">${ic("dots",3)}</button></div>`}).join("");
+    const act=sel?(m.id.startsWith("r.")?"":rxPick(m))+`<div class="gcact"><button class="btn sm" data-act="gc-re" data-v="${m.id}" type="button">回覆</button>${mine?`<button class="btn sm" data-act="gc-del" data-v="${m.id}" type="button">收回這則訊息</button>`:`${own?`<button class="btn sm" data-act="gc-del" data-v="${m.id}" type="button">刪除</button>`:""}<button class="btn sm" data-act="gc-rep" data-v="${m.id}" type="button">檢舉</button><button class="btn sm" data-act="gc-blk" data-v="${esc(m.from)}" type="button">封鎖這個人</button>`}</div>`:"";
+    return sep+`<div class="dmm gm ${mine?"mine":""} k${m.k}" data-m="${m.id}">${mine?"":`<i class="gcav${cont?" cont":""}">${animal(w.an||"turtle")}</i>`}<div class="gcb">${mine||cont?"":`<small class="gcn">${esc(w.n||"同學")}${w.id===g.owner?"・<b>組長</b>":""}${w.gone?"（已退出）":""}</small>`}${reQuote(m,all,o=>o.from===me?"你":gcWho(g,o).n||"同學")}${dmMsg(m,mine)}${rxChips(m,u=>gcWho(g,{from:u}).n||"同學")}${act}</div><time>${dmTime(t)}</time><button class="gcmore" data-act="gc-msg" data-v="${m.id}" type="button" aria-label="這則訊息的選項" aria-expanded="${sel}">${ic("dots",3)}</button></div>`}).join("");
   el.scrollTop=keep===true&&!atEnd&&top?top:el.scrollHeight;
 }
 async function gcSend(k,x,gid,bulk){
@@ -2398,7 +2422,7 @@ function dmList(keep){
   let day="";
   el.innerHTML=DM.msgs.map(m=>{const t=m.at||Date.now(),dk=dmDay(t),sep=dk!==day?`<div class="dmday">${dk}</div>`:"";day=dk;const mine=m.from===me;
     const sel=DM.sel===m.id,q=reQuote(m,DM.msgs,o=>o.from===me?"你":f.n||"島友");
-    return sep+`<div class="dmm gm ${mine?"mine":""} k${m.k}" data-m="${m.id}"><div class="gcb">${q}${dmMsg(m,mine)}${sel?`<div class="gcact"><button class="btn sm" data-act="dm-re" data-v="${m.id}" type="button">回覆</button>${mine?`<button class="btn sm" data-act="dm-recall" data-v="${m.id}" type="button">收回這則訊息</button>`:""}</div>`:""}</div><time>${dmTime(t)}</time><button class="gcmore" data-act="dm-msg" data-v="${m.id}" type="button" aria-label="這則訊息的選項" aria-expanded="${sel}">${ic("dots",3)}</button></div>`}).join("");
+    return sep+`<div class="dmm gm ${mine?"mine":""} k${m.k}" data-m="${m.id}"><div class="gcb">${q}${dmMsg(m,mine)}${rxChips(m,()=>f.n||"島友")}${sel?rxPick(m)+`<div class="gcact"><button class="btn sm" data-act="dm-re" data-v="${m.id}" type="button">回覆</button>${mine?`<button class="btn sm" data-act="dm-recall" data-v="${m.id}" type="button">收回這則訊息</button>`:""}</div>`:""}</div><time>${dmTime(t)}</time><button class="gcmore" data-act="dm-msg" data-v="${m.id}" type="button" aria-label="這則訊息的選項" aria-expanded="${sel}">${ic("dots",3)}</button></div>`}).join("");
   el.scrollTop=keep===true&&!atEnd&&top?top:el.scrollHeight;
   phFill();
 }
@@ -5532,6 +5556,7 @@ document.addEventListener("click",ev=>{
   if(a==="gc-tray"){DM.pa=["gc-ep",""];GC.tray=GC.tray===v?"":v;GC.menu="";DM.q="";gcUI();if(GC.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
   if(a==="gc-ep"){GC.tray="";gcUI();gcSend("e",id);return}
   if(a==="gc-only"){GC.only=!GC.only;GC.menu="";gcUI();return}
+  if(a==="rx"){rxSet(v,id);return}
   if(a==="dm-msg"){DM.sel=DM.sel===v?"":v;dmList(true);return}
   if(a==="dm-recall"){dmRecall(v);return}
   if(a==="gc-re"){GC.re=v;GC.sel="";GC.menu="";gcUI();const i=document.getElementById("gcIn");if(i)i.focus();return}
