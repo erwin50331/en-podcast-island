@@ -1707,7 +1707,7 @@ function paw(kind){kind=kind||(S.paw==="cat"?"cat":"dog");
   return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 21.5c-4.4 0-8.4 5-8.4 9.3 0 3.2 2.7 4.7 5.4 3.9 1.1-.3 2-.7 3-.7s1.9.4 3 .7c2.7.8 5.4-.7 5.4-3.9 0-4.3-4-9.3-8.4-9.3Z"/><ellipse cx="8" cy="20.2" rx="3.1" ry="4.8" transform="rotate(-28 8 20.2)"/><ellipse cx="15.1" cy="13.3" rx="3.1" ry="5.1" transform="rotate(-8 15.1 13.3)"/><ellipse cx="24.9" cy="13.3" rx="3.1" ry="5.1" transform="rotate(8 24.9 13.3)"/><ellipse cx="32" cy="20.2" rx="3.1" ry="4.8" transform="rotate(28 32 20.2)"/></svg>`}
 function pawToggle(){const c=S.paw==="cat";return `<div class="chips pawsw" role="group" aria-label="打卡腳印樣式"><button class="chip ${c?"":"on"}" data-act="paw" data-v="dog" type="button"><span class="pawi">${paw("dog")}</span>狗狗腳印</button><button class="chip ${c?"on":""}" data-act="paw" data-v="cat" type="button"><span class="pawi">${paw("cat")}</span>貓貓腳印</button></div>`}
 const IC={
-  focus:'<path d="M4 9V5h4"/><path d="M20 9V5h-4"/><path d="M4 15v4h4"/><path d="M20 15v4h-4"/><circle cx="12" cy="12" r="2.6"/>',
+  focus:'<path d="M4 9V5h4"/><path d="M20 9V5h-4"/><path d="M4 15v4h4"/><path d="M20 15v4h-4"/>',
   back15:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.8v3.4h3.4"/><text x="12.3" y="15.3" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" stroke="none" font-family="inherit">15</text>',
   fwd15:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.8v3.4h-3.4"/><text x="11.7" y="15.3" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" stroke="none" font-family="inherit">15</text>',
   chat:'<path d="M4 5.5h16v11h-9.5L6 20v-3.5H4z"/>',
