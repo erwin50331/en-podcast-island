@@ -723,8 +723,8 @@ footer a{color:#cfc8b6}
 
 <div class="stats">
   <div class="wrap">
-    <div><b class="slot" data-n="50" aria-label="50">50</b><span>個節目</span></div>
-    <div><b class="slot" data-n="1000" data-suffix="+" aria-label="1000 以上">1000<i>+</i></b><span>集有題組</span></div>
+    <div><b class="slot" data-k="shows" data-n="50" aria-label="50">50</b><span>個節目</span></div>
+    <div><b class="slot" data-k="eps" data-n="1000" data-suffix="+" aria-label="1000 以上">1000<i>+</i></b><span>集有題組</span></div>
     <div><b class="slot" data-n="5" aria-label="5">5</b><span>座島</span></div>
     <div><b class="slot" data-n="20" aria-label="20">20</b><span>隻小動物</span></div>
   </div>
@@ -815,7 +815,7 @@ footer a{color:#cfc8b6}
 </section>
 
 <section class="feat f-cream"><div class="wrap">
-  <div class="txt reveal"><div class="no">01　節目庫</div><h3><em>50</em> 個節目<br>各種口音都有</h3><p>英、美、澳、紐、加，1100 多集有題組，每週六再加 7 集。依島或口音挑，也可以隨機來一集。</p>
+  <div class="txt reveal"><div class="no">01　節目庫</div><h3><em data-k="shows">50</em> 個節目<br>各種口音都有</h3><p>英、美、澳、紐、加，<span data-k="eps100">1100 多</span>集有題組，每週六再加 7 集。依島或口音挑，也可以隨機來一集。</p>
     <div class="tags" id="acc"><button class="tag" type="button" data-a="UK" style="--ac:#5b84c4"><i></i>英式</button><button class="tag" type="button" data-a="US" style="--ac:#c96f4a"><i></i>美式</button><button class="tag" type="button" data-a="AU" style="--ac:#dba63c"><i></i>澳洲</button><button class="tag" type="button" data-a="NZ" style="--ac:#58a06a"><i></i>紐西蘭</button><button class="tag" type="button" data-a="CA" style="--ac:#7d8796"><i></i>加拿大</button></div>
     <p class="accnote" id="accnote">點口音，只從那種口音裡抽。</p>
     <div class="dice"><button class="btn rollb" id="roll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>隨機來一集</button></div>
@@ -1123,9 +1123,22 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   var id=sc.getAttribute("data-yt");if(!id)return;
   var f=sc.querySelector(".frame");f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0" title="宣傳片" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
 });
+// 節目數、集數：data/counts.json 由 scripts/counts.js 依題庫算出（GitHub 在題庫更新後自動重算），
+// 讀不到就沿用 HTML 裡寫的數字
+window.CNT=new Promise(function(ok){
+  var done=false;function fin(c){if(!done){done=true;ok(c)}}
+  setTimeout(function(){fin(null)},1500);
+  try{fetch("data/counts.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(fin,function(){fin(null)})}catch(e){fin(null)}
+});
+CNT.then(function(c){if(!c||!c.shows)return;
+  document.querySelectorAll('[data-k="shows"]:not(.slot)').forEach(function(x){x.textContent=c.shows});
+  document.querySelectorAll('[data-k="eps100"]').forEach(function(x){x.textContent=Math.floor(c.eps/100)*100+" 多"});
+});
 // 數字像拉霸一樣轉出來
-(function(){
+CNT.then(function(c){
   var slots=document.querySelectorAll(".slot");if(!slots.length)return;
+  if(c&&c.shows)slots.forEach(function(s){var v=s.dataset.k==="shows"?c.shows:s.dataset.k==="eps"?c.eps:null;if(v==null)return;
+    s.setAttribute("data-n",String(v));s.setAttribute("aria-label",String(v));s.removeAttribute("data-suffix");s.textContent=v});
   var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(calm||!("IntersectionObserver" in window)){slots.forEach(function(s){s.classList.add("done")});return}
   var order=0;
@@ -1165,7 +1178,7 @@ document.querySelectorAll(".screen[data-yt]").forEach(function(sc){
   }
   new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)requestAnimationFrame(function(){requestAnimationFrame(spin)})})},{threshold:.9,rootMargin:"0px 0px -12% 0px"}).observe(row);
   new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)reset()})},{threshold:0}).observe(row);
-})();
+});
 // 捲動時淡入
 (function(){
   var els=document.querySelectorAll(".reveal");
@@ -1334,6 +1347,7 @@ function sfx(kind){
       return '<li><a href="'+s[2]+'" target="_blank" rel="noopener"><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span><u>'+(yt?"YouTube":"Spotify")+' ↗</u></a></li>'}).join("")+'</ul><p class="more">聽完其中一集，這座島就解鎖。<a href="./#shows">到節目庫看全部 →</a></p>';
     pn.hidden=false;pn.style.animation="none";void pn.offsetWidth;pn.style.animation="";
     if(pn.getBoundingClientRect().bottom>innerHeight)pn.scrollIntoView({block:"nearest",behavior:"smooth"})});
+  if(window.CNT)CNT.then(function(c){if(c&&c.isle)Object.keys(ISLE).forEach(function(k){if(c.isle[k])ISLE[k].t=c.isle[k].shows})});
 })();
 </script>
 <script>
@@ -1354,6 +1368,7 @@ function sfx(kind){
   var AC={UK:["英式","#5b84c4","Luke's ENGLISH Podcast、English Learning for Curious Minds 等 11 個節目"],US:["美式","#c96f4a","All Ears English Podcast、Hidden Brain 等 28 個節目"],AU:["澳洲","#dba63c","Aussie English 等 4 個節目"],NZ:["紐西蘭","#58a06a","RNZ 的 The Detail"],CA:["加拿大","#7d8796","Culips Everyday English Podcast、Crime Story"]};
   var CL={UK:"#5b84c4",US:"#c96f4a",AU:"#dba63c",NZ:"#58a06a",CA:"#7d8796",INTL:"#9a7731"};
   var box=document.getElementById("acc"),note=document.getElementById("accnote"),btn=document.getElementById("roll"),pk=document.getElementById("pick");if(!box)return;
+  if(window.CNT)CNT.then(function(c){if(c&&c.accent)Object.keys(AC).forEach(function(k){if(c.accent[k])AC[k][2]=AC[k][2].replace(/\d+ 個節目/,c.accent[k]+" 個節目")})});
   var cur=null,busy=false;
   box.addEventListener("click",function(e){var b=e.target.closest(".tag");if(!b)return;var a=b.dataset.a;cur=cur===a?null:a;
     [].forEach.call(box.children,function(x){x.classList.toggle("on",x.dataset.a===cur)});
