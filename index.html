@@ -2018,7 +2018,7 @@ addEventListener("resize",()=>{if(route==="friends")frFit()});
 function dmPaneEmpty(){return `<div class="dmempty">${animal("penguin")}<p>${CL.user&&SOC.fr.length?"點左邊島友旁的對話按鈕，開始聊天。"+(SOC.grps.some(g=>g.m.length>1)?"<br>小組按「小組聊天」，全組一起聊。":""):CL.user&&SOC.grps.some(g=>g.m.length>1)?"點左邊的「小組聊天」，和全組一起聊。":"成為島友之後，就能在這裡傳訊息、送打氣貼圖、推薦集數。"}</p></div>`}
 function vFriends(){
   let i=0;const I=()=>`style="--i:${i++}"`;
-  setTimeout(()=>{if(route!=="friends")return;if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad();if(DM.pane&&DM.who)dmUI();else if(DM.pane&&GC.who)gcUI();frFit();setTimeout(frFit,700)},0);
+  setTimeout(()=>{if(route!=="friends")return;if(CL.user&&(!SOC.loaded||Date.now()-SOC.at>60000))socLoad();if(CL.user&&!(S.name||"").trim()&&!document.getElementById("veil").classList.contains("on"))nameAsk("soc");if(DM.pane&&DM.who)dmUI();else if(DM.pane&&GC.who)gcUI();frFit();setTimeout(frFit,700)},0);
   return `<div class="top rise" ${I()}><div><h1>島友</h1><p>和朋友、同學一起打卡。互為島友可以傳訊息、送打氣貼圖、推薦集數；小組可以全組一起聊。</p></div></div>
   <div class="frpage"><section class="card rise frlist" ${I()}><div id="frSheet">${socInner()}</div></section>
   <section class="card rise frchat" ${I()} aria-label="對話"><div id="dmPane" class="dm">${dmPaneEmpty()}</div></section></div>`;
@@ -4662,14 +4662,24 @@ const nameOf=()=>(S.name||"").trim()||"listener";
 const NAME_IDEAS=["Captain Koala","Sir Listens-a-Lot","Podcast Pirate","Professor Paws","Queen of Idioms"];
 let nameIdea=-1;
 function nextNameIdea(){let k;do{k=Math.floor(Math.random()*NAME_IDEAS.length)}while(k===nameIdea&&NAME_IDEAS.length>1);nameIdea=k;return NAME_IDEAS[k]}
-function nameSheet(){
-  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">修改名字</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
-   <form data-form="name" style="display:flex;gap:10px"><label for="nameIn" class="sr">名字</label><span class="nmwrap"><input id="nameIn" class="input" maxlength="24" value="${esc(S.name||"")}" autocomplete="off"><span class="nmph" aria-hidden="true"><span class="nmrun"><span>例如 ${nextNameIdea()} (...or just Emily)</span></span></span></span><button class="btn dark" type="submit">儲存</button></form>
-   <div class="mute" style="font-size:13px">會顯示在側欄和首頁的問候語。</div>`);
+/* o.h 標題、o.note 下方小字、o.skip 顯示「之後再說」（主動提醒取名時用） */
+function nameSheet(o={}){
+  openSheet(`<div class="qhead"><b style="font-size:19px;font-weight:600">${o.h||"修改名字"}</b><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
+   <form data-form="name" style="display:flex;gap:10px"><label for="nameIn" class="sr">名字</label><span class="nmwrap"><input id="nameIn" class="input" maxlength="24" value="${esc(S.name||"")}" autocomplete="off"><span class="nmph" aria-hidden="true"><span class="nmrun"><span>例如 ${nextNameIdea()} (...or just Emily)</span></span></span></span><button class="btn dark" type="submit">${o.skip?"好了":"儲存"}</button></form>
+   <div class="mute" style="font-size:13px">${o.note||"會顯示在側欄和首頁的問候語。"}</div>${o.skip?`<div class="tutnav" style="margin-top:4px"><button class="btn ghost" data-act="close" type="button">之後再說</button></div>`:""}`);
   setTimeout(()=>{const i=document.getElementById("nameIn");if(!i)return;const ph=i.parentNode.querySelector(".nmph"),run=ph.firstChild;
     const sync=()=>ph.classList.toggle("off",!!i.value);i.addEventListener("input",sync);sync();
     const t=run.firstChild,w=t.offsetWidth;if(w>ph.clientWidth+1){run.insertAdjacentHTML("beforeend",`<span>${t.innerHTML}</span>`);run.classList.add("go");ph.classList.add("mq");run.style.animationDuration=Math.max(6,(w+40)/32)+"s"}
     i.focus();i.select()},50);
+}
+/* 主動提醒取名字：新玩家第一次打開（在新手導覽前）；還沒取名的人進島友頁（一天最多一次）。名字已有就不問 */
+let NAMENEXT=null;
+const NASK_KEY="pq-nameask";
+function nameAsk(why,then){
+  if((S.name||"").trim()){then&&then();return}
+  if(why==="soc"){let d="";try{d=localStorage.getItem(NASK_KEY)||""}catch(e){}if(d===today())return;try{localStorage.setItem(NASK_KEY,today())}catch(e){}}
+  NAMENEXT=then||null;
+  nameSheet(why==="new"?{h:"嗨！怎麼稱呼你？",note:"島友會看到這個名字，之後隨時可以改。",skip:true}:{h:"取個名字，島友才認得你",note:"現在島友看到的是「listener」。",skip:true});
 }
 /* ---------- STATS ---------- */
 function vStats(){
@@ -5349,7 +5359,7 @@ function openSheet(html){
   document.getElementById("sheet").innerHTML=html;v.classList.add("on");
   const f=document.querySelector("#sheet button, #sheet input, #sheet textarea");if(f&&!document.getElementById("fillIn"))f.focus();
 }
-function closeSheet(){dmClose();if(tourOn)tourDone("skip");if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400)}
+function closeSheet(){dmClose();if(tourOn)tourDone("skip");if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400);if(NAMENEXT){const f=NAMENEXT;NAMENEXT=null;setTimeout(f,350)}}
 let tt=null;
 function toast(t){const el=document.getElementById("toast");clearTimeout(undoT);el.classList.remove("act");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
 /* ---------- sound effects (synthesised with Web Audio, no files) ---------- */
@@ -5668,7 +5678,7 @@ document.addEventListener("submit",ev=>{
   if(f.dataset.form==="gc-send"){const i=document.getElementById("gcIn"),x=(i.value||"").trim().slice(0,300);if(!x)return;i.value="";gcSend("t",x).then(ok=>{if(!ok&&!i.value)i.value=x});return}
   if(f.dataset.form==="gc-report"){gcReport(f);return}
   if(f.dataset.form==="grp-new"){const n=document.getElementById("grpName").value.trim().slice(0,30);const ids=giSel(f);if(n)socDo(async()=>{const gid=await socNewGrp(n);if(ids.length){const k=await grpAdd(gid,n,ids);toast(`小組建好了，已加入 ${k} 位島友`)}else toast("小組建好了，把連結貼到班群，或從小組聊天右上角加島友進來")});return}
-  if(f.dataset.form==="name"){S.name=document.getElementById("nameIn").value.trim().slice(0,24);save();closeSheet();render();toast(S.name?`Hi, ${S.name}!`:"已改回預設名字");return}
+  if(f.dataset.form==="name"){S.name=document.getElementById("nameIn").value.trim().slice(0,24);save();try{if(CL.user)socPublish(true)}catch(e){}closeSheet();render();toast(S.name?`Hi, ${S.name}!`:"已改回預設名字");return}
   if(f.dataset.form==="fill"){const i=document.getElementById("fillIn");if(i&&i.value.trim())answer(null,i.value)}
   if(f.dataset.form==="manual"){
     const show=document.getElementById("mShow").value,epSel=document.getElementById("mEp"),pick=epSel&&epSel.value;
@@ -5875,7 +5885,7 @@ function tourBoot(){
     if(typeof TEST!=="undefined"&&TEST&&TEST_MODE==="mid")return; // preview test mode seeds a half-played state after load
     if(S.xp>0||S.listens.length||Object.keys(S.words).length){tourMark("old");return}
   }
-  setTimeout(()=>{if(document.getElementById("veil").classList.contains("on"))return;if(isStandalone())tourSheet(0);else tourAsk()},1700);
+  setTimeout(()=>{if(document.getElementById("veil").classList.contains("on"))return;const go=()=>{if(isStandalone())tourSheet(0);else tourAsk()};if(force)go();else nameAsk("new",go)},1700);
 }
 
 render();setTimeout(()=>{try{checkGoal()}catch(e){}},2500);
