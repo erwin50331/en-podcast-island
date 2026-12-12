@@ -157,8 +157,9 @@ service cloud.firestore {
           && request.resource.data.at is int;
         allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
       }
-      // 小組群聊：grp/{gid}/msg/{id} {from, n 暱稱, k: t 文字 / s 貼圖 / e 推薦集數, x: 內容, at, r: 回覆哪一則（可省略）}。
-      // 只有成員讀得到、能傳；被移出小組就讀不到。文字最多 300 字，不能傳照片、不能貼網址。時間用伺服器時間。每人至少隔 2 秒才能再傳（見 rl）。
+      // 小組群聊：grp/{gid}/msg/{id} {from, n 暱稱, k: t 文字 / s 貼圖 / e 推薦集數 / p 照片, x: 內容, at, r: 回覆哪一則（可省略）}。
+      // 只有成員讀得到、能傳；被移出小組就讀不到。文字最多 300 字，不能貼網址。時間用伺服器時間。每人至少隔 2 秒才能再傳（見 rl）。
+      // 照片訊息的 x＝「照片代號.寬x高」，照片本身要同一批寫進 grp/{gid}/img/{照片代號}，而且是自己傳的。
       // 組長暫停聊天（mute）時只能推薦集數。本人可以收回自己的訊息，組長可以刪任何一則。
       match /msg/{mid} {
         allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
@@ -166,15 +167,33 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['from', 'n', 'k', 'x', 'at', 'r'])
           && request.resource.data.from == me()
           && request.resource.data.n is string && request.resource.data.n.size() <= 24
-          && request.resource.data.k in ['t', 's', 'e']
+          && request.resource.data.k in ['t', 's', 'e', 'p']
           && request.resource.data.x is string && request.resource.data.x.size() >= 1
-          && (request.resource.data.k == 't' ? (request.resource.data.x.size() <= 300 && !hasLink(request.resource.data.x)) : request.resource.data.x.matches('^[A-Za-z0-9_-]{1,40}$'))
+          && (request.resource.data.k == 't' ? (request.resource.data.x.size() <= 300 && !hasLink(request.resource.data.x))
+            : request.resource.data.k == 'p' ? (request.resource.data.x.matches('^[a-z0-9]{6,24}[.][0-9]{1,4}x[0-9]{1,4}$')
+                && getAfter(/databases/$(database)/documents/grp/$(gid)/img/$(request.resource.data.x.split('[.]')[0])).data.from == me())
+            : request.resource.data.x.matches('^[A-Za-z0-9_-]{1,40}$'))
           && getAfter(/databases/$(database)/documents/grp/$(gid)/rl/$(me())).data.at == request.time
           && request.resource.data.at == request.time
           && okReply(request.resource.data)
           && (request.resource.data.k == 'e' || get(/databases/$(database)/documents/grp/$(gid)).data.get('mute', false) != true);
         allow update: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me())) && okRx();
         allow delete: if resource.data.from == me() || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me();
+      }
+      // 小組照片：grp/{gid}/img/{iid} {from, d, w, h, at}（裝置上縮小後的 JPEG，base64，約 0.3 MB 以內）。只有成員讀得到；
+      // 要和照片訊息、限速紀錄同一批寫入（所以也受 2 秒限速）。本人或組長可以刪；超過 30 天的照片任何成員都可以刪（過期清理）
+      match /img/{iid} {
+        allow read: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()));
+        allow create: if exists(/databases/$(database)/documents/grp/$(gid)/m/$(me()))
+          && request.resource.data.keys().hasOnly(['from', 'd', 'w', 'h', 'at'])
+          && request.resource.data.from == me()
+          && request.resource.data.d is string && request.resource.data.d.size() >= 100 && request.resource.data.d.size() <= 400000
+          && request.resource.data.w is int && request.resource.data.h is int
+          && request.resource.data.at == request.time
+          && getAfter(/databases/$(database)/documents/grp/$(gid)/rl/$(me())).data.at == request.time;
+        allow delete: if resource.data.from == me()
+          || get(/databases/$(database)/documents/grp/$(gid)).data.owner == me()
+          || (exists(/databases/$(database)/documents/grp/$(gid)/m/$(me())) && request.time > resource.data.at + duration.value(30, 'd'));
       }
     }
 

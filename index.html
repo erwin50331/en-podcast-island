@@ -1193,7 +1193,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
 @keyframes stkTada{0%,55%,100%{transform:scale(1) rotate(0)}8%{transform:scale(.9) rotate(-4deg)}18%,34%{transform:scale(1.12) rotate(5deg)}26%,42%{transform:scale(1.12) rotate(-5deg)}}
 @media (prefers-reduced-motion:reduce){.stka>svg,.stka u{animation:none!important}.stka u{opacity:.9}}
 .dmph{display:block;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);width:220px;max-width:100%;max-height:300px;cursor:zoom-in;flex:none}.dmph img{display:block;width:100%;height:100%;object-fit:cover}.dmph[data-ph],.dmph:empty{background:linear-gradient(100deg,var(--panel) 30%,var(--panel2) 50%,var(--panel) 70%)}
-.dmphp{display:flex;gap:12px;align-items:center}.dmphp img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none}.dmphp b{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.dmphp .btn svg{width:14px;height:14px}
+.dmphp{display:flex;gap:12px;align-items:center}.dmphp img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none}.dmphp b{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.dmphp .btn svg{width:14px;height:14px}.dmphp .gcphn{display:block;font-size:12.5px;color:var(--mute);line-height:1.5;margin:-4px 0 8px}
 #phView{position:fixed;inset:0;z-index:3000;background:rgba(10,10,12,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}#phView img{max-width:100%;max-height:calc(100dvh - 32px);border-radius:10px;object-fit:contain}#phView .ib{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px}
 .dmtray .input{width:100%;min-width:0;margin-bottom:8px;font-size:16px}.dmepl{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .dmpick{display:flex;align-items:center;gap:10px;padding:6px;border:0;border-radius:12px;background:none;cursor:pointer;color:var(--ink);font:inherit;text-align:left;min-width:0}.dmpick:hover,.dmpick:focus-visible{background:var(--panel2)}.dmpick img{width:38px;height:38px;border-radius:8px;flex:none;object-fit:cover}.dmpick span{flex:1;min-width:0}.dmpick b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpick small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpick>svg{width:17px;height:17px;flex:none;color:var(--mute)}
@@ -2101,14 +2101,15 @@ async function grpAddedCheck(u,have){const out=[];let n=have;
 async function socDelGrp(gid){const u=CL.user,g=SOC.grps.find(x=>x.id===gid);
   await gcPurge(gid,null);
   await FB.batchP((g?g.rec:[]).map(r=>["del",`grp/${gid}/rec/${r.id}`]).concat((g?g.m:[]).map(c=>["del",`grp/${gid}/m/${c.id}`])).concat([["del",`grp/${gid}`],["del",`users/${u.uid}/grps/${gid}`]]))}
-/* ---------- 小組群聊：全組一起聊天（打字、打氣貼圖、推薦集數；不能傳照片）----------
-   Firestore（規則見 firestore.rules）：grp/{gid}/msg/{id}＝{from,n 暱稱,k:t 文字/s 貼圖/e 推薦集數,x,at 伺服器時間}。只有成員讀得到。
+/* ---------- 小組群聊：全組一起聊天（打字、打氣貼圖、推薦集數、照片）----------
+   Firestore（規則見 firestore.rules）：grp/{gid}/msg/{id}＝{from,n 暱稱,k:t 文字/s 貼圖/e 推薦集數/p 照片,x,at 伺服器時間}。只有成員讀得到。
+   照片和私訊同一套（裝置上先縮小，存 grp/{gid}/img/{iid}，保留 30 天），一樣受限速管；每人在每個小組一天最多 GC_PH_DAY 張。
    本人可以收回自己的訊息，組長可以刪任何一則。只有組長能刪除小組，組員只能退出。（暫停聊天功能 12/11 已拿掉，規則裡的 mute 欄位不再使用）
    我讀到哪：users/{uid}/dmrd/g_{gid}（和私訊的已讀放一起）。封鎖沿用私訊的封鎖名單：被我封鎖的人，在小組裡的訊息我也看不到。
    以前的「小組推薦集數」（grp/{gid}/rec）會照時間排進聊天裡，當成推薦集數的訊息。 */
 const GC={who:null,msgs:null,unsub:null,subs:{},last:{},init:{},tAt:{},hist:{},tray:"",menu:"",sel:"",only:false,lastT:0};
 /* 防洗版、防詐騙：每則至少隔 2 秒（雲端規則也會擋）、每分鐘最多 10 則；文字不能有網址（和 firestore.rules 的 hasLink 同一套） */
-const GC_GAP=2100,GC_PER_MIN=10,GC_LINK=/(https?:|www\.|t\.me\/|\.(com|net|org|tw|cc|io|ly|gg|xyz|top|app|link|site|shop|vip)([^a-z]|$))/i;
+const GC_GAP=2100,GC_PER_MIN=10,GC_PH_DAY=10,GC_LINK=/(https?:|www\.|t\.me\/|\.(com|net|org|tw|cc|io|ly|gg|xyz|top|app|link|site|shop|vip)([^a-z]|$))/i;
 /** 組長換新的小組連結：換一個邀請碼，舊連結和舊 QR Code 馬上失效 */
 async function gcNewLink(){const g=gcG(GC.who);if(!g||g.owner!==CL.user.uid)return;const c=rid(12);GC.menu="";
   try{await FB.setP(`grp/${g.id}/k/code`,{c,at:Date.now()});g.code=c;toast("換好了，舊連結已經失效。新連結在島友頁的小組卡上")}
@@ -2119,7 +2120,7 @@ const gcKey=gid=>"g_"+gid;
 const gcWho=(g,m)=>{const me=CL.user&&CL.user.uid;if(m.from===me)return Object.assign({id:me},myCard());return g.m.find(c=>c.id===m.from)||{id:m.from,n:m.n||"同學",an:"turtle",gone:true}};
 const gcNew=g=>{const me=CL.user&&CL.user.uid,l=GC.last[g.id];return !!(l&&l.from!==me&&!DM.blk[l.from]&&(l.at||0)>(DM.rd[gcKey(g.id)]||0)&&GC.who!==g.id)};
 const gcUnread=()=>CL.user&&SOC.loaded?SOC.grps.filter(gcNew):[];
-const gcPv=(g,l)=>{if(!l)return "";const me=CL.user.uid,w=l.from===me?"你":(gcWho(g,l).n||"同學");return w+"："+(l.k==="s"?"貼圖 "+((dmStk(l.x)||[])[2]||""):l.k==="e"?"推薦了一集":l.x||"")};
+const gcPv=(g,l)=>{if(!l)return "";const me=CL.user.uid,w=l.from===me?"你":(gcWho(g,l).n||"同學");return w+"："+(l.k==="s"?"貼圖 "+((dmStk(l.x)||[])[2]||""):l.k==="e"?"推薦了一集":l.k==="p"?"傳了一張照片":l.x||"")};
 /** 島友頁小組卡上的「小組聊天」入口（有新訊息時金框＋金點） */
 function gcRow(g){const l=GC.last[g.id],nw=gcNew(g),hid=l&&DM.blk[l.from];
   return `<button class="gcrow ${nw?"new":""}" data-act="gc-open" data-v="${g.id}" type="button" aria-label="打開「${esc(g.name)}」的小組聊天${nw?"（有新訊息）":""}"><i>${ic("chat",1.8)}${nw?`<u class="dmdot"></u>`:""}</i><span><b>小組聊天</b><small>${l&&!hid?esc(gcPv(g,l)):"全組一起聊天、送貼圖、推薦集數"}</small></span>${ic("arrow",2)}</button>`}
@@ -2167,7 +2168,7 @@ function gcOpen(gid){
   const pane=route==="friends"&&matchMedia("(min-width:1000px)").matches&&document.getElementById("dmPane");
   dmClose(true);DM.pane=!!pane;
   if(!pane)openSheet(`<div id="dmSheet" class="dm"></div>`);
-  Object.assign(GC,{who:gid,msgs:null,tray:"",menu:"",sel:"",re:"",only:false});
+  Object.assign(GC,{who:gid,msgs:null,tray:"",menu:"",sel:"",re:"",only:false});PHO.pend=null;
   gcUI();gcSeen();dmBadges();
   GC.unsub=FB.watchList(`grp/${gid}/msg`,{by:"at",last:150},list=>{if(GC.who!==gid)return;GC.msgs=list;gcList();gcSeen()},e=>{console.warn("gc msgs",e);if(GC.who===gid){GC.msgs=[];gcList()}});
 }
@@ -2186,15 +2187,16 @@ function gcUI(){
   else if(m==="rk")body=`<div class="gcmem">${grpRank(g,true)||`<div class="frgh"><b>連續打卡</b></div><p class="empty" style="margin:0">還沒有人連續打卡。今天聽一集，明天就上榜！</p>`}</div><div class="dmrow" style="flex:none;justify-content:flex-end"><button class="btn sm" data-act="gc-menu" data-v="" type="button">回到聊天</button></div>`;
   else if(m==="del")body=`<div class="dmpanel"><b>${own?`刪除小組「${gn}」？`:`退出小組「${gn}」？`}</b><p>${own?"全組的成員名單和小組聊天都會一起刪掉，刪了就救不回來。":"退出後就看不到這個小組的聊天和成員；你之前傳的訊息會留在小組裡。之後可以用小組連結再加入。"}</p><div class="dmrow"><button class="btn sm dark" data-act="${own?"grp-del":"grp-leave"}" data-v="${g.id}" type="button">${own?"確定刪除小組":"確定退出"}</button>${cancel}</div></div>`;
   else if(rm){const w=gcWho(g,rm);
-    body=`<form class="dmpanel" data-form="gc-report"><b>檢舉 ${esc(w.n||"同學")} 的訊息</b><p>看到騷擾、不舒服或不當的訊息，請告訴站長。送出時會附上這則訊息、小組最近 20 則訊息，以及你和對方的暱稱。</p><div class="dmb" style="align-self:flex-start">${rm.k==="t"?esc(rm.x):rm.k==="s"?"（貼圖）":"（推薦集數）"}</div><textarea id="gcRep" class="input" maxlength="500" rows="3" placeholder="發生了什麼事？（選填）" aria-label="檢舉說明"></textarea><label class="dmchk"><input type="checkbox" id="gcRepBlk" checked> 同時封鎖這個人的訊息</label><div class="dmrow"><button class="btn sm dark" type="submit">送出檢舉</button>${cancel}</div></form>`}
+    body=`<form class="dmpanel" data-form="gc-report"><b>檢舉 ${esc(w.n||"同學")} 的訊息</b><p>看到騷擾、不舒服或不當的訊息，請告訴站長。送出時會附上這則訊息、小組最近 20 則訊息，以及你和對方的暱稱。</p><div class="dmb" style="align-self:flex-start">${rm.k==="t"?esc(rm.x):rm.k==="s"?"（貼圖）":rm.k==="p"?"（照片）":"（推薦集數）"}</div><textarea id="gcRep" class="input" maxlength="500" rows="3" placeholder="發生了什麼事？（選填）" aria-label="檢舉說明"></textarea><label class="dmchk"><input type="checkbox" id="gcRepBlk" checked> 同時封鎖這個人的訊息</label><div class="dmrow"><button class="btn sm dark" type="submit">送出檢舉</button>${cancel}</div></form>`}
   else{
     const blk=g.m.filter(c=>c.id!==me&&DM.blk[c.id]);
     const menu=m==="m"?`<div class="dmpanel"><div class="dmrow"><button class="btn sm" data-act="gc-only" type="button">${GC.only?"看全部訊息":"只看推薦集數"}</button><button class="btn sm" data-act="gc-menu" data-v="mem" type="button">成員名單</button>${SOC.fr.some(f=>!g.m.some(c=>c.id===f.id))&&g.m.length<GRP_MAX?`<button class="btn sm" data-act="gi-open" data-v="${g.id}" type="button">${ic("plus",2)}加島友進來</button>`:""}${own?`<button class="btn sm" data-act="gc-menu" data-v="lnk" type="button">換新連結</button>`:""}<button class="btn sm" data-act="gc-menu" data-v="del" type="button">${own?"刪除小組":"退出小組"}</button>${cancel}</div><p>${own?"你是組長：按訊息旁的「⋯」可以刪除任何一則訊息；只有你可以刪除小組。有陌生人拿到連結時，按「換新連結」讓舊連結失效。":"看到不舒服的訊息，按訊息旁的「⋯」可以檢舉，或封鎖那個人的訊息。"}</p>${blk.map(c=>`<div class="gcblk"><span>已封鎖 ${esc(c.n||"同學")} 的訊息</span><button class="btn sm" data-act="gc-unblk" data-v="${c.id}" type="button">解除封鎖</button></div>`).join("")}</div>`:"";
     const tray=GC.tray==="s"&&!g.mute?`<div class="dmtray dmstks">${stkTray()}</div>`
+      :GC.tray==="p"&&PHO.pend?`<div class="dmtray dmphp"><img src="data:image/jpeg;base64,${PHO.pend.d}" alt="要傳的照片"><div><b>傳這張照片到「${gn}」？</b><small class="gcphn">全組 ${g.m.length} 個人都看得到。不要傳有個資的照片（臉、學校、住址、電話）。</small><div class="dmrow"><button class="btn sm dark" data-act="ph-send" type="button">${ic("send",1.8)}傳送</button><button class="btn sm" data-act="ph-cancel" type="button">取消</button></div></div></div>`
       :GC.tray==="e"?`<div class="dmtray"><input id="dmQ" class="input" type="search" placeholder="搜尋你聽過的集數" aria-label="搜尋你聽過的集數" autocomplete="off" oninput="dmPick(this.value)"><div id="dmEpL" class="dmepl">${dmPickRows("")}</div></div>`:"";
     const epBtn=`<button class="ib ${GC.tray==="e"?"on":""}" data-act="gc-tray" data-v="e" type="button" aria-label="推薦集數" title="推薦集數">${ic("head",1.8)}</button>`;
     const bar=g.mute?`<div class="dmbar">${epBtn}<p class="gcmuted">${own?"你暫停了聊天":"組長暫停了聊天"}，現在只能推薦集數。</p></div>`
-      :`<form class="dmbar" data-form="gc-send"><button class="ib ${GC.tray==="s"?"on":""}" data-act="gc-tray" data-v="s" type="button" aria-label="打氣貼圖" title="打氣貼圖">${ic("smile",1.8)}</button>${epBtn}<input id="gcIn" class="input" maxlength="300" placeholder="傳訊息給全組" aria-label="訊息" autocomplete="off" enterkeyhint="send"><button class="btn dark icon dmgo" type="submit" aria-label="送出">${ic("send",1.8)}</button></form>`;
+      :`<form class="dmbar" data-form="gc-send"><button class="ib ${GC.tray==="s"?"on":""}" data-act="gc-tray" data-v="s" type="button" aria-label="打氣貼圖" title="打氣貼圖">${ic("smile",1.8)}</button>${epBtn}<button class="ib ${GC.tray==="p"?"on":""}" data-act="ph-pick" type="button" aria-label="傳照片" title="傳照片">${ic("image",1.8)}</button><input id="phFile" type="file" accept="image/*" hidden><input id="gcIn" class="input" maxlength="300" placeholder="傳訊息給全組" aria-label="訊息" autocomplete="off" enterkeyhint="send"><button class="btn dark icon dmgo" type="submit" aria-label="送出">${ic("send",1.8)}</button></form>`;
     const ro=GC.re?gcAll(g).find(x=>x.id===GC.re):null;if(!ro)GC.re="";
     body=menu+`<div class="dmlist" id="gcList"></div>`+tray+reBar(ro,ro&&(ro.from===me?"你自己":gcWho(g,ro).n||"同學"))+bar;
   }
@@ -2214,23 +2216,41 @@ function gcList(keep){
     const act=sel?(m.id.startsWith("r.")?"":rxPick(m))+`<div class="gcact"><button class="btn sm" data-act="gc-re" data-v="${m.id}" type="button">回覆</button>${mine?`<button class="btn sm" data-act="gc-del" data-v="${m.id}" type="button">收回這則訊息</button>`:`${own?`<button class="btn sm" data-act="gc-del" data-v="${m.id}" type="button">刪除</button>`:""}<button class="btn sm" data-act="gc-rep" data-v="${m.id}" type="button">檢舉</button><button class="btn sm" data-act="gc-blk" data-v="${esc(m.from)}" type="button">封鎖這個人</button>`}</div>`:"";
     return sep+`<div class="dmm gm ${mine?"mine":""} k${m.k}" data-m="${m.id}">${mine?"":`<i class="gcav${cont?" cont":""}">${animal(w.an||"turtle")}</i>`}<div class="gcb">${mine||cont?"":`<small class="gcn">${esc(w.n||"同學")}${w.id===g.owner?"・<b>組長</b>":""}${w.gone?"（已退出）":""}</small>`}${reQuote(m,all,o=>o.from===me?"你":gcWho(g,o).n||"同學")}${dmMsg(m,mine)}${rxChips(m,u=>gcWho(g,{from:u}).n||"同學")}${act}</div><time>${dmTime(t)}</time><button class="gcmore" data-act="gc-msg" data-v="${m.id}" type="button" aria-label="這則訊息的選項" aria-expanded="${sel}">${ic("dots",3)}</button></div>`}).join("");
   el.scrollTop=keep===true&&!atEnd&&top?top:el.scrollHeight;
+  phFill();
 }
 async function gcSend(k,x,gid,bulk){
   const u=CL.user;gid=gid||GC.who;const g=gcG(gid);if(!dmOk()||!g||!x)return false;
   if(k==="e"&&!dmHeard(x)){toast("只能推薦自己聽過或聽到一半的集數");return false}
   if(k==="t"&&GC_LINK.test(x)){toast("小組聊天不能貼網址（防詐騙連結）。想分享集數，按耳機按鈕推薦");return false}
-  const nowT=Date.now(),hist=(GC.hist[gid]=(GC.hist[gid]||[]).filter(t=>nowT-t<60000));
-  if(nowT-(hist[hist.length-1]||0)<GC_GAP){toast("慢一點，一則一則來");return false}
-  if(hist.length>=GC_PER_MIN){toast(`傳太快了，休息一下：每分鐘最多 ${GC_PER_MIN} 則`);return false}
-  hist.push(nowT);
+  const hist=gcRate(gid);if(!hist)return false;
   const re=!bulk&&gid===GC.who&&GC.re&&/^[a-z0-9.]{1,40}$/.test(GC.re)?GC.re:"";if(re){GC.re="";gcUI()}
   try{await FB.batchP([["set",`grp/${gid}/msg/${Date.now().toString(36)+rid(6)}`,Object.assign({from:u.uid,n:nameOf().slice(0,24),k,x,at:"$now"},re?{r:re}:{})],["set",`grp/${gid}/rl/${u.uid}`,{at:"$now"}]]);return true}
   catch(e){console.warn("gc send",e);const pd=e&&e.code==="permission-denied";hist.pop();toast(pd?"傳不出去，等幾秒再試一次；一直不行的話，可能是你已經不在這個小組了":"沒有傳出去，請檢查網路後再試");
     if(pd){SOC.at=0;socLoad().then(()=>{if(GC.who)gcUI()})}return false}
 }
+/** 限速（文字、貼圖、照片共用）：每則至少隔 2 秒、每分鐘最多 10 則。通過就記下這次並回傳紀錄，不通過回傳 null */
+function gcRate(gid){const nowT=Date.now(),hist=(GC.hist[gid]=(GC.hist[gid]||[]).filter(t=>nowT-t<60000));
+  if(nowT-(hist[hist.length-1]||0)<GC_GAP){toast("慢一點，一則一則來");return null}
+  if(hist.length>=GC_PER_MIN){toast(`傳太快了，休息一下：每分鐘最多 ${GC_PER_MIN} 則`);return null}
+  hist.push(nowT);return hist}
+/** 今天我在這個小組傳了幾張照片（從已載入的訊息算） */
+const gcPhToday=gid=>{const me=CL.user&&CL.user.uid,d=daysAgo(0);return GC.who===gid?(GC.msgs||[]).filter(m=>m.from===me&&m.k==="p"&&dkey(new Date(m.at||Date.now()))===d).length:0};
+/** 傳照片到小組聊天：照片和訊息同一批寫入，也要更新限速紀錄 */
+async function gcPhSend(){
+  const p=PHO.pend,u=CL.user,gid=GC.who,g=gcG(gid);if(!p||!g||!dmOk()||PHO.busy)return;
+  if(gcPhToday(gid)>=GC_PH_DAY){toast(`今天在這個小組已經傳了 ${GC_PH_DAY} 張照片，明天再傳吧`);return}
+  const hist=gcRate(gid);if(!hist)return;PHO.busy=true;
+  const t=Date.now().toString(36),iid=t+rid(6),mid=t+rid(6),x=`${iid}.${p.w}x${p.h}`;
+  const re=GC.re&&/^[a-z0-9.]{1,40}$/.test(GC.re)?GC.re:"";
+  try{await FB.batchP([["set",`grp/${gid}/img/${iid}`,{from:u.uid,d:p.d,w:p.w,h:p.h,at:"$now"}],["set",`grp/${gid}/msg/${mid}`,Object.assign({from:u.uid,n:nameOf().slice(0,24),k:"p",x,at:"$now"},re?{r:re}:{})],["set",`grp/${gid}/rl/${u.uid}`,{at:"$now"}]]);
+    PHO.cache.set(iid,p.d);PHO.pend=null;GC.tray="";GC.re="";gcUI()}
+  catch(e){console.warn("gc photo",e);hist.pop();const pd=e&&e.code==="permission-denied";toast(pd?"傳不出去，等幾秒再試一次；一直不行的話，可能是你已經不在這個小組了":"照片沒有傳出去，請檢查網路後再試")}
+  PHO.busy=false}
 /** 收回自己的訊息；組長可以刪任何一則（以前的小組推薦也一樣） */
 async function gcDel(id){const gid=GC.who,g=gcG(gid);if(!g)return;GC.sel="";
-  try{if(id.startsWith("r.")){await FB.delP(`grp/${gid}/rec/${id.slice(2)}`);g.rec=g.rec.filter(r=>"r."+r.id!==id);gcList(true)}else await FB.delP(`grp/${gid}/msg/${id}`);toast("訊息刪掉了")}
+  const m=(GC.msgs||[]).find(x=>x.id===id),ph=m&&m.k==="p"&&phParse(m.x);
+  try{if(id.startsWith("r.")){await FB.delP(`grp/${gid}/rec/${id.slice(2)}`);g.rec=g.rec.filter(r=>"r."+r.id!==id);gcList(true)}
+    else{await FB.batchP([["del",`grp/${gid}/msg/${id}`]].concat(ph?[["del",`grp/${gid}/img/${ph.id}`]]:[]));if(ph)PHO.cache.delete(ph.id)}toast("訊息刪掉了")}
   catch(e){console.warn("gc del",e);toast("沒有成功，請稍後再試");gcList(true)}}
 /** 封鎖沿用私訊的封鎖名單：我不會再看到這個人在小組的訊息，對方也不能私訊我 */
 function gcBlock(id,on){const u=CL.user;if(!u||!id)return;GC.sel="";GC.menu="";
@@ -2242,7 +2262,7 @@ async function gcReport(form){
   const g=gcG(GC.who),u=CL.user;if(!g||!u)return;const all=gcAll(g),m=all.find(x=>x.id===GC.sel);if(!m)return;
   const w=gcWho(g,m),btn=form.querySelector("button[type=submit]");btn.disabled=true;
   const why=(document.getElementById("gcRep").value||"").trim(),blk=document.getElementById("gcRepBlk").checked;
-  const line=x=>`[${new Date(x.at||Date.now()).toISOString().slice(0,16)}] ${gcWho(g,x).n||x.n||""}（${x.from}）：${x.k==="s"?"（貼圖 "+x.x+"）":x.k==="e"?"（推薦集數 "+x.x+"）":x.x}`;
+  const line=x=>`[${new Date(x.at||Date.now()).toISOString().slice(0,16)}] ${gcWho(g,x).n||x.n||""}（${x.from}）：${x.k==="s"?"（貼圖 "+x.x+"）":x.k==="e"?"（推薦集數 "+x.x+"）":x.k==="p"?"（照片 grp/"+g.id+"/img/"+((phParse(x.x)||{}).id||x.x)+"）":x.x}`;
   const fd=new FormData();
   fd.append("_subject",`闖關島小組聊天檢舉：${String(w.n||"").slice(0,40)}`);fd.append("類型","小組聊天檢舉");
   fd.append("小組",`${g.name}（${g.id}）`);fd.append("檢舉人",`${nameOf()}（${u.uid}）`);fd.append("被檢舉人",`${w.n||""}（${m.from}）`);
@@ -2257,6 +2277,7 @@ async function gcPurge(gid,only){let ms=await FB.listP(`grp/${gid}/msg`).catch((
   if(only)await FB.delP(`grp/${gid}/rl/${only}`).catch(()=>{});
   else{const ex=[["del",`grp/${gid}/k/code`]];for(const k of ["ban","rl"])for(const d of await FB.listP(`grp/${gid}/${k}`).catch(()=>[]))ex.push(["del",`grp/${gid}/${k}/${d.id}`]);
     for(let i=0;i<ex.length;i+=400)await FB.batchP(ex.slice(i,i+400)).catch(()=>{})}
+  const ph=ms.filter(m=>m.k==="p").map(m=>phParse(m.x)).filter(Boolean);for(let i=0;i<ph.length;i+=400)await FB.batchP(ph.slice(i,i+400).map(x=>["del",`grp/${gid}/img/${x.id}`])).catch(()=>{});
   for(let i=0;i<ms.length;i+=400)await FB.batchP(ms.slice(i,i+400).map(m=>["del",`grp/${gid}/msg/${m.id}`])).catch(()=>{})}
 /** 刪除雲端紀錄時一併清掉島友資料：解除所有島友、退出小組（自己建的小組整個刪掉）、刪邀請碼和公開小卡 */
 async function socWipe(){const u=CL.user;if(!socOk())return;try{await dnTurnOff(true)}catch(e){}
@@ -2399,10 +2420,13 @@ async function phShrink(file){
     if(q>.5)q-=.12;else side=Math.round(side*.8)}
   throw new Error("big")}
 async function phPick(file){
-  if(!file||PHO.busy||!DM.who||DM.blk[DM.who])return;PHO.busy=true;
-  try{PHO.pend=await phShrink(file);DM.tray="p";DM.menu="";dmUI()}catch(e){toast(e&&e.message==="type"?"只能傳圖片":"這張圖片讀不了，換一張試試")}
+  const g=!!GC.who;if(!file||PHO.busy||(!g&&(!DM.who||DM.blk[DM.who])))return;
+  if(g&&gcPhToday(GC.who)>=GC_PH_DAY){toast(`今天在這個小組已經傳了 ${GC_PH_DAY} 張照片，明天再傳吧`);return}
+  PHO.busy=true;
+  try{PHO.pend=await phShrink(file);if(g){GC.tray="p";GC.menu="";gcUI()}else{DM.tray="p";DM.menu="";dmUI()}}catch(e){toast(e&&e.message==="type"?"只能傳圖片":"這張圖片讀不了，換一張試試")}
   PHO.busy=false}
 async function phSend(){
+  if(GC.who)return gcPhSend();
   const p=PHO.pend,u=CL.user,id=DM.who;if(!p||!id||!dmOk()||PHO.busy)return;PHO.busy=true;
   const cid=dmCid(id),t=Date.now().toString(36),iid=t+rid(6),mid=t+rid(6),x=`${iid}.${p.w}x${p.h}`;
   try{await FB.batchP([["set",`dm/${cid}/img/${iid}`,{from:u.uid,d:p.d,w:p.w,h:p.h,at:"$now"}],["set",`dm/${cid}/msg/${mid}`,{from:u.uid,k:"p",x,at:"$now"}],["set",`dm/${cid}`,{u:cid.split("_"),from:u.uid,k:"p",pv:"",at:"$now"}]]);
@@ -2416,10 +2440,10 @@ function phHtml(m){const p=phParse(m.x);if(!p)return `<div class="dmb mute">（�
   return `<button class="dmph" type="button" data-act="ph-view" data-v="${p.id}" style="aspect-ratio:${p.w}/${p.h}" aria-label="照片，點一下放大"${d?"":` data-ph="${p.id}"`}>${d?`<img src="data:image/jpeg;base64,${d}" alt="照片">`:""}</button>`}
 /* 畫面上還沒載入的照片各抓一次；過期的順手把檔案刪掉 */
 function phFill(){
-  const cid=DM.who&&dmCid(DM.who);if(!cid)return;
-  (DM.msgs||[]).forEach(m=>{if(m.k!=="p"||!phOld(m))return;const p=phParse(m.x);if(p&&!PHO.gone.has(p.id)){PHO.gone.add(p.id);FB.delP(`dm/${cid}/img/${p.id}`).catch(()=>{})}});
-  document.querySelectorAll("#dmList .dmph[data-ph]").forEach(el=>{const id=el.dataset.ph;el.removeAttribute("data-ph");
-    FB.getP(`dm/${cid}/img/${id}`).then(r=>{if(r&&phOk(r.d)){PHO.cache.set(id,r.d);const b=document.querySelector(`#dmList .dmph[data-v="${id}"]`);if(b&&!b.firstChild){const i=new Image();i.alt="照片";i.src="data:image/jpeg;base64,"+r.d;b.appendChild(i)}}else{PHO.gone.add(id);dmList(true)}}).catch(()=>{})})}
+  const g=GC.who,base=g?`grp/${g}/img`:DM.who?`dm/${dmCid(DM.who)}/img`:"",L=g?"#gcList":"#dmList";if(!base)return;
+  ((g?GC.msgs:DM.msgs)||[]).forEach(m=>{if(m.k!=="p"||!phOld(m))return;const p=phParse(m.x);if(p&&!PHO.gone.has(p.id)){PHO.gone.add(p.id);FB.delP(`${base}/${p.id}`).catch(()=>{})}});
+  document.querySelectorAll(`${L} .dmph[data-ph]`).forEach(el=>{const id=el.dataset.ph;el.removeAttribute("data-ph");
+    FB.getP(`${base}/${id}`).then(r=>{if(r&&phOk(r.d)){PHO.cache.set(id,r.d);const b=document.querySelector(`${L} .dmph[data-v="${id}"]`);if(b&&!b.firstChild){const i=new Image();i.alt="照片";i.src="data:image/jpeg;base64,"+r.d;b.appendChild(i)}}else{PHO.gone.add(id);g?gcList(true):dmList(true)}}).catch(()=>{})})}
 function phView(id){const d=PHO.cache.get(id);if(!d)return;phClose();const v=document.createElement("div");v.id="phView";v.setAttribute("data-act","ph-close");v.setAttribute("role","dialog");v.setAttribute("aria-label","照片");
   v.innerHTML=`<img src="data:image/jpeg;base64,${d}" alt="照片"><button class="ib" data-act="ph-close" type="button" aria-label="關閉">${ic("x",2)}</button>`;document.body.appendChild(v)}
 function phClose(){const v=document.getElementById("phView");if(v)v.remove()}
@@ -5622,7 +5646,7 @@ document.addEventListener("click",ev=>{
   if(a==="dm-menu"){DM.menu=DM.menu===v?"":v;DM.tray="";dmUI();return}
   if(a==="ph-pick"){const i=document.getElementById("phFile");if(i)i.click();return}
   if(a==="ph-send"){phSend();return}
-  if(a==="ph-cancel"){PHO.pend=null;DM.tray="";dmUI();return}
+  if(a==="ph-cancel"){PHO.pend=null;if(GC.who){GC.tray="";gcUI()}else{DM.tray="";dmUI()}return}
   if(a==="ph-view"){phView(v);return}
   if(a==="ph-close"){phClose();return}
   if(a==="dm-tray"){PHO.pend=null;DM.pa=["dm-ep",""];DM.tray=DM.tray===v?"":v;DM.menu="";DM.q="";dmUI();if(DM.tray==="e"){const q=document.getElementById("dmQ");if(q&&matchMedia("(min-width:761px)").matches)q.focus()}return}
@@ -5765,7 +5789,7 @@ document.addEventListener("submit",ev=>{
     markListened(null,{id:"m"+Date.now().toString(36),show,title,min,date:today(),desc:""});
   }
 });
-document.addEventListener("paste",ev=>{if(!DM.who||!document.getElementById("dmIn"))return;const f=[...((ev.clipboardData&&ev.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){ev.preventDefault();phPick(f)}});
+document.addEventListener("paste",ev=>{if(!(GC.who&&document.getElementById("gcIn"))&&!(DM.who&&document.getElementById("dmIn")))return;const f=[...((ev.clipboardData&&ev.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){ev.preventDefault();phPick(f)}});
 document.addEventListener("change",ev=>{if(ev.target.id==="phFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";phPick(f);return}
   if(ev.target.id==="rmH"||ev.target.id==="rmM"){RM[ev.target.id==="rmH"?"hh":"mm"]=+ev.target.value;rmSave();if(RM.on){rmSync(true).then(()=>toast(`改好了，每天 ${rmTime()} 提醒你`))}return}if(ev.target.id==="mShow"){lib.logShow=ev.target.value;const o=document.getElementById("mEp");if(o)o.innerHTML=logEpOpts(ev.target.value);syncLogForm();return}if(ev.target.id==="mEp"){syncLogForm();return}if(ev.target.id==="impFile"){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)importData(f)}});
 document.addEventListener("input",ev=>{
