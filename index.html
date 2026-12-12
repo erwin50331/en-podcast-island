@@ -3780,7 +3780,7 @@ function renderPlayer(){
     <button class="tb" data-act="next-ep" type="button" aria-label="下一集">${ic("next",1.8)}</button>
   </div>
   <div class="prog"><button class="tb sk sk-m" data-act="skip" data-v="-15" type="button" aria-label="倒轉 15 秒"${bp.can?"":" disabled"}>${ic("back15",1.7)}</button><span id="pNow" class="num">${mmss(bp.pos)}</span><div class="seek${bp.can?"":" off"}" id="pSeek" role="slider" tabindex="${bp.can?0:-1}" aria-label="播放進度" aria-valuemin="0" aria-valuemax="${Math.round(bp.dur)}" aria-valuenow="${Math.round(bp.pos)}" aria-valuetext="${mmss(bp.pos)}"><div class="track"><i id="pTrack" style="width:${(bf*100).toFixed(2)}%"></i></div><b class="knob" id="pKnob" style="left:${(bf*100).toFixed(2)}%"></b></div><span id="pDur" class="num">${mmss(bp.dur)}</span><button class="tb sk sk-m" data-act="skip" data-v="15" type="button" aria-label="快轉 15 秒"${bp.can?"":" disabled"}>${ic("fwd15",1.7)}</button></div></div>
-  <div class="rt">${badgesFor(e,1)}${txBtn(e,"sm")}${simFor(e.id,1).length?`<button class="btn sm ghost simbtn" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}相似集數</button>`:""}${sendBtn(e.id,"btn sm ghost","推薦給島友")}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
+  <div class="rt">${badgesFor(e,1)}${txBtn(e,"sm")}${simFor(e.id,1).length?`<button class="btn sm ghost simbtn" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}相似集數</button>`:""}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
   focusRender();
 }
 
