@@ -644,6 +644,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .empty svg{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.22em;margin:0 1px}
 
 .pod{display:flex;flex-direction:column;gap:9px}
+.stk2{display:flex;flex-direction:column;gap:20px;min-width:0}.stk2>.card.recent{flex:1 1 auto}.stk2 .pod .q b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .frav{position:relative;width:42px;height:42px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;flex:none;font-size:12px;color:var(--mute)}.frav>svg{width:34px;height:34px}
 .frst{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1.5px solid var(--line)}.frst svg{width:13px;height:13px}
 .frst.s1{color:var(--gold-ink);border-color:var(--gold,#C9A35A);background:var(--panel2)}.frst.s2{color:var(--mute)}.frst.s0{border-style:dashed}
@@ -3798,6 +3799,8 @@ function vHome(){
   const pot=BANK[Math.floor(new Date(today()).getTime()/864e5)%BANK.length];
   const atRisk=st>0&&!active(today())&&!onLeave(today());const resting=onLeave(today());
   const mis=[[goalMet(today()),`聽滿 ${goal()} 分鐘`,`${Math.min(minsOn(today()),goal())}/${goal()}`],[td.l>=1,"聽完 1 集",`${Math.min(td.l,1)}/1`],[td.q>=3,"答 3 題（對錯都算）",`${Math.min(td.q,3)}/3`],[td.w>=2,"收集 2 個新單字",`${Math.min(td.w,2)}/2`]];
+  const heardAgo=t=>{const d=Math.round((new Date(today()+"T00:00:00")-new Date(new Date(t).toDateString()))/864e5);return d<=0?"今天":d===1?"昨天":`${d} 天前`};
+  const recent=(()=>{const seen=new Set();return S.listens.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(l=>!seen.has(l.ep)&&seen.add(l.ep)).slice(0,3)})();
   const pend=S.pending.map(id=>EP(id)||(()=>{const l=S.listens.find(x=>x.ep===id);return l?{id,show:l.show,title:l.title,min:l.min}:null})()).filter(Boolean).slice(-3).reverse();
   const lens={all:"全部",s:"15 分內",m:"15–30 分",l:"30 分以上"};
   let list=allEps().filter(x=>{
@@ -3859,9 +3862,14 @@ function vHome(){
   <div class="split">
     ${misPhone?"":misHtml()}
     ${misPhone?accHtml():pawHtml()}
-    <section class="card rise" ${I()}><div class="hd"><div><h2>待挑戰</h2><div class="sub">聽完還沒考的集數</div></div></div>
-      ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">聽完一集，這裡就會出現待挑戰的集數。</p>`}
+    <div class="stk2">
+    <section class="card rise recent" ${I()}><div class="hd"><div><h2>最近聽完</h2><div class="sub">點播放，再聽一次</div></div>${S.listens.length?`<a class="link" href="#history" data-act="go-log">全部${ic("arrow",2)}</a>`:""}</div>
+      ${recent.length?`<div class="pod">${recent.map(l=>`<div class="q">${img(l.show)}<div><b>${esc(l.title)}</b><small>${esc((SHOW[l.show]||{}).name||"")}${l.ts?`・${heardAgo(l.ts)}`:""}</small></div>${/^m/.test(l.ep)?"":`<a class="btn sm icon" href="${SP(l.ep)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${l.ep}" aria-label="再聽一次" title="再聽一次">${ic("play",2)}</a>`}</div>`).join("")}</div>`:`<p class="empty">聽完一集，就會出現在這裡。</p>`}
     </section>
+    <section class="card rise" ${I()}><div class="hd"><div><h2>待挑戰</h2><div class="sub">聽完還沒考的集數</div></div></div>
+      ${pend.length?`<div class="pod">${pend.map(p=>`<div class="q">${img(p.show)}<div><b>${esc(p.title)}</b><small>${esc(SHOW[p.show].name)}</small></div><button class="btn sm dark" data-act="quiz-ep" data-id="${p.id}" type="button">考我</button></div>`).join("")}</div>`:`<p class="empty">${S.listens.length?"都考完了，聽完下一集再來。":"聽完一集，就能來考。"}</p>`}
+    </section>
+    </div>
   </div>
   ${vFriendsCard(I)}
   ${vFavHome(I)}
@@ -5858,6 +5866,7 @@ document.addEventListener("click",ev=>{
   if(a==="note-del"){noteSave(v,id,"");return}
   if(a==="ls-shuffle"){lsPlay(v,true);return}
   if(a==="ls-playall"){lsPlay(v,false);return}
+  if(a==="go-log"){ev.preventDefault();hist.tab="log";if(location.hash==="#history")render();else location.hash="#history";return}
   if(a==="go-fav"){hist.tab="fav";hist.ls=v||"fav";location.hash="#history";return}
   if(a==="home-ls"){homeL=v;render();return}
   if(a==="hist-ls"){hist.ls=v;lsEd=null;noteEd=null;render();return}
