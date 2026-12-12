@@ -21,10 +21,11 @@ already in packs.json are kept instead of the database copy. Packs written to th
 that retyped the text can pick up wrong Chinese characters; the files merged into packs.json are the
 checked originals. To fix a pinned pack, edit packs.json (and the database), not only the database.
 
-Extra questions: data/packs-extra.json ({"<pack id>": [question, ...]}) holds the 5 extra usage questions
-per episode added on 2026-12-11 (Erwin wants 10 per episode so retakes vary). They are appended to the
-pack's questions (skipping any whose text is already there), so a database export never drops them.
-New packs from the weekly task already have 10 questions in the database and need no entry here.
+Extra questions: data/packs-extra.json ({"<pack id>": [question, ...]}) is appended to the pack's
+questions at export. It was emptied on 2026-12-12: the 5 extras per episode added on 2026-12-11 were
+written from the episode topic only, not checked against a transcript or show notes, so listeners were
+asked about words the episode never used (Erwin: remove them). Only put questions here whose word or
+phrase has been checked against the episode's own source text. Target is 8 questions per episode.
 
 Each pack also gets "lv" (estimated difficulty, see scripts/difficulty.py; needs the
 wordfreq package, which is pip-installed automatically if missing).
@@ -197,6 +198,14 @@ def main():
         before = len(packs)
         packs = [p for p in packs if p["id"] not in hidden]
         print(f"hidden-packs.json: left out {before - len(packs)} packs")
+    # Whole shows that must stay off the site (data/hidden-shows.json: {"<show id>": "why"}),
+    # e.g. publishers whose terms need permission before their content is used with AI. New packs too.
+    hs_path = dst.parent / "hidden-shows.json"
+    hidden_shows = json.loads(hs_path.read_text(encoding="utf-8")) if hs_path.exists() else {}
+    if hidden_shows:
+        before = len(packs)
+        packs = [p for p in packs if p.get("show") not in hidden_shows]
+        print(f"hidden-shows.json: left out {before - len(packs)} packs of {', '.join(sorted(hidden_shows))}")
     pinned_path = dst.parent / "pinned-packs.json"
     pinned = json.loads(pinned_path.read_text(encoding="utf-8")) if pinned_path.exists() else {}
     if pinned:
