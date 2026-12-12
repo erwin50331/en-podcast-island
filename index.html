@@ -1166,7 +1166,11 @@ button.vinyl:hover{transform:scale(1.02)}button.vinyl:focus-visible{outline:2px 
 .vinyl .vhint svg{width:15px;height:15px;flex:none}
 .vinyl .vhint b{font-weight:500;margin:0 3px 0 6px}
 button.vinyl:hover .vhint,button.vinyl:focus-visible .vhint{border-color:var(--line2);color:var(--ink);transform:translateY(-1px)}
-@media (max-width:760px){.vinyl .vhint,.player .fob{display:none}
+@media (max-width:760px){.player .fob{display:none}
+  /* 手機首頁：黑膠露出來的那一角下面也一直掛著「沉浸模式」；播放列封面右下角有展開小圖示 */
+  .hero .vinyl{z-index:2}
+  .vinyl .vhint{right:78px;bottom:10px;height:30px;min-width:30px;padding:0 7px;font-size:11.5px}.vinyl .vhint svg{width:13px;height:13px}.vinyl .vhint b{margin:0 2px 0 5px}
+  .player .np .art i.artx{display:grid}
   /* 手機：播放列往上展開成整頁；往下滑或按左上角收起。播放框縮成一條放最下面 */
   .focus{animation:fo-up .42s var(--ease) backwards}
   .focus .fx{top:calc(10px + env(safe-area-inset-top));right:auto;left:12px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}.focus .fx svg{width:24px;height:24px}
@@ -1182,6 +1186,7 @@ button.vinyl:hover .vhint,button.vinyl:focus-visible .vhint{border-color:var(--l
   .player::before{content:"";position:absolute;left:50%;top:4px;width:30px;height:3px;margin-left:-15px;border-radius:9px;background:var(--line2);pointer-events:none}
 }
 @keyframes fo-up{from{transform:translateY(100%)}to{transform:none}}
+.player .np .art .artx{display:none;position:absolute;right:2px;bottom:2px;width:17px;height:17px;border-radius:6px;place-items:center;background:rgba(20,20,24,.62);color:#fff;pointer-events:none}.player .np .art .artx svg{width:11px;height:11px}
 .focus .fgrab{display:none;position:absolute;left:50%;top:calc(9px + env(safe-area-inset-top));width:36px;height:4px;margin-left:-18px;border-radius:9px;background:color-mix(in srgb,var(--ink) 22%,transparent);transition:opacity .9s}
 body.fo-idle .focus .fgrab{opacity:0}
 @media (prefers-reduced-motion:reduce){.focus{animation:none}}
@@ -3770,7 +3775,7 @@ function renderPlayer(){
   if(SK.drag){SK.dirty=true;return} // 拖曳中先不重畫，放開再畫
   const sh=SHOW[e.show];const bp=barPos(e),bf=bp.dur?Math.min(1,bp.pos/bp.dur):0;
   box.classList.toggle("playing",playing());
-  box.innerHTML=`<div class="np"><div class="art" data-act="focus-on" data-v="m">${img(e.show)}</div><div class="ptx" style="min-width:0" data-act="focus-on" data-v="m"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button><button class="heart fob" data-act="focus-on" type="button" aria-label="沉浸模式" title="沉浸模式：全螢幕只留黑膠">${ic("focus",1.8)}</button></div>
+  box.innerHTML=`<div class="np"><div class="art" data-act="focus-on" data-v="m">${img(e.show)}<i class="artx" aria-hidden="true">${ic("focus",2.4)}</i></div><div class="ptx" style="min-width:0" data-act="focus-on" data-v="m"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button><button class="heart fob" data-act="focus-on" type="button" aria-label="沉浸模式" title="沉浸模式：全螢幕只留黑膠">${ic("focus",1.8)}</button></div>
   <div class="ctl"><div class="btns">
     <button class="tb opt-m" data-act="pshuffle" type="button" aria-label="隨機換一集">${ic("shuffle",1.8)}</button>
     <button class="tb" data-act="prev" type="button" aria-label="上一集">${ic("prev",1.8)}</button>
