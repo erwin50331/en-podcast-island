@@ -3454,15 +3454,16 @@ function focusClose(){if(!FO.on)return;FO.on=false;clearTimeout(FO.t);const box=
   setTimeout(()=>{try{flushCards()}catch(err){}},700)}
 addEventListener("popstate",()=>{if(FO.on&&FO.hist){FO.hist=false;focusClose()}});
 /* 手機：整頁往下滑收起；在播放列往上滑展開 */
-(function(){const box=document.getElementById("focus"),bar=document.getElementById("player");if(!box||!bar)return;let g=null,u=null;
+(function(){const box=document.getElementById("focus"),bar=document.getElementById("player");if(!box||!bar)return;let g=null;
   box.addEventListener("touchstart",ev=>{if(!FO.on||ev.touches.length!==1||ev.target.closest(".seek,.fbtns,button,a"))return;g={y:ev.touches[0].clientY,dy:0}},{passive:true});
   box.addEventListener("touchmove",ev=>{if(!g)return;g.dy=ev.touches[0].clientY-g.y;if(g.dy>8){box.style.transition="none";box.style.transform=`translateY(${Math.round(g.dy)}px)`}else box.style.transform=""},{passive:true});
   const end=()=>{if(!g)return;const dy=g.dy;g=null;if(dy<=8){box.style.transform="";return}box.style.transition="transform .26s cubic-bezier(.2,.75,.2,1)";
     if(dy>110){box.style.transform="translateY(100%)";setTimeout(()=>{focusClose();box.style.transform=box.style.transition=""},250)}
     else{box.style.transform="";setTimeout(()=>{box.style.transition=""},280)}};
   box.addEventListener("touchend",end);box.addEventListener("touchcancel",end);
-  bar.addEventListener("touchstart",ev=>{u=ev.touches.length===1&&!ev.target.closest(".seek")?{x:ev.touches[0].clientX,y:ev.touches[0].clientY}:null},{passive:true});
-  bar.addEventListener("touchend",ev=>{if(!u||innerWidth>760)return;const t=ev.changedTouches[0],dx=t.clientX-u.x,dy=t.clientY-u.y;u=null;if(dy<-34&&Math.abs(dy)>Math.abs(dx)*1.5)focusOpen()},{passive:true})})();
+  /* 播放列每秒重畫，手指按著的那個元素可能已被換掉；觸控事件只會送到原本那個元素，所以放開的監聽要掛在它身上 */
+  bar.addEventListener("touchstart",ev=>{if(innerWidth>760||ev.touches.length!==1||ev.target.closest(".seek"))return;const x=ev.touches[0].clientX,y=ev.touches[0].clientY;
+    ev.target.addEventListener("touchend",e2=>{const t=e2.changedTouches[0];if(!t)return;const dx=t.clientX-x,dy=t.clientY-y;if(dy<-34&&Math.abs(dy)>Math.abs(dx)*1.5)focusOpen()},{once:true,passive:true})},{passive:true})})();
 /* 有動作就把按鈕叫回來；播放中 3 秒沒動作才淡出（暫停、拖進度條、有視窗開著時不淡出） */
 function focusWake(){if(!FO.on)return;document.body.classList.remove("fo-idle");clearTimeout(FO.t);
   FO.t=setTimeout(()=>{if(FO.on&&box0()&&playing()&&!SK.drag&&!document.getElementById("veil").classList.contains("on")){const box=document.getElementById("focus"),v=box.querySelector(".fvinyl");
