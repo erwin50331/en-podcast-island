@@ -1160,13 +1160,12 @@ body.fo-idle .focus .fui,body.fo-idle .focus .fx{opacity:0;pointer-events:none}
 body.fo-idle .dock{opacity:.16}
 body.fo-idle .fvinyl{transform:translateY(var(--fshift,0px))}
 body.fo .toast{bottom:auto;top:22px}
-button.vinyl{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:50%;transition:transform .35s var(--ease)}
+button.vinyl{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:24px;transition:transform .35s var(--ease)}/* 方形的點擊範圍：整張黑膠、唱臂和「沉浸模式」標籤都點得到 */
 button.vinyl:hover{transform:scale(1.02)}button.vinyl:focus-visible{outline:2px solid var(--gold-ink);outline-offset:4px}
-.vinyl .vhint{position:absolute;right:4px;bottom:4px;display:inline-flex;align-items:center;height:34px;min-width:34px;padding:0 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--ink2);font-size:12px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow);transition:border-color .2s,color .2s,transform .2s var(--ease);pointer-events:none}
+.vinyl .vhint{position:absolute;right:4px;bottom:4px;display:inline-flex;align-items:center;height:34px;min-width:34px;padding:0 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--ink2);font-size:12px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow);transition:border-color .2s,color .2s,transform .2s var(--ease)}
 .vinyl .vhint svg{width:15px;height:15px;flex:none}
-.vinyl .vhint b{font-weight:500;max-width:0;opacity:0;overflow:hidden;transition:max-width .3s var(--ease),opacity .25s,margin .3s var(--ease)}
+.vinyl .vhint b{font-weight:500;margin:0 3px 0 6px}
 button.vinyl:hover .vhint,button.vinyl:focus-visible .vhint{border-color:var(--line2);color:var(--ink);transform:translateY(-1px)}
-button.vinyl:hover .vhint b,button.vinyl:focus-visible .vhint b{max-width:70px;opacity:1;margin:0 3px 0 6px}
 @media (max-width:760px){.vinyl .vhint,.player .fob{display:none}
   /* 手機：播放列往上展開成整頁；往下滑或按左上角收起。播放框縮成一條放最下面 */
   .focus{animation:fo-up .42s var(--ease) backwards}
