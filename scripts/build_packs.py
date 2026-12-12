@@ -21,6 +21,10 @@ already in packs.json are kept instead of the database copy. Packs written to th
 that retyped the text can pick up wrong Chinese characters; the files merged into packs.json are the
 checked originals. To fix a pinned pack, edit packs.json (and the database), not only the database.
 
+Release dates: data/ep-dates.json ({"<pack id>": "YYYY-MM-DD"}) overrides a pack's "date" with the
+episode's Spotify release date, converted to the show's home time zone (scripts/check_play.py fills it in
+weekly for new packs). The database date was sometimes the day the pack was written, or only a month.
+
 Extra questions: data/packs-extra.json ({"<pack id>": [question, ...]}) is appended to the pack's
 questions at export. It was emptied on 2026-12-12: the 5 extras per episode added on 2026-12-11 were
 written from the episode topic only, not checked against a transcript or show notes, so listeners were
@@ -150,6 +154,18 @@ def apply_extras(packs, path):
     return n
 
 
+def apply_ep_dates(packs, path):
+    """Set each pack's "date" from data/ep-dates.json (Spotify release dates). Returns how many changed."""
+    dates = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    n = 0
+    for p in packs:
+        d = dates.get(p["id"])
+        if isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", d) and p.get("date") != d:
+            p["date"] = d
+            n += 1
+    return n
+
+
 def apply_spotify_ids(packs, idmap_path):
     """Set "sp" (real Spotify episode id) or "noSp" on packs listed in data/spotify-ids.json."""
     idmap = json.loads(idmap_path.read_text(encoding="utf-8")) if idmap_path.exists() else {}
@@ -172,6 +188,7 @@ def main():
         data = json.loads(dst.read_text(encoding="utf-8"))
         apply_spotify_ids(data["packs"], dst.parent / "spotify-ids.json")
         apply_tx_links(data["packs"], dst.parent / "tx-links.json")
+        apply_ep_dates(data["packs"], dst.parent / "ep-dates.json")
         dst.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(1 for p in data["packs"] if "sp" in p)
         print(f"applied Spotify ids: {n} packs with sp, {sum(1 for p in data['packs'] if p.get('noSp'))} noSp")
@@ -222,6 +239,7 @@ def main():
                         p[k] = o[k]
                 n += 1
         print(f"pinned-packs.json: kept the packs.json text of {n} packs")
+    print(f"ep-dates.json: set the Spotify release date on {apply_ep_dates(packs, dst.parent / 'ep-dates.json')} packs")
     print(f"packs-extra.json: added {apply_extras(packs, dst.parent / 'packs-extra.json')} extra questions")
     packs.sort(key=lambda p: (p["date"], p["id"]), reverse=True)
     previous = {}

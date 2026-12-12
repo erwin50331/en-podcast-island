@@ -511,6 +511,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .tbl .t img{width:42px;height:42px;border-radius:10px;flex:none;box-shadow:var(--shadow)}
 .tbl .t b{font-weight:500;display:block;line-height:1.3;overflow-wrap:anywhere}
 .tbl .t small{color:var(--mute);font-size:12px}
+.epd{white-space:nowrap}
 .tbl .n{width:44px;color:var(--mute);text-align:center;padding-left:4px;padding-right:4px}.tbl a.tpl{color:inherit;text-decoration:none;display:block;cursor:pointer}.tbl a.tpl:hover b{text-decoration:underline;text-underline-offset:3px}.tbl a.tpl img{display:block}.tbl .t>a.tpl{flex:none}@media(max-width:760px){.tbl .t>a.tpl{display:none}}.tbl .tplay.on{background:var(--gold-soft,#f3e7c4);border-color:transparent}.tbl .tplay .eq{transform:scale(.8)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tbl .now .n{color:var(--gold-ink)}
 .tbl .acts{display:flex;gap:6px;justify-content:flex-end}
@@ -1794,6 +1795,13 @@ try{const raw=localStorage.getItem(LS_KEY);if(raw)S=normalize(JSON.parse(raw))}c
 const pad=n=>String(n).padStart(2,"0");
 const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>dkey(new Date());
+/* 集數發布日期（Erwin 2026-12-12：聽時事要知道是哪天的新聞）。7 天內寫「今天／昨天／N 天前」，更早寫 2026/11/28；資料只有月份（YYYY-MM）就寫 2026/10 */
+function epDate(e){const d=e&&e.date;if(!d||!/^\d{4}-\d{2}/.test(d))return "";const [y,m,dd]=d.split("-");
+  if(!dd)return `${y}/${+m}`;
+  const n=Math.round((new Date(today()+"T00:00:00")-new Date(d+"T00:00:00"))/864e5);
+  return n<=0?"今天":n===1?"昨天":n<7?`${n} 天前`:`${y}/${+m}/${+dd}`}
+function epDateFull(e){const d=e&&e.date;if(!d)return "";const [y,m,dd]=d.split("-");return dd?`${y}/${+m}/${+dd}`:`${y}/${+m}`}
+const epDateHtml=(e,sep)=>{const t=epDate(e);return t?`${sep||""}<span class="num epd" title="發布日期 ${epDateFull(e)}">${t}</span>`:""};
 function day(k=today()){return S.days[k]||(S.days[k]={l:0,q:0,c:0,w:0})}
 /* 打卡＝當天聽完一集、答過題，或聽滿每日目標（d.g）；和月曆腳印同一個標準，只聽一下下不算（Erwin 2026-12-11） */
 function active(k){const d=S.days[k];return !!d&&(d.l>0||d.q>0||goalMet(k))}
@@ -3315,7 +3323,7 @@ function dockSwap(nx){ // keep the same embed when we can, so the next episode c
   }catch(err){console.warn("dock swap",err)}
   if(!dockPlay(nx,0))renderPlayer()}
 function dockHead(e){const sh=SHOW[e.show],yt=DK.kind==="yt";const ext=yt?(e.yt?`https://www.youtube.com/watch?v=${e.yt}`:`https://www.youtube.com/playlist?list=${sh.ytList}`):SP(e.id);
-  return `<div class="dockhd"><div class="dockt" title="按住這裡拖曳，可移到四個角落"><b>${esc(e.title)}</b><small>${esc(sh.name)}${yt&&!e.yt?"・從清單選這集":""}</small></div>
+  return `<div class="dockhd"><div class="dockt" title="按住這裡拖曳，可移到四個角落"><b>${esc(e.title)}</b><small>${esc(sh.name)}${epDateHtml(e,"・")}${yt&&!e.yt?"・從清單選這集":""}</small></div>
    ${txBtn(e,"sm",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}<a class="ib sm-ib" href="${ext}" target="_blank" rel="noopener" aria-label="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}" title="${yt?"在 YouTube 開啟":"在 Spotify 開啟"}">${ic(yt?"video":"spot",1.8)}</a>
    ${sendBtn(e.id,"ib sm-ib")}<button class="ib sm-ib" data-act="dock-min" type="button" aria-label="${DK.min?"展開":"縮小"}">${ic(DK.min?"plus":"minus",2)}</button>
    <button class="ib sm-ib" data-act="dock-x" type="button" aria-label="關閉播放器">${ic("x",2)}</button></div>`}
@@ -3448,7 +3456,7 @@ function focusRender(){if(!FO.on)return;const box=document.getElementById("focus
      <i class="fgrab" aria-hidden="true"></i><button class="fx" data-act="focus-x" type="button" aria-label="離開沉浸模式" title="離開（Esc）">${ic(innerWidth<=760?"down":"x",2)}</button>
      <div class="fstage"><div class="fvinyl" aria-hidden="true"><div class="disc">${vlbl(e.show)}</div>
        <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armF)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armF)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></div></div>
-     <div class="fui"><div class="fmeta"><b>${esc(e.title)}</b><small>${esc(sh.name||"")}</small></div><div id="fCtl" style="display:contents"></div></div>`}
+     <div class="fui"><div class="fmeta"><b>${esc(e.title)}</b><small>${esc(sh.name||"")}${epDateHtml(e,"・")}</small></div><div id="fCtl" style="display:contents"></div></div>`}
   const sig=[on,bp.can,FO.done,FO.gain,synced()].join("|");
   if(sig!==FO.sig){FO.sig=sig;const c=document.getElementById("fCtl");if(c)c.innerHTML=focusCtl(e,on,bp);focusWake();focusWl()}
   else barPaint()}
@@ -3783,7 +3791,7 @@ function renderPlayer(){
   if(SK.drag){SK.dirty=true;return} // 拖曳中先不重畫，放開再畫
   const sh=SHOW[e.show];const bp=barPos(e),bf=bp.dur?Math.min(1,bp.pos/bp.dur):0;
   box.classList.toggle("playing",playing());
-  box.innerHTML=`<div class="np"><div class="art" data-act="focus-on" data-v="m">${img(e.show)}<i class="artx" aria-hidden="true">${ic("focus",2.4)}</i></div><div class="ptx" style="min-width:0" data-act="focus-on" data-v="m"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button><button class="heart fob" data-act="focus-on" type="button" aria-label="沉浸模式" title="沉浸模式：全螢幕只留黑膠">${ic("focus",1.8)}</button></div>
+  box.innerHTML=`<div class="np"><div class="art" data-act="focus-on" data-v="m">${img(e.show)}<i class="artx" aria-hidden="true">${ic("focus",2.4)}</i></div><div class="ptx" style="min-width:0" data-act="focus-on" data-v="m"><b>${esc(e.title)}</b><small>${esc(sh.name)}${epDate(e)?epDateHtml(e,"・"):"・"+sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button><button class="heart fob" data-act="focus-on" type="button" aria-label="沉浸模式" title="沉浸模式：全螢幕只留黑膠">${ic("focus",1.8)}</button></div>
   <div class="ctl"><div class="btns">
     <button class="tb opt-m" data-act="pshuffle" type="button" aria-label="隨機換一集">${ic("shuffle",1.8)}</button>
     <button class="tb" data-act="prev" type="button" aria-label="上一集">${ic("prev",1.8)}</button>
@@ -3848,7 +3856,7 @@ function vHome(){
         <div id="liveBar">${liveBarHtml()}</div>
         <span class="chipnow" id="heroChip"><span class="eq"><i></i><i></i><i></i></span>${playing()?"Now spinning・計時中":"Paused"}</span>
         <h3 class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</h3>
-        <div class="meta"><b>${esc(sh.name)}</b><span>·</span><span>${ACC[sh.accent]}口音</span><span>·</span><span class="num">${e.min} 分鐘</span>${badgesFor(e,1)}</div>
+        <div class="meta"><b>${esc(sh.name)}</b><span>·</span><span>${ACC[sh.accent]}口音</span><span>·</span><span class="num">${e.min} 分鐘</span>${epDateHtml(e,"<span>·</span>")}${badgesFor(e,1)}</div>
         <p class="desc clamp" data-act="expand" title="點一下展開／收合">${esc(e.desc||sh.why)}</p>
         <div class="acts">${heroPlayBtn(e)}
           <button class="btn ghost" data-act="pshuffle" type="button">${ic("shuffle",1.8)}換一集</button>
@@ -3911,7 +3919,7 @@ function coverCard(e,hist){
     ${done?`<span class="done-mark" title="聽過了">${ic("check",2.4)}</span>`:""}
     <div class="ov">${hist===true?(lid==="fav"?heartBtn(e.id,"hb"):`<button class="hb" data-act="ls-rm" data-id="${e.id}" data-v="${esc(lid)}" type="button" aria-label="移出這個清單" title="移出這個清單">${ic("x",2)}</button>`):""}<a class="play" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="在 Spotify 播放">${ic("play",2.2)}</a></div></div>
     <b class="clamp" data-act="expand" title="點一下展開／收合">${esc(e.title)}</b>
-    <small><span class="pill">${sh.accent}</span>${lvPill(e)}${esc(sh.name)}・<span class="num">${e.min} 分</span></small>
+    <small><span class="pill">${sh.accent}</span>${lvPill(e)}${esc(sh.name)}・<span class="num">${e.min} 分</span>${epDateHtml(e,"・")}</small>
     <div class="row">${hist===true?`${listened(e.id)||S.listens.some(l=>l.ep===e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}<button class="btn sm ${listened(e.id)||S.listens.some(l=>l.ep===e.id)?"ghost":""}" data-act="cue" data-id="${e.id}" type="button">放進播放器</button>${sendBtn(e.id,"btn sm icon")}</div>${noteBox(lid,e.id)}<div hidden>`:`<a class="btn sm" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}">${ic("play",2)}立即播放</a><button class="btn sm ${inQ(e.id)?"":"ghost"}" data-act="q-add" data-id="${e.id}" type="button" aria-pressed="${inQ(e.id)}">${ic(inQ(e.id)?"qon":"qadd",1.8)}${inQ(e.id)?"已在佇列":"加入佇列"}</button>${lsBtn(e.id)}`}</div>
   </article>`;
 }
@@ -4050,7 +4058,7 @@ function vShows(){
   if(!sorted.length)return head+(lib.show?isleBoard(ALL,I):"")+`<section class="card rise" ${I()}>${shBar}<p class="mute" style="margin:6px 0">${lib.show?`這個節目目前沒有${LVN[+lib.lv]||""}${lib.tx?"、有逐字稿":""}的集數，換個篩選看看。`:`這座島目前沒有${LVN[+lib.lv]||""}${lib.tx?"、有逐字稿":""}的集數，換個篩選看看。`}</p></section>`;
   return head+isleBoard(ALL,I)+`<section class="card rise" ${I()} style="padding:10px 14px">${shBar}<table class="tbl"><thead><tr><th class="n"><span class="sr">播放</span></th><th>集數</th><th class="hide-m">節目</th>${lib.cat==="all"?`<th class="hide-m">島</th>`:""}<th class="hide-m">附註</th><th class="hide-m">長度</th><th></th></tr></thead><tbody>
     ${sorted.map((e,k)=>{const sh=SHOW[e.show];const now=ce&&ce.id===e.id;return `<tr class="${now?"now":""}"><td class="n"><a class="btn sm icon tplay${now?" on":""}" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-label="播放第 ${k+1} 集">${now?`<span class="eq" style="${playing()?"":"opacity:.5"}"><i></i><i></i><i></i></span>`:ic("play",2)}</a></td>
-      <td><div class="t"><a class="tpl" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-hidden="true" tabindex="-1">${img(e.show)}</a><div style="min-width:0"><a class="tpl" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" title="播放這集"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b></a><small>${esc(sh.name)}・${sh.accent}</small>${lib.cat==="all"?isleTag(e.show,"show-m"):""}${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
+      <td><div class="t"><a class="tpl" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" aria-hidden="true" tabindex="-1">${img(e.show)}</a><div style="min-width:0"><a class="tpl" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play-ep" data-id="${e.id}" title="播放這集"><b>${esc(e.title)}${listened(e.id)?` <span class="pill soft">聽過</span>`:""}</b></a><small>${esc(sh.name)}・${sh.accent}${epDateHtml(e,"・")}</small>${lib.cat==="all"?isleTag(e.show,"show-m"):""}${lvPill(e,"show-m")}${txBtn(e,"sm show-m",(txOf(e)||{}).k==="逐字稿"?"逐字稿":"講義")}</div></div></td>
       <td class="hide-m mute">${esc(sh.name)}</td>${lib.cat==="all"?`<td class="hide-m">${isleTag(e.show)}</td>`:""}<td class="hide-m">${badgesFor(e)||`<span class="mute">—</span>`}</td><td class="hide-m num mute">${e.min} 分</td>
       <td><div class="acts">${sendBtn(e.id,"heart")}${queueBtn(e.id)}${lsBtn(e.id,"heart")}${listened(e.id)?`<button class="btn sm" data-act="quiz-ep" data-id="${e.id}" type="button">考我</button>`:""}</div></td></tr>`}).join("")}
   </tbody></table></section>`;
