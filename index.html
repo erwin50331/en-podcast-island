@@ -3291,7 +3291,7 @@ let spApi=null,spWait=null;
 function spotifyApi(){if(spApi)return Promise.resolve(spApi);if(!spWait)spWait=new Promise((res,rej)=>{window.onSpotifyIframeApiReady=a=>{spApi=a;res(a)};loadScript("https://open.spotify.com/embed/iframe-api/v1").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return spWait}
 let ytWait=null;
 function youtubeApi(){if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);if(!ytWait)ytWait=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res(window.YT)};loadScript("https://www.youtube.com/iframe_api").catch(rej);setTimeout(()=>rej(new Error("timeout")),6000)});return ytWait}
-function dockState(play){if(!DK.id)return;if(P.ep!==DK.id){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();renderPlayer();liveState(play);msSync(play)}
+function dockState(play){if(!DK.id)return;const fix=P.ep!==DK.id;if(fix){P={ep:DK.id,acc:0,since:null};savePlayer()}play?startPlay():pausePlay();if(fix)render();renderPlayer();liveState(play);msSync(play)} // 換回播放器裡那集時，首頁大卡也要跟著重畫
 /* 播到結尾時，累計計時要有這集長度的 80% 才算聽完（可以跳過片頭、廣告；直接拖到結尾不算） */
 function heardEnough(id){const e=EP(id);if(!e||P.ep!==id)return false;const len=Math.min((e.min||0)*60||Infinity,DK.id===id&&DK.dur>0?DK.dur:Infinity);return isFinite(len)&&accNow()>=len*0.8}
 function dockEnded(){pausePlay();
@@ -3585,7 +3585,8 @@ function curEp(){
   const untouched=P.auto&&!P.since&&!(P.acc>0);
   /* 正在網站播放器裡播的集數，就算剛打卡（或是重聽聽過的集數），也不要被換成別集，播放列才會和正在播的一致 */
   const inDock=(()=>{try{return !!(e&&DK.id===e.id&&!document.getElementById("dock").hidden)}catch(x){return false}})();
-  if(!e||(listened(e.id)&&!inDock)||untouched){const n=pickToday();if(n&&(!e||P.ep!==n.id||!P.auto)){e=n;if(Object.keys(DBP).length){P={ep:n.id,acc:0,since:null,auto:1};savePlayer()}}}
+  if(inDock)return e; // 播放器開著時，首頁大卡、播放列都以播放器裡那集為準
+  if(!e||listened(e.id)||untouched){const n=pickToday();if(n&&(!e||P.ep!==n.id||!P.auto)){e=n;if(Object.keys(DBP).length){P={ep:n.id,acc:0,since:null,auto:1};savePlayer()}}}
   return e;
 }
 const playing=()=>synced()?SPN.playing:!!P.since;
@@ -3595,10 +3596,13 @@ function elapsed(){const e=curEp();
 function total(){const e=curEp();return synced()&&SPN.dur?SPN.dur/1000:((e&&e.min)||30)*60}
 const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+pad(m):m)+":"+pad(x)};
 function queue(){return allEps().filter(e=>!listened(e.id)&&playOk(e.id)).sort((a,b)=>txScore(b)-txScore(a)||(b.date||"").localeCompare(a.date||""))}
-function setEp(id){if(P.ep===id)return;P={ep:id,acc:0,since:null};savePlayer();render()}
+/* 換集時，右上角播放器若開著別集：正在播就直接換成新的一集，暫停中就先收起來（按播放再開），免得首頁大卡和播放器不是同一集 */
+function setEp(id,go){if(P.ep===id)return;const open=DK.id&&DK.id!==id&&!document.getElementById("dock").hidden,was=open&&playing();
+  if(open&&P.since)pausePlay();P={ep:id,acc:0,since:null};savePlayer();
+  if(open){dockClose(true);if(go||was)dockPlay(id)}render()}
 function startPlay(){if(!P.since){P.since=Date.now();savePlayer();syncPlaying()}}
 function pausePlay(){if(P.since){resKeep(P.ep,true);P.acc+= (Date.now()-P.since)/1000;P.since=null;savePlayer();syncPlaying()}}
-function step(d){if(d>0&&hasNext()){const nx=qNext();if(nx){setEp(nx);if(DK.id)dockPlay(nx);return}}const q=queue();const e=curEp();let i=q.findIndex(x=>x.id===(e&&e.id));i=(i+d+q.length)%q.length;if(q[i])setEp(q[i].id)}
+function step(d){if(d>0&&hasNext()){const nx=qNext();if(nx){setEp(nx,!!DK.id);return}}const q=queue();const e=curEp();let i=q.findIndex(x=>x.id===(e&&e.id));i=(i+d+q.length)%q.length;if(q[i])setEp(q[i].id)}
 function syncPlaying(){
   const on=playing();
   document.querySelectorAll("[data-playing]").forEach(el=>el.classList.toggle("playing",on));
