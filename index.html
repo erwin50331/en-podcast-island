@@ -705,6 +705,7 @@ html:not([data-mode="dark"]) .node.cur .nc{fill:#17181B}
 @keyframes starpop{from{transform:scale(0) rotate(-40deg)}60%{transform:scale(1.3)}}
 /* dig map */
 .digs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.dig.flash{animation:digflash 1.3s var(--ease) 2}@keyframes digflash{0%,100%{box-shadow:0 0 0 0 transparent}40%{box-shadow:0 0 0 3px var(--gold-ink,#D2B06A),0 8px 24px rgba(184,145,74,.28)}}
 .dig{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel2);padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:12px;color:var(--ink);transition:transform .3s var(--ease),box-shadow .3s}
 .dig:hover{transform:translateY(-3px);box-shadow:var(--shadow-up)}
 .dig .dh{display:flex;align-items:center;gap:8px}
@@ -3159,7 +3160,7 @@ function nextQ(){
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
         ${r.pass&&r.next!==null?`<button class="btn dark" data-act="stage" data-v="${r.next}" type="button">${ic("bolt",1.8)}下一關</button>`:""}
         <button class="btn ${r.pass?"":"dark"}" data-act="stage" data-v="${Q.meta.stageIdx}" type="button">${r.pass?"再刷一次星星":"再挑戰一次"}</button>
-        <a class="btn" href="#play" data-act="close">看地圖</a></div></div>`);
+        <button class="btn" data-act="go-dig" type="button">看地圖</button></div></div>`);
     if(r.worldDone||r.stars===3){sfx("fanfare");setTimeout(burst,350)}else if(r.pass)burst();
     return;
   }
@@ -3172,7 +3173,7 @@ function nextQ(){
     ${Q.meta.ep?simBlock(Q.meta.ep):""}
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
       <button class="btn dark" data-act="quick" type="button">${ic("bolt")}再來一關</button>
-      <a class="btn" href="#play" data-act="close">看挖掘地圖</a>
+      <button class="btn" data-act="go-dig" data-v="${Object.keys(Q.dug||{}).join(",")}" type="button">看挖掘地圖</button>
       ${Q.meta.ep?sendBtn(Q.meta.ep,"btn","推薦給島友"):""}
       <button class="btn" data-act="close" type="button">先休息</button></div></div>`);
   if(c===n){sfx("fanfare");setTimeout(burst,350)}
@@ -5592,6 +5593,12 @@ function openSheet(html){
   document.getElementById("sheet").innerHTML=html;v.classList.add("on");
   const f=document.querySelector("#sheet button, #sheet input, #sheet textarea");if(f&&!document.getElementById("fillIn"))f.focus();
 }
+function goDig(ids){
+  const go=()=>{const m=document.querySelector("#main .digmap");if(!m)return;const tb=document.querySelector(".topbar"),off=(tb?tb.getBoundingClientRect().height:0)+8;
+    scrollTo({top:Math.max(0,m.getBoundingClientRect().top+scrollY-off),behavior:"smooth"});
+    (ids||[]).forEach(id=>{const r=REG.find(x=>x.id===id),c=r&&m.querySelector(`.dig[data-v="${r.mode}"]`);if(!c)return;c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),2800)})};
+  if(route!=="play"){location.hash="#play";setTimeout(go,450)}else go();
+}
 function closeSheet(){dmClose();if(tourOn)tourDone("skip");if(dictOn&&dictApi){dictApi.stop().catch(()=>{})}document.getElementById("veil").classList.remove("on");Q=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();if(CARDQ.length)setTimeout(flushCards,2400);if(NAMENEXT){const f=NAMENEXT;NAMENEXT=null;setTimeout(f,350)}}
 let tt=null;
 function toast(t){const el=document.getElementById("toast");clearTimeout(undoT);el.classList.remove("act");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2600)}
@@ -5695,6 +5702,8 @@ document.addEventListener("click",ev=>{
   if(a==="coach-skip"){coachEnd(false);return}
   if(a==="close"){closeSheet();return}
   if(a==="isle"){isleSheet(v);return}
+  // 答題結果的「看挖掘地圖」：人已經在挑戰頁時網址不會變，所以自己捲到挖掘地圖，剛挖的島閃一下（2026-12-12）
+  if(a==="go-dig"){closeSheet();goDig((v||"").split(",").filter(Boolean));return}
   if(a==="go-isles"){closeSheet();if(route!=="play")location.hash="#play";setTimeout(()=>scrollTo({top:0,behavior:"smooth"}),route==="play"?0:350);return}
   if(a==="quick"){quickQuiz();return}
   if(a==="theme"){toggleMode(ev);return}
