@@ -1111,6 +1111,59 @@ details summary::-webkit-details-marker{display:none}
   .dock.drag{cursor:grabbing;box-shadow:0 26px 60px -20px rgba(20,20,25,.5)}.dock.drag .dockhd{cursor:grabbing}.dock.drag iframe{pointer-events:none}
 }
 @media (min-width:761px) and (max-width:820px){.dock.c-bl,.dock.c-tl{left:28px}}
+/* ---------- 專注聆聽（Erwin 2026-12-12）：全螢幕只留一張黑膠，背景是放大、模糊、淡淡的節目封面。
+   滑鼠幾秒不動，字和按鈕淡出；Spotify／YouTube 播放框縮小、變淡放在角落（要留著才播得出聲音） */
+.focus{position:fixed;inset:0;z-index:44;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;overflow:hidden;animation:fo-in .55s var(--ease) both}
+.focus[hidden]{display:none}
+@keyframes fo-in{from{opacity:0}to{opacity:1}}
+.focus .fbg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.focus .fbg img{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(64px) saturate(1.1);opacity:.5}
+.focus .fbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--bg) 30%,transparent),color-mix(in srgb,var(--bg) 78%,transparent) 78%)}
+html[data-mode="dark"] .focus .fbg img{opacity:.34}
+.focus .fx{position:absolute;top:18px;right:18px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink2);display:grid;place-items:center;cursor:pointer;transition:opacity .9s,transform .2s,background .2s}
+.focus .fx:hover{transform:scale(1.06);background:var(--panel)}.focus .fx svg{width:18px;height:18px}
+.focus .fstage{position:relative;display:grid;place-items:center;width:100%;min-height:0;padding:60px 28px 18px;container-type:size}
+.fvinyl{position:relative;width:min(100cqw,100cqh,600px);aspect-ratio:1;transition:transform 1.4s var(--ease)}
+.fvinyl .disc{inset:0;animation-duration:11s;box-shadow:0 40px 70px -20px rgba(0,0,0,.34),0 0 0 1px rgba(0,0,0,.4)}
+.fvinyl .disc::after{width:3%;height:3%}
+.fvinyl .disc img{box-shadow:0 0 0 5px #0B0B0C}
+.fvinyl .arm{right:-4%;top:-3%;width:40%;height:auto;aspect-ratio:96/150;transform-origin:75% 12%}
+.focus .fui{position:relative;z-index:1;width:min(600px,calc(100vw - 40px));display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0 max(34px,env(safe-area-inset-bottom));text-align:center;transition:opacity .9s}
+.focus .fmeta b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:21px;line-height:1.3;font-weight:500;letter-spacing:-.2px}
+.focus .fmeta small{display:block;margin-top:3px;color:var(--mute);font-size:13.5px}
+.focus .fbtns{display:flex;align-items:center;gap:26px}
+.focus .tb{border:none;background:none;color:var(--ink2);cursor:pointer;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:background .2s,transform .2s}
+.focus .tb:hover{background:color-mix(in srgb,var(--panel) 70%,transparent);transform:scale(1.08)}.focus .tb svg{width:25px;height:25px}.focus .tb:disabled{opacity:.35;cursor:default;transform:none;background:none}
+.focus .fpp{width:64px;height:64px;border-radius:50%;background:var(--gold);color:#2A2210;display:grid;place-items:center;border:none;cursor:pointer;box-shadow:0 10px 26px rgba(184,145,74,.38);transition:transform .2s var(--ease);text-decoration:none}
+.focus .fpp:hover{transform:scale(1.06)}.focus .fpp:active{transform:scale(.95)}.focus .fpp svg{width:26px;height:26px}
+.focus .fprog{display:grid;grid-template-columns:minmax(44px,auto) 1fr minmax(44px,auto);gap:12px;align-items:center;width:100%;font-size:12px;color:var(--mute)}
+.focus .fprog span:last-child{text-align:right}
+.focus .track{height:4px;border-radius:99px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden;transition:height .15s}
+.focus .track i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .9s linear}
+.focus .seek{position:relative;padding:11px 0;cursor:pointer;touch-action:none;outline:none}.focus .seek.off{cursor:default}
+.focus .seek .knob{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.25);transform:scale(0);transition:transform .15s,left .9s linear;pointer-events:none}
+.focus .seek:not(.off):hover .track,.focus .seek.drag .track,.focus .seek:focus-visible .track{height:6px}
+.focus .seek:not(.off):hover .knob,.focus .seek.drag .knob,.focus .seek:focus-visible .knob{transform:scale(1)}
+.focus .seek.drag .track i,.focus .seek.drag .knob{transition:none}
+.focus .fdone{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--ink2);animation:fo-in 1.2s var(--ease) both}
+.focus .fdone b{font-weight:600;color:var(--gold-ink)}
+body.fo{overflow:hidden}
+body.fo .nudge,body.fo .testpill,body.fo .demobar{display:none}
+body.fo .dock{z-index:45;left:auto;top:auto;right:18px;bottom:18px;width:280px;padding:0;border:0;background:none;box-shadow:none;opacity:.5;transition:opacity .7s}
+body.fo .dock .dockhd{display:none}body.fo .dock:hover{opacity:1}
+body.fo .dock.min{opacity:0;pointer-events:none}
+@media (max-width:1240px){body.fo .dock{right:auto;bottom:auto;left:18px;top:18px}}
+body.fo-idle .focus{cursor:none}
+body.fo-idle .focus .fui,body.fo-idle .focus .fx{opacity:0;pointer-events:none}
+body.fo-idle .dock{opacity:.16}
+body.fo-idle .fvinyl{transform:translateY(var(--fshift,0px))}
+body.fo .toast{bottom:auto;top:22px}
+button.vinyl{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:50%;transition:transform .35s var(--ease)}
+button.vinyl:hover{transform:scale(1.03)}button.vinyl:focus-visible{outline:2px solid var(--gold-ink);outline-offset:4px}
+.vinyl .vhint{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,6px);padding:4px 12px;border-radius:99px;background:var(--primary);color:var(--on-primary);font-size:12px;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+button.vinyl:hover .vhint,button.vinyl:focus-visible .vhint{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){.vinyl .vhint,.player .fob{display:none}}
+@media (prefers-reduced-motion:reduce){.focus{animation:none}}
 .steps{margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
 .steps b{color:var(--ink);font-weight:600}
 .inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
@@ -1264,6 +1317,7 @@ html[data-mode="dark"] .tourhello b{color:#EEEDEA}
   </div>
 </div>
 <div class="dock" id="dock" hidden aria-label="正在播放"></div>
+<div class="focus" id="focus" hidden data-playing role="dialog" aria-label="專注聆聽"></div>
 <div class="player" id="player" data-playing aria-label="播放器"></div>
 <nav class="tabbar" id="tabBar" aria-label="分頁"></nav>
 <div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="挑戰"><div class="sheet" id="sheet"></div></div>
@@ -1633,6 +1687,7 @@ function paw(kind){kind=kind||(S.paw==="cat"?"cat":"dog");
   return `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M20 21.5c-4.4 0-8.4 5-8.4 9.3 0 3.2 2.7 4.7 5.4 3.9 1.1-.3 2-.7 3-.7s1.9.4 3 .7c2.7.8 5.4-.7 5.4-3.9 0-4.3-4-9.3-8.4-9.3Z"/><ellipse cx="8" cy="20.2" rx="3.1" ry="4.8" transform="rotate(-28 8 20.2)"/><ellipse cx="15.1" cy="13.3" rx="3.1" ry="5.1" transform="rotate(-8 15.1 13.3)"/><ellipse cx="24.9" cy="13.3" rx="3.1" ry="5.1" transform="rotate(8 24.9 13.3)"/><ellipse cx="32" cy="20.2" rx="3.1" ry="4.8" transform="rotate(28 32 20.2)"/></svg>`}
 function pawToggle(){const c=S.paw==="cat";return `<div class="chips pawsw" role="group" aria-label="打卡腳印樣式"><button class="chip ${c?"":"on"}" data-act="paw" data-v="dog" type="button"><span class="pawi">${paw("dog")}</span>狗狗腳印</button><button class="chip ${c?"on":""}" data-act="paw" data-v="cat" type="button"><span class="pawi">${paw("cat")}</span>貓貓腳印</button></div>`}
 const IC={
+  focus:'<path d="M4 9V5h4"/><path d="M20 9V5h-4"/><path d="M4 15v4h4"/><path d="M20 15v4h-4"/><circle cx="12" cy="12" r="2.6"/>',
   back15:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.8v3.4h3.4"/><text x="12.3" y="15.3" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" stroke="none" font-family="inherit">15</text>',
   fwd15:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.8v3.4h-3.4"/><text x="11.7" y="15.3" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" stroke="none" font-family="inherit">15</text>',
   chat:'<path d="M4 5.5h16v11h-9.5L6 20v-3.5H4z"/>',
@@ -2760,6 +2815,7 @@ function markListened(epId,manual,quiet){
   day().l++;S.xp+=gain;
   if(!S.pending.includes(ep.id))S.pending.push(ep.id);
   save();render();checkGoal();
+  if(FO.on&&!manual){FO.done=ep.id;FO.gain=gain;focusRender();return} // 專注聆聽中：不跳題目視窗，只輕輕出現「考我」（接著播佇列時也一樣）
   if(quiet)return;
   burst();
   askQuizAfter(ep,gain);
@@ -3316,9 +3372,9 @@ function barPos(e){
   const dur=(e.min||30)*60,r=P.ep===e.id?RES[e.id]:null;
   return {pos:Math.min(dur,r&&r.pos>0?r.pos:elapsed()),dur,can:canDock(e.id)}}
 function barPaint(at){const e=curEp();if(!e)return;const b=barPos(e),pos=at!=null?at:b.pos,f=b.dur?Math.max(0,Math.min(1,pos/b.dur)):0,w=(f*100).toFixed(2)+"%";
-  const t=document.getElementById("pTrack"),k=document.getElementById("pKnob"),a=document.getElementById("pNow"),d=document.getElementById("pDur"),sk=document.getElementById("pSeek");
-  if(t)t.style.width=w;if(k)k.style.left=w;if(a)a.textContent=mmss(pos);if(d)d.textContent=mmss(b.dur);
-  if(sk){sk.setAttribute("aria-valuenow",Math.round(pos));sk.setAttribute("aria-valuetext",mmss(pos));sk.setAttribute("aria-valuemax",Math.round(b.dur))}}
+  ["p","f"].forEach(x=>{const t=document.getElementById(x+"Track"),k=document.getElementById(x+"Knob"),a=document.getElementById(x+"Now"),d=document.getElementById(x+"Dur"),sk=document.getElementById(x+"Seek");
+    if(t)t.style.width=w;if(k)k.style.left=w;if(a)a.textContent=mmss(pos);if(d)d.textContent=mmss(b.dur);
+    if(sk){sk.setAttribute("aria-valuenow",Math.round(pos));sk.setAttribute("aria-valuetext",mmss(pos));sk.setAttribute("aria-valuemax",Math.round(b.dur))}})}
 function dkSeek(to){if(!DK.ctl||!DK.live)return;const dur=DK.kind==="yt"?((dockPos()||{}).dur||0):DK.dur;to=Math.max(0,dur?Math.min(to,dur-2):to);
   try{DK.kind==="sp"?DK.ctl.seek(to):DK.ctl.seekTo(to,true)}catch(err){}DK.pos=to;DK.posAt=Date.now();msPos();if(P.ep===DK.id)resKeep(DK.id,true);barPaint(to)}
 function seekTo(to){const e=curEp();if(!e)return;
@@ -3326,7 +3382,7 @@ function seekTo(to){const e=curEp();if(!e)return;
   if(!synced()&&canDock(e.id))dockPlay(e.id,Math.max(0,to))} // 播放器還沒開：從拖到的位置開始播
 function seekBy(by){const e=curEp();if(!e)return;const b=barPos(e);if(!b.can)return;seekTo(Math.max(0,Math.min(b.dur-2,b.pos+by)))}
 (function(){const frac=x=>SK.r?Math.max(0,Math.min(1,(x-SK.r.left)/SK.r.width)):0;
-  document.addEventListener("pointerdown",ev=>{const sk=ev.target.closest("#pSeek");if(!sk||sk.classList.contains("off")||(ev.pointerType==="mouse"&&ev.button!==0))return;
+  document.addEventListener("pointerdown",ev=>{const sk=ev.target.closest("#pSeek,#fSeek");if(!sk||sk.classList.contains("off")||(ev.pointerType==="mouse"&&ev.button!==0))return;
     const e=curEp();if(!e)return;const b=barPos(e);if(!b.can||!b.dur)return;
     SK={drag:true,dirty:false,id:ev.pointerId,r:sk.querySelector(".track").getBoundingClientRect(),dur:b.dur,to:b.pos,el:sk};
     sk.classList.add("drag");SK.to=frac(ev.clientX)*b.dur;barPaint(SK.to);ev.preventDefault()});
@@ -3334,7 +3390,7 @@ function seekBy(by){const e=curEp();if(!e)return;const b=barPos(e);if(!b.can)ret
   const end=ev=>{if(!SK.drag||ev.pointerId!==SK.id)return;const to=SK.to,el=SK.el,cancel=ev.type==="pointercancel";SK={drag:false,dirty:false};
     if(el)el.classList.remove("drag");if(!cancel)seekTo(to);renderPlayer()};
   addEventListener("pointerup",end);addEventListener("pointercancel",end);
-  document.addEventListener("keydown",ev=>{if(!ev.target.closest||!ev.target.closest("#pSeek"))return;
+  document.addEventListener("keydown",ev=>{if(!ev.target.closest||!ev.target.closest("#pSeek,#fSeek"))return;
     const by={ArrowLeft:-15,ArrowDown:-15,ArrowRight:15,ArrowUp:15}[ev.key];if(by){ev.preventDefault();seekBy(by)}})})();
 if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(err){}};
   h("play",()=>{if(!DK.ctl||!DK.live)return;try{DK.kind==="sp"?DK.ctl.resume():DK.ctl.playVideo()}catch(err){}msSync(true)});
@@ -3344,6 +3400,48 @@ if(MS){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(er
   h("seekto",d=>{if(!d||d.seekTime==null)return;dkSeek(d.seekTime)});
   h("nexttrack",()=>{if(!DK.id||!hasNext())return;const nx=qNext();if(!nx)return;P={ep:nx,acc:0,since:null};savePlayer();render();dockSwap(nx)});
   h("stop",()=>dockClose())}
+/* ---------- 專注聆聽（Erwin 2026-12-12）
+   全螢幕只留黑膠、集數名稱、播放／暫停、前後 15 秒、進度條。播放中滑鼠 3 秒不動就淡出，動一下回來。
+   聽完不跳題目視窗，只在下面輕輕出現「考我」（markListened 看 FO.on）。播放中用 Wake Lock 讓螢幕不熄。 */
+var FO={on:false,ep:null,sig:"",done:null,gain:0,t:null,wl:null,fs:false,mx:-1,my:-1};
+function focusCtl(e,on,bp){const bf=bp.dur?Math.min(1,bp.pos/bp.dur):0,w=(bf*100).toFixed(2)+"%",dn=FO.done&&(EP(FO.done)||S.listens.find(l=>l.ep===FO.done));
+  return `<div class="fbtns"><button class="tb" data-act="skip" data-v="-15" type="button" aria-label="倒轉 15 秒" title="倒轉 15 秒"${bp.can?"":" disabled"}>${ic("back15",1.6)}</button>
+    ${on&&!synced()?`<button class="fpp" data-act="pause" type="button" aria-label="暫停">${ic("pause",2.2)}</button>`:`<a class="fpp" href="${SP(e.id)}" target="_blank" rel="noopener" data-act="play" aria-label="播放">${ic("play",2.2)}</a>`}
+    <button class="tb" data-act="skip" data-v="15" type="button" aria-label="快轉 15 秒" title="快轉 15 秒"${bp.can?"":" disabled"}>${ic("fwd15",1.6)}</button></div>
+   <div class="fprog"><span id="fNow" class="num">${mmss(bp.pos)}</span><div class="seek${bp.can?"":" off"}" id="fSeek" role="slider" tabindex="${bp.can?0:-1}" aria-label="播放進度" aria-valuemin="0" aria-valuemax="${Math.round(bp.dur)}" aria-valuenow="${Math.round(bp.pos)}" aria-valuetext="${mmss(bp.pos)}"><div class="track"><i id="fTrack" style="width:${w}"></i></div><b class="knob" id="fKnob" style="left:${w}"></b></div><span id="fDur" class="num">${mmss(bp.dur)}</span></div>
+   ${dn?`<div class="fdone"><span>聽完了${FO.gain?` <b class="num">+${FO.gain} XP</b>`:""}</span><button class="btn sm dark" data-act="quiz-ep" data-id="${FO.done}" type="button">${ic("bolt",1.8)}考我</button></div>`:""}`}
+function focusRender(){if(!FO.on)return;const box=document.getElementById("focus"),e=curEp();if(!e){focusClose();return}
+  const on=playing(),bp=barPos(e),sh=SHOW[e.show]||{};
+  box.classList.toggle("playing",on);
+  if(FO.ep!==e.id){FO.ep=e.id;FO.sig="";
+    box.innerHTML=`<div class="fbg" aria-hidden="true">${img(e.show)}</div>
+     <button class="fx" data-act="focus-x" type="button" aria-label="離開專注聆聽" title="離開（Esc）">${ic("x",2)}</button>
+     <div class="fstage"><div class="fvinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
+       <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armF)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armF)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></div></div>
+     <div class="fui"><div class="fmeta"><b>${esc(e.title)}</b><small>${esc(sh.name||"")}</small></div><div id="fCtl" style="display:contents"></div></div>`}
+  const sig=[on,bp.can,FO.done,FO.gain,synced()].join("|");
+  if(sig!==FO.sig){FO.sig=sig;const c=document.getElementById("fCtl");if(c)c.innerHTML=focusCtl(e,on,bp);focusWake();focusWl()}
+  else barPaint()}
+function focusOpen(){const e=curEp();if(!e||FO.on)return;FO.on=true;FO.ep=null;FO.sig="";FO.done=null;FO.gain=0;
+  const box=document.getElementById("focus");box.hidden=false;document.body.classList.add("fo");focusRender();
+  if(innerWidth>760){try{const el=document.documentElement,r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
+  const x=box.querySelector(".fx");if(x)try{x.focus({preventScroll:true})}catch(err){}}
+function focusClose(){if(!FO.on)return;FO.on=false;clearTimeout(FO.t);const box=document.getElementById("focus");box.hidden=true;box.innerHTML="";box.classList.remove("playing");
+  document.body.classList.remove("fo","fo-idle");focusWl();
+  if(document.fullscreenElement){try{const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
+  FO.fs=false;setTimeout(()=>{try{flushCards()}catch(err){}},700)}
+/* 有動作就把按鈕叫回來；播放中 3 秒沒動作才淡出（暫停、拖進度條、有視窗開著時不淡出） */
+function focusWake(){if(!FO.on)return;document.body.classList.remove("fo-idle");clearTimeout(FO.t);
+  FO.t=setTimeout(()=>{if(FO.on&&playing()&&!SK.drag&&!document.getElementById("veil").classList.contains("on")){const box=document.getElementById("focus"),v=box.querySelector(".fvinyl");
+      if(v){const r=v.getBoundingClientRect(),cur=new DOMMatrixReadOnly(getComputedStyle(v).transform).m42||0;box.style.setProperty("--fshift",Math.round(innerHeight/2-(r.top-cur+r.height/2))+"px")}
+      document.body.classList.add("fo-idle")}},3200)}
+async function focusWl(){const want=FO.on&&playing()&&document.visibilityState==="visible";
+  try{if(want&&!FO.wl&&navigator.wakeLock){const w=await navigator.wakeLock.request("screen");if(FO.wl||!(FO.on&&playing())){w.release().catch(()=>{});return}FO.wl=w;w.addEventListener("release",()=>{if(FO.wl===w)FO.wl=null})}
+    else if(!want&&FO.wl){const w=FO.wl;FO.wl=null;await w.release()}}catch(err){}}
+document.addEventListener("visibilitychange",()=>{if(FO.on)focusWl()});
+document.addEventListener("fullscreenchange",()=>{const fs=!!document.fullscreenElement;if(FO.on&&FO.fs&&!fs)focusClose();FO.fs=FO.on&&fs});
+addEventListener("mousemove",ev=>{if(!FO.on)return;if(Math.abs(ev.clientX-FO.mx)+Math.abs(ev.clientY-FO.my)<3)return;FO.mx=ev.clientX;FO.my=ev.clientY;focusWake()},{passive:true});
+["pointerdown","keydown","touchstart","wheel"].forEach(k=>addEventListener(k,()=>{if(FO.on)focusWake()},{passive:true}));
 function resumeAsk(id,r){
   openSheet(`<div class="qhead"><div><b style="font-size:19px;font-weight:600">接著聽，還是從頭聽？</b><div class="mute" style="font-size:13px">上次聽到 <span class="num">${mmss(r.pos)}</span></div></div><button class="btn sm icon ghost" data-act="close" type="button" aria-label="關閉">${ic("x",2)}</button></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-act="res-go" data-id="${id}" data-v="cont" type="button">${ic("play",2)}接著聽</button><button class="btn" data-act="res-go" data-id="${id}" data-v="start" type="button">從頭聽</button></div>`)}
@@ -3636,7 +3734,7 @@ function renderPlayer(){
   if(SK.drag){SK.dirty=true;return} // 拖曳中先不重畫，放開再畫
   const sh=SHOW[e.show];const bp=barPos(e),bf=bp.dur?Math.min(1,bp.pos/bp.dur):0;
   box.classList.toggle("playing",playing());
-  box.innerHTML=`<div class="np"><div class="art">${img(e.show)}</div><div style="min-width:0"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button></div>
+  box.innerHTML=`<div class="np"><div class="art">${img(e.show)}</div><div style="min-width:0"><b>${esc(e.title)}</b><small>${esc(sh.name)}・${sh.accent}</small>${syncPill()}</div><button class="heart pfav ${isFav(e.id)?"on":""}" data-act="fav" data-v="now" data-id="${e.id}" type="button" aria-label="${isFav(e.id)?"取消收藏這集":"收藏這集"}" aria-pressed="${isFav(e.id)}" title="${isFav(e.id)?"已收藏，再按一下取消":"收藏這集"}">${ic("heart",1.8)}</button>${sendBtn(e.id)}<button class="heart qb qopen" data-act="q-open" type="button" aria-label="播放佇列，${(S.queue||[]).length} 集" title="播放佇列">${ic("qadd",1.8)}${(S.queue||[]).length?`<i class="qc num">${S.queue.length}</i>`:""}</button><button class="heart fob" data-act="focus-on" type="button" aria-label="專注聆聽" title="專注聆聽：全螢幕只留黑膠">${ic("focus",1.8)}</button></div>
   <div class="ctl"><div class="btns">
     <button class="tb opt-m" data-act="pshuffle" type="button" aria-label="隨機換一集">${ic("shuffle",1.8)}</button>
     <button class="tb" data-act="prev" type="button" aria-label="上一集">${ic("prev",1.8)}</button>
@@ -3647,6 +3745,7 @@ function renderPlayer(){
   </div>
   <div class="prog"><button class="tb sk sk-m" data-act="skip" data-v="-15" type="button" aria-label="倒轉 15 秒"${bp.can?"":" disabled"}>${ic("back15",1.7)}</button><span id="pNow" class="num">${mmss(bp.pos)}</span><div class="seek${bp.can?"":" off"}" id="pSeek" role="slider" tabindex="${bp.can?0:-1}" aria-label="播放進度" aria-valuemin="0" aria-valuemax="${Math.round(bp.dur)}" aria-valuenow="${Math.round(bp.pos)}" aria-valuetext="${mmss(bp.pos)}"><div class="track"><i id="pTrack" style="width:${(bf*100).toFixed(2)}%"></i></div><b class="knob" id="pKnob" style="left:${(bf*100).toFixed(2)}%"></b></div><span id="pDur" class="num">${mmss(bp.dur)}</span><button class="tb sk sk-m" data-act="skip" data-v="15" type="button" aria-label="快轉 15 秒"${bp.can?"":" disabled"}>${ic("fwd15",1.7)}</button></div></div>
   <div class="rt">${badgesFor(e,1)}${txBtn(e,"sm")}${simFor(e.id,1).length?`<button class="btn sm ghost simbtn" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}相似集數</button>`:""}${sendBtn(e.id,"btn sm ghost","推薦給島友")}${listened(e.id)?`<button class="btn sm dark" data-act="quiz-ep" data-id="${e.id}" type="button">${ic("bolt",1.8)}考我</button>`:""}</div>`;
+  focusRender();
 }
 
 /* ---------- HOME ---------- */
@@ -3707,8 +3806,8 @@ function vHome(){
         <div class="txrow">${nowHeart(e)}${simFor(e.id,1).length?`<button class="hfav simhero" data-act="sim-open" data-id="${e.id}" type="button" title="和這集主題相近的集數（${SIMNOTE}）">${ic("sim",1.8)}<span>相似集數</span></button>`:""}${sendBtn(e.id,"hfav simhero","<span>推薦給島友</span>")}${txOf(e)?`${txBtn(e)}<small>想對照原文？${TXHINT}</small>`:""}</div>
         <button class="goal" data-act="goal-open" type="button" aria-label="每日目標 ${goal()} 分鐘，點一下修改" title="點一下改每日目標">${ringSvg(gp,Math.min(100,Math.round(gp*100))+"%","todayRing")}<div><b class="num" id="todayMin">今天 ${todayMin} 分鐘</b><small>每日目標 ${goal()} 分鐘${gp>=1?`・達成！${(day().g)?` +${day().g} XP`:""}`:`・達成 +${goalXp(goal())} XP`}<span class="ged">${ic("edit",2)}</span></small></div></button>
       </div>
-      <div class="vinyl" aria-hidden="true"><div class="disc">${img(e.show)}</div>
-        <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armG)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armG)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></div>
+      <button class="vinyl" data-act="focus-on" type="button" aria-label="專注聆聽" title="專注聆聽：全螢幕只留黑膠"><div class="disc">${img(e.show)}</div><span class="vhint">專注聆聽</span>
+        <svg class="arm" viewBox="0 0 96 150"><defs><linearGradient id="armG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset=".5" stop-color="#A9ACB2"/><stop offset="1" stop-color="#E4E5E8"/></linearGradient></defs><circle cx="72" cy="18" r="13" fill="url(#armG)" stroke="rgba(0,0,0,.15)"/><circle cx="72" cy="18" r="4" fill="#8A8D93"/><path d="M72 18 L60 104 L44 126" fill="none" stroke="url(#armG)" stroke-width="4.5" stroke-linecap="round"/><rect x="33" y="119" width="20" height="13" rx="3" fill="#C9A35A" transform="rotate(-38 43 125)"/></svg></button>
     </section>
     ${misPhone?misHtml():""}
     ${misPhone?"":tilesHtml()}
@@ -4725,7 +4824,7 @@ const keepsakes=()=>(S.bgOld||[]).map(x=>[x[0],x[1],true,x[2]]);
 /* ---------- SHARE CARDS: level-ups, island stages and new badges ---------- */
 const CARDQ=[];
 function queueCard(c){if(DEMO)return;CARDQ.push(c)}
-function flushCards(){if(!CARDQ.length||DEMO)return;if(document.getElementById("veil").classList.contains("on"))return;showCards.list=CARDQ.splice(0);pickCard(0)}
+function flushCards(){if(!CARDQ.length||DEMO||FO.on)return;if(document.getElementById("veil").classList.contains("on"))return;showCards.list=CARDQ.splice(0);pickCard(0)}
 function svgClean(s){return s.replace(/<([a-zA-Z]+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g,(m,tag,at,sl)=>{const seen=new Set();let k="";at.replace(/\s+([\w:-]+)="([^"]*)"/g,(x,n,v)=>{if(!seen.has(n)){seen.add(n);k+=` ${n}="${v}"`}});return `<${tag}${k}${sl}>`})}
 const nest=(svg,x,y,w,h)=>svgClean(svg.replace(/^<svg/,`<svg x="${x}" y="${y}" width="${w}" height="${h}"`));
 function cardLabel(c){return c.k==="stk"?`${c.n} 天`:c.k==="lv"?`Lv.${c.n}`:c.k==="badge"?c.b[0]:c.k==="lm"?"地標":REG.find(r=>r.id===c.id).t}
@@ -5543,6 +5642,9 @@ document.addEventListener("click",ev=>{
   if(a==="q-mv"){const i=S.queue.indexOf(id),j=i+Number(v);if(i>=0&&j>=0&&j<S.queue.length){[S.queue[i],S.queue[j]]=[S.queue[j],S.queue[i]];save();queueSheet()}return}
   if(a==="q-clear"){S.queue=[];save();renderPlayer();render();queueSheet();toast("佇列清空了");return}
   if(a==="q-play"){S.queue=S.queue.filter(x=>x!==id);save();closeSheet();P={ep:id,acc:0,since:null};savePlayer();render();if(canDock(id))dockPlay(id);else{renderPlayer();window.open(SP(id),"_blank","noopener")}return}
+  if(a==="focus-on"){focusOpen();return}
+  if(a==="focus-x"){focusClose();return}
+  if(a==="quiz-ep"&&FO.on)focusClose();
   if(a==="dock-min"){dockMin(!DK.min);return}
   if(a==="dock-x"){dockClose();return}
   if(a==="live-go"){const v=liveView();if(!v)return;const id=v.ep;P={ep:id,acc:(RES[id]||{}).acc||(P.ep===id?P.acc:0),since:null};savePlayer();nudged=false;render();dockPlay(id,Math.max(0,v.pos-3));return}
@@ -5810,6 +5912,10 @@ document.addEventListener("keydown",ev=>{
   }
   if(ev.key==="Escape"&&CO){coachEnd(false);return}
   if(ev.key==="Escape"&&document.getElementById("veil").classList.contains("on")){closeSheet();return}
+  if(FO.on&&!document.getElementById("veil").classList.contains("on")&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const inCtl=ev.target.closest&&ev.target.closest("button,a,input,textarea,[role=slider]");
+    if(ev.key==="Escape"){focusClose();return}
+    if(ev.key===" "&&!inCtl){ev.preventDefault();const b=document.querySelector("#focus .fpp");if(b)b.click();return}
+    if((ev.key==="ArrowLeft"||ev.key==="ArrowRight")&&!(ev.target.closest&&ev.target.closest("#fSeek"))){ev.preventDefault();seekBy(ev.key==="ArrowLeft"?-15:15);return}}
   if(Q&&!Q.answered&&Q.qs[Q.i].type==="mc"&&/^[1-5]$/.test(ev.key)){const k=Number(ev.key)-1;if(k<Q.qs[Q.i].opts.length)answer(k)}
   if(ev.key==="Enter"&&ev.target.classList&&ev.target.classList.contains("word")){ev.target.click()}
   if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches('a[role="button"][data-act],div[role="button"][data-act]')){ev.target.click()}
