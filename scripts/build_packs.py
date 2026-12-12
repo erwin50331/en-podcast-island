@@ -197,6 +197,14 @@ def main():
         before = len(packs)
         packs = [p for p in packs if p["id"] not in hidden]
         print(f"hidden-packs.json: left out {before - len(packs)} packs")
+    # Whole shows that must stay off the site (data/hidden-shows.json: {"<show id>": "why"}),
+    # e.g. publishers whose terms need permission before their content is used with AI. New packs too.
+    hs_path = dst.parent / "hidden-shows.json"
+    hidden_shows = json.loads(hs_path.read_text(encoding="utf-8")) if hs_path.exists() else {}
+    if hidden_shows:
+        before = len(packs)
+        packs = [p for p in packs if p.get("show") not in hidden_shows]
+        print(f"hidden-shows.json: left out {before - len(packs)} packs of {', '.join(sorted(hidden_shows))}")
     pinned_path = dst.parent / "pinned-packs.json"
     pinned = json.loads(pinned_path.read_text(encoding="utf-8")) if pinned_path.exists() else {}
     if pinned:
