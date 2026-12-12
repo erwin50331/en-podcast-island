@@ -1,14 +1,5 @@
 {
- "checked_at": "2026-12-07T06:52:47+00:00",
- "checked": 704,
- "bad": [
-  {
-   "id": "3kgLkyPT6yKTsp9UZAN3Y8",
-   "show": "aee",
-   "title": "AEE 1238: Quit Horsing Around and Listen Today!",
-   "date": "2019-10-07",
-   "sp": "3kgLkyPT6yKTsp9UZAN3Y8",
-   "status": 500
-  }
- ]
+ "checked_at": "2026-12-12T08:03:06+00:00",
+ "checked": 1142,
+ "bad": []
 }
