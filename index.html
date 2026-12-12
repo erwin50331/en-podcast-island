@@ -657,6 +657,7 @@ html[data-mode="dark"] .c-uk{background:linear-gradient(90deg,#F0EFEB,#B8B9BD)}
 .frgrp{border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin-bottom:12px}.frgh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px;flex-wrap:wrap}
 .frentry{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel2);cursor:pointer;text-align:left;color:var(--ink);font:inherit}.frentry>span:nth-child(2){flex:1;min-width:0}.frentry b{display:block;font-size:14px;font-weight:500}.frentry small{color:var(--mute);font-size:12px}.frentry>svg{width:18px;height:18px;flex:none}
 .pod .q{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel2)}
+.wfaq{margin-top:20px}.wfaql{display:flex;flex-direction:column;gap:8px}.wfaq .lvfold summary b{line-height:1.45}.wfaq .lvfold summary svg{margin-left:auto}.wfaq .lvfold>.w{color:var(--ink2,inherit)}.wfaq .lvfold>.w a{color:inherit;text-decoration:underline;text-underline-offset:3px}.wfaqn{font-size:12.5px;margin:12px 2px 0}.wfaqn a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .wishsplit{align-items:stretch}.wishsplit>.card:last-child{display:flex;flex-direction:column;min-width:0}
 .showscroll{flex:1 1 0;min-height:340px;height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px;scrollbar-width:thin}
 .showlink{text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}.showlink:hover{border-color:var(--gold-ink)}.showlink:active{transform:scale(.99)}
@@ -5113,7 +5114,20 @@ function vWish(){
     <section class="card rise" ${I()}>${form}</section>
     <section class="card rise" ${I()}><div class="hd"><div><h2>目前收錄</h2><div class="sub">${liveShows().length} 個節目・${allEps().length} 集有題組</div></div></div>
       <div class="pod showscroll">${liveShows().slice().sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})).map(s=>{const u=showLink(s),yt=!s.uri;return u?`<a class="q showlink" href="${u}" target="_blank" rel="noopener" title="在 ${yt?"YouTube":"Spotify"} 開啟">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div><span class="ext">${yt?"YouTube":"Spotify"} ↗</span></a>`:`<div class="q">${img(s.id)}<div><b>${esc(s.name)}</b><small>${esc(s.host)}・${ACC[s.accent]}</small></div></div>`}).join("")}</div></section>
-  </div>`;
+  </div>
+  ${wishFaq(I)}`;
+}
+const WFAQ=[
+ ["題目是怎麼來的？","AI 依節目官方公開的逐字稿或節目說明產生的，不是人工逐題出的。大部分考英文用法，每集最多 2 題問那一集聊了什麼，不從廣告或宣傳內容出題。AI 難免出錯，答題後可以按「回報」。"],
+ ["為什麼不能在這裡看逐字稿、邊聽邊跟著句子？","逐字稿屬於節目方。闖關島不複製、不存放逐字稿，所以也沒辦法讓句子跟著聲音跑。有官方逐字稿的集數，按「看官方逐字稿 ↗」會在新分頁打開節目自己的網頁，這裡的播放不會中斷，看完關掉分頁就回來了。"],
+ ["為什麼用 Spotify 和 YouTube 的播放器？","這是兩個平台提供給網站使用的官方播放器。音檔不經過闖關島，節目內容（包括節目裡的廣告）原封不動，收聽也是在官方平台上發生的。"],
+ ["這些節目是闖關島做的嗎？","不是。闖關島和這些節目沒有合作或隸屬關係，節目和封面的著作權都屬於各自的製作方，封面也是從官方來源載入。"],
+ ["我是節目方，想調整或下架怎麼辦？",`請用<a href="intro.html#contact" target="_blank" rel="noopener">「聯絡我」表單</a>告訴我，我會盡快處理，例如把那個節目的集數和題目從網站拿掉。`]
+];
+function wishFaq(I){
+  return `<section class="card rise wfaq" ${I()}><div class="hd"><div><h2>版權相關問答</h2><div class="sub">題目怎麼來、為什麼不放逐字稿</div></div></div>
+   <div class="wfaql">${WFAQ.map((q,k)=>`<details class="lvfold" data-f="wq${k}" ${LVOPEN.has("wq"+k)?"open":""}><summary><b>${q[0]}</b>${ic("arrow",2)}</summary><div class="w">${q[1]}</div></details>`).join("")}</div>
+   <p class="mute wfaqn">這是闖關島對創作者的做法，不是法律意見。更多問答在<a href="intro.html#faq" target="_blank" rel="noopener">介紹頁</a>。</p></section>`;
 }
 async function sendWish(f){
   if(lvl().n<WISH_LV){toast(`升到 Lv.${WISH_LV} 才能許願`);render();return}
