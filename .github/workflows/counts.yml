@@ -26,7 +26,8 @@ jobs:
         run: |
           npm i --no-save --no-package-lock playwright@1 >/dev/null
           npx playwright install --with-deps chromium >/dev/null
-          node scripts/counts.js
+          node scripts/counts.js | tee /tmp/counts.txt
+          grep -q "該更新" /tmp/counts.txt && { echo "### ⚠️ README／宣傳片 2 的節目數字該更新"; tail -1 /tmp/counts.txt; } >> "$GITHUB_STEP_SUMMARY" || true
       - name: Commit
         run: |
           BR="${{ github.ref_name }}"
