@@ -16,7 +16,7 @@ const path = require("node:path");
 
 (async () => {
 
-const FIXED = { shows: 50, eps: 1000 };
+const FIXED = { shows: 40, eps: 1000 };
 const STEP = { shows: 10, eps: 500 };
 
 const root = path.resolve(__dirname, "..");
